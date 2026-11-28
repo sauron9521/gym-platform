@@ -1,0 +1,80 @@
+# Inactive dependency candidate, only the isolated fixture may start it.
+name: ovranto-staging-state
+services:
+  postgres:
+    profiles: [stateful-candidate]
+    image: postgres:17-alpine@sha256:526f86d93c6ea08fd3f1fe5605650cacc781b2c6013169a0ad8f42c7d3d84f32
+    pull_policy: never
+    restart: 'no'
+    mem_limit: 768m
+    cpus: 1.0
+    pids_limit: 128
+    shm_size: 64m
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_USER: ovranto_staging_bootstrap
+      POSTGRES_DB: ovranto_staging
+      POSTGRES_PASSWORD: ${STAGING_BOOTSTRAP_PASSWORD:?Disposable bootstrap password required}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+      STAGING_DB_PASSWORD: ${STAGING_DB_PASSWORD:?Disposable staging role password required}
+    volumes:
+      - staging-db:/var/lib/postgresql/data
+      - type: bind
+        source: ./staging-state/init-role.sh
+        target: /docker-entrypoint-initdb.d/10-staging-role.sh
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'PGPASSWORD="$$STAGING_DB_PASSWORD" psql -X -h 127.0.0.1 -U ovranto_staging -d ovranto_staging -Atqc "SELECT 1" | grep -qx 1',
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  redis:
+    profiles: [stateful-candidate]
+    image: redis:8-alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3
+    pull_policy: never
+    restart: 'no'
+    user: '999:1000'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 1.0
+    pids_limit: 64
+    environment:
+      REDISCLI_AUTH: ${STAGING_REDIS_PASSWORD:?Disposable Redis password required}
+    command: ['redis-server', '/etc/redis/redis.conf']
+    volumes:
+      - staging-redis:/data
+      - type: bind
+        source: ./staging-state/redis.conf
+        target: /etc/redis/redis.conf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${STAGING_REDIS_ACL_FILE:?Private disposable ACL file required}
+        target: /etc/redis/users.acl
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli --raw PING | grep -qx PONG']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+networks:
+  default:
+    internal: true
+
+volumes:
+  staging-db:
+  staging-redis:
