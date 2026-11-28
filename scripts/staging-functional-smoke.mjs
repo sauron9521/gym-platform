@@ -72,14 +72,14 @@ export function verifyRefreshRotation(previous, status, body) {
   return body;
 }
 
-export function verifyPersistedProfile(body, state) {
+export function verifyPersistedProfile(body, state, weight = WEIGHT) {
   verifyFunctionalResponse('profilePreserved', 200, body);
   assert.match(state?.userId ?? '', UUID);
   assert.match(state?.email ?? '', EMAIL_RE);
   assert.equal(body.id, state.userId, 'Account identity changed');
   assert.equal(body.email, state.email, 'Account email changed');
   assert.equal(body.profile?.firstName, FIRST_NAME, 'Profile lost during migration or restart');
-  assert.equal(body.profile?.weight, WEIGHT, 'Decimal weight changed');
+  assert.equal(body.profile?.weight, weight, 'Decimal weight changed');
   return true;
 }
 
@@ -152,7 +152,7 @@ async function http(method, path, body, bearer) {
   return { status: response.status, body: value, headers: response.headers };
 }
 
-async function createSyntheticAccount(request) {
+export async function exerciseSyntheticAccount(http) {
   const anonymous = await http('GET', '/users/me');
   verifyFunctionalResponse('anonymousDenied', anonymous.status, anonymous.body);
 
@@ -213,13 +213,17 @@ async function createSyntheticAccount(request) {
     userId: registered.body.id,
     refreshToken: refresh.body.refreshToken,
   };
+  return state;
+}
+
+async function createSyntheticAccount() {
+  const state = await exerciseSyntheticAccount(http);
   await mkdir('staging', { recursive: true, mode: 0o700 });
   await writeFile(STATE, JSON.stringify(state), { flag: 'wx', mode: 0o600 });
   return true;
 }
 
-async function verifySyntheticAccount(request, final) {
-  const state = JSON.parse(await readFile(STATE, 'utf8'));
+export async function rotateSyntheticAccount(http, state, weight = WEIGHT) {
   assert.match(state.email ?? '', EMAIL_RE);
   assert.match(state.userId ?? '', UUID);
   assert.ok(
@@ -236,10 +240,16 @@ async function verifySyntheticAccount(request, final) {
   verifyRefreshRotation(state.refreshToken, refresh.status, refresh.body);
   const profile = await http('GET', '/users/me', undefined, refresh.body.accessToken);
   assert.equal(profile.status, 200);
-  verifyPersistedProfile(profile.body, state);
+  verifyPersistedProfile(profile.body, state, weight);
   // Persist only the spent token's rotated successor. No additional
   // /auth/token credential issuance is required in the same Redis window.
   state.refreshToken = refresh.body.refreshToken;
+  return { ...state, accessToken: refresh.body.accessToken };
+}
+
+async function verifySyntheticAccount(request, final) {
+  const state = JSON.parse(await readFile(STATE, 'utf8'));
+  await rotateSyntheticAccount(http, state);
   await writeFile(STATE, JSON.stringify(state), { mode: 0o600 });
   if (final) {
     const evidence = makeFunctionalEvidence(request, 'passed');
@@ -264,7 +274,7 @@ async function main() {
     const id = validateStagingRequest(process.env);
     const mode = process.argv[2];
     if (mode === 'exercise') {
-      await createSyntheticAccount(id);
+      await createSyntheticAccount();
       process.stdout.write('Synthetic functional API contracts passed\n');
     } else if (mode === 'verify-data' || mode === 'verify-restarted') {
       await verifySyntheticAccount(process.env, mode === 'verify-restarted');

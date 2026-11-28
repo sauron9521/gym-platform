@@ -63,8 +63,8 @@ daemon or staging host. Synthetic digests are not signature evidence.
   advisory fail-closed classification.
 - INF09b.4b.1: [signed release pair and state-preserving model](staging-release-pair.md).
 - INF09b.4b.2: [database/backup and data continuity probes](staging-data-continuity.md).
-- INF09b.4b.3: disposable runtime switch and rollback runner;
-  actual signed acceptance requires a second approved publication.
+- INF09b.4b.3: [manual integrated runtime rollback runner](staging-integrated-rollback.md).
+- INF09b.4c: actual signed acceptance requires a second approved publication.
 - INF09c: local Ubuntu VM acceptance before separate VPS authorization.
 
 No cloud resources, public ingress, live credentials, real migrations
