@@ -117,29 +117,29 @@ Phases: 0 publication; 1 architecture completion; 2 contract/security foundation
 
 ### Phase and ownership matrix
 
-| Phase | Workstream | Existing owners / gates |
-| --- | --- | --- |
-| 0 | Publish this strategy | #380; manual merge and main verification |
-| 1 | Architecture completion | #909/#354; ABI06–08; separate Core decision |
-| 2 | Contract/security/error foundation | #287/#371/#711/#281/#289/#290/#948/#319 |
-| 3 | URI major versioning and coordinated migration | #909/#1000; after ABI08, before public Beta |
-| 4 | Reliability/offline | #322/#324/#344–347; device acceptance |
-| 5 | Query and performance | #313–316/#922; measured evidence |
-| 6 | Communication and integrations | #563/#580/#501/#505; conditional pilots only |
-| 7 | Acceptance and release | #351/#352/#923/#1002; separate GO |
+| Phase | Workstream                                     | Existing owners / gates                      |
+| ----- | ---------------------------------------------- | -------------------------------------------- |
+| 0     | Publish this strategy                          | #380; manual merge and main verification     |
+| 1     | Architecture completion                        | #909/#354; ABI06–08; separate Core decision  |
+| 2     | Contract/security/error foundation             | #287/#371/#711/#281/#289/#290/#948/#319      |
+| 3     | URI major versioning and coordinated migration | #909/#1000; after ABI08, before public Beta  |
+| 4     | Reliability/offline                            | #322/#324/#344–347; device acceptance        |
+| 5     | Query and performance                          | #313–316/#922; measured evidence             |
+| 6     | Communication and integrations                 | #563/#580/#501/#505; conditional pilots only |
+| 7     | Acceptance and release                         | #351/#352/#923/#1002; separate GO            |
 
 Phases express dependencies, not mandatory serial execution. Authorized independent work, security fixes and existing P0/Beta blockers take precedence. Work-group IDs OC/VC/AS/EV/QS/IC/RT/PR identify strategy slices, not new tickets or pull requests. Reconcile existing Issues and open PRs before creating a truly missing issue.
 
 ### Change classification
 
-| Class | Meaning |
-| --- | --- |
-| AC0 | Documentation only |
-| AC1 | Compatible addition |
-| AC2 | Behavioral change |
-| AC3 | Breaking change |
-| AC4 | Security-sensitive change |
-| AC5 | Critical consistency change |
+| Class | Meaning                     |
+| ----- | --------------------------- |
+| AC0   | Documentation only          |
+| AC1   | Compatible addition         |
+| AC2   | Behavioral change           |
+| AC3   | Breaking change             |
+| AC4   | Security-sensitive change   |
+| AC5   | Critical consistency change |
 
 Classes may overlap. Review actual supported consumer compatibility and behavior, not merely schema diff. Require explicit approval for breaking changes, security exceptions and release transitions.
 
