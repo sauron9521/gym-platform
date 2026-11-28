@@ -121,6 +121,10 @@ jobs:
         if: needs.changes.outputs.full == 'true'
         run: node scripts/staging-stateful-fixture.mjs
 
+      - name: Rehearse authenticated disposable staging SMTPS
+        if: needs.changes.outputs.full == 'true'
+        run: node scripts/staging-smtps-fixture.mjs
+
       - name: Rehearse isolated PostgreSQL physical backup and WAL recovery
         if: needs.changes.outputs.full == 'true'
         run: bash infra/recovery/verify-pitr.sh

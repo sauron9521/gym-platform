@@ -64,6 +64,6 @@ removal need verification before real staging. Environment variables can
 be inspected by a Docker administrator; the temporary ACL file is readable
 inside its protected directory and is not a production secret store.
 No production role, real database, SMTP server or migration is contacted.
-INF09b.2b will prepare authenticated SMTPS using the existing Mailpit
-rehearsal. The signed application integration and operator approval remain
+INF09b.2b prepares the [authenticated SMTPS candidate](../staging-mail/README.md)
+using the existing Mailpit rehearsal. The signed application integration and operator approval remain
 separate. Production and Beta remain NO_GO.
