@@ -31,6 +31,7 @@ Canonical navigation for operator-controlled release evidence, staging, recovery
 - [INF09b.4b.1 release pair](../../infra/docker/staging-release-pair.md) — signed pair verification and same-project model equality.
 - [INF09b.4b.2 data continuity](../../infra/docker/staging-data-continuity.md) — schema/ledger binding, synthetic data and private dump checks.
 - [INF09b.4b.3 integrated rollback](../../infra/docker/staging-integrated-rollback.md) — manual signed two-release rehearsal.
+- [INF09c local Ubuntu VM acceptance](local-ubuntu-vm-acceptance.md) — host capacity gate, persistent guest lifecycle and ordered acceptance.
 
 ## Signed releases and staging
 
