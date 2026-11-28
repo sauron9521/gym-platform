@@ -103,6 +103,25 @@ function checkIntegration(model, baseline, state, mail, project, values, cert) {
   assert.equal(model.services.redis.environment.REDISCLI_AUTH, new URL(values.REDIS_URL).password);
 }
 
+// The alternate model must differ only in the six immutable application image refs.
+export function validateImageOnlyChange(previous, target, refs) {
+  const normalized = structuredClone(target);
+  const mapping = {
+    api: 'runtime',
+    migrate: 'migrate',
+    landing: 'landing',
+    web: 'web',
+    trainer: 'trainer',
+    admin: 'admin',
+  };
+  for (const [service, component] of Object.entries(mapping)) {
+    assert.equal(normalized.services[service].image, refs[component]);
+    assert.notEqual(previous.services[service].image, refs[component]);
+    normalized.services[service].image = previous.services[service].image;
+  }
+  assert.deepEqual(normalized, previous);
+}
+
 export async function withStagingIntegration(images, useModel) {
   const directory = await mkdtemp(join(tmpdir(), 'ovranto-integrated-'));
   try {
@@ -151,32 +170,48 @@ export async function withStagingIntegration(images, useModel) {
       ...files.flatMap((file) => ['-f', directoryPrefix + file]),
       ...profiles.flatMap((profile) => ['--profile', profile]),
     ];
-    const docker = (...args) =>
+    const execute = (environment, ...args) =>
       execFileSync('docker', args, {
         cwd: root,
-        env,
+        env: environment,
         encoding: 'utf8',
         timeout: 180_000,
         stdio: ['ignore', 'pipe', 'pipe'],
       }).trim();
-    const render = (files, profiles) =>
-      JSON.parse(docker(...composeArgs(files, profiles), 'config', '--format', 'json'));
     const files = [...appFiles, stateFile, mailFile, integrationFile];
     const profiles = ['staging-candidate', 'ops', 'stateful-candidate', 'mail-candidate'];
-    const compose = (...args) => docker(...composeArgs(files, profiles), ...args);
-    const baseline = render(appFiles, ['staging-candidate', 'ops']);
-    validateStagingDigestModel(baseline, project, images, values);
-    const state = render([stateFile], ['stateful-candidate']);
-    const mail = render([mailFile], ['mail-candidate']);
-    const model = render(files, profiles);
-    checkIntegration(model, baseline, state, mail, project, values, cert);
+    function variant(refs) {
+      const environment = {
+        ...env,
+        ...Object.fromEntries(
+          Object.entries(refs).map(([component, ref]) => [
+            'STAGING_' + component.toUpperCase() + '_IMAGE',
+            ref,
+          ]),
+        ),
+      };
+      const docker = (...args) => execute(environment, ...args);
+      const render = (selected, enabled) =>
+        JSON.parse(docker(...composeArgs(selected, enabled), 'config', '--format', 'json'));
+      const compose = (...args) => docker(...composeArgs(files, profiles), ...args);
+      const baseline = render(appFiles, ['staging-candidate', 'ops']);
+      validateStagingDigestModel(baseline, project, refs, values);
+      const state = render([stateFile], ['stateful-candidate']);
+      const mail = render([mailFile], ['mail-candidate']);
+      const model = render(files, profiles);
+      const validate = (candidate) =>
+        checkIntegration(candidate, baseline, state, mail, project, values, cert);
+      validate(model);
+      return { compose, docker, model, dependencyImages: Object.values(dependencies), validate };
+    }
+    const initial = variant(images);
     return await useModel({
-      compose,
-      docker,
-      model,
-      dependencyImages: Object.values(dependencies),
-      validate: (candidate) =>
-        checkIntegration(candidate, baseline, state, mail, project, values, cert),
+      ...initial,
+      renderAlternate: (refs) => {
+        const alternate = variant(refs);
+        validateImageOnlyChange(initial.model, alternate.model, refs);
+        return alternate;
+      },
     });
   } finally {
     await rm(directory, { recursive: true, force: true });
@@ -192,7 +227,36 @@ async function main() {
       ],
     ),
   );
-  await withStagingIntegration(images, ({ model, validate }) => {
+  await withStagingIntegration(images, ({ model, validate, renderAlternate }) => {
+    const alternateRefs = Object.fromEntries(
+      Object.entries(images).map(([component, ref], i) => [
+        component,
+        ref.split('@')[0] + '@sha256:' + (i + 7).toString(16).repeat(64),
+      ]),
+    );
+    const alternate = renderAlternate(alternateRefs);
+    for (const mutate of [
+      (m) => {
+        m.services.api.environment.JWT_SECRET = 'changed';
+      },
+      (m) => {
+        m.services.postgres.image = 'postgres:latest';
+      },
+      (m) => {
+        m.volumes['staging-db'].name = 'other-db';
+      },
+      (m) => {
+        m.networks.default.name = 'other-network';
+      },
+    ]) {
+      const invalid = structuredClone(alternate.model);
+      mutate(invalid);
+      assert.throws(() => validateImageOnlyChange(model, invalid, alternateRefs));
+    }
+    console.log(
+      'Two-release Compose render PASS: only six image references changed; four state/config drift cases rejected.',
+    );
+
     for (const mutate of [
       (m) => {
         m.services.api.depends_on.migrate = {
