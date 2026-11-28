@@ -1,0 +1,60 @@
+# INF09b.1 — inactive staging digest-only Compose candidate
+
+The staging deployment preparation reuses the existing production API
+base and full-stack web overlay. A third overlay,
+`compose.staging.candidate.yaml`, defines the distinct staging project
+and six required image references. The deployment candidate is inactive;
+it is not an operator deployment command or permission to start services.
+
+## Contract
+
+- All six application images use their component-specific registry
+  reference from the independently verified full-stack release receipt.
+  The candidate resets inherited builds and sets pull policy to never.
+  Pulling and attesting the exact images is separate, future work.
+- Application services have a staging-candidate profile; the migration
+  image retains its ops profile and no restart policy. Profiles reduce
+  accidental startup but are not a security or authorization boundary.
+- API and four web services keep the existing loopback ports. Avatar
+  storage and the default network are project-scoped. No external volumes,
+  public ports or host mounts are introduced.
+- Notification dispatch/email, retention and HTTP metrics are disabled.
+  Trusted proxies remain empty and mail is restricted to the synthetic
+  test recipient. This is not a live SMTP configuration.
+
+The existing [private staging environment contract](../ansible/staging-secrets.md)
+is reused unchanged. PostgreSQL, Redis and SMTPS are not provisioned by
+this overlay. Authenticated dependency services and their persistent
+storage, trust and secret files must be implemented and verified separately
+before any application startup. Network names alone do not establish
+isolation from the host or other environments.
+
+## Offline verification
+
+```sh
+node scripts/staging-digest-fixture.mjs
+```
+
+The test generates synthetic private inputs outside the checkout, derives
+the six package names using the existing release contract, assigns
+deliberately nonexistent digests, and renders all three Compose files
+with a clean subprocess environment and a random project name.
+It checks exact image identity, no build, no automatic pull, service
+profiles, secret scope, loopback ports and project-local volumes/network.
+A missing image input, a mutable tag, a reintroduced build and a
+non-loopback binding must be rejected. No rendered secrets are printed.
+The test only calls Compose config. It does not contact a registry, Docker
+daemon or staging host. Synthetic digests are not signature evidence.
+
+## Remaining deployment preparation
+
+- INF09b.2: authenticated PostgreSQL/Redis and SMTPS dependency model,
+  health, persistence, private inputs and negative runtime tests.
+- INF09b.3: verified receipt ingestion, exact image pulls, independent
+  provenance/SBOM verification and a reviewed migration/start procedure.
+- INF09b.4: operational readiness checks, failure handling and compatible
+  rollback preparation.
+- INF09c: local Ubuntu VM acceptance before separate VPS authorization.
+
+No cloud resources, public ingress, live credentials, real migrations
+or service activation are authorized. Production and Beta remain NO_GO.
