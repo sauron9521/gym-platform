@@ -25,6 +25,7 @@ Canonical navigation for operator-controlled release evidence, staging, recovery
 - [INF09b.2a staging stateful services](../../infra/docker/staging-state/README.md) — isolated authenticated PostgreSQL and Redis persistence rehearsal.
 - [INF09b.2b staging SMTPS](../../infra/docker/staging-mail/README.md) — authenticated isolated mail capture, certificate and recipient checks.
 - [INF09b.3a integrated staging model](../../infra/docker/staging-integration.md) — nine-service render-only integration and explicit startup contract.
+- [INF09b.3b signed release verification](../../infra/docker/staging-release-verification.md) — reusable verifier with offline failure-order tests.
 
 ## Signed releases and staging
 

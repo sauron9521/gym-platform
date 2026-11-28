@@ -51,11 +51,13 @@ const call = (command, args) =>
     timeout: 180000,
     stdio: ['ignore', 'pipe', 'pipe'],
   }).trim();
-const gh = (...args) => call('gh', args);
-const docker = (...args) => call('docker', args);
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
-async function main() {
-  const { source, publishSha, publishRun } = validateRequest(process.env);
+// Verification is separate from activation. The command adapter is injectable for
+// deterministic offline tests; production callers use the default real adapter.
+export async function verifySignedRelease(env, execute = call) {
+  const { source, publishSha, publishRun } = validateRequest(env);
+  const gh = (...args) => execute('gh', args);
+  const docker = (...args) => execute('docker', args);
   const repository = source.repository;
   const dir = mkdtempSync(join(tmpdir(), 'signed-full-stack-'));
   try {
@@ -134,11 +136,16 @@ async function main() {
       assert.ok(image.RepoDigests.includes(ref));
       verifyImage(image, manifest.images[c], source, c);
     }
-    console.log('Signed full-stack receipt and all six OCI identities verified');
-    await runFullStackRehearsal({ signedImages: receipt.images });
+    // Return only validated in-memory data; no token or mutable file path escapes.
+    return { source, manifest, receipt };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+async function main() {
+  const { receipt } = await verifySignedRelease(process.env);
+  console.log('Signed full-stack receipt and all six OCI identities verified');
+  await runFullStackRehearsal({ signedImages: receipt.images });
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
