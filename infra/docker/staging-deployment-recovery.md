@@ -52,6 +52,10 @@ fields are false.
 
 ## Required next evidence
 
+The [release-pair preparation](staging-release-pair.md) implements the
+verification and same-project model contract; actual runtime and data
+compatibility evidence remain pending.
+
 - Verify two independently signed, distinct full-stack releases on main
   lineage, with current artifacts and security evidence.
 - Use a single disposable authenticated dependency project. Establish a
