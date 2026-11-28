@@ -27,10 +27,7 @@ export function validateStagingDigestModel(model, project, images, values) {
   for (const [name, component] of Object.entries(services)) {
     const service = model.services[name];
     const ref = images[component];
-    assert.match(
-      ref,
-      /^ghcr\.io\/sauron9521\/gym-platform-full-stack-[a-z]+@sha256:[a-f0-9]{64}$/,
-    );
+    assert.match(ref, /^ghcr\.io\/sauron9521\/gym-platform-full-stack-[a-z]+@sha256:[a-f0-9]{64}$/);
     assert.equal(ref.split('@')[0], 'ghcr.io/sauron9521/gym-platform-full-stack-' + component);
     assert.equal(service.image, ref);
     assert.ok(!service.build);
