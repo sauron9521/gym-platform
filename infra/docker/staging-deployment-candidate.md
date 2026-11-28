@@ -57,9 +57,12 @@ daemon or staging host. Synthetic digests are not signature evidence.
 - INF09b.3b: [reusable signed release verification](staging-release-verification.md),
   exact image pulls and independent provenance/SBOM verification.
 - INF09b.3c: [manual signed integrated runner](staging-integrated-runner.md),
-  explicit migration and startup checks; actual signed run pending.
-- INF09b.4: operational readiness checks, failure handling and compatible
-  rollback preparation.
+  explicit migration and startup checks.
+- INF09b.3d: [signed integrated runtime PASS](https://github.com/sauron9521/gym-platform/actions/runs/46183171872), runner-only evidence.
+- INF09b.4a: [deployment failure and rollback policy](staging-deployment-recovery.md),
+  advisory fail-closed classification.
+- INF09b.4b: two-release compatibility and rollback rehearsal preparation;
+  actual signed acceptance requires a second approved publication.
 - INF09c: local Ubuntu VM acceptance before separate VPS authorization.
 
 No cloud resources, public ingress, live credentials, real migrations

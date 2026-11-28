@@ -52,12 +52,13 @@ The existing Compose render fixture still exercises eight negative model
 cases. The new offline tests exercise the orchestration with injected
 adapters: authorization, exact startup order, preflight/verification
 failures, dependency/migration/API/SMTP/web failures and cleanup failure.
-They do not prove the actual runtime. A new manual signed integrated
-workflow run is required after merge; the former INF08 run is not evidence
-that this newer integration succeeds.
+They do not prove the actual runtime. The first [manual signed integrated workflow run](https://github.com/sauron9521/gym-platform/actions/runs/46183171872)
+passed on 2026-11-28, with runner-only evidence in
+[issue 351](https://github.com/sauron9521/gym-platform/issues/351#issuecomment-7244879947).
+The former INF08 run alone was not evidence for this newer integration.
 
-Actual migration permissions, ioredis ACL compatibility and NestJS
-authenticated SMTP with this model must be confirmed by the manual run.
+The successful single-release run confirms migration, API readiness with
+authenticated dependencies and NestJS authenticated SMTP for that candidate.
 Full authenticated user journeys, private HTTPS edge, VM/systemd,
 durability under host failure, current vulnerability review and
 cross-release rollback remain separate gates. No real credentials,
