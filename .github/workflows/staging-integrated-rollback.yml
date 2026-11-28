@@ -1,0 +1,87 @@
+name: Manual signed integrated two-release rollback rehearsal
+on:
+  workflow_dispatch:
+    inputs:
+      previous_source_sha:
+        description: Exact source main SHA
+        required: true
+        type: string
+      previous_release_run_id:
+        description: Successful full-stack candidate run
+        required: true
+        type: string
+      previous_publish_sha:
+        description: Exact publisher main SHA
+        required: true
+        type: string
+      previous_publish_run_id:
+        description: Successful full-stack publisher run
+        required: true
+        type: string
+      target_source_sha:
+        description: Exact source main SHA
+        required: true
+        type: string
+      target_release_run_id:
+        description: Successful full-stack candidate run
+        required: true
+        type: string
+      target_publish_sha:
+        description: Exact publisher main SHA
+        required: true
+        type: string
+      target_publish_run_id:
+        description: Successful full-stack publisher run
+        required: true
+        type: string
+      confirm_rollback_rehearsal:
+        description: Authorize disposable two-release rollback rehearsal
+        required: true
+        default: NO_ROLLBACK_REHEARSAL
+        type: choice
+        options:
+          - NO_ROLLBACK_REHEARSAL
+          - REHEARSE_SIGNED_FULL_STACK_ROLLBACK
+permissions:
+  contents: read
+jobs:
+  staging:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+      attestations: read
+    env:
+      PREVIOUS_SOURCE_SHA: ${{ inputs.previous_source_sha }}
+      PREVIOUS_RELEASE_RUN_ID: ${{ inputs.previous_release_run_id }}
+      PREVIOUS_PUBLISH_SHA: ${{ inputs.previous_publish_sha }}
+      PREVIOUS_PUBLISH_RUN_ID: ${{ inputs.previous_publish_run_id }}
+      TARGET_SOURCE_SHA: ${{ inputs.target_source_sha }}
+      TARGET_RELEASE_RUN_ID: ${{ inputs.target_release_run_id }}
+      TARGET_PUBLISH_SHA: ${{ inputs.target_publish_sha }}
+      TARGET_PUBLISH_RUN_ID: ${{ inputs.target_publish_run_id }}
+      CONFIRM_ROLLBACK_REHEARSAL: ${{ inputs.confirm_rollback_rehearsal }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Verify identities and authenticate read-only registry access
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node --input-type=module -e "import {validateRollbackRequest} from './scripts/staging-integrated-rollback.mjs';validateRollbackRequest(process.env)"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Verify both signed releases and rehearse runtime-only rollback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/staging-integrated-rollback.mjs
+      - name: Remove registry credentials
+        if: always()
+        run: docker logout ghcr.io

@@ -30,6 +30,7 @@ Canonical navigation for operator-controlled release evidence, staging, recovery
 - [INF09b.4a deployment recovery policy](../../infra/docker/staging-deployment-recovery.md) — failure classification and manual runtime rollback review.
 - [INF09b.4b.1 release pair](../../infra/docker/staging-release-pair.md) — signed pair verification and same-project model equality.
 - [INF09b.4b.2 data continuity](../../infra/docker/staging-data-continuity.md) — schema/ledger binding, synthetic data and private dump checks.
+- [INF09b.4b.3 integrated rollback](../../infra/docker/staging-integrated-rollback.md) — manual signed two-release rehearsal.
 
 ## Signed releases and staging
 
