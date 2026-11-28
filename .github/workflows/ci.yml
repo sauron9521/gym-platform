@@ -129,6 +129,10 @@ jobs:
         if: needs.changes.outputs.full == 'true'
         run: node scripts/staging-integration-fixture.mjs
 
+      - name: Rehearse disposable database and data continuity
+        if: needs.changes.outputs.full == 'true'
+        run: node scripts/staging-data-continuity-fixture.mjs
+
       - name: Rehearse isolated PostgreSQL physical backup and WAL recovery
         if: needs.changes.outputs.full == 'true'
         run: bash infra/recovery/verify-pitr.sh

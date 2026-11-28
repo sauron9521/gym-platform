@@ -29,6 +29,7 @@ Canonical navigation for operator-controlled release evidence, staging, recovery
 - [INF09b.3c manual integrated runner](../../infra/docker/staging-integrated-runner.md) — signed disposable startup, migration gate and failure-order tests.
 - [INF09b.4a deployment recovery policy](../../infra/docker/staging-deployment-recovery.md) — failure classification and manual runtime rollback review.
 - [INF09b.4b.1 release pair](../../infra/docker/staging-release-pair.md) — signed pair verification and same-project model equality.
+- [INF09b.4b.2 data continuity](../../infra/docker/staging-data-continuity.md) — schema/ledger binding, synthetic data and private dump checks.
 
 ## Signed releases and staging
 
