@@ -1,0 +1,43 @@
+# Inactive candidate: merge after compose.prod.yaml and compose.full-stack.yaml.
+# Only an independently verified release receipt may supply actual image references.
+# No deployment or migration approval is implied by this file.
+name: ovranto-staging
+
+services:
+  api:
+    profiles: [staging-candidate]
+    image: ${STAGING_RUNTIME_IMAGE:?Verified staging runtime digest required}
+    build: !reset null
+    pull_policy: never
+    environment:
+      NOTIFICATION_DISPATCH_ENABLED: 'false'
+      NOTIFICATION_EMAIL_ENABLED: 'false'
+      NOTIFICATION_RETENTION_MODE: 'off'
+      HTTP_METRICS_ENABLED: 'false'
+      TRUSTED_PROXY_CIDRS: ''
+      SMTP_RECIPIENT_ALLOWLIST: fixture@example.test
+  migrate:
+    profiles: [ops]
+    image: ${STAGING_MIGRATE_IMAGE:?Verified staging migrate digest required}
+    build: !reset null
+    pull_policy: never
+  landing:
+    profiles: [staging-candidate]
+    image: ${STAGING_LANDING_IMAGE:?Verified staging landing digest required}
+    build: !reset null
+    pull_policy: never
+  web:
+    profiles: [staging-candidate]
+    image: ${STAGING_WEB_IMAGE:?Verified staging web digest required}
+    build: !reset null
+    pull_policy: never
+  trainer:
+    profiles: [staging-candidate]
+    image: ${STAGING_TRAINER_IMAGE:?Verified staging trainer digest required}
+    build: !reset null
+    pull_policy: never
+  admin:
+    profiles: [staging-candidate]
+    image: ${STAGING_ADMIN_IMAGE:?Verified staging admin digest required}
+    build: !reset null
+    pull_policy: never

@@ -113,6 +113,10 @@ jobs:
           HTTP_METRICS_ENABLED: 'true'
         run: node scripts/staging-env-fixture.mjs
 
+      - name: Verify inactive staging digest-only Compose contract
+        if: needs.changes.outputs.full == 'true'
+        run: node scripts/staging-digest-fixture.mjs
+
       - name: Rehearse isolated PostgreSQL physical backup and WAL recovery
         if: needs.changes.outputs.full == 'true'
         run: bash infra/recovery/verify-pitr.sh
