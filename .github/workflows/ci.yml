@@ -125,6 +125,10 @@ jobs:
         if: needs.changes.outputs.full == 'true'
         run: node scripts/staging-smtps-fixture.mjs
 
+      - name: Verify integrated disposable staging Compose model
+        if: needs.changes.outputs.full == 'true'
+        run: node scripts/staging-integration-fixture.mjs
+
       - name: Rehearse isolated PostgreSQL physical backup and WAL recovery
         if: needs.changes.outputs.full == 'true'
         run: bash infra/recovery/verify-pitr.sh

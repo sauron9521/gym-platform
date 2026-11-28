@@ -1,0 +1,226 @@
+// Render-only integration contract. Never pull images or start services.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash, randomBytes } from 'node:crypto';
+import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { makeFixtureEnv } from './staging-env-fixture.mjs';
+import { readPrivateStagingEnv } from './staging-env-preflight.mjs';
+import { createMailOverlay } from './full-stack-staging-mail.mjs';
+import { identity, targets } from './full-stack-release.mjs';
+import { validateStagingDigestModel } from './staging-digest-fixture.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const directoryPrefix = 'infra/docker/';
+const appFiles = ['compose.prod.yaml', 'compose.full-stack.yaml', 'compose.staging.candidate.yaml'];
+const stateFile = 'compose.staging.stateful.yaml';
+const mailFile = 'compose.staging.mail.yaml';
+const integrationFile = 'compose.staging.integration.yaml';
+const dependencies = {
+  postgres:
+    'postgres:17-alpine@sha256:526f86d93c6ea08fd3f1fe5605650cacc781b2c6013169a0ad8f42c7d3d84f32',
+  redis: 'redis:8-alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3',
+  mailpit:
+    'axllent/mailpit@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e',
+};
+const webServices = ['landing', 'web', 'trainer', 'admin'];
+
+function checkDependencies(service, names) {
+  assert.deepEqual(Object.keys(service.depends_on ?? {}).sort(), [...names].sort());
+  for (const dependency of Object.values(service.depends_on ?? {})) {
+    assert.equal(dependency.condition, 'service_healthy');
+    assert.equal(dependency.required, true);
+    assert.ok(!dependency.restart);
+  }
+}
+
+function checkIntegration(model, baseline, state, mail, project, values, cert) {
+  assert.equal(model.name, project);
+  assert.deepEqual(
+    Object.keys(model.services).sort(),
+    [...Object.keys(baseline.services), ...Object.keys(dependencies)].sort(),
+  );
+  assert.deepEqual(Object.keys(model.networks), ['default']);
+  assert.equal(model.networks.default.internal, true);
+  assert.equal(model.networks.default.name, project + '_default');
+  assert.ok(!model.networks.default.external);
+  assert.deepEqual(model.volumes, { ...baseline.volumes, ...state.volumes });
+  for (const [key, volume] of Object.entries(model.volumes)) {
+    assert.equal(volume.name, project + '_' + key);
+    assert.ok(!volume.external);
+  }
+  for (const [name, service] of Object.entries(model.services)) {
+    assert.ok(!service.ports?.length && !service.build && !service.privileged);
+    assert.ok(!service.container_name && !service.network_mode);
+    assert.equal(service.pull_policy, 'never');
+    assert.equal(service.restart, 'no');
+    assert.deepEqual(Object.keys(service.networks), ['default']);
+    if (Object.hasOwn(dependencies, name)) {
+      assert.equal(service.image, dependencies[name]);
+      assert.deepEqual(service, (name === 'mailpit' ? mail : state).services[name]);
+    }
+  }
+  // Compare every application service against the already validated digest model,
+  // allowing only the intended integration-specific changes.
+  for (const [name, original] of Object.entries(baseline.services)) {
+    const actual = structuredClone(model.services[name]);
+    if (name !== 'migrate') {
+      delete actual.ports;
+      if (original.ports) actual.ports = original.ports;
+      actual.restart = original.restart;
+    }
+    if (name === 'api') {
+      checkDependencies(actual, ['postgres', 'redis', 'mailpit']);
+      delete actual.depends_on;
+      assert.equal(actual.environment.NODE_EXTRA_CA_CERTS, '/run/staging-smtp.crt');
+      delete actual.environment.NODE_EXTRA_CA_CERTS;
+      const mounts = actual.volumes.filter((v) => v.type === 'bind');
+      assert.equal(mounts.length, 1);
+      assert.equal(mounts[0].source, cert);
+      assert.equal(mounts[0].target, '/run/staging-smtp.crt');
+      assert.equal(mounts[0].read_only, true);
+      assert.equal(mounts[0].bind.create_host_path, false);
+      actual.volumes = actual.volumes.filter((v) => v.type !== 'bind');
+    }
+    if (name === 'migrate') {
+      checkDependencies(actual, ['postgres']);
+      delete actual.depends_on;
+    }
+    assert.deepEqual(actual, original);
+  }
+  for (const name of ['web', 'trainer', 'admin']) checkDependencies(model.services[name], ['api']);
+  checkDependencies(model.services.landing, []);
+  // A regular API start must never trigger migration as a dependency.
+  for (const name of ['api', ...webServices])
+    assert.ok(!Object.hasOwn(model.services[name].depends_on ?? {}, 'migrate'));
+  assert.equal(
+    model.services.postgres.environment.STAGING_DB_PASSWORD,
+    new URL(values.DATABASE_URL).password,
+  );
+  assert.equal(model.services.redis.environment.REDISCLI_AUTH, new URL(values.REDIS_URL).password);
+}
+
+async function main() {
+  const directory = await mkdtemp(join(tmpdir(), 'ovranto-integrated-'));
+  try {
+    const path = join(directory, '.env.staging');
+    await writeFile(path, await makeFixtureEnv(), { mode: 0o600, flag: 'wx' });
+    const values = await readPrivateStagingEnv(directory);
+    const { cert, key } = createMailOverlay(directory);
+    const acl = join(directory, 'users.acl');
+    const redisPassword = new URL(values.REDIS_URL).password;
+    await writeFile(
+      acl,
+      'user default on resetpass #' +
+        createHash('sha256').update(redisPassword).digest('hex') +
+        ' ~* &* +@all -@dangerous\n',
+      { mode: 0o444, flag: 'wx' },
+    );
+    await chmod(key, 0o444);
+    await writeFile(
+      join(directory, 'smtp.auth'),
+      'staging:' + new URL(values.SMTP_URL).password + '\n',
+      { mode: 0o444, flag: 'wx' },
+    );
+    const images = Object.fromEntries(
+      Object.entries(targets(identity('sauron9521/gym-platform', 'a'.repeat(40), '1'))).map(
+        ([component, tag], i) => [
+          component,
+          tag.split(':')[0] + '@sha256:' + String(i + 1).repeat(64),
+        ],
+      ),
+    );
+    const project = 'ovranto-integrated-' + randomBytes(8).toString('hex');
+    const env = {
+      PATH: process.env.PATH,
+      HOME: directory,
+      LANG: 'C',
+      STAGING_BOOTSTRAP_PASSWORD: randomBytes(32).toString('hex'),
+      STAGING_DB_PASSWORD: new URL(values.DATABASE_URL).password,
+      STAGING_REDIS_PASSWORD: redisPassword,
+      STAGING_REDIS_ACL_FILE: acl,
+      STAGING_MAIL_DIR: directory,
+      ...Object.fromEntries(
+        Object.entries(images).map(([component, ref]) => [
+          'STAGING_' + component.toUpperCase() + '_IMAGE',
+          ref,
+        ]),
+      ),
+    };
+    const render = (files, profiles) =>
+      JSON.parse(
+        execFileSync(
+          'docker',
+          [
+            'compose',
+            '--project-name',
+            project,
+            '--env-file',
+            path,
+            ...files.flatMap((file) => ['-f', directoryPrefix + file]),
+            ...profiles.flatMap((profile) => ['--profile', profile]),
+            'config',
+            '--format',
+            'json',
+          ],
+          { cwd: root, env, encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'] },
+        ),
+      );
+    const baseline = render(appFiles, ['staging-candidate', 'ops']);
+    validateStagingDigestModel(baseline, project, images, values);
+    const state = render([stateFile], ['stateful-candidate']);
+    const mail = render([mailFile], ['mail-candidate']);
+    const model = render(
+      [...appFiles, stateFile, mailFile, integrationFile],
+      ['staging-candidate', 'ops', 'stateful-candidate', 'mail-candidate'],
+    );
+    checkIntegration(model, baseline, state, mail, project, values, cert);
+    for (const mutate of [
+      (m) => {
+        m.services.api.depends_on.migrate = {
+          condition: 'service_completed_successfully',
+          required: true,
+        };
+      },
+      (m) => {
+        delete m.services.api.depends_on.redis;
+      },
+      (m) => {
+        m.services.api.environment.NODE_EXTRA_CA_CERTS = '/wrong.crt';
+      },
+      (m) => {
+        m.services.web.environment.JWT_SECRET = values.JWT_SECRET;
+      },
+      (m) => {
+        m.services.postgres.ports = [{ host_ip: '0.0.0.0', published: '5432', target: 5432 }];
+      },
+      (m) => {
+        m.networks.default.internal = false;
+      },
+      (m) => {
+        m.volumes['staging-db'].external = true;
+      },
+      (m) => {
+        m.services.migrate.build = { context: '.' };
+      },
+    ]) {
+      const invalid = structuredClone(model);
+      mutate(invalid);
+      assert.throws(() => checkIntegration(invalid, baseline, state, mail, project, values, cert));
+    }
+    console.log(
+      'Integrated staging model PASS: nine services, healthy dependencies, explicit migration, private CA and no published ports; eight negative cases rejected.',
+    );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+try {
+  await main();
+} catch {
+  process.stderr.write('Integrated staging model rejected.\n');
+  process.exitCode = 1;
+}

@@ -52,8 +52,12 @@ daemon or staging host. Synthetic digests are not signature evidence.
   isolated runtime tests and persistence.
 - INF09b.2b: [authenticated SMTPS dependency candidate](staging-mail/README.md),
   certificate trust and recipient refusal; integrate with the signed application stack later.
-- INF09b.3: verified receipt ingestion, exact image pulls, independent
-  provenance/SBOM verification and a reviewed migration/start procedure.
+- INF09b.3a: [integrated staging model](staging-integration.md),
+  health dependencies, scoped trust and explicit migration ordering contract.
+- INF09b.3b: reuse verified receipt ingestion, exact image pulls and
+  independent provenance/SBOM verification.
+- INF09b.3c: approved disposable migration and startup runner, actual
+  authenticated dependency and application integration tests.
 - INF09b.4: operational readiness checks, failure handling and compatible
   rollback preparation.
 - INF09c: local Ubuntu VM acceptance before separate VPS authorization.
