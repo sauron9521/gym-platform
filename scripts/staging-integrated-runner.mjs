@@ -24,6 +24,46 @@ export function validateIntegratedRequest(env) {
 
 const webServices = ['landing', 'web', 'trainer', 'admin'];
 
+export function probeIntegratedApi(compose) {
+  compose(
+    'exec',
+    '-T',
+    'api',
+    'node',
+    '-e',
+    "const assert=require('node:assert/strict');(async()=>{const r=await fetch('http://127.0.0.1:3000/health/ready',{signal:AbortSignal.timeout(5000)});assert.equal(r.status,200);assert.equal((await r.json()).status,'ok')})().catch(()=>process.exit(1))",
+  );
+}
+
+export function probeIntegratedWeb(compose) {
+  for (const [service, path] of [
+    ['landing', '/uk'],
+    ['web', '/login'],
+    ['trainer', '/login'],
+    ['admin', '/sign-in'],
+  ]) {
+    compose(
+      'exec',
+      '-T',
+      service,
+      'node',
+      '-e',
+      "const assert=require('node:assert/strict');(async()=>{const r=await fetch('http://127.0.0.1:3000" +
+        path +
+        "',{signal:AbortSignal.timeout(5000)});assert.equal(r.status,200);assert.ok((await r.text()).includes('<html'));assert.notEqual(process.getuid(),0)})().catch(()=>process.exit(1))",
+    );
+    if (service !== 'landing')
+      compose(
+        'exec',
+        '-T',
+        service,
+        'node',
+        '-e',
+        "const assert=require('node:assert/strict');(async()=>{const r=await fetch('http://127.0.0.1:3000/backend/health/ready',{signal:AbortSignal.timeout(5000)});assert.equal(r.status,200);assert.equal((await r.json()).status,'ok')})().catch(()=>process.exit(1))",
+      );
+  }
+}
+
 export function rehearseValidatedModel({ compose, docker, model, dependencyImages, validate }) {
   // Recheck the effective config before the first mutating command.
   const rendered = JSON.parse(compose('config', '--format', 'json'));
@@ -48,14 +88,7 @@ export function rehearseValidatedModel({ compose, docker, model, dependencyImage
     compose('run', '--rm', '--no-deps', '--pull', 'never', 'migrate');
     console.log('Explicit disposable migration completed');
     compose('up', '-d', '--no-build', '--pull', 'never', '--wait', '--wait-timeout', '90', 'api');
-    compose(
-      'exec',
-      '-T',
-      'api',
-      'node',
-      '-e',
-      "const assert=require('node:assert/strict');(async()=>{const r=await fetch('http://127.0.0.1:3000/health/ready',{signal:AbortSignal.timeout(5000)});assert.equal(r.status,200);assert.equal((await r.json()).status,'ok')})().catch(()=>process.exit(1))",
-    );
+    probeIntegratedApi(compose);
     probeStagingMail(compose);
     console.log('Integrated API readiness and authenticated SMTPS passed');
     compose(
@@ -69,32 +102,7 @@ export function rehearseValidatedModel({ compose, docker, model, dependencyImage
       '90',
       ...webServices,
     );
-    for (const [service, path] of [
-      ['landing', '/uk'],
-      ['web', '/login'],
-      ['trainer', '/login'],
-      ['admin', '/sign-in'],
-    ]) {
-      compose(
-        'exec',
-        '-T',
-        service,
-        'node',
-        '-e',
-        "const assert=require('node:assert/strict');(async()=>{const r=await fetch('http://127.0.0.1:3000" +
-          path +
-          "',{signal:AbortSignal.timeout(5000)});assert.equal(r.status,200);assert.ok((await r.text()).includes('<html'));assert.notEqual(process.getuid(),0)})().catch(()=>process.exit(1))",
-      );
-      if (service !== 'landing')
-        compose(
-          'exec',
-          '-T',
-          service,
-          'node',
-          '-e',
-          "const assert=require('node:assert/strict');(async()=>{const r=await fetch('http://127.0.0.1:3000/backend/health/ready',{signal:AbortSignal.timeout(5000)});assert.equal(r.status,200);assert.equal((await r.json()).status,'ok')})().catch(()=>process.exit(1))",
-        );
-    }
+    probeIntegratedWeb(compose);
   } finally {
     // The model was validated in a fresh randomly named project; only its volumes are removed.
     compose('down', '--volumes', '--remove-orphans');
