@@ -49,6 +49,6 @@ cleaned up and the adapter rejects all commands outside the verifier.
 These are offline tests, not new cryptographic or registry evidence.
 The prior successful INF08 candidate remains the recorded real signed
 rehearsal. Its receipt must still be available and reverified before any
-integrated runtime attempt. The next slice must use this verifier before
-the disposable integrated model can start dependencies, explicitly run
-migrations and start API/web services. Production and Beta remain NO_GO.
+integrated runtime attempt. The [manual integrated runner](staging-integrated-runner.md) reuses this
+verifier before the disposable integrated model can start dependencies,
+explicitly run migrations and start API/web services. Production and Beta remain NO_GO.
