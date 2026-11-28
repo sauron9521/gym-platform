@@ -1,0 +1,41 @@
+# Disposable integration candidate only. Merge after the other five staging files.
+name: ovranto-staging-integration
+services:
+  api:
+    ports: !reset []
+    restart: 'no'
+    environment:
+      NODE_EXTRA_CA_CERTS: /run/staging-smtp.crt
+    volumes:
+      - type: bind
+        source: ${STAGING_MAIL_DIR:?Private fixture path required}/smtp.crt
+        target: /run/staging-smtp.crt
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+  migrate:
+    depends_on:
+      postgres:
+        condition: service_healthy
+  landing:
+    ports: !reset []
+    restart: 'no'
+  web:
+    ports: !reset []
+    restart: 'no'
+  trainer:
+    ports: !reset []
+    restart: 'no'
+  admin:
+    ports: !reset []
+    restart: 'no'
+networks:
+  default:
+    internal: true

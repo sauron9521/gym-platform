@@ -24,6 +24,7 @@ Canonical navigation for operator-controlled release evidence, staging, recovery
 - [INF09b.1 staging digest-only candidate](../../infra/docker/staging-deployment-candidate.md) — inactive image model, Compose preflight and remaining deployment gates.
 - [INF09b.2a staging stateful services](../../infra/docker/staging-state/README.md) — isolated authenticated PostgreSQL and Redis persistence rehearsal.
 - [INF09b.2b staging SMTPS](../../infra/docker/staging-mail/README.md) — authenticated isolated mail capture, certificate and recipient checks.
+- [INF09b.3a integrated staging model](../../infra/docker/staging-integration.md) — nine-service render-only integration and explicit startup contract.
 
 ## Signed releases and staging
 
