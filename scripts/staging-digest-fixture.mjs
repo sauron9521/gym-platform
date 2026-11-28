@@ -27,7 +27,10 @@ export function validateStagingDigestModel(model, project, images, values) {
   for (const [name, component] of Object.entries(services)) {
     const service = model.services[name];
     const ref = images[component];
-    assert.match(ref, /^ghcr\.io\/sauron9521\/gym-platform-full-stack-[a-z]+@sha256:[a-f0-9]{64}$/);
+    assert.match(
+      ref,
+      /^ghcr\.io\/sauron9521\/gym-platform-full-stack-[a-z]+@sha256:[a-f0-9]{64}$/,
+    );
     assert.equal(ref.split('@')[0], 'ghcr.io/sauron9521/gym-platform-full-stack-' + component);
     assert.equal(service.image, ref);
     assert.ok(!service.build);
@@ -58,12 +61,27 @@ export function validateStagingDigestModel(model, project, images, values) {
       }
     }
   }
-  assert.equal(new Set(Object.values(images)).size, 6);
+  assert.equal(new Set(Object.values(images).map((ref) => ref.split('@')[1])).size, 6);
   const api = model.services.api.environment;
-  for (const key of ['DATABASE_URL', 'REDIS_URL', 'JWT_SECRET', 'SMTP_URL', 'MAIL_FROM', 'JWT_ISSUER', 'APP_URL', 'ADMIN_APP_URL', 'TRAINER_APP_URL', 'CORS_ORIGINS']) {
+  for (const key of [
+    'DATABASE_URL',
+    'REDIS_URL',
+    'JWT_SECRET',
+    'SMTP_URL',
+    'MAIL_FROM',
+    'JWT_ISSUER',
+    'APP_URL',
+    'ADMIN_APP_URL',
+    'TRAINER_APP_URL',
+    'CORS_ORIGINS',
+  ]) {
     assert.ok(api[key] === values[key]);
   }
-  for (const key of ['NOTIFICATION_DISPATCH_ENABLED', 'NOTIFICATION_EMAIL_ENABLED', 'HTTP_METRICS_ENABLED']) {
+  for (const key of [
+    'NOTIFICATION_DISPATCH_ENABLED',
+    'NOTIFICATION_EMAIL_ENABLED',
+    'HTTP_METRICS_ENABLED',
+  ]) {
     assert.equal(api[key], 'false');
   }
   assert.equal(api.NOTIFICATION_RETENTION_MODE, 'off');
