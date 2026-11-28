@@ -23,6 +23,8 @@ This directory is the **canonical home for owner-approved product strategy decis
 
 ## Cross-cutting strategy supplements
 
+- [API Design & Contract Management Strategy v1.0](api-design-contract-management-strategy-v1.md) — owner approved API01–API10 on 2026-11-28; REST/OpenAPI, versioning, security, errors, queries, offline synchronization, real-time communication, performance and governance. Publication requires manual owner merge; implementation and release gates remain separate.
+
 - [Data Management & Database Architecture Strategy v1.0](database-architecture-strategy-v1.md) — owner approved DB01–DB10 on 2026-11-28; PostgreSQL-first, migration and transaction safety, recovery, evidence-gated optimization and scaling. Publication requires manual owner merge; implementation and release gates remain separate.
 
 - [Observability & Monitoring Strategy v1.0](observability-monitoring-strategy-v1.md) — owner approved OM01–OM10 on 2026-11-28; unified metrics, logging, tracing, error monitoring, independent alerts and evidence-gated collector replacement. Publication requires manual owner merge; implementation and release gates remain separate.
