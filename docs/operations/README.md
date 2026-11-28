@@ -20,6 +20,7 @@ Canonical navigation for operator-controlled release evidence, staging, recovery
 - [INF09a staging configuration assembly](../../infra/ansible/staging-bundle.md) — inactive host candidates and drift repair; no real host activation.
 - [INF09a.2 Ubuntu package bootstrap](../../infra/bootstrap/README.md) — signed repositories, pinned vendor package installation and offline executable checks.
 - [INF09a.3 service contracts](../../infra/services/README.md) — inactive systemd edge and Docker daemon configuration, loopback binding and parser tests.
+- [INF09a.4 private staging inputs](../../infra/ansible/staging-secrets.md) — synthetic-only private file and Compose environment isolation checks.
 
 ## Signed releases and staging
 

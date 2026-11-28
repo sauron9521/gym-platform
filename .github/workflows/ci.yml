@@ -103,6 +103,16 @@ jobs:
         if: needs.changes.outputs.full == 'true'
         run: bash infra/services/verify.sh
 
+      - name: Verify synthetic staging secret scope and environment isolation
+        if: needs.changes.outputs.full == 'true'
+        env:
+          COMPOSE_PROJECT_NAME: untrusted-fixture
+          DATABASE_URL: postgresql://ambient.invalid/wrong
+          JWT_SECRET: ambient-fixture-not-a-secret
+          SMTP_URL: smtps://ambient.invalid:465
+          HTTP_METRICS_ENABLED: 'true'
+        run: node scripts/staging-env-fixture.mjs
+
       - name: Rehearse isolated PostgreSQL physical backup and WAL recovery
         if: needs.changes.outputs.full == 'true'
         run: bash infra/recovery/verify-pitr.sh

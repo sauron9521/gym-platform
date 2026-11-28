@@ -18,7 +18,8 @@ proposed packages and required private inputs by name, never their values.
 The Docker and Caddy packages are candidates. The [package bootstrap rehearsal](../bootstrap/README.md)
 validates signed repository setup and selected vendor versions; the upgrade
 policy, systemd activation and real ownership remain separate work. Docker
-group membership is not granted.
+group membership is not granted. The [private staging input contract](staging-secrets.md)
+validates synthetic credentials and environment isolation separately.
 
 Run the existing validation entry point:
 
