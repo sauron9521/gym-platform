@@ -1,0 +1,58 @@
+# Disposable dependency rehearsal only. No published ports or mail relay.
+name: ovranto-staging-mail
+services:
+  mailpit:
+    profiles: [mail-candidate]
+    image: axllent/mailpit@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    pull_policy: never
+    restart: 'no'
+    user: '65534:65534'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=32m,mode=1777
+    command:
+      - --smtp
+      - 0.0.0.0:465
+      - --smtp-tls-cert
+      - /certs/smtp.crt
+      - --smtp-tls-key
+      - /certs/smtp.key
+      - --smtp-auth-file
+      - /certs/smtp.auth
+      - --smtp-require-tls
+      - --smtp-disable-rdns
+      - --smtp-allowed-recipients
+      - \Afixture@example[.]test\z
+    volumes:
+      - type: bind
+        source: ${STAGING_MAIL_DIR:?Private fixture path required}/smtp.crt
+        target: /certs/smtp.crt
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${STAGING_MAIL_DIR:?Private fixture path required}/smtp.key
+        target: /certs/smtp.key
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${STAGING_MAIL_DIR:?Private fixture path required}/smtp.auth
+        target: /certs/smtp.auth
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+networks:
+  default:
+    internal: true

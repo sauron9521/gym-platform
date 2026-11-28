@@ -50,8 +50,8 @@ daemon or staging host. Synthetic digests are not signature evidence.
 
 - INF09b.2a: [authenticated PostgreSQL and Redis dependency candidate](staging-state/README.md),
   isolated runtime tests and persistence.
-- INF09b.2b: authenticated SMTPS dependency model and certificate trust;
-  integrate the dependency model with the signed application stack later.
+- INF09b.2b: [authenticated SMTPS dependency candidate](staging-mail/README.md),
+  certificate trust and recipient refusal; integrate with the signed application stack later.
 - INF09b.3: verified receipt ingestion, exact image pulls, independent
   provenance/SBOM verification and a reviewed migration/start procedure.
 - INF09b.4: operational readiness checks, failure handling and compatible
