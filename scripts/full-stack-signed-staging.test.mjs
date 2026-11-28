@@ -67,6 +67,14 @@ test('staging verifies attestations and every digest before any migration, never
   assert.ok(
     order.every((position, index) => position >= 0 && (index === 0 || position > order[index - 1])),
   );
+  assert.match(script, /const \{ receipt \} = await verifySignedRelease\(process.env\)/);
+  assert.doesNotMatch(
+    script.slice(
+      script.indexOf('export async function verifySignedRelease'),
+      script.indexOf('async function main()'),
+    ),
+    /runFullStackRehearsal\(/,
+  );
   assert.match(script, /https:\/\/spdx.dev\/Document\/v2.3/);
   assert.match(script, /--source-digest/);
   assert.match(rehearsal, /if \(!signedImages\) compose\('--profile', 'ops', 'build'/);
