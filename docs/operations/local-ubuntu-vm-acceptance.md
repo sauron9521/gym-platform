@@ -50,14 +50,14 @@ Guest sizing and storage destination require owner review before changes.
 
 ## Ordered slices and evidence
 
-| Slice     | Scope                                     | Required observed acceptance                              |
-| --------- | ----------------------------------------- | --------------------------------------------------------- |
-| INF09c.1  | Read-only host assessment and plan         | Recorded blockers, bounded scope, reviewed resource gate   |
-| INF09c.2  | Clean guest and package bootstrap          | Signed image, private guest, patched OS, vendor versions   |
-| INF09c.3  | Host layout, access and service contracts  | Real ownership, access recovery, systemd and loopback      |
-| INF09c.4  | Signed persistent staging candidate       | Verified digests, explicit migration and health gates      |
-| INF09c.5  | Reboot, failure and repeat deployment      | Persistent state, no implicit migration, measured results |
-| INF09c.6  | Review and cleanup decision               | Evidence matrix and explicit next-stage owner decision     |
+| Slice    | Scope                                     | Required observed acceptance                              |
+| -------- | ----------------------------------------- | --------------------------------------------------------- |
+| INF09c.1 | Read-only host assessment and plan        | Recorded blockers, bounded scope, reviewed resource gate  |
+| INF09c.2 | Clean guest and package bootstrap         | Signed image, private guest, patched OS, vendor versions  |
+| INF09c.3 | Host layout, access and service contracts | Real ownership, access recovery, systemd and loopback     |
+| INF09c.4 | Signed persistent staging candidate       | Verified digests, explicit migration and health gates     |
+| INF09c.5 | Reboot, failure and repeat deployment     | Persistent state, no implicit migration, measured results |
+| INF09c.6 | Review and cleanup decision               | Evidence matrix and explicit next-stage owner decision    |
 
 ### INF09c.2 — guest and packages
 
