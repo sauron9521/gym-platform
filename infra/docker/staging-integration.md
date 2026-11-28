@@ -50,8 +50,8 @@ The model expresses health dependencies, not a migration-success gate.
 The runner must enforce explicit migration success before API startup.
 Never issue a blanket Compose up with all profiles, which could run
 migrations at the wrong time. Profile names are not authorization controls.
-The signed application integration runner is not implemented in this
-slice.
+The [manual integrated runner](staging-integrated-runner.md) implements
+this sequence; its first actual signed runtime acceptance is pending.
 
 ## Verification
 

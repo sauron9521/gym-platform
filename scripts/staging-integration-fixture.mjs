@@ -1,4 +1,4 @@
-// Render-only integration contract. Never pull images or start services.
+// Shared disposable integration model; CLI remains render-only.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
@@ -6,6 +6,7 @@ import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { makeFixtureEnv } from './staging-env-fixture.mjs';
 import { readPrivateStagingEnv } from './staging-env-preflight.mjs';
 import { createMailOverlay } from './full-stack-staging-mail.mjs';
@@ -102,7 +103,7 @@ function checkIntegration(model, baseline, state, mail, project, values, cert) {
   assert.equal(model.services.redis.environment.REDISCLI_AUTH, new URL(values.REDIS_URL).password);
 }
 
-async function main() {
+export async function withStagingIntegration(images, useModel) {
   const directory = await mkdtemp(join(tmpdir(), 'ovranto-integrated-'));
   try {
     const path = join(directory, '.env.staging');
@@ -124,14 +125,6 @@ async function main() {
       'staging:' + new URL(values.SMTP_URL).password + '\n',
       { mode: 0o444, flag: 'wx' },
     );
-    const images = Object.fromEntries(
-      Object.entries(targets(identity('sauron9521/gym-platform', 'a'.repeat(40), '1'))).map(
-        ([component, tag], i) => [
-          component,
-          tag.split(':')[0] + '@sha256:' + String(i + 1).repeat(64),
-        ],
-      ),
-    );
     const project = 'ovranto-integrated-' + randomBytes(8).toString('hex');
     const env = {
       PATH: process.env.PATH,
@@ -149,34 +142,57 @@ async function main() {
         ]),
       ),
     };
+    const composeArgs = (files, profiles) => [
+      'compose',
+      '--project-name',
+      project,
+      '--env-file',
+      path,
+      ...files.flatMap((file) => ['-f', directoryPrefix + file]),
+      ...profiles.flatMap((profile) => ['--profile', profile]),
+    ];
+    const docker = (...args) =>
+      execFileSync('docker', args, {
+        cwd: root,
+        env,
+        encoding: 'utf8',
+        timeout: 180_000,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      }).trim();
     const render = (files, profiles) =>
-      JSON.parse(
-        execFileSync(
-          'docker',
-          [
-            'compose',
-            '--project-name',
-            project,
-            '--env-file',
-            path,
-            ...files.flatMap((file) => ['-f', directoryPrefix + file]),
-            ...profiles.flatMap((profile) => ['--profile', profile]),
-            'config',
-            '--format',
-            'json',
-          ],
-          { cwd: root, env, encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'] },
-        ),
-      );
+      JSON.parse(docker(...composeArgs(files, profiles), 'config', '--format', 'json'));
+    const files = [...appFiles, stateFile, mailFile, integrationFile];
+    const profiles = ['staging-candidate', 'ops', 'stateful-candidate', 'mail-candidate'];
+    const compose = (...args) => docker(...composeArgs(files, profiles), ...args);
     const baseline = render(appFiles, ['staging-candidate', 'ops']);
     validateStagingDigestModel(baseline, project, images, values);
     const state = render([stateFile], ['stateful-candidate']);
     const mail = render([mailFile], ['mail-candidate']);
-    const model = render(
-      [...appFiles, stateFile, mailFile, integrationFile],
-      ['staging-candidate', 'ops', 'stateful-candidate', 'mail-candidate'],
-    );
+    const model = render(files, profiles);
     checkIntegration(model, baseline, state, mail, project, values, cert);
+    return await useModel({
+      compose,
+      docker,
+      model,
+      dependencyImages: Object.values(dependencies),
+      validate: (candidate) =>
+        checkIntegration(candidate, baseline, state, mail, project, values, cert),
+    });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+async function main() {
+  const images = Object.fromEntries(
+    Object.entries(targets(identity('sauron9521/gym-platform', 'a'.repeat(40), '1'))).map(
+      ([component, tag], i) => [
+        component,
+        tag.split(':')[0] + '@sha256:' + String(i + 1).repeat(64),
+      ],
+    ),
+  );
+  await withStagingIntegration(images, ({ model, validate }) => {
     for (const mutate of [
       (m) => {
         m.services.api.depends_on.migrate = {
@@ -191,7 +207,7 @@ async function main() {
         m.services.api.environment.NODE_EXTRA_CA_CERTS = '/wrong.crt';
       },
       (m) => {
-        m.services.web.environment.JWT_SECRET = values.JWT_SECRET;
+        m.services.web.environment.JWT_SECRET = 'synthetic-exposure';
       },
       (m) => {
         m.services.postgres.ports = [{ host_ip: '0.0.0.0', published: '5432', target: 5432 }];
@@ -208,19 +224,19 @@ async function main() {
     ]) {
       const invalid = structuredClone(model);
       mutate(invalid);
-      assert.throws(() => checkIntegration(invalid, baseline, state, mail, project, values, cert));
+      assert.throws(() => validate(invalid));
     }
     console.log(
       'Integrated staging model PASS: nine services, healthy dependencies, explicit migration, private CA and no published ports; eight negative cases rejected.',
     );
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
+  });
 }
 
-try {
-  await main();
-} catch {
-  process.stderr.write('Integrated staging model rejected.\n');
-  process.exitCode = 1;
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    await main();
+  } catch {
+    process.stderr.write('Integrated staging model rejected.\n');
+    process.exitCode = 1;
+  }
 }

@@ -26,6 +26,7 @@ Canonical navigation for operator-controlled release evidence, staging, recovery
 - [INF09b.2b staging SMTPS](../../infra/docker/staging-mail/README.md) — authenticated isolated mail capture, certificate and recipient checks.
 - [INF09b.3a integrated staging model](../../infra/docker/staging-integration.md) — nine-service render-only integration and explicit startup contract.
 - [INF09b.3b signed release verification](../../infra/docker/staging-release-verification.md) — reusable verifier with offline failure-order tests.
+- [INF09b.3c manual integrated runner](../../infra/docker/staging-integrated-runner.md) — signed disposable startup, migration gate and failure-order tests.
 
 ## Signed releases and staging
 

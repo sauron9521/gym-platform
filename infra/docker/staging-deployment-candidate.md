@@ -56,8 +56,8 @@ daemon or staging host. Synthetic digests are not signature evidence.
   health dependencies, scoped trust and explicit migration ordering contract.
 - INF09b.3b: [reusable signed release verification](staging-release-verification.md),
   exact image pulls and independent provenance/SBOM verification.
-- INF09b.3c: approved disposable migration and startup runner, actual
-  authenticated dependency and application integration tests.
+- INF09b.3c: [manual signed integrated runner](staging-integrated-runner.md),
+  explicit migration and startup checks; actual signed run pending.
 - INF09b.4: operational readiness checks, failure handling and compatible
   rollback preparation.
 - INF09c: local Ubuntu VM acceptance before separate VPS authorization.
