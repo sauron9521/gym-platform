@@ -22,6 +22,7 @@ Canonical navigation for operator-controlled release evidence, staging, recovery
 - [INF09a.3 service contracts](../../infra/services/README.md) — inactive systemd edge and Docker daemon configuration, loopback binding and parser tests.
 - [INF09a.4 private staging inputs](../../infra/ansible/staging-secrets.md) — synthetic-only private file and Compose environment isolation checks.
 - [INF09b.1 staging digest-only candidate](../../infra/docker/staging-deployment-candidate.md) — inactive image model, Compose preflight and remaining deployment gates.
+- [INF09b.2a staging stateful services](../../infra/docker/staging-state/README.md) — isolated authenticated PostgreSQL and Redis persistence rehearsal.
 
 ## Signed releases and staging
 
