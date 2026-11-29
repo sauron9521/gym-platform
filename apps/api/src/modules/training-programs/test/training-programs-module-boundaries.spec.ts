@@ -86,7 +86,7 @@ describe('TrainingProgramsModule public boundary', () => {
       TrainingProgramsService,
     ]);
     expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, TrainingProgramsModule)).toHaveLength(
-      2,
+      1,
     );
   });
   it('re-exports exactly the existing adapter contracts by identity', () => {

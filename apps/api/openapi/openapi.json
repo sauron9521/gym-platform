@@ -7458,1249 +7458,6 @@
         "tags": ["Training Programs"]
       }
     },
-    "/training-programs/{programId}/versions/{versionId}/workouts/{workoutId}/exercises": {
-      "post": {
-        "operationId": "TrainingProgramExercisesController_addExercise",
-        "parameters": [
-          {
-            "name": "programId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "versionId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "workoutId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "exerciseId": {
-                    "type": "string",
-                    "format": "uuid",
-                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                  },
-                  "notes": {
-                    "nullable": true,
-                    "type": "string",
-                    "maxLength": 5000
-                  }
-                },
-                "required": ["exerciseId"],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "programId": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "version": {
-                      "type": "integer"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "description": {
-                      "type": "string",
-                      "nullable": true
-                    },
-                    "durationWeeks": {
-                      "type": "integer",
-                      "nullable": true
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": ["DRAFT", "PUBLISHED"]
-                    },
-                    "publishedAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "nullable": true
-                    },
-                    "workouts": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "format": "uuid"
-                          },
-                          "versionId": {
-                            "type": "string",
-                            "format": "uuid"
-                          },
-                          "weekNumber": {
-                            "type": "integer"
-                          },
-                          "dayNumber": {
-                            "type": "integer"
-                          },
-                          "title": {
-                            "type": "string"
-                          },
-                          "notes": {
-                            "type": "string",
-                            "nullable": true
-                          },
-                          "exercises": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string",
-                                  "format": "uuid"
-                                },
-                                "workoutId": {
-                                  "type": "string",
-                                  "format": "uuid"
-                                },
-                                "exerciseId": {
-                                  "type": "string",
-                                  "format": "uuid"
-                                },
-                                "exerciseNameSnapshot": {
-                                  "type": "string"
-                                },
-                                "exerciseTypeSnapshot": {
-                                  "type": "string",
-                                  "enum": ["STRENGTH", "CARDIO", "MOBILITY", "PLYOMETRIC", "OTHER"]
-                                },
-                                "sortOrder": {
-                                  "type": "integer"
-                                },
-                                "notes": {
-                                  "type": "string",
-                                  "nullable": true
-                                },
-                                "sets": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object",
-                                    "properties": {
-                                      "id": {
-                                        "type": "string",
-                                        "format": "uuid"
-                                      },
-                                      "programExerciseId": {
-                                        "type": "string",
-                                        "format": "uuid"
-                                      },
-                                      "setNumber": {
-                                        "type": "integer"
-                                      },
-                                      "setType": {
-                                        "type": "string",
-                                        "enum": ["WARMUP", "WORKING", "DROP_SET", "AMRAP"]
-                                      },
-                                      "plannedReps": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "plannedWeightKg": {
-                                        "type": "string",
-                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
-                                        "nullable": true
-                                      },
-                                      "plannedDurationSeconds": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "plannedDistanceMeters": {
-                                        "type": "string",
-                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
-                                        "nullable": true
-                                      },
-                                      "restSeconds": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "targetRpe": {
-                                        "type": "string",
-                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
-                                        "nullable": true
-                                      },
-                                      "targetRir": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "notes": {
-                                        "type": "string",
-                                        "nullable": true
-                                      }
-                                    },
-                                    "required": [
-                                      "id",
-                                      "programExerciseId",
-                                      "setNumber",
-                                      "setType",
-                                      "plannedReps",
-                                      "plannedWeightKg",
-                                      "plannedDurationSeconds",
-                                      "plannedDistanceMeters",
-                                      "restSeconds",
-                                      "targetRpe",
-                                      "targetRir",
-                                      "notes"
-                                    ],
-                                    "additionalProperties": false
-                                  }
-                                },
-                                "createdAt": {
-                                  "type": "string",
-                                  "format": "date-time"
-                                },
-                                "updatedAt": {
-                                  "type": "string",
-                                  "format": "date-time"
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "workoutId",
-                                "exerciseId",
-                                "exerciseNameSnapshot",
-                                "exerciseTypeSnapshot",
-                                "sortOrder",
-                                "notes",
-                                "sets",
-                                "createdAt",
-                                "updatedAt"
-                              ],
-                              "additionalProperties": false
-                            }
-                          },
-                          "createdAt": {
-                            "type": "string",
-                            "format": "date-time"
-                          },
-                          "updatedAt": {
-                            "type": "string",
-                            "format": "date-time"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "versionId",
-                          "weekNumber",
-                          "dayNumber",
-                          "title",
-                          "notes",
-                          "exercises",
-                          "createdAt",
-                          "updatedAt"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "createdAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "updatedAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "programId",
-                    "version",
-                    "title",
-                    "description",
-                    "durationWeeks",
-                    "status",
-                    "publishedAt",
-                    "workouts",
-                    "createdAt",
-                    "updatedAt"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "accessToken": []
-          },
-          {
-            "sessionCookie": []
-          }
-        ],
-        "tags": ["Training Programs"]
-      }
-    },
-    "/training-programs/{programId}/versions/{versionId}/workouts/{workoutId}/exercises/reorder": {
-      "patch": {
-        "operationId": "TrainingProgramExercisesController_reorderExercises",
-        "parameters": [
-          {
-            "name": "programId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "versionId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "workoutId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "exerciseIds": {
-                    "maxItems": 100,
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    }
-                  }
-                },
-                "required": ["exerciseIds"],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "programId": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "version": {
-                      "type": "integer"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "description": {
-                      "type": "string",
-                      "nullable": true
-                    },
-                    "durationWeeks": {
-                      "type": "integer",
-                      "nullable": true
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": ["DRAFT", "PUBLISHED"]
-                    },
-                    "publishedAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "nullable": true
-                    },
-                    "workouts": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "format": "uuid"
-                          },
-                          "versionId": {
-                            "type": "string",
-                            "format": "uuid"
-                          },
-                          "weekNumber": {
-                            "type": "integer"
-                          },
-                          "dayNumber": {
-                            "type": "integer"
-                          },
-                          "title": {
-                            "type": "string"
-                          },
-                          "notes": {
-                            "type": "string",
-                            "nullable": true
-                          },
-                          "exercises": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string",
-                                  "format": "uuid"
-                                },
-                                "workoutId": {
-                                  "type": "string",
-                                  "format": "uuid"
-                                },
-                                "exerciseId": {
-                                  "type": "string",
-                                  "format": "uuid"
-                                },
-                                "exerciseNameSnapshot": {
-                                  "type": "string"
-                                },
-                                "exerciseTypeSnapshot": {
-                                  "type": "string",
-                                  "enum": ["STRENGTH", "CARDIO", "MOBILITY", "PLYOMETRIC", "OTHER"]
-                                },
-                                "sortOrder": {
-                                  "type": "integer"
-                                },
-                                "notes": {
-                                  "type": "string",
-                                  "nullable": true
-                                },
-                                "sets": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object",
-                                    "properties": {
-                                      "id": {
-                                        "type": "string",
-                                        "format": "uuid"
-                                      },
-                                      "programExerciseId": {
-                                        "type": "string",
-                                        "format": "uuid"
-                                      },
-                                      "setNumber": {
-                                        "type": "integer"
-                                      },
-                                      "setType": {
-                                        "type": "string",
-                                        "enum": ["WARMUP", "WORKING", "DROP_SET", "AMRAP"]
-                                      },
-                                      "plannedReps": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "plannedWeightKg": {
-                                        "type": "string",
-                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
-                                        "nullable": true
-                                      },
-                                      "plannedDurationSeconds": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "plannedDistanceMeters": {
-                                        "type": "string",
-                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
-                                        "nullable": true
-                                      },
-                                      "restSeconds": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "targetRpe": {
-                                        "type": "string",
-                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
-                                        "nullable": true
-                                      },
-                                      "targetRir": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "notes": {
-                                        "type": "string",
-                                        "nullable": true
-                                      }
-                                    },
-                                    "required": [
-                                      "id",
-                                      "programExerciseId",
-                                      "setNumber",
-                                      "setType",
-                                      "plannedReps",
-                                      "plannedWeightKg",
-                                      "plannedDurationSeconds",
-                                      "plannedDistanceMeters",
-                                      "restSeconds",
-                                      "targetRpe",
-                                      "targetRir",
-                                      "notes"
-                                    ],
-                                    "additionalProperties": false
-                                  }
-                                },
-                                "createdAt": {
-                                  "type": "string",
-                                  "format": "date-time"
-                                },
-                                "updatedAt": {
-                                  "type": "string",
-                                  "format": "date-time"
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "workoutId",
-                                "exerciseId",
-                                "exerciseNameSnapshot",
-                                "exerciseTypeSnapshot",
-                                "sortOrder",
-                                "notes",
-                                "sets",
-                                "createdAt",
-                                "updatedAt"
-                              ],
-                              "additionalProperties": false
-                            }
-                          },
-                          "createdAt": {
-                            "type": "string",
-                            "format": "date-time"
-                          },
-                          "updatedAt": {
-                            "type": "string",
-                            "format": "date-time"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "versionId",
-                          "weekNumber",
-                          "dayNumber",
-                          "title",
-                          "notes",
-                          "exercises",
-                          "createdAt",
-                          "updatedAt"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "createdAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "updatedAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "programId",
-                    "version",
-                    "title",
-                    "description",
-                    "durationWeeks",
-                    "status",
-                    "publishedAt",
-                    "workouts",
-                    "createdAt",
-                    "updatedAt"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "accessToken": []
-          },
-          {
-            "sessionCookie": []
-          }
-        ],
-        "tags": ["Training Programs"]
-      }
-    },
-    "/training-programs/{programId}/versions/{versionId}/workouts/{workoutId}/exercises/{exerciseId}": {
-      "patch": {
-        "operationId": "TrainingProgramExercisesController_updateExercise",
-        "parameters": [
-          {
-            "name": "programId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "versionId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "workoutId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "exerciseId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "notes": {
-                    "nullable": true,
-                    "type": "string",
-                    "maxLength": 5000
-                  }
-                },
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "programId": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "version": {
-                      "type": "integer"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "description": {
-                      "type": "string",
-                      "nullable": true
-                    },
-                    "durationWeeks": {
-                      "type": "integer",
-                      "nullable": true
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": ["DRAFT", "PUBLISHED"]
-                    },
-                    "publishedAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "nullable": true
-                    },
-                    "workouts": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "format": "uuid"
-                          },
-                          "versionId": {
-                            "type": "string",
-                            "format": "uuid"
-                          },
-                          "weekNumber": {
-                            "type": "integer"
-                          },
-                          "dayNumber": {
-                            "type": "integer"
-                          },
-                          "title": {
-                            "type": "string"
-                          },
-                          "notes": {
-                            "type": "string",
-                            "nullable": true
-                          },
-                          "exercises": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string",
-                                  "format": "uuid"
-                                },
-                                "workoutId": {
-                                  "type": "string",
-                                  "format": "uuid"
-                                },
-                                "exerciseId": {
-                                  "type": "string",
-                                  "format": "uuid"
-                                },
-                                "exerciseNameSnapshot": {
-                                  "type": "string"
-                                },
-                                "exerciseTypeSnapshot": {
-                                  "type": "string",
-                                  "enum": ["STRENGTH", "CARDIO", "MOBILITY", "PLYOMETRIC", "OTHER"]
-                                },
-                                "sortOrder": {
-                                  "type": "integer"
-                                },
-                                "notes": {
-                                  "type": "string",
-                                  "nullable": true
-                                },
-                                "sets": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object",
-                                    "properties": {
-                                      "id": {
-                                        "type": "string",
-                                        "format": "uuid"
-                                      },
-                                      "programExerciseId": {
-                                        "type": "string",
-                                        "format": "uuid"
-                                      },
-                                      "setNumber": {
-                                        "type": "integer"
-                                      },
-                                      "setType": {
-                                        "type": "string",
-                                        "enum": ["WARMUP", "WORKING", "DROP_SET", "AMRAP"]
-                                      },
-                                      "plannedReps": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "plannedWeightKg": {
-                                        "type": "string",
-                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
-                                        "nullable": true
-                                      },
-                                      "plannedDurationSeconds": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "plannedDistanceMeters": {
-                                        "type": "string",
-                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
-                                        "nullable": true
-                                      },
-                                      "restSeconds": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "targetRpe": {
-                                        "type": "string",
-                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
-                                        "nullable": true
-                                      },
-                                      "targetRir": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "notes": {
-                                        "type": "string",
-                                        "nullable": true
-                                      }
-                                    },
-                                    "required": [
-                                      "id",
-                                      "programExerciseId",
-                                      "setNumber",
-                                      "setType",
-                                      "plannedReps",
-                                      "plannedWeightKg",
-                                      "plannedDurationSeconds",
-                                      "plannedDistanceMeters",
-                                      "restSeconds",
-                                      "targetRpe",
-                                      "targetRir",
-                                      "notes"
-                                    ],
-                                    "additionalProperties": false
-                                  }
-                                },
-                                "createdAt": {
-                                  "type": "string",
-                                  "format": "date-time"
-                                },
-                                "updatedAt": {
-                                  "type": "string",
-                                  "format": "date-time"
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "workoutId",
-                                "exerciseId",
-                                "exerciseNameSnapshot",
-                                "exerciseTypeSnapshot",
-                                "sortOrder",
-                                "notes",
-                                "sets",
-                                "createdAt",
-                                "updatedAt"
-                              ],
-                              "additionalProperties": false
-                            }
-                          },
-                          "createdAt": {
-                            "type": "string",
-                            "format": "date-time"
-                          },
-                          "updatedAt": {
-                            "type": "string",
-                            "format": "date-time"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "versionId",
-                          "weekNumber",
-                          "dayNumber",
-                          "title",
-                          "notes",
-                          "exercises",
-                          "createdAt",
-                          "updatedAt"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "createdAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "updatedAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "programId",
-                    "version",
-                    "title",
-                    "description",
-                    "durationWeeks",
-                    "status",
-                    "publishedAt",
-                    "workouts",
-                    "createdAt",
-                    "updatedAt"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "accessToken": []
-          },
-          {
-            "sessionCookie": []
-          }
-        ],
-        "tags": ["Training Programs"]
-      },
-      "delete": {
-        "operationId": "TrainingProgramExercisesController_removeExercise",
-        "parameters": [
-          {
-            "name": "programId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "versionId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "workoutId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "exerciseId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "programId": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "version": {
-                      "type": "integer"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "description": {
-                      "type": "string",
-                      "nullable": true
-                    },
-                    "durationWeeks": {
-                      "type": "integer",
-                      "nullable": true
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": ["DRAFT", "PUBLISHED"]
-                    },
-                    "publishedAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "nullable": true
-                    },
-                    "workouts": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "format": "uuid"
-                          },
-                          "versionId": {
-                            "type": "string",
-                            "format": "uuid"
-                          },
-                          "weekNumber": {
-                            "type": "integer"
-                          },
-                          "dayNumber": {
-                            "type": "integer"
-                          },
-                          "title": {
-                            "type": "string"
-                          },
-                          "notes": {
-                            "type": "string",
-                            "nullable": true
-                          },
-                          "exercises": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string",
-                                  "format": "uuid"
-                                },
-                                "workoutId": {
-                                  "type": "string",
-                                  "format": "uuid"
-                                },
-                                "exerciseId": {
-                                  "type": "string",
-                                  "format": "uuid"
-                                },
-                                "exerciseNameSnapshot": {
-                                  "type": "string"
-                                },
-                                "exerciseTypeSnapshot": {
-                                  "type": "string",
-                                  "enum": ["STRENGTH", "CARDIO", "MOBILITY", "PLYOMETRIC", "OTHER"]
-                                },
-                                "sortOrder": {
-                                  "type": "integer"
-                                },
-                                "notes": {
-                                  "type": "string",
-                                  "nullable": true
-                                },
-                                "sets": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object",
-                                    "properties": {
-                                      "id": {
-                                        "type": "string",
-                                        "format": "uuid"
-                                      },
-                                      "programExerciseId": {
-                                        "type": "string",
-                                        "format": "uuid"
-                                      },
-                                      "setNumber": {
-                                        "type": "integer"
-                                      },
-                                      "setType": {
-                                        "type": "string",
-                                        "enum": ["WARMUP", "WORKING", "DROP_SET", "AMRAP"]
-                                      },
-                                      "plannedReps": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "plannedWeightKg": {
-                                        "type": "string",
-                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
-                                        "nullable": true
-                                      },
-                                      "plannedDurationSeconds": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "plannedDistanceMeters": {
-                                        "type": "string",
-                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
-                                        "nullable": true
-                                      },
-                                      "restSeconds": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "targetRpe": {
-                                        "type": "string",
-                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
-                                        "nullable": true
-                                      },
-                                      "targetRir": {
-                                        "type": "integer",
-                                        "nullable": true
-                                      },
-                                      "notes": {
-                                        "type": "string",
-                                        "nullable": true
-                                      }
-                                    },
-                                    "required": [
-                                      "id",
-                                      "programExerciseId",
-                                      "setNumber",
-                                      "setType",
-                                      "plannedReps",
-                                      "plannedWeightKg",
-                                      "plannedDurationSeconds",
-                                      "plannedDistanceMeters",
-                                      "restSeconds",
-                                      "targetRpe",
-                                      "targetRir",
-                                      "notes"
-                                    ],
-                                    "additionalProperties": false
-                                  }
-                                },
-                                "createdAt": {
-                                  "type": "string",
-                                  "format": "date-time"
-                                },
-                                "updatedAt": {
-                                  "type": "string",
-                                  "format": "date-time"
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "workoutId",
-                                "exerciseId",
-                                "exerciseNameSnapshot",
-                                "exerciseTypeSnapshot",
-                                "sortOrder",
-                                "notes",
-                                "sets",
-                                "createdAt",
-                                "updatedAt"
-                              ],
-                              "additionalProperties": false
-                            }
-                          },
-                          "createdAt": {
-                            "type": "string",
-                            "format": "date-time"
-                          },
-                          "updatedAt": {
-                            "type": "string",
-                            "format": "date-time"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "versionId",
-                          "weekNumber",
-                          "dayNumber",
-                          "title",
-                          "notes",
-                          "exercises",
-                          "createdAt",
-                          "updatedAt"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "createdAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "updatedAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "programId",
-                    "version",
-                    "title",
-                    "description",
-                    "durationWeeks",
-                    "status",
-                    "publishedAt",
-                    "workouts",
-                    "createdAt",
-                    "updatedAt"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "accessToken": []
-          },
-          {
-            "sessionCookie": []
-          }
-        ],
-        "tags": ["Training Programs"]
-      }
-    },
     "/training-programs/{programId}/versions/{versionId}/workouts/{workoutId}/exercises/{exerciseId}/sets": {
       "post": {
         "operationId": "TrainingProgramSetsController_addSet",
@@ -15199,6 +13956,1249 @@
           },
           {
             "name": "workoutId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "programId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "durationWeeks": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["DRAFT", "PUBLISHED"]
+                    },
+                    "publishedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "workouts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "versionId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "weekNumber": {
+                            "type": "integer"
+                          },
+                          "dayNumber": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "notes": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "exercises": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "workoutId": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "exerciseId": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "exerciseNameSnapshot": {
+                                  "type": "string"
+                                },
+                                "exerciseTypeSnapshot": {
+                                  "type": "string",
+                                  "enum": ["STRENGTH", "CARDIO", "MOBILITY", "PLYOMETRIC", "OTHER"]
+                                },
+                                "sortOrder": {
+                                  "type": "integer"
+                                },
+                                "notes": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "sets": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                      },
+                                      "programExerciseId": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                      },
+                                      "setNumber": {
+                                        "type": "integer"
+                                      },
+                                      "setType": {
+                                        "type": "string",
+                                        "enum": ["WARMUP", "WORKING", "DROP_SET", "AMRAP"]
+                                      },
+                                      "plannedReps": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "plannedWeightKg": {
+                                        "type": "string",
+                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
+                                        "nullable": true
+                                      },
+                                      "plannedDurationSeconds": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "plannedDistanceMeters": {
+                                        "type": "string",
+                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
+                                        "nullable": true
+                                      },
+                                      "restSeconds": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "targetRpe": {
+                                        "type": "string",
+                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
+                                        "nullable": true
+                                      },
+                                      "targetRir": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "notes": {
+                                        "type": "string",
+                                        "nullable": true
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "programExerciseId",
+                                      "setNumber",
+                                      "setType",
+                                      "plannedReps",
+                                      "plannedWeightKg",
+                                      "plannedDurationSeconds",
+                                      "plannedDistanceMeters",
+                                      "restSeconds",
+                                      "targetRpe",
+                                      "targetRir",
+                                      "notes"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "createdAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "updatedAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "workoutId",
+                                "exerciseId",
+                                "exerciseNameSnapshot",
+                                "exerciseTypeSnapshot",
+                                "sortOrder",
+                                "notes",
+                                "sets",
+                                "createdAt",
+                                "updatedAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "versionId",
+                          "weekNumber",
+                          "dayNumber",
+                          "title",
+                          "notes",
+                          "exercises",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "programId",
+                    "version",
+                    "title",
+                    "description",
+                    "durationWeeks",
+                    "status",
+                    "publishedAt",
+                    "workouts",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Training Programs"]
+      }
+    },
+    "/training-programs/{programId}/versions/{versionId}/workouts/{workoutId}/exercises": {
+      "post": {
+        "operationId": "TrainingProgramExercisesController_addExercise",
+        "parameters": [
+          {
+            "name": "programId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "workoutId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "exerciseId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "notes": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 5000
+                  }
+                },
+                "required": ["exerciseId"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "programId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "durationWeeks": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["DRAFT", "PUBLISHED"]
+                    },
+                    "publishedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "workouts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "versionId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "weekNumber": {
+                            "type": "integer"
+                          },
+                          "dayNumber": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "notes": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "exercises": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "workoutId": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "exerciseId": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "exerciseNameSnapshot": {
+                                  "type": "string"
+                                },
+                                "exerciseTypeSnapshot": {
+                                  "type": "string",
+                                  "enum": ["STRENGTH", "CARDIO", "MOBILITY", "PLYOMETRIC", "OTHER"]
+                                },
+                                "sortOrder": {
+                                  "type": "integer"
+                                },
+                                "notes": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "sets": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                      },
+                                      "programExerciseId": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                      },
+                                      "setNumber": {
+                                        "type": "integer"
+                                      },
+                                      "setType": {
+                                        "type": "string",
+                                        "enum": ["WARMUP", "WORKING", "DROP_SET", "AMRAP"]
+                                      },
+                                      "plannedReps": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "plannedWeightKg": {
+                                        "type": "string",
+                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
+                                        "nullable": true
+                                      },
+                                      "plannedDurationSeconds": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "plannedDistanceMeters": {
+                                        "type": "string",
+                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
+                                        "nullable": true
+                                      },
+                                      "restSeconds": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "targetRpe": {
+                                        "type": "string",
+                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
+                                        "nullable": true
+                                      },
+                                      "targetRir": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "notes": {
+                                        "type": "string",
+                                        "nullable": true
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "programExerciseId",
+                                      "setNumber",
+                                      "setType",
+                                      "plannedReps",
+                                      "plannedWeightKg",
+                                      "plannedDurationSeconds",
+                                      "plannedDistanceMeters",
+                                      "restSeconds",
+                                      "targetRpe",
+                                      "targetRir",
+                                      "notes"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "createdAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "updatedAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "workoutId",
+                                "exerciseId",
+                                "exerciseNameSnapshot",
+                                "exerciseTypeSnapshot",
+                                "sortOrder",
+                                "notes",
+                                "sets",
+                                "createdAt",
+                                "updatedAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "versionId",
+                          "weekNumber",
+                          "dayNumber",
+                          "title",
+                          "notes",
+                          "exercises",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "programId",
+                    "version",
+                    "title",
+                    "description",
+                    "durationWeeks",
+                    "status",
+                    "publishedAt",
+                    "workouts",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Training Programs"]
+      }
+    },
+    "/training-programs/{programId}/versions/{versionId}/workouts/{workoutId}/exercises/reorder": {
+      "patch": {
+        "operationId": "TrainingProgramExercisesController_reorderExercises",
+        "parameters": [
+          {
+            "name": "programId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "workoutId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "exerciseIds": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  }
+                },
+                "required": ["exerciseIds"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "programId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "durationWeeks": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["DRAFT", "PUBLISHED"]
+                    },
+                    "publishedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "workouts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "versionId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "weekNumber": {
+                            "type": "integer"
+                          },
+                          "dayNumber": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "notes": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "exercises": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "workoutId": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "exerciseId": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "exerciseNameSnapshot": {
+                                  "type": "string"
+                                },
+                                "exerciseTypeSnapshot": {
+                                  "type": "string",
+                                  "enum": ["STRENGTH", "CARDIO", "MOBILITY", "PLYOMETRIC", "OTHER"]
+                                },
+                                "sortOrder": {
+                                  "type": "integer"
+                                },
+                                "notes": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "sets": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                      },
+                                      "programExerciseId": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                      },
+                                      "setNumber": {
+                                        "type": "integer"
+                                      },
+                                      "setType": {
+                                        "type": "string",
+                                        "enum": ["WARMUP", "WORKING", "DROP_SET", "AMRAP"]
+                                      },
+                                      "plannedReps": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "plannedWeightKg": {
+                                        "type": "string",
+                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
+                                        "nullable": true
+                                      },
+                                      "plannedDurationSeconds": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "plannedDistanceMeters": {
+                                        "type": "string",
+                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
+                                        "nullable": true
+                                      },
+                                      "restSeconds": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "targetRpe": {
+                                        "type": "string",
+                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
+                                        "nullable": true
+                                      },
+                                      "targetRir": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "notes": {
+                                        "type": "string",
+                                        "nullable": true
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "programExerciseId",
+                                      "setNumber",
+                                      "setType",
+                                      "plannedReps",
+                                      "plannedWeightKg",
+                                      "plannedDurationSeconds",
+                                      "plannedDistanceMeters",
+                                      "restSeconds",
+                                      "targetRpe",
+                                      "targetRir",
+                                      "notes"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "createdAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "updatedAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "workoutId",
+                                "exerciseId",
+                                "exerciseNameSnapshot",
+                                "exerciseTypeSnapshot",
+                                "sortOrder",
+                                "notes",
+                                "sets",
+                                "createdAt",
+                                "updatedAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "versionId",
+                          "weekNumber",
+                          "dayNumber",
+                          "title",
+                          "notes",
+                          "exercises",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "programId",
+                    "version",
+                    "title",
+                    "description",
+                    "durationWeeks",
+                    "status",
+                    "publishedAt",
+                    "workouts",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Training Programs"]
+      }
+    },
+    "/training-programs/{programId}/versions/{versionId}/workouts/{workoutId}/exercises/{exerciseId}": {
+      "patch": {
+        "operationId": "TrainingProgramExercisesController_updateExercise",
+        "parameters": [
+          {
+            "name": "programId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "workoutId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "exerciseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "notes": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 5000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "programId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "durationWeeks": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["DRAFT", "PUBLISHED"]
+                    },
+                    "publishedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "workouts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "versionId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "weekNumber": {
+                            "type": "integer"
+                          },
+                          "dayNumber": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "notes": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "exercises": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "workoutId": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "exerciseId": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "exerciseNameSnapshot": {
+                                  "type": "string"
+                                },
+                                "exerciseTypeSnapshot": {
+                                  "type": "string",
+                                  "enum": ["STRENGTH", "CARDIO", "MOBILITY", "PLYOMETRIC", "OTHER"]
+                                },
+                                "sortOrder": {
+                                  "type": "integer"
+                                },
+                                "notes": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "sets": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                      },
+                                      "programExerciseId": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                      },
+                                      "setNumber": {
+                                        "type": "integer"
+                                      },
+                                      "setType": {
+                                        "type": "string",
+                                        "enum": ["WARMUP", "WORKING", "DROP_SET", "AMRAP"]
+                                      },
+                                      "plannedReps": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "plannedWeightKg": {
+                                        "type": "string",
+                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
+                                        "nullable": true
+                                      },
+                                      "plannedDurationSeconds": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "plannedDistanceMeters": {
+                                        "type": "string",
+                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
+                                        "nullable": true
+                                      },
+                                      "restSeconds": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "targetRpe": {
+                                        "type": "string",
+                                        "description": "Exact decimal encoded as a JSON string by Prisma.Decimal",
+                                        "nullable": true
+                                      },
+                                      "targetRir": {
+                                        "type": "integer",
+                                        "nullable": true
+                                      },
+                                      "notes": {
+                                        "type": "string",
+                                        "nullable": true
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "programExerciseId",
+                                      "setNumber",
+                                      "setType",
+                                      "plannedReps",
+                                      "plannedWeightKg",
+                                      "plannedDurationSeconds",
+                                      "plannedDistanceMeters",
+                                      "restSeconds",
+                                      "targetRpe",
+                                      "targetRir",
+                                      "notes"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "createdAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "updatedAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "workoutId",
+                                "exerciseId",
+                                "exerciseNameSnapshot",
+                                "exerciseTypeSnapshot",
+                                "sortOrder",
+                                "notes",
+                                "sets",
+                                "createdAt",
+                                "updatedAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "versionId",
+                          "weekNumber",
+                          "dayNumber",
+                          "title",
+                          "notes",
+                          "exercises",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "programId",
+                    "version",
+                    "title",
+                    "description",
+                    "durationWeeks",
+                    "status",
+                    "publishedAt",
+                    "workouts",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Training Programs"]
+      },
+      "delete": {
+        "operationId": "TrainingProgramExercisesController_removeExercise",
+        "parameters": [
+          {
+            "name": "programId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "workoutId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "exerciseId",
             "required": true,
             "in": "path",
             "schema": {

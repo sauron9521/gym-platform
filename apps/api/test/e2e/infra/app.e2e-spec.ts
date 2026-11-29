@@ -89,6 +89,7 @@ import { AthleteTrainingProgramsApiModule } from '../../../src/api/athlete/train
 import { SharedTrainingProgramAssignmentsController } from '../../../src/api/shared/training-programs/controllers/shared-training-program-assignments.controller.js';
 import { SharedTrainingProgramsApiModule } from '../../../src/api/shared/training-programs/shared-training-programs-api.module.js';
 import { TrainerTrainingProgramAssignmentsController } from '../../../src/api/trainer/training-programs/controllers/training-program-assignments.controller.js';
+import { TrainingProgramExercisesController } from '../../../src/api/trainer/training-programs/controllers/training-program-exercises.controller.js';
 import { TrainingProgramWorkoutsController } from '../../../src/api/trainer/training-programs/controllers/training-program-workouts.controller.js';
 import { TrainingProgramVersionsController } from '../../../src/api/trainer/training-programs/controllers/training-program-versions.controller.js';
 import { TrainingProgramsController } from '../../../src/api/trainer/training-programs/controllers/training-programs.controller.js';
@@ -240,7 +241,7 @@ describe('App (e2e)', () => {
     );
     expect(
       modules.find((module) => module.metatype === TrainingProgramsModule)?.controllers.size,
-    ).toBe(2);
+    ).toBe(1);
     expect(
       modules
         .filter((module) => module.controllers.has(SharedTrainingProgramAssignmentsController))
@@ -284,6 +285,11 @@ describe('App (e2e)', () => {
     expect(
       modules
         .filter((module) => module.controllers.has(TrainingProgramWorkoutsController))
+        .map((module) => module.metatype),
+    ).toEqual([TrainerTrainingProgramsApiModule]);
+    expect(
+      modules
+        .filter((module) => module.controllers.has(TrainingProgramExercisesController))
         .map((module) => module.metatype),
     ).toEqual([TrainerTrainingProgramsApiModule]);
   });

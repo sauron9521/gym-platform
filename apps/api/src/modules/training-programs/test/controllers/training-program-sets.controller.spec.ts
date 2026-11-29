@@ -2,7 +2,6 @@ import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
 import { TrainingProgramSetsController } from '../../controllers/training-program-sets.controller.js';
-import { TrainingProgramExercisesController } from '../../controllers/training-program-exercises.controller.js';
 import { TrainingProgramsModule } from '../../training-programs.module.js';
 import { TrainingProgramsService, type TrainingProgramActor } from '../../public-api.js';
 
@@ -111,9 +110,7 @@ describe('TrainingProgramSetsController', () => {
       MODULE_METADATA.CONTROLLERS,
       TrainingProgramsModule,
     );
-    expect(controllers.indexOf(TrainingProgramExercisesController)).toBeLessThan(
-      controllers.indexOf(TrainingProgramSetsController),
-    );
+    expect(controllers).toContain(TrainingProgramSetsController);
     expect(Reflect.getMetadata(PATH_METADATA, TrainingProgramSetsController)).toBe(
       'training-programs',
     );
