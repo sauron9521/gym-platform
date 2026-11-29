@@ -27,5 +27,7 @@
   "src/modules/training-programs/controllers/training-program-assignments.controller.ts": "src/api/trainer/training-programs/controllers/training-program-assignments.controller.ts",
   "src/modules/training-programs/test/controllers/training-program-assignments.controller.spec.ts": "src/api/trainer/training-programs/test/controllers/training-program-assignments.controller.spec.ts",
   "src/modules/training-programs/controllers/training-programs.controller.ts": "src/api/trainer/training-programs/controllers/training-programs.controller.ts",
-  "src/modules/training-programs/test/controllers/training-programs.controller.spec.ts": "src/api/trainer/training-programs/test/controllers/training-programs.controller.spec.ts"
+  "src/modules/training-programs/test/controllers/training-programs.controller.spec.ts": "src/api/trainer/training-programs/test/controllers/training-programs.controller.spec.ts",
+  "src/modules/training-programs/controllers/training-program-versions.controller.ts": "src/api/trainer/training-programs/controllers/training-program-versions.controller.ts",
+  "src/modules/training-programs/test/controllers/training-program-versions.controller.spec.ts": "src/api/trainer/training-programs/test/controllers/training-program-versions.controller.spec.ts"
 }

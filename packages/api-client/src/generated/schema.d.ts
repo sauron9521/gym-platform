@@ -740,86 +740,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/training-programs/{programId}/versions': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['TrainingProgramVersionsController_findVersions'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/training-programs/{programId}/published-versions': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['TrainingProgramVersionsController_findPublishedVersions'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/training-programs/{programId}/versions/drafts': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['TrainingProgramVersionsController_createNextDraft'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/training-programs/{programId}/versions/{versionId}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['TrainingProgramVersionsController_findVersion'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch: operations['TrainingProgramVersionsController_updateDraftVersion'];
-    trace?: never;
-  };
-  '/training-programs/{programId}/versions/{versionId}/publish': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['TrainingProgramVersionsController_publishVersion'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/training-programs/{programId}/versions/{versionId}/workouts': {
     parameters: {
       query?: never;
@@ -1391,6 +1311,86 @@ export interface paths {
     put?: never;
     post?: never;
     delete: operations['TrainingProgramsController_archive'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/training-programs/{programId}/versions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['TrainingProgramVersionsController_findVersions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/training-programs/{programId}/published-versions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['TrainingProgramVersionsController_findPublishedVersions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/training-programs/{programId}/versions/drafts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['TrainingProgramVersionsController_createNextDraft'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/training-programs/{programId}/versions/{versionId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['TrainingProgramVersionsController_findVersion'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations['TrainingProgramVersionsController_updateDraftVersion'];
+    trace?: never;
+  };
+  '/training-programs/{programId}/versions/{versionId}/publish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['TrainingProgramVersionsController_publishVersion'];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -4713,456 +4713,6 @@ export interface operations {
       };
     };
   };
-  TrainingProgramVersionsController_findVersions: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        programId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            programId: string;
-            version: number;
-            title: string;
-            description: string | null;
-            durationWeeks: number | null;
-            /** @enum {string} */
-            status: 'DRAFT' | 'PUBLISHED';
-            /** Format: date-time */
-            publishedAt: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-          }[];
-        };
-      };
-    };
-  };
-  TrainingProgramVersionsController_findPublishedVersions: {
-    parameters: {
-      query?: {
-        limit?: number;
-        /** @description Exclusive version number returned as nextBeforeVersion on the previous page. */
-        beforeVersion?: number;
-      };
-      header?: never;
-      path: {
-        programId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: {
-              /** Format: uuid */
-              id: string;
-              /** Format: uuid */
-              programId: string;
-              version: number;
-              title: string;
-              description: string | null;
-              durationWeeks: number | null;
-              /** @enum {string} */
-              status: 'PUBLISHED';
-              /** Format: date-time */
-              publishedAt: string | null;
-              /** Format: date-time */
-              createdAt: string;
-              /** Format: date-time */
-              updatedAt: string;
-            }[];
-            nextBeforeVersion: number | null;
-          };
-        };
-      };
-    };
-  };
-  TrainingProgramVersionsController_createNextDraft: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        programId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            programId: string;
-            version: number;
-            title: string;
-            description: string | null;
-            durationWeeks: number | null;
-            /** @enum {string} */
-            status: 'DRAFT' | 'PUBLISHED';
-            /** Format: date-time */
-            publishedAt: string | null;
-            workouts: {
-              /** Format: uuid */
-              id: string;
-              /** Format: uuid */
-              versionId: string;
-              weekNumber: number;
-              dayNumber: number;
-              title: string;
-              notes: string | null;
-              exercises: {
-                /** Format: uuid */
-                id: string;
-                /** Format: uuid */
-                workoutId: string;
-                /** Format: uuid */
-                exerciseId: string;
-                exerciseNameSnapshot: string;
-                /** @enum {string} */
-                exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
-                sortOrder: number;
-                notes: string | null;
-                sets: {
-                  /** Format: uuid */
-                  id: string;
-                  /** Format: uuid */
-                  programExerciseId: string;
-                  setNumber: number;
-                  /** @enum {string} */
-                  setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
-                  plannedReps: number | null;
-                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                  plannedWeightKg: string | null;
-                  plannedDurationSeconds: number | null;
-                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                  plannedDistanceMeters: string | null;
-                  restSeconds: number | null;
-                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                  targetRpe: string | null;
-                  targetRir: number | null;
-                  notes: string | null;
-                }[];
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date-time */
-                updatedAt: string;
-              }[];
-              /** Format: date-time */
-              createdAt: string;
-              /** Format: date-time */
-              updatedAt: string;
-            }[];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-          };
-        };
-      };
-    };
-  };
-  TrainingProgramVersionsController_findVersion: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        programId: string;
-        versionId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            programId: string;
-            version: number;
-            title: string;
-            description: string | null;
-            durationWeeks: number | null;
-            /** @enum {string} */
-            status: 'DRAFT' | 'PUBLISHED';
-            /** Format: date-time */
-            publishedAt: string | null;
-            workouts: {
-              /** Format: uuid */
-              id: string;
-              /** Format: uuid */
-              versionId: string;
-              weekNumber: number;
-              dayNumber: number;
-              title: string;
-              notes: string | null;
-              exercises: {
-                /** Format: uuid */
-                id: string;
-                /** Format: uuid */
-                workoutId: string;
-                /** Format: uuid */
-                exerciseId: string;
-                exerciseNameSnapshot: string;
-                /** @enum {string} */
-                exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
-                sortOrder: number;
-                notes: string | null;
-                sets: {
-                  /** Format: uuid */
-                  id: string;
-                  /** Format: uuid */
-                  programExerciseId: string;
-                  setNumber: number;
-                  /** @enum {string} */
-                  setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
-                  plannedReps: number | null;
-                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                  plannedWeightKg: string | null;
-                  plannedDurationSeconds: number | null;
-                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                  plannedDistanceMeters: string | null;
-                  restSeconds: number | null;
-                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                  targetRpe: string | null;
-                  targetRir: number | null;
-                  notes: string | null;
-                }[];
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date-time */
-                updatedAt: string;
-              }[];
-              /** Format: date-time */
-              createdAt: string;
-              /** Format: date-time */
-              updatedAt: string;
-            }[];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-          };
-        };
-      };
-    };
-  };
-  TrainingProgramVersionsController_updateDraftVersion: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        programId: string;
-        versionId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          title?: string;
-          description?: string | null;
-          durationWeeks?: number | null;
-        };
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            programId: string;
-            version: number;
-            title: string;
-            description: string | null;
-            durationWeeks: number | null;
-            /** @enum {string} */
-            status: 'DRAFT' | 'PUBLISHED';
-            /** Format: date-time */
-            publishedAt: string | null;
-            workouts: {
-              /** Format: uuid */
-              id: string;
-              /** Format: uuid */
-              versionId: string;
-              weekNumber: number;
-              dayNumber: number;
-              title: string;
-              notes: string | null;
-              exercises: {
-                /** Format: uuid */
-                id: string;
-                /** Format: uuid */
-                workoutId: string;
-                /** Format: uuid */
-                exerciseId: string;
-                exerciseNameSnapshot: string;
-                /** @enum {string} */
-                exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
-                sortOrder: number;
-                notes: string | null;
-                sets: {
-                  /** Format: uuid */
-                  id: string;
-                  /** Format: uuid */
-                  programExerciseId: string;
-                  setNumber: number;
-                  /** @enum {string} */
-                  setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
-                  plannedReps: number | null;
-                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                  plannedWeightKg: string | null;
-                  plannedDurationSeconds: number | null;
-                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                  plannedDistanceMeters: string | null;
-                  restSeconds: number | null;
-                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                  targetRpe: string | null;
-                  targetRir: number | null;
-                  notes: string | null;
-                }[];
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date-time */
-                updatedAt: string;
-              }[];
-              /** Format: date-time */
-              createdAt: string;
-              /** Format: date-time */
-              updatedAt: string;
-            }[];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-          };
-        };
-      };
-    };
-  };
-  TrainingProgramVersionsController_publishVersion: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        programId: string;
-        versionId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            programId: string;
-            version: number;
-            title: string;
-            description: string | null;
-            durationWeeks: number | null;
-            /** @enum {string} */
-            status: 'DRAFT' | 'PUBLISHED';
-            /** Format: date-time */
-            publishedAt: string | null;
-            workouts: {
-              /** Format: uuid */
-              id: string;
-              /** Format: uuid */
-              versionId: string;
-              weekNumber: number;
-              dayNumber: number;
-              title: string;
-              notes: string | null;
-              exercises: {
-                /** Format: uuid */
-                id: string;
-                /** Format: uuid */
-                workoutId: string;
-                /** Format: uuid */
-                exerciseId: string;
-                exerciseNameSnapshot: string;
-                /** @enum {string} */
-                exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
-                sortOrder: number;
-                notes: string | null;
-                sets: {
-                  /** Format: uuid */
-                  id: string;
-                  /** Format: uuid */
-                  programExerciseId: string;
-                  setNumber: number;
-                  /** @enum {string} */
-                  setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
-                  plannedReps: number | null;
-                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                  plannedWeightKg: string | null;
-                  plannedDurationSeconds: number | null;
-                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                  plannedDistanceMeters: string | null;
-                  restSeconds: number | null;
-                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                  targetRpe: string | null;
-                  targetRir: number | null;
-                  notes: string | null;
-                }[];
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date-time */
-                updatedAt: string;
-              }[];
-              /** Format: date-time */
-              createdAt: string;
-              /** Format: date-time */
-              updatedAt: string;
-            }[];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-          };
-        };
-      };
-    };
-  };
   TrainingProgramWorkoutsController_createWorkout: {
     parameters: {
       query?: never;
@@ -7568,6 +7118,456 @@ export interface operations {
               status: 'DRAFT' | 'PUBLISHED';
               /** Format: date-time */
               publishedAt: string | null;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  TrainingProgramVersionsController_findVersions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        programId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            programId: string;
+            version: number;
+            title: string;
+            description: string | null;
+            durationWeeks: number | null;
+            /** @enum {string} */
+            status: 'DRAFT' | 'PUBLISHED';
+            /** Format: date-time */
+            publishedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          }[];
+        };
+      };
+    };
+  };
+  TrainingProgramVersionsController_findPublishedVersions: {
+    parameters: {
+      query?: {
+        limit?: number;
+        /** @description Exclusive version number returned as nextBeforeVersion on the previous page. */
+        beforeVersion?: number;
+      };
+      header?: never;
+      path: {
+        programId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              programId: string;
+              version: number;
+              title: string;
+              description: string | null;
+              durationWeeks: number | null;
+              /** @enum {string} */
+              status: 'PUBLISHED';
+              /** Format: date-time */
+              publishedAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            nextBeforeVersion: number | null;
+          };
+        };
+      };
+    };
+  };
+  TrainingProgramVersionsController_createNextDraft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        programId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            programId: string;
+            version: number;
+            title: string;
+            description: string | null;
+            durationWeeks: number | null;
+            /** @enum {string} */
+            status: 'DRAFT' | 'PUBLISHED';
+            /** Format: date-time */
+            publishedAt: string | null;
+            workouts: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              versionId: string;
+              weekNumber: number;
+              dayNumber: number;
+              title: string;
+              notes: string | null;
+              exercises: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workoutId: string;
+                /** Format: uuid */
+                exerciseId: string;
+                exerciseNameSnapshot: string;
+                /** @enum {string} */
+                exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+                sortOrder: number;
+                notes: string | null;
+                sets: {
+                  /** Format: uuid */
+                  id: string;
+                  /** Format: uuid */
+                  programExerciseId: string;
+                  setNumber: number;
+                  /** @enum {string} */
+                  setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+                  plannedReps: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  plannedWeightKg: string | null;
+                  plannedDurationSeconds: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  plannedDistanceMeters: string | null;
+                  restSeconds: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  targetRpe: string | null;
+                  targetRir: number | null;
+                  notes: string | null;
+                }[];
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  TrainingProgramVersionsController_findVersion: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        programId: string;
+        versionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            programId: string;
+            version: number;
+            title: string;
+            description: string | null;
+            durationWeeks: number | null;
+            /** @enum {string} */
+            status: 'DRAFT' | 'PUBLISHED';
+            /** Format: date-time */
+            publishedAt: string | null;
+            workouts: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              versionId: string;
+              weekNumber: number;
+              dayNumber: number;
+              title: string;
+              notes: string | null;
+              exercises: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workoutId: string;
+                /** Format: uuid */
+                exerciseId: string;
+                exerciseNameSnapshot: string;
+                /** @enum {string} */
+                exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+                sortOrder: number;
+                notes: string | null;
+                sets: {
+                  /** Format: uuid */
+                  id: string;
+                  /** Format: uuid */
+                  programExerciseId: string;
+                  setNumber: number;
+                  /** @enum {string} */
+                  setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+                  plannedReps: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  plannedWeightKg: string | null;
+                  plannedDurationSeconds: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  plannedDistanceMeters: string | null;
+                  restSeconds: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  targetRpe: string | null;
+                  targetRir: number | null;
+                  notes: string | null;
+                }[];
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  TrainingProgramVersionsController_updateDraftVersion: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        programId: string;
+        versionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title?: string;
+          description?: string | null;
+          durationWeeks?: number | null;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            programId: string;
+            version: number;
+            title: string;
+            description: string | null;
+            durationWeeks: number | null;
+            /** @enum {string} */
+            status: 'DRAFT' | 'PUBLISHED';
+            /** Format: date-time */
+            publishedAt: string | null;
+            workouts: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              versionId: string;
+              weekNumber: number;
+              dayNumber: number;
+              title: string;
+              notes: string | null;
+              exercises: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workoutId: string;
+                /** Format: uuid */
+                exerciseId: string;
+                exerciseNameSnapshot: string;
+                /** @enum {string} */
+                exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+                sortOrder: number;
+                notes: string | null;
+                sets: {
+                  /** Format: uuid */
+                  id: string;
+                  /** Format: uuid */
+                  programExerciseId: string;
+                  setNumber: number;
+                  /** @enum {string} */
+                  setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+                  plannedReps: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  plannedWeightKg: string | null;
+                  plannedDurationSeconds: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  plannedDistanceMeters: string | null;
+                  restSeconds: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  targetRpe: string | null;
+                  targetRir: number | null;
+                  notes: string | null;
+                }[];
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  TrainingProgramVersionsController_publishVersion: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        programId: string;
+        versionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            programId: string;
+            version: number;
+            title: string;
+            description: string | null;
+            durationWeeks: number | null;
+            /** @enum {string} */
+            status: 'DRAFT' | 'PUBLISHED';
+            /** Format: date-time */
+            publishedAt: string | null;
+            workouts: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              versionId: string;
+              weekNumber: number;
+              dayNumber: number;
+              title: string;
+              notes: string | null;
+              exercises: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workoutId: string;
+                /** Format: uuid */
+                exerciseId: string;
+                exerciseNameSnapshot: string;
+                /** @enum {string} */
+                exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+                sortOrder: number;
+                notes: string | null;
+                sets: {
+                  /** Format: uuid */
+                  id: string;
+                  /** Format: uuid */
+                  programExerciseId: string;
+                  setNumber: number;
+                  /** @enum {string} */
+                  setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+                  plannedReps: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  plannedWeightKg: string | null;
+                  plannedDurationSeconds: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  plannedDistanceMeters: string | null;
+                  restSeconds: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  targetRpe: string | null;
+                  targetRir: number | null;
+                  notes: string | null;
+                }[];
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
             }[];
             /** Format: date-time */
             createdAt: string;
