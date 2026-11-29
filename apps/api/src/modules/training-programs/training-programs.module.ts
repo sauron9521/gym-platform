@@ -5,7 +5,6 @@ import { TrainerAthletesModule } from '#src/modules/trainer-athletes/trainer-ath
 import { UsersModule } from '#src/modules/users/users.module';
 
 import { TrainingProgramsController } from './controllers/training-programs.controller.js';
-import { TrainingProgramAssignmentsController } from './controllers/training-program-assignments.controller.js';
 import { TrainingProgramVersionsController } from './controllers/training-program-versions.controller.js';
 import { TrainingProgramWorkoutsController } from './controllers/training-program-workouts.controller.js';
 import { TrainingProgramExercisesController } from './controllers/training-program-exercises.controller.js';
@@ -33,7 +32,6 @@ import { TrainingProgramAssignmentService } from './services/training-program-as
   exports: [TrainingProgramsService],
   // Register literal /assignments routes before /:programId.
   controllers: [
-    TrainingProgramAssignmentsController,
     TrainingProgramVersionsController,
     TrainingProgramWorkoutsController,
     TrainingProgramExercisesController,

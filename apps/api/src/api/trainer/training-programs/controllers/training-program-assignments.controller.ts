@@ -21,14 +21,14 @@ import {
   type CancelTrainingProgramAssignmentDto,
   type CreateTrainingProgramAssignmentDto,
   type TrainingProgramActor,
-} from '../public-api.js';
+} from '#src/modules/training-programs/public-api';
 
 @ApiTags('Training Programs')
 @ApiCookieAuth('sessionCookie')
 @ApiBearerAuth('accessToken')
 @Controller('training-programs')
 @Authenticate()
-export class TrainingProgramAssignmentsController {
+export class TrainerTrainingProgramAssignmentsController {
   constructor(private readonly trainingProgramsService: TrainingProgramsService) {}
 
   @StableHttpOperation(

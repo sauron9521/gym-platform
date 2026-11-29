@@ -1,7 +1,10 @@
 import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
-import { TrainingProgramAssignmentsController } from '../../controllers/training-program-assignments.controller.js';
-import { TrainingProgramsService, type TrainingProgramActor } from '../../public-api.js';
+import { TrainerTrainingProgramAssignmentsController } from '../../controllers/training-program-assignments.controller.js';
+import {
+  TrainingProgramsService,
+  type TrainingProgramActor,
+} from '#src/modules/training-programs/public-api';
 
 describe('TrainingProgramAssignmentsController', () => {
   const service = {
@@ -9,7 +12,7 @@ describe('TrainingProgramAssignmentsController', () => {
     assignVersionToAthlete: vi.fn(),
   };
 
-  let controller: TrainingProgramAssignmentsController;
+  let controller: TrainerTrainingProgramAssignmentsController;
 
   const actor: TrainingProgramActor = {
     id: 'trainer-1',
@@ -18,7 +21,7 @@ describe('TrainingProgramAssignmentsController', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    controller = new TrainingProgramAssignmentsController(
+    controller = new TrainerTrainingProgramAssignmentsController(
       service as unknown as TrainingProgramsService,
     );
   });
@@ -61,7 +64,7 @@ describe('TrainingProgramAssignmentsController', () => {
     ['cancelAssignment', 'assignments/:assignmentId/cancel', RequestMethod.POST],
     ['assignVersionToAthlete', ':programId/versions/:versionId/assignments', RequestMethod.POST],
   ] as const)('preserves the HTTP route for %s', (handler, path, method) => {
-    const action = TrainingProgramAssignmentsController.prototype[handler];
+    const action = TrainerTrainingProgramAssignmentsController.prototype[handler];
     expect(Reflect.getMetadata(PATH_METADATA, action)).toBe(path);
     expect(Reflect.getMetadata(METHOD_METADATA, action)).toBe(method);
   });
