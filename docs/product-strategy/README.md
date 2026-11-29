@@ -23,6 +23,8 @@ This directory is the **canonical home for owner-approved product strategy decis
 
 ## Cross-cutting strategy supplements
 
+- [Testing & Quality Assurance Strategy v1.0](testing-quality-assurance-strategy-v1.md) — owner approved QA01–QA10 on 2026-11-29; risk-based testing, isolation, contracts, device and recovery evidence, coverage and CI governance. Publication requires manual owner merge; implementation and release gates remain separate.
+
 - [API Design & Contract Management Strategy v1.0](api-design-contract-management-strategy-v1.md) — owner approved API01–API10 on 2026-11-28; REST/OpenAPI, versioning, security, errors, queries, offline synchronization, real-time communication, performance and governance. Publication requires manual owner merge; implementation and release gates remain separate.
 
 - [Data Management & Database Architecture Strategy v1.0](database-architecture-strategy-v1.md) — owner approved DB01–DB10 on 2026-11-28; PostgreSQL-first, migration and transaction safety, recovery, evidence-gated optimization and scaling. Publication requires manual owner merge; implementation and release gates remain separate.
