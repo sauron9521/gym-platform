@@ -25,7 +25,10 @@ describe('AthleteExercisesApiModule controller registry', () => {
     expect(
       Reflect.getMetadata('authentication:route', ExerciseTrainerAccessController),
     ).toMatchObject({ public: false });
-    const adminCookieRoute = Reflect.getMetadata(ADMIN_COOKIE_ROUTE, ExerciseTrainerAccessController);
+    const adminCookieRoute = Reflect.getMetadata(
+      ADMIN_COOKIE_ROUTE,
+      ExerciseTrainerAccessController,
+    );
     expect(adminCookieRoute).toBeUndefined();
     expect(ExerciseTrainerAccessController.name).toBe('ExerciseTrainerAccessController');
     expect(Reflect.getMetadata(PATH_METADATA, ExerciseTrainerAccessController)).toBe(
