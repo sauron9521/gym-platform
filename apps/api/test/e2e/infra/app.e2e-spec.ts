@@ -84,6 +84,8 @@ import { TrainerReviewController } from '../../../src/api/admin/trainer-onboardi
 import { AdminTrainerOnboardingApiModule } from '../../../src/api/admin/trainer-onboarding/admin-trainer-onboarding-api.module.js';
 import { AdminOriginGuard } from '../../../src/common/auth/admin-origin.guard.js';
 import { AdminSessionPurposeGuard } from '../../../src/common/auth/admin-session-purpose.guard.js';
+import { SharedTrainingProgramAssignmentsController } from '../../../src/api/shared/training-programs/controllers/shared-training-program-assignments.controller.js';
+import { SharedTrainingProgramsApiModule } from '../../../src/api/shared/training-programs/shared-training-programs-api.module.js';
 import { TrainingProgramsModule } from '../../../src/modules/training-programs/training-programs.module.js';
 import { TrainingProgramsService } from '../../../src/modules/training-programs/public-api.js';
 import { UsersModule } from '../../../src/modules/users/users.module.js';
@@ -232,6 +234,16 @@ describe('App (e2e)', () => {
     expect(
       modules.find((module) => module.metatype === TrainingProgramsModule)?.controllers.size,
     ).toBe(6);
+    expect(
+      modules
+        .filter((module) => module.controllers.has(SharedTrainingProgramAssignmentsController))
+        .map((module) => module.metatype),
+    ).toEqual([SharedTrainingProgramsApiModule]);
+    expect(
+      app
+        .select(SharedTrainingProgramsApiModule)
+        .get(SharedTrainingProgramAssignmentsController, { strict: true }),
+    ).toBeInstanceOf(SharedTrainingProgramAssignmentsController);
   });
 
   it('resolves real providers in feature module scopes', () => {
