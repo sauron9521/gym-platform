@@ -10,7 +10,7 @@ import { UsersController } from '#src/api/shared/users/controllers/users.control
 import { TrainerApplicationsController } from '#src/api/shared/trainer-onboarding/controllers/trainer-applications.controller';
 import { TrainerReviewController } from '#src/api/admin/trainer-onboarding/controllers/trainer-review.controller';
 import { TrainerAthletesController } from '#src/api/shared/trainer-athletes/controllers/trainer-athletes.controller';
-import { TrainingProgramsController } from '#src/modules/training-programs/controllers/training-programs.controller';
+import { TrainingProgramsController } from '#src/api/trainer/training-programs/controllers/training-programs.controller';
 import { TrainingProgramVersionsController } from '#src/modules/training-programs/controllers/training-program-versions.controller';
 
 describe('Endpoint-aware throttling policies', () => {

@@ -8,7 +8,6 @@ import { TrainingProgramVersionsController } from '../../controllers/training-pr
 import { TrainingProgramWorkoutsController } from '../../controllers/training-program-workouts.controller.js';
 import { TrainingProgramExercisesController } from '../../controllers/training-program-exercises.controller.js';
 import { TrainingProgramSetsController } from '../../controllers/training-program-sets.controller.js';
-import { TrainingProgramsController } from '../../controllers/training-programs.controller.js';
 import { TrainingProgramsModule } from '../../training-programs.module.js';
 
 describe('TrainingProgramsModule controller registry', () => {
@@ -17,7 +16,6 @@ describe('TrainingProgramsModule controller registry', () => {
     TrainingProgramWorkoutsController,
     TrainingProgramExercisesController,
     TrainingProgramSetsController,
-    TrainingProgramsController,
   ];
 
   it('preserves the complete controller registration order', () => {
@@ -44,9 +42,9 @@ describe('TrainingProgramsModule controller registry', () => {
           return { controller, name, handler, method, path: path ? `${base}/${path}` : base };
         });
     });
-  it('exposes exactly 21 unique HTTP method/path pairs', () => {
+  it('exposes exactly 17 unique HTTP method/path pairs', () => {
     const keys = routes().map(({ method, path }) => `${method}:${path}`);
-    expect(keys).toHaveLength(21);
+    expect(keys).toHaveLength(17);
     expect(new Set(keys).size).toBe(keys.length);
   });
 
@@ -72,7 +70,6 @@ describe('TrainingProgramsModule controller registry', () => {
 
   it('preserves the historic operation IDs, rate-limit budgets and buckets', () => {
     const readOverrides = new Set([
-      'TrainingProgramsController_findMany',
       'TrainingProgramVersionsController_findVersions',
       'TrainingProgramVersionsController_findPublishedVersions',
     ]);

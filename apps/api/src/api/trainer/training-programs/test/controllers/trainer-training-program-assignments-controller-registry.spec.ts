@@ -9,13 +9,14 @@ import {
 import type { ThrottlerGenerateKeyFunction } from '@nestjs/throttler';
 
 import { TrainerTrainingProgramAssignmentsController } from '../../controllers/training-program-assignments.controller.js';
+import { TrainingProgramsController } from '../../controllers/training-programs.controller.js';
 import { TrainerTrainingProgramsApiModule } from '../../trainer-training-programs-api.module.js';
 
 describe('TrainerTrainingProgramsApiModule controller registry', () => {
-  it('registers only the assignment commands controller in the Trainer leaf', () => {
+  it('registers the assignment commands and program controllers in the Trainer leaf', () => {
     expect(
       Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, TrainerTrainingProgramsApiModule),
-    ).toEqual([TrainerTrainingProgramAssignmentsController]);
+    ).toEqual([TrainerTrainingProgramAssignmentsController, TrainingProgramsController]);
     expect(Reflect.getMetadata(PATH_METADATA, TrainerTrainingProgramAssignmentsController)).toBe(
       'training-programs',
     );
@@ -53,4 +54,29 @@ describe('TrainerTrainingProgramsApiModule controller registry', () => {
       }
     },
   );
+  it.each([
+    ['create', RequestMethod.POST, '/', undefined],
+    ['findMany', RequestMethod.GET, '/', 60],
+    ['findOne', RequestMethod.GET, ':programId', undefined],
+    ['archive', RequestMethod.DELETE, ':programId', undefined],
+  ] as const)('preserves program %s route and operation identity', (name, method, path, limit) => {
+    const handler = TrainingProgramsController.prototype[name];
+    expect(Reflect.getMetadata(PATH_METADATA, handler)).toBe(path);
+    expect(Reflect.getMetadata(METHOD_METADATA, handler)).toBe(method);
+    expect(Reflect.getMetadata('swagger/apiOperation', handler)).toMatchObject({
+      operationId: `TrainingProgramsController_${name}`,
+      tags: ['Training Programs'],
+    });
+    expect(Reflect.getMetadata('THROTTLER:LIMITdefault', handler)).toBe(limit);
+    expect(Reflect.getMetadata('THROTTLER:TTLdefault', handler)).toBe(limit ? 60_000 : undefined);
+    const key = Reflect.getMetadata(
+      'THROTTLER:KEY_GENERATORdefault',
+      handler,
+    ) as ThrottlerGenerateKeyFunction;
+    expect(key({} as ExecutionContext, '127.0.0.1', 'default')).toBe(
+      createHash('sha256')
+        .update(`TrainingProgramsController-${name}-default-127.0.0.1`)
+        .digest('hex'),
+    );
+  });
 });

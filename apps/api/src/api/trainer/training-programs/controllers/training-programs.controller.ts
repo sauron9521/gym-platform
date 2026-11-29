@@ -23,7 +23,7 @@ import {
   type CreateTrainingProgramDto,
   type QueryTrainingProgramsDto,
   type TrainingProgramActor,
-} from '../public-api.js';
+} from '#src/modules/training-programs/public-api';
 
 @ApiTags('Training Programs')
 @ApiCookieAuth('sessionCookie')
