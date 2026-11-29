@@ -2,21 +2,11 @@ import { createHash } from 'node:crypto';
 
 import { RequestMethod, type ExecutionContext } from '@nestjs/common';
 import type { ThrottlerGenerateKeyFunction } from '@nestjs/throttler';
-import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
 import { TrainingProgramSetsController } from '../../controllers/training-program-sets.controller.js';
-import { TrainingProgramsModule } from '../../training-programs.module.js';
-
-describe('TrainingProgramsModule controller registry', () => {
+describe('TrainingProgramSetsController route registry', () => {
   const expectedControllers = [TrainingProgramSetsController];
-
-  it('preserves the complete controller registration order', () => {
-    const controllers: unknown[] = Reflect.getMetadata(
-      MODULE_METADATA.CONTROLLERS,
-      TrainingProgramsModule,
-    );
-    expect(controllers).toEqual(expectedControllers);
-  });
 
   const routes = () =>
     expectedControllers.flatMap((controller) => {

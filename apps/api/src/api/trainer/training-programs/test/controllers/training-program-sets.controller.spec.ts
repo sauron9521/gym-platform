@@ -2,8 +2,11 @@ import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
 import { TrainingProgramSetsController } from '../../controllers/training-program-sets.controller.js';
-import { TrainingProgramsModule } from '../../training-programs.module.js';
-import { TrainingProgramsService, type TrainingProgramActor } from '../../public-api.js';
+import { TrainerTrainingProgramsApiModule } from '../../trainer-training-programs-api.module.js';
+import {
+  TrainingProgramsService,
+  type TrainingProgramActor,
+} from '#src/modules/training-programs/public-api';
 
 describe('TrainingProgramSetsController', () => {
   const service = {
@@ -108,7 +111,7 @@ describe('TrainingProgramSetsController', () => {
   it('registers before the generic controller and retains the route prefix', () => {
     const controllers: unknown[] = Reflect.getMetadata(
       MODULE_METADATA.CONTROLLERS,
-      TrainingProgramsModule,
+      TrainerTrainingProgramsApiModule,
     );
     expect(controllers).toContain(TrainingProgramSetsController);
     expect(Reflect.getMetadata(PATH_METADATA, TrainingProgramSetsController)).toBe(

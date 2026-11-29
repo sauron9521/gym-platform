@@ -85,9 +85,7 @@ describe('TrainingProgramsModule public boundary', () => {
     expect(Reflect.getMetadata(MODULE_METADATA.EXPORTS, TrainingProgramsModule)).toEqual([
       TrainingProgramsService,
     ]);
-    expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, TrainingProgramsModule)).toHaveLength(
-      1,
-    );
+    expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, TrainingProgramsModule)).toEqual([]);
   });
   it('re-exports exactly the existing adapter contracts by identity', () => {
     const expected = {
