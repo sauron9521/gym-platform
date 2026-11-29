@@ -5,7 +5,6 @@ import { TrainingProgramsService, type TrainingProgramActor } from '../../public
 
 describe('TrainingProgramAssignmentsController', () => {
   const service = {
-    completeAssignment: vi.fn(),
     cancelAssignment: vi.fn(),
     assignVersionToAthlete: vi.fn(),
   };
@@ -22,17 +21,6 @@ describe('TrainingProgramAssignmentsController', () => {
     controller = new TrainingProgramAssignmentsController(
       service as unknown as TrainingProgramsService,
     );
-  });
-
-  it('should complete an assignment', async () => {
-    service.completeAssignment.mockResolvedValue({
-      id: 'assignment-1',
-      status: 'COMPLETED',
-    });
-
-    await controller.completeAssignment('assignment-1', actor);
-
-    expect(service.completeAssignment).toHaveBeenCalledWith('assignment-1', actor);
   });
 
   it('should cancel an assignment', async () => {
@@ -70,7 +58,6 @@ describe('TrainingProgramAssignmentsController', () => {
     );
   });
   it.each([
-    ['completeAssignment', 'assignments/:assignmentId/complete', RequestMethod.POST],
     ['cancelAssignment', 'assignments/:assignmentId/cancel', RequestMethod.POST],
     ['assignVersionToAthlete', ':programId/versions/:versionId/assignments', RequestMethod.POST],
   ] as const)('preserves the HTTP route for %s', (handler, path, method) => {

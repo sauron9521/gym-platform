@@ -84,6 +84,8 @@ import { TrainerReviewController } from '../../../src/api/admin/trainer-onboardi
 import { AdminTrainerOnboardingApiModule } from '../../../src/api/admin/trainer-onboarding/admin-trainer-onboarding-api.module.js';
 import { AdminOriginGuard } from '../../../src/common/auth/admin-origin.guard.js';
 import { AdminSessionPurposeGuard } from '../../../src/common/auth/admin-session-purpose.guard.js';
+import { AthleteTrainingProgramAssignmentsController } from '../../../src/api/athlete/training-programs/controllers/athlete-training-program-assignments.controller.js';
+import { AthleteTrainingProgramsApiModule } from '../../../src/api/athlete/training-programs/athlete-training-programs-api.module.js';
 import { SharedTrainingProgramAssignmentsController } from '../../../src/api/shared/training-programs/controllers/shared-training-program-assignments.controller.js';
 import { SharedTrainingProgramsApiModule } from '../../../src/api/shared/training-programs/shared-training-programs-api.module.js';
 import { TrainingProgramsModule } from '../../../src/modules/training-programs/training-programs.module.js';
@@ -244,6 +246,16 @@ describe('App (e2e)', () => {
         .select(SharedTrainingProgramsApiModule)
         .get(SharedTrainingProgramAssignmentsController, { strict: true }),
     ).toBeInstanceOf(SharedTrainingProgramAssignmentsController);
+    expect(
+      modules
+        .filter((module) => module.controllers.has(AthleteTrainingProgramAssignmentsController))
+        .map((module) => module.metatype),
+    ).toEqual([AthleteTrainingProgramsApiModule]);
+    expect(
+      app
+        .select(AthleteTrainingProgramsApiModule)
+        .get(AthleteTrainingProgramAssignmentsController, { strict: true }),
+    ).toBeInstanceOf(AthleteTrainingProgramAssignmentsController);
   });
 
   it('resolves real providers in feature module scopes', () => {
