@@ -35,7 +35,6 @@ import { getSessionTrustedOrigins } from '#src/common/config/http.config';
 import { PrismaModule } from '#src/infra/database/index';
 import { HealthModule } from '#src/infra/health/health.module';
 import { AuthModule } from '#src/modules/auth/auth.module';
-import { BodyMeasurementsModule } from '#src/modules/body-measurements/body-measurements.module';
 import { ExercisesModule } from '#src/modules/exercises/exercises.module';
 import { TrainerAthletesModule } from '#src/modules/trainer-athletes/trainer-athletes.module';
 import { TrainerOnboardingModule } from '#src/modules/trainer-onboarding/trainer-onboarding.module';
@@ -43,8 +42,6 @@ import { TrainingProgramsModule } from '#src/modules/training-programs/training-
 import { NotificationsModule } from '#src/modules/notifications/notifications.module';
 import { UsersModule } from '#src/modules/users/users.module';
 import { AccountDeletionRequestsModule } from '#src/modules/account-deletion-requests/account-deletion-requests.module';
-import { WorkoutsModule } from '#src/modules/workouts/workouts.module';
-import { WorkoutAnalyticsModule } from '#src/modules/workout-analytics/workout-analytics.module';
 
 @Module({
   imports: [
@@ -114,9 +111,6 @@ import { WorkoutAnalyticsModule } from '#src/modules/workout-analytics/workout-a
     NotificationsModule,
     AccountDeletionRequestsModule,
     ExercisesModule,
-    WorkoutsModule,
-    WorkoutAnalyticsModule,
-    BodyMeasurementsModule,
     TrainerAthletesModule,
     TrainerOnboardingModule,
     TrainingProgramsModule,
