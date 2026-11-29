@@ -1,3 +1,5 @@
+import { StableHttpOperation } from '#src/common/http/stable-http-operation.decorator';
+import { RATE_LIMIT_POLICIES } from '#src/common/rate-limit/rate-limit.policies';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import {
   Body,
@@ -18,7 +20,6 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
-import { RateLimit } from '#src/common/rate-limit/rate-limit.policies';
 import {
   publishedTrainingProgramVersionsResponseSchema,
   trainingProgramVersionResponseSchema,
@@ -46,8 +47,13 @@ export class TrainingProgramVersionsController {
 
   // VERSIONS
 
+  @StableHttpOperation(
+    'TrainingProgramVersionsController',
+    'findVersions',
+    'Training Programs',
+    RATE_LIMIT_POLICIES.read,
+  )
   @Get(':programId/versions')
-  @RateLimit('read')
   @ApiOkResponse({ schema: { type: 'array', items: trainingProgramVersionListItemSchema } })
   findVersions(
     @Param('programId', { schema: trainingProgramIdSchema })
@@ -57,8 +63,13 @@ export class TrainingProgramVersionsController {
     return this.trainingProgramsService.findVersions(programId, actor);
   }
 
+  @StableHttpOperation(
+    'TrainingProgramVersionsController',
+    'findPublishedVersions',
+    'Training Programs',
+    RATE_LIMIT_POLICIES.read,
+  )
   @Get(':programId/published-versions')
-  @RateLimit('read')
   @ApiOkResponse({ schema: publishedTrainingProgramVersionsResponseSchema })
   findPublishedVersions(
     @Param('programId', { schema: trainingProgramIdSchema })
@@ -70,6 +81,7 @@ export class TrainingProgramVersionsController {
     return this.trainingProgramsService.findPublishedVersions(programId, actor, query);
   }
 
+  @StableHttpOperation('TrainingProgramVersionsController', 'createNextDraft', 'Training Programs')
   @Post(':programId/versions/drafts')
   @ApiCreatedResponse({ schema: trainingProgramVersionResponseSchema })
   createNextDraft(
@@ -80,6 +92,7 @@ export class TrainingProgramVersionsController {
     return this.trainingProgramsService.createNextDraft(programId, actor);
   }
 
+  @StableHttpOperation('TrainingProgramVersionsController', 'findVersion', 'Training Programs')
   @Get(':programId/versions/:versionId')
   @ApiOkResponse({ schema: trainingProgramVersionResponseSchema })
   findVersion(
@@ -92,6 +105,11 @@ export class TrainingProgramVersionsController {
     return this.trainingProgramsService.findVersion(programId, versionId, actor);
   }
 
+  @StableHttpOperation(
+    'TrainingProgramVersionsController',
+    'updateDraftVersion',
+    'Training Programs',
+  )
   @Patch(':programId/versions/:versionId')
   @ApiOkResponse({ schema: trainingProgramVersionResponseSchema })
   updateDraftVersion(
@@ -106,6 +124,7 @@ export class TrainingProgramVersionsController {
     return this.trainingProgramsService.updateDraftVersion(programId, versionId, actor, body);
   }
 
+  @StableHttpOperation('TrainingProgramVersionsController', 'publishVersion', 'Training Programs')
   @Post(':programId/versions/:versionId/publish')
   @ApiOkResponse({ schema: trainingProgramVersionResponseSchema })
   @HttpCode(HttpStatus.OK)

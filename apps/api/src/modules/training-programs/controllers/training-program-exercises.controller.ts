@@ -1,3 +1,4 @@
+import { StableHttpOperation } from '#src/common/http/stable-http-operation.decorator';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import { Body, Controller, Delete, Param, Patch, Post } from '@nestjs/common';
 import {
@@ -36,6 +37,7 @@ export class TrainingProgramExercisesController {
 
   // EXERCISES INSIDE WORKOUT
 
+  @StableHttpOperation('TrainingProgramExercisesController', 'addExercise', 'Training Programs')
   @Post(':programId/versions/:versionId/workouts/:workoutId/exercises')
   @ApiCreatedResponse({ schema: trainingProgramVersionResponseSchema })
   addExercise(
@@ -52,6 +54,11 @@ export class TrainingProgramExercisesController {
     return this.trainingProgramsService.addExercise(actor, programId, versionId, workoutId, body);
   }
 
+  @StableHttpOperation(
+    'TrainingProgramExercisesController',
+    'reorderExercises',
+    'Training Programs',
+  )
   @Patch(':programId/versions/:versionId/workouts/:workoutId/exercises/reorder')
   @ApiOkResponse({ schema: trainingProgramVersionResponseSchema })
   reorderExercises(
@@ -74,6 +81,7 @@ export class TrainingProgramExercisesController {
     );
   }
 
+  @StableHttpOperation('TrainingProgramExercisesController', 'updateExercise', 'Training Programs')
   @Patch(':programId/versions/:versionId/workouts/:workoutId/exercises/:exerciseId')
   @ApiOkResponse({ schema: trainingProgramVersionResponseSchema })
   updateExercise(
@@ -99,6 +107,7 @@ export class TrainingProgramExercisesController {
     );
   }
 
+  @StableHttpOperation('TrainingProgramExercisesController', 'removeExercise', 'Training Programs')
   @Delete(':programId/versions/:versionId/workouts/:workoutId/exercises/:exerciseId')
   @ApiOkResponse({ schema: trainingProgramVersionResponseSchema })
   removeExercise(
