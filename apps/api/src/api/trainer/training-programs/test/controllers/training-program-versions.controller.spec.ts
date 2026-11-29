@@ -1,4 +1,6 @@
-import { RequestMethod } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import type { ThrottlerGenerateKeyFunction } from '@nestjs/throttler';
+import { RequestMethod, type ExecutionContext } from '@nestjs/common';
 import {
   HTTP_CODE_METADATA,
   METHOD_METADATA,
@@ -7,8 +9,11 @@ import {
 } from '@nestjs/common/constants';
 
 import { TrainingProgramVersionsController } from '../../controllers/training-program-versions.controller.js';
-import { TrainingProgramsModule } from '../../training-programs.module.js';
-import { TrainingProgramsService, type TrainingProgramActor } from '../../public-api.js';
+import { TrainerTrainingProgramsApiModule } from '../../trainer-training-programs-api.module.js';
+import {
+  TrainingProgramsService,
+  type TrainingProgramActor,
+} from '#src/modules/training-programs/public-api';
 
 describe('TrainingProgramVersionsController', () => {
   const service = {
@@ -79,10 +84,10 @@ describe('TrainingProgramVersionsController', () => {
     expect(service.updateDraftVersion).toHaveBeenCalledWith('program-1', 'version-1', actor, body);
   });
 
-  it('preserves controller registration order and route prefix', () => {
+  it('registers the versions controller in the Trainer leaf', () => {
     const registered: unknown[] = Reflect.getMetadata(
       MODULE_METADATA.CONTROLLERS,
-      TrainingProgramsModule,
+      TrainerTrainingProgramsApiModule,
     );
     expect(registered).toContain(TrainingProgramVersionsController);
     expect(Reflect.getMetadata(PATH_METADATA, TrainingProgramVersionsController)).toBe(
@@ -101,6 +106,28 @@ describe('TrainingProgramVersionsController', () => {
     const action = TrainingProgramVersionsController.prototype[handler];
     expect(Reflect.getMetadata(PATH_METADATA, action)).toBe(path);
     expect(Reflect.getMetadata(METHOD_METADATA, action)).toBe(method);
+    expect(Reflect.getMetadata('swagger/apiOperation', action)).toMatchObject({
+      operationId: `TrainingProgramVersionsController_${handler}`,
+      tags: ['Training Programs'],
+    });
+    const readOverride = handler === 'findVersions' || handler === 'findPublishedVersions';
+    expect(Reflect.getMetadata('THROTTLER:LIMITdefault', action)).toBe(
+      readOverride ? 60 : undefined,
+    );
+    expect(Reflect.getMetadata('THROTTLER:TTLdefault', action)).toBe(
+      readOverride ? 60_000 : undefined,
+    );
+    const key = Reflect.getMetadata(
+      'THROTTLER:KEY_GENERATORdefault',
+      action,
+    ) as ThrottlerGenerateKeyFunction;
+    for (const tracker of ['127.0.0.1', '2001:db8::1']) {
+      expect(key({} as ExecutionContext, tracker, 'default')).toBe(
+        createHash('sha256')
+          .update(`TrainingProgramVersionsController-${handler}-default-${tracker}`)
+          .digest('hex'),
+      );
+    }
   });
 
   it('publishes with HTTP 200 rather than default POST 201', () => {

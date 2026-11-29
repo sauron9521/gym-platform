@@ -4,7 +4,6 @@ import { RequestMethod, type ExecutionContext } from '@nestjs/common';
 import type { ThrottlerGenerateKeyFunction } from '@nestjs/throttler';
 import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
-import { TrainingProgramVersionsController } from '../../controllers/training-program-versions.controller.js';
 import { TrainingProgramWorkoutsController } from '../../controllers/training-program-workouts.controller.js';
 import { TrainingProgramExercisesController } from '../../controllers/training-program-exercises.controller.js';
 import { TrainingProgramSetsController } from '../../controllers/training-program-sets.controller.js';
@@ -12,7 +11,6 @@ import { TrainingProgramsModule } from '../../training-programs.module.js';
 
 describe('TrainingProgramsModule controller registry', () => {
   const expectedControllers = [
-    TrainingProgramVersionsController,
     TrainingProgramWorkoutsController,
     TrainingProgramExercisesController,
     TrainingProgramSetsController,
@@ -42,9 +40,9 @@ describe('TrainingProgramsModule controller registry', () => {
           return { controller, name, handler, method, path: path ? `${base}/${path}` : base };
         });
     });
-  it('exposes exactly 17 unique HTTP method/path pairs', () => {
+  it('exposes exactly 11 unique HTTP method/path pairs', () => {
     const keys = routes().map(({ method, path }) => `${method}:${path}`);
-    expect(keys).toHaveLength(17);
+    expect(keys).toHaveLength(11);
     expect(new Set(keys).size).toBe(keys.length);
   });
 
@@ -69,10 +67,6 @@ describe('TrainingProgramsModule controller registry', () => {
   });
 
   it('preserves the historic operation IDs, rate-limit budgets and buckets', () => {
-    const readOverrides = new Set([
-      'TrainingProgramVersionsController_findVersions',
-      'TrainingProgramVersionsController_findPublishedVersions',
-    ]);
     const context = {
       getClass: () => class RenamedController {},
       getHandler: () => function renamedHandler() {},
@@ -84,13 +78,8 @@ describe('TrainingProgramsModule controller registry', () => {
         operationId,
         tags: ['Training Programs'],
       });
-      const usesReadBudget = readOverrides.has(operationId);
-      expect(Reflect.getMetadata('THROTTLER:LIMITdefault', handler)).toBe(
-        usesReadBudget ? 60 : undefined,
-      );
-      expect(Reflect.getMetadata('THROTTLER:TTLdefault', handler)).toBe(
-        usesReadBudget ? 60_000 : undefined,
-      );
+      expect(Reflect.getMetadata('THROTTLER:LIMITdefault', handler)).toBe(undefined);
+      expect(Reflect.getMetadata('THROTTLER:TTLdefault', handler)).toBe(undefined);
       const generateKey = Reflect.getMetadata(
         'THROTTLER:KEY_GENERATORdefault',
         handler,

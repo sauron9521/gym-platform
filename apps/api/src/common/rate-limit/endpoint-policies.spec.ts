@@ -11,7 +11,7 @@ import { TrainerApplicationsController } from '#src/api/shared/trainer-onboardin
 import { TrainerReviewController } from '#src/api/admin/trainer-onboarding/controllers/trainer-review.controller';
 import { TrainerAthletesController } from '#src/api/shared/trainer-athletes/controllers/trainer-athletes.controller';
 import { TrainingProgramsController } from '#src/api/trainer/training-programs/controllers/training-programs.controller';
-import { TrainingProgramVersionsController } from '#src/modules/training-programs/controllers/training-program-versions.controller';
+import { TrainingProgramVersionsController } from '#src/api/trainer/training-programs/controllers/training-program-versions.controller';
 
 describe('Endpoint-aware throttling policies', () => {
   it('centralizes the global default and every semantic endpoint budget', () => {
