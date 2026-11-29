@@ -9,13 +9,13 @@ import { ExercisesModule } from '../../exercises.module.js';
 describe('ExercisesModule controller registry', () => {
   const controllers = [ExercisesController];
 
-  it('keeps only the legacy catalog controller and original route prefix', () => {
+  it('keeps only the remaining mutation controller and original route prefix', () => {
     const registered: unknown[] = Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, ExercisesModule);
     expect(registered).toEqual(controllers);
     expect(Reflect.getMetadata(PATH_METADATA, ExercisesController)).toBe('exercises');
   });
 
-  it('registers exactly seven unique HTTP verb/path combinations', () => {
+  it('registers exactly three unique HTTP verb/path combinations', () => {
     const routes = controllers.flatMap((controller) => {
       const prefix = Reflect.getMetadata(PATH_METADATA, controller) as string;
       return Object.getOwnPropertyNames(controller.prototype)
@@ -31,18 +31,14 @@ describe('ExercisesModule controller registry', () => {
           return `${method}:${prefix}/${path}`;
         });
     });
-    expect(routes).toHaveLength(7);
+    expect(routes).toHaveLength(3);
     expect(new Set(routes).size).toBe(routes.length);
-    expect(routes).toContain(`${RequestMethod.GET}:exercises/muscle-groups`);
-    expect(routes).toContain(`${RequestMethod.GET}:exercises/equipment`);
-    expect(routes).toContain(`${RequestMethod.GET}:exercises/:id`);
+    expect(routes).toContain(`${RequestMethod.POST}:exercises//`);
+    expect(routes).toContain(`${RequestMethod.PATCH}:exercises/:id`);
+    expect(routes).toContain(`${RequestMethod.DELETE}:exercises/:id`);
   });
 
   it.each([
-    ['findMany', 60],
-    ['listMuscleGroups', 60],
-    ['listEquipment', 60],
-    ['findOne', 60],
     ['create', undefined],
     ['update', undefined],
     ['archive', undefined],

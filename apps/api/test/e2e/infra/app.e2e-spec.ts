@@ -51,6 +51,8 @@ import {
 } from '../../../src/modules/exercises/public-api.js';
 import { ExercisesRepository } from '../../../src/modules/exercises/repositories/exercises.repository.js';
 import { ExerciseTrainerAccessRepository } from '../../../src/modules/exercises/repositories/exercise-trainer-access.repository.js';
+import { PublicExercisesController } from '../../../src/api/public/exercises/controllers/public-exercises.controller.js';
+import { PublicExercisesApiModule } from '../../../src/api/public/exercises/public-exercises-api.module.js';
 import { ExercisesController } from '../../../src/modules/exercises/controllers/exercises.controller.js';
 import { ExerciseTrainerAccessController } from '../../../src/api/athlete/exercises/controllers/exercise-trainer-access.controller.js';
 import { AthleteExercisesApiModule } from '../../../src/api/athlete/exercises/athlete-exercises-api.module.js';
@@ -586,6 +588,17 @@ describe('App (e2e)', () => {
         .filter((module) => module.controllers.has(ExerciseTrainerAccessController))
         .map((module) => module.metatype),
     ).toEqual([AthleteExercisesApiModule]);
+    expect(modules.filter((module) => module.metatype === PublicExercisesApiModule)).toHaveLength(
+      1,
+    );
+    expect(
+      modules
+        .filter((module) => module.controllers.has(PublicExercisesController))
+        .map((module) => module.metatype),
+    ).toEqual([PublicExercisesApiModule]);
+    expect(
+      app.select(PublicExercisesApiModule).get(PublicExercisesController, { strict: true }),
+    ).toBeInstanceOf(PublicExercisesController);
     const adapter = app.select(AthleteExercisesApiModule);
     expect(adapter.get(ExerciseTrainerAccessController, { strict: true })).toBeInstanceOf(
       ExerciseTrainerAccessController,
