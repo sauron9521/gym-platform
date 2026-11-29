@@ -545,6 +545,33 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
     expect(registry.getTimeouts()).toHaveLength(0);
   });
 
+  it('registers every canonical method/path exactly once, with only the excluded metrics route extra', () => {
+    // This acceptance check is specific to the current Express adapter. Do not
+    // silently skip it if the adapter changes; re-evaluate during that migration.
+    const express = app.getHttpAdapter().getInstance() as {
+      router: { stack: { route?: { path: string; methods: Record<string, boolean> } }[] };
+    };
+    const methods = new Set(['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace']);
+    // Nest binds the three root middleware to Express all-method wildcard
+    // routes. These are not controller endpoints.
+    const middleware = express.router.stack.filter(({ route }) => route?.path === '/{*splat}');
+    expect(middleware).toHaveLength(3);
+    const actual = express.router.stack.flatMap(({ route }) => {
+      if (!route || route.path === '/{*splat}') return [];
+      const path = route.path.replace(/:([A-Za-z0-9_]+)/g, '{$1}');
+      return Object.entries(route.methods)
+        .filter(([, enabled]) => enabled)
+        .map(([method]) => method + ' ' + path);
+    });
+    const expected = Object.entries(createOpenApiDocument(app).paths).flatMap(([path, item]) =>
+      Object.keys(item)
+        .filter((method) => methods.has(method))
+        .map((method) => method + ' ' + path),
+    );
+    // Compare arrays, not sets: duplicates must fail, even if Swagger collapses them.
+    expect(actual.sort()).toEqual([...expected, 'get /internal/metrics'].sort());
+  });
+
   it('retains the full canonical OpenAPI contract', () => {
     const canonical: unknown = JSON.parse(
       readFileSync(new URL('../../../openapi/openapi.json', import.meta.url), 'utf8'),
