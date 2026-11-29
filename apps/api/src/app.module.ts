@@ -35,10 +35,8 @@ import { getSessionTrustedOrigins } from '#src/common/config/http.config';
 import { PrismaModule } from '#src/infra/database/index';
 import { HealthModule } from '#src/infra/health/health.module';
 import { AuthModule } from '#src/modules/auth/auth.module';
-import { TrainerOnboardingModule } from '#src/modules/trainer-onboarding/trainer-onboarding.module';
 import { NotificationsModule } from '#src/modules/notifications/notifications.module';
 import { UsersModule } from '#src/modules/users/users.module';
-import { AccountDeletionRequestsModule } from '#src/modules/account-deletion-requests/account-deletion-requests.module';
 
 @Module({
   imports: [
@@ -106,8 +104,6 @@ import { AccountDeletionRequestsModule } from '#src/modules/account-deletion-req
     AthleteApiModule,
     TrainerApiModule,
     NotificationsModule,
-    AccountDeletionRequestsModule,
-    TrainerOnboardingModule,
   ],
   controllers: [HttpMetricsController],
   providers: [
