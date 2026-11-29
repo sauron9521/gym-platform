@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 
-import { ExercisesController } from './controllers/exercises.controller.js';
 import { ExercisesRepository } from './repositories/exercises.repository.js';
 import { ExerciseTrainerAccessRepository } from './repositories/exercise-trainer-access.repository.js';
 import { ExercisesService } from './services/exercises.service.js';
@@ -10,7 +9,7 @@ import { UsersModule } from '#src/modules/users/users.module';
 
 @Module({
   imports: [TrainerAthletesModule, UsersModule],
-  controllers: [ExercisesController],
+  controllers: [],
   providers: [
     ExercisesRepository,
     ExercisesService,
