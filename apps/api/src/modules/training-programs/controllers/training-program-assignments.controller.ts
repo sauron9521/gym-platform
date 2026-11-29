@@ -33,24 +33,6 @@ export class TrainingProgramAssignmentsController {
 
   @StableHttpOperation(
     'TrainingProgramAssignmentsController',
-    'completeAssignment',
-    'Training Programs',
-  )
-  @Post('assignments/:assignmentId/complete')
-  @ApiOkResponse({ schema: trainingAssignmentResponseSchema })
-  @HttpCode(HttpStatus.OK)
-  completeAssignment(
-    @Param('assignmentId', {
-      schema: trainingProgramAssignmentIdSchema,
-    })
-    assignmentId: string,
-    @CurrentUser() actor: TrainingProgramActor,
-  ) {
-    return this.trainingProgramsService.completeAssignment(assignmentId, actor);
-  }
-
-  @StableHttpOperation(
-    'TrainingProgramAssignmentsController',
     'cancelAssignment',
     'Training Programs',
   )
