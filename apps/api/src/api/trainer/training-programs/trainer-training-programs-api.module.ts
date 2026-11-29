@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { TrainingProgramsModule } from '#src/modules/training-programs/training-programs.module';
 import { TrainerTrainingProgramAssignmentsController } from './controllers/training-program-assignments.controller.js';
 
+import { TrainingProgramWorkoutsController } from './controllers/training-program-workouts.controller.js';
 import { TrainingProgramVersionsController } from './controllers/training-program-versions.controller.js';
 import { TrainingProgramsController } from './controllers/training-programs.controller.js';
 
@@ -12,6 +13,7 @@ import { TrainingProgramsController } from './controllers/training-programs.cont
     TrainerTrainingProgramAssignmentsController,
     TrainingProgramsController,
     TrainingProgramVersionsController,
+    TrainingProgramWorkoutsController,
   ],
 })
 export class TrainerTrainingProgramsApiModule {}
