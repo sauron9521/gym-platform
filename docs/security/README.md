@@ -21,6 +21,7 @@ Navigation for technical security contracts, implementation evidence and remaini
 
 ## Dependency security and product policies
 
+- [Application Security Engineering Strategy v1.0](../product-strategy/application-security-engineering-strategy-v1.md) — owner-approved SEC01–SEC10; strategy, not control acceptance.
 - [Dependency audit exception lifecycle](security-audit-exceptions.md) — historical withdrawn advisory and blocking audit commands; not a new vulnerability scan.
 - [S05 Security & Trust](../product-strategy/s05-security-trust-v1.md) and [S03 Privacy & Data Ownership](../product-strategy/s03-privacy-data-ownership-v1.md) — approved product decisions, not implementation claims.
 - [Account deletion intake](../api/modules/account-deletion-requests.md) — receipt only, not deletion completion.
