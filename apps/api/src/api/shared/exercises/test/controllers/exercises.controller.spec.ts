@@ -6,7 +6,7 @@ import {
   type ExerciseActor,
   type CreateExerciseDto,
   type UpdateExerciseDto,
-} from '../../public-api.js';
+} from '#src/modules/exercises/public-api';
 
 describe('ExercisesController', () => {
   let controller: ExercisesController;

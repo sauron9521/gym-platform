@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { SharedAccountDeletionRequestsApiModule } from './account-deletion-requests/shared-account-deletion-requests-api.module.js';
+import { SharedExercisesApiModule } from './exercises/shared-exercises-api.module.js';
 import { SharedAuthApiModule } from './auth/shared-auth-api.module.js';
 import { SharedNotificationsApiModule } from './notifications/shared-notifications-api.module.js';
 import { SharedTrainerAthletesApiModule } from './trainer-athletes/shared-trainer-athletes-api.module.js';
@@ -15,6 +16,7 @@ import { SharedUsersApiModule } from './users/shared-users-api.module.js';
     SharedNotificationsApiModule,
     SharedAccountDeletionRequestsApiModule,
     SharedTrainerAthletesApiModule,
+    SharedExercisesApiModule,
   ],
 })
 export class SharedApiModule {}
