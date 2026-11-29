@@ -3,5 +3,13 @@ import { AthleteBodyMeasurementsApiModule } from './body-measurements/athlete-bo
 
 import { AthleteWorkoutAnalyticsApiModule } from './workout-analytics/athlete-workout-analytics-api.module.js';
 
-@Module({ imports: [AthleteBodyMeasurementsApiModule, AthleteWorkoutAnalyticsApiModule] })
+import { AthleteExercisesApiModule } from './exercises/athlete-exercises-api.module.js';
+
+@Module({
+  imports: [
+    AthleteBodyMeasurementsApiModule,
+    AthleteWorkoutAnalyticsApiModule,
+    AthleteExercisesApiModule,
+  ],
+})
 export class AthleteApiModule {}

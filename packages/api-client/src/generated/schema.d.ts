@@ -948,33 +948,33 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/trainer-dashboard/overview': {
+  '/exercises/{id}/trainer-access': {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    get: operations['TrainerDashboardController_overview'];
+    get: operations['ExerciseTrainerAccessController_list'];
     put?: never;
-    post?: never;
+    post: operations['ExerciseTrainerAccessController_grant'];
     delete?: never;
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  '/trainer-dashboard/clients/{relationId}/progress': {
+  '/exercises/{id}/trainer-access/{trainerId}': {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    get: operations['TrainerDashboardController_clientProgress'];
+    get?: never;
     put?: never;
     post?: never;
-    delete?: never;
+    delete: operations['ExerciseTrainerAccessController_revoke'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1044,33 +1044,33 @@ export interface paths {
     patch: operations['ExercisesController_update'];
     trace?: never;
   };
-  '/exercises/{id}/trainer-access': {
+  '/trainer-dashboard/overview': {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    get: operations['ExerciseTrainerAccessController_list'];
+    get: operations['TrainerDashboardController_overview'];
     put?: never;
-    post: operations['ExerciseTrainerAccessController_grant'];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  '/exercises/{id}/trainer-access/{trainerId}': {
+  '/trainer-dashboard/clients/{relationId}/progress': {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    get: operations['TrainerDashboardController_clientProgress'];
     put?: never;
     post?: never;
-    delete: operations['ExerciseTrainerAccessController_revoke'];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -4476,11 +4476,13 @@ export interface operations {
       };
     };
   };
-  TrainerDashboardController_overview: {
+  ExerciseTrainerAccessController_list: {
     parameters: {
       query?: never;
       header?: never;
-      path?: never;
+      path: {
+        id: string;
+      };
       cookie?: never;
     };
     requestBody?: never;
@@ -4491,43 +4493,77 @@ export interface operations {
         };
         content: {
           'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            exerciseId: string;
+            /** Format: uuid */
+            trainerId: string;
             /** Format: date-time */
-            asOf: string;
+            grantedAt: string;
             /** Format: date-time */
-            windowStart: string;
-            activeClients: number;
-            activeProgramAssignments: number;
-            completedProgramWorkouts30d: number;
+            revokedAt: string | null;
+          }[];
+        };
+      };
+    };
+  };
+  ExerciseTrainerAccessController_grant: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          trainerId: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            exerciseId: string;
+            /** Format: uuid */
+            trainerId: string;
+            /** Format: date-time */
+            grantedAt: string;
+            /** Format: date-time */
+            revokedAt: string | null;
           };
         };
       };
     };
   };
-  TrainerDashboardController_clientProgress: {
+  ExerciseTrainerAccessController_revoke: {
     parameters: {
       query?: never;
       header?: never;
       path: {
-        relationId: string;
+        id: string;
+        trainerId: string;
       };
       cookie?: never;
     };
     requestBody?: never;
     responses: {
-      200: {
+      204: {
         headers: {
           [name: string]: unknown;
         };
-        content: {
-          'application/json': {
-            /** Format: date-time */
-            asOf: string;
-            /** Format: date-time */
-            windowStart: string;
-            activeProgramAssignments: number;
-            completedProgramWorkouts30d: number;
-          };
-        };
+        content?: never;
       };
     };
   };
@@ -4903,13 +4939,11 @@ export interface operations {
       };
     };
   };
-  ExerciseTrainerAccessController_list: {
+  TrainerDashboardController_overview: {
     parameters: {
       query?: never;
       header?: never;
-      path: {
-        id: string;
-      };
+      path?: never;
       cookie?: never;
     };
     requestBody?: never;
@@ -4920,77 +4954,43 @@ export interface operations {
         };
         content: {
           'application/json': {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            exerciseId: string;
-            /** Format: uuid */
-            trainerId: string;
             /** Format: date-time */
-            grantedAt: string;
+            asOf: string;
             /** Format: date-time */
-            revokedAt: string | null;
-          }[];
-        };
-      };
-    };
-  };
-  ExerciseTrainerAccessController_grant: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          /** Format: uuid */
-          trainerId: string;
-        };
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            exerciseId: string;
-            /** Format: uuid */
-            trainerId: string;
-            /** Format: date-time */
-            grantedAt: string;
-            /** Format: date-time */
-            revokedAt: string | null;
+            windowStart: string;
+            activeClients: number;
+            activeProgramAssignments: number;
+            completedProgramWorkouts30d: number;
           };
         };
       };
     };
   };
-  ExerciseTrainerAccessController_revoke: {
+  TrainerDashboardController_clientProgress: {
     parameters: {
       query?: never;
       header?: never;
       path: {
-        id: string;
-        trainerId: string;
+        relationId: string;
       };
       cookie?: never;
     };
     requestBody?: never;
     responses: {
-      204: {
+      200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': {
+            /** Format: date-time */
+            asOf: string;
+            /** Format: date-time */
+            windowStart: string;
+            activeProgramAssignments: number;
+            completedProgramWorkouts30d: number;
+          };
+        };
       };
     };
   };

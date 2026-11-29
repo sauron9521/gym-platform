@@ -13,7 +13,7 @@ import {
   exerciseTrainerAccessIdSchema,
   grantExerciseTrainerAccessSchema,
   type GrantExerciseTrainerAccessDto,
-} from '../public-api.js';
+} from '#src/modules/exercises/public-api';
 
 @ApiTags('Exercises')
 @ApiCookieAuth('sessionCookie')

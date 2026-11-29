@@ -4,7 +4,6 @@ import { TrainerAthletesModule } from '#src/modules/trainer-athletes/trainer-ath
 import { UsersModule } from '#src/modules/users/users.module';
 import { ExercisesModule } from '../exercises.module.js';
 import { ExercisesController } from '../controllers/exercises.controller.js';
-import { ExerciseTrainerAccessController } from '../controllers/exercise-trainer-access.controller.js';
 import { ExercisesRepository } from '../repositories/exercises.repository.js';
 import { ExerciseTrainerAccessRepository } from '../repositories/exercise-trainer-access.repository.js';
 import { ExercisesService } from '../services/exercises.service.js';
@@ -23,14 +22,13 @@ import type { ExerciseActor, ExerciseAccessContext } from '../types/exercise.typ
 import * as publicApi from '../public-api.js';
 
 describe('ExercisesModule public boundary', () => {
-  it('keeps both existing controller owners and exports only the two application services', () => {
+  it('keeps the remaining catalog controller and exports only the two application services', () => {
     expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, ExercisesModule)).toEqual([
       TrainerAthletesModule,
       UsersModule,
     ]);
     expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, ExercisesModule)).toEqual([
       ExercisesController,
-      ExerciseTrainerAccessController,
     ]);
     expect(Reflect.getMetadata(MODULE_METADATA.PROVIDERS, ExercisesModule)).toEqual([
       ExercisesRepository,

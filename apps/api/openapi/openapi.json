@@ -6310,66 +6310,12 @@
         "tags": ["Workout Analytics"]
       }
     },
-    "/trainer-dashboard/overview": {
+    "/exercises/{id}/trainer-access": {
       "get": {
-        "operationId": "TrainerDashboardController_overview",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "asOf": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "windowStart": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "activeClients": {
-                      "type": "integer"
-                    },
-                    "activeProgramAssignments": {
-                      "type": "integer"
-                    },
-                    "completedProgramWorkouts30d": {
-                      "type": "integer"
-                    }
-                  },
-                  "required": [
-                    "asOf",
-                    "windowStart",
-                    "activeClients",
-                    "activeProgramAssignments",
-                    "completedProgramWorkouts30d"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "accessToken": []
-          },
-          {
-            "sessionCookie": []
-          }
-        ],
-        "tags": ["Trainer Dashboard"]
-      }
-    },
-    "/trainer-dashboard/clients/{relationId}/progress": {
-      "get": {
-        "operationId": "TrainerDashboardController_clientProgress",
+        "operationId": "ExerciseTrainerAccessController_list",
         "parameters": [
           {
-            "name": "relationId",
+            "name": "id",
             "required": true,
             "in": "path",
             "schema": {
@@ -6385,29 +6331,114 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "exerciseId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "trainerId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "grantedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "revokedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                      }
+                    },
+                    "required": ["id", "exerciseId", "trainerId", "grantedAt", "revokedAt"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Exercises"]
+      },
+      "post": {
+        "operationId": "ExerciseTrainerAccessController_grant",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "trainerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": ["trainerId"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
                   "type": "object",
                   "properties": {
-                    "asOf": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "exerciseId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "trainerId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "grantedAt": {
                       "type": "string",
                       "format": "date-time"
                     },
-                    "windowStart": {
+                    "revokedAt": {
                       "type": "string",
-                      "format": "date-time"
-                    },
-                    "activeProgramAssignments": {
-                      "type": "integer"
-                    },
-                    "completedProgramWorkouts30d": {
-                      "type": "integer"
+                      "format": "date-time",
+                      "nullable": true
                     }
                   },
-                  "required": [
-                    "asOf",
-                    "windowStart",
-                    "activeProgramAssignments",
-                    "completedProgramWorkouts30d"
-                  ],
+                  "required": ["id", "exerciseId", "trainerId", "grantedAt", "revokedAt"],
                   "additionalProperties": false
                 }
               }
@@ -6422,7 +6453,48 @@
             "sessionCookie": []
           }
         ],
-        "tags": ["Trainer Dashboard"]
+        "tags": ["Exercises"]
+      }
+    },
+    "/exercises/{id}/trainer-access/{trainerId}": {
+      "delete": {
+        "operationId": "ExerciseTrainerAccessController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "trainerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Exercises"]
       }
     },
     "/exercises": {
@@ -7409,104 +7481,10 @@
         "tags": ["Exercises"]
       }
     },
-    "/exercises/{id}/trainer-access": {
+    "/trainer-dashboard/overview": {
       "get": {
-        "operationId": "ExerciseTrainerAccessController_list",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "format": "uuid"
-                      },
-                      "exerciseId": {
-                        "type": "string",
-                        "format": "uuid"
-                      },
-                      "trainerId": {
-                        "type": "string",
-                        "format": "uuid"
-                      },
-                      "grantedAt": {
-                        "type": "string",
-                        "format": "date-time"
-                      },
-                      "revokedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "nullable": true
-                      }
-                    },
-                    "required": ["id", "exerciseId", "trainerId", "grantedAt", "revokedAt"],
-                    "additionalProperties": false
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "accessToken": []
-          },
-          {
-            "sessionCookie": []
-          }
-        ],
-        "tags": ["Exercises"]
-      },
-      "post": {
-        "operationId": "ExerciseTrainerAccessController_grant",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "trainerId": {
-                    "type": "string",
-                    "format": "uuid",
-                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                  }
-                },
-                "required": ["trainerId"],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
+        "operationId": "TrainerDashboardController_overview",
+        "parameters": [],
         "responses": {
           "200": {
             "description": "",
@@ -7515,29 +7493,31 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "id": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "exerciseId": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "trainerId": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "grantedAt": {
+                    "asOf": {
                       "type": "string",
                       "format": "date-time"
                     },
-                    "revokedAt": {
+                    "windowStart": {
                       "type": "string",
-                      "format": "date-time",
-                      "nullable": true
+                      "format": "date-time"
+                    },
+                    "activeClients": {
+                      "type": "integer"
+                    },
+                    "activeProgramAssignments": {
+                      "type": "integer"
+                    },
+                    "completedProgramWorkouts30d": {
+                      "type": "integer"
                     }
                   },
-                  "required": ["id", "exerciseId", "trainerId", "grantedAt", "revokedAt"],
+                  "required": [
+                    "asOf",
+                    "windowStart",
+                    "activeClients",
+                    "activeProgramAssignments",
+                    "completedProgramWorkouts30d"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -7552,25 +7532,15 @@
             "sessionCookie": []
           }
         ],
-        "tags": ["Exercises"]
+        "tags": ["Trainer Dashboard"]
       }
     },
-    "/exercises/{id}/trainer-access/{trainerId}": {
-      "delete": {
-        "operationId": "ExerciseTrainerAccessController_revoke",
+    "/trainer-dashboard/clients/{relationId}/progress": {
+      "get": {
+        "operationId": "TrainerDashboardController_clientProgress",
         "parameters": [
           {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "trainerId",
+            "name": "relationId",
             "required": true,
             "in": "path",
             "schema": {
@@ -7581,8 +7551,38 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": ""
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "asOf": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "windowStart": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "activeProgramAssignments": {
+                      "type": "integer"
+                    },
+                    "completedProgramWorkouts30d": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "asOf",
+                    "windowStart",
+                    "activeProgramAssignments",
+                    "completedProgramWorkouts30d"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "security": [
@@ -7593,7 +7593,7 @@
             "sessionCookie": []
           }
         ],
-        "tags": ["Exercises"]
+        "tags": ["Trainer Dashboard"]
       }
     },
     "/workouts": {
