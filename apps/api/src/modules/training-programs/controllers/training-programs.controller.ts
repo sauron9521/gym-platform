@@ -1,3 +1,5 @@
+import { StableHttpOperation } from '#src/common/http/stable-http-operation.decorator';
+import { RATE_LIMIT_POLICIES } from '#src/common/rate-limit/rate-limit.policies';
 import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
 
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
@@ -12,7 +14,6 @@ import {
   trainingProgramResponseSchema,
   trainingProgramListResponseSchema,
 } from '#src/infra/openapi/response-contracts';
-import { RateLimit } from '#src/common/rate-limit/rate-limit.policies';
 
 import {
   TrainingProgramsService,
@@ -34,6 +35,7 @@ export class TrainingProgramsController {
 
   // PROGRAMS
 
+  @StableHttpOperation('TrainingProgramsController', 'create', 'Training Programs')
   @Post()
   @ApiCreatedResponse({ schema: trainingProgramResponseSchema })
   create(
@@ -44,8 +46,13 @@ export class TrainingProgramsController {
     return this.trainingProgramsService.create(actor, body);
   }
 
+  @StableHttpOperation(
+    'TrainingProgramsController',
+    'findMany',
+    'Training Programs',
+    RATE_LIMIT_POLICIES.read,
+  )
   @Get()
-  @RateLimit('read')
   @ApiOkResponse({ schema: trainingProgramListResponseSchema })
   findMany(
     @CurrentUser() actor: TrainingProgramActor,
@@ -55,6 +62,7 @@ export class TrainingProgramsController {
     return this.trainingProgramsService.findMany(actor, query);
   }
 
+  @StableHttpOperation('TrainingProgramsController', 'findOne', 'Training Programs')
   @Get(':programId')
   @ApiOkResponse({ schema: trainingProgramResponseSchema })
   findOne(
@@ -65,6 +73,7 @@ export class TrainingProgramsController {
     return this.trainingProgramsService.findOne(programId, actor);
   }
 
+  @StableHttpOperation('TrainingProgramsController', 'archive', 'Training Programs')
   @Delete(':programId')
   @ApiOkResponse({ schema: trainingProgramResponseSchema })
   archive(

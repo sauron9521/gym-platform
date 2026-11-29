@@ -1,3 +1,4 @@
+import { StableHttpOperation } from '#src/common/http/stable-http-operation.decorator';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from '@nestjs/common';
 import {
@@ -42,6 +43,11 @@ export class TrainingProgramAssignmentsController {
 
   // ASSIGNMENTS
 
+  @StableHttpOperation(
+    'TrainingProgramAssignmentsController',
+    'findManyAssignments',
+    'Training Programs',
+  )
   @Get('assignments')
   @ApiOkResponse({ schema: trainingAssignmentListResponseSchema })
   findManyAssignments(
@@ -52,6 +58,11 @@ export class TrainingProgramAssignmentsController {
     return this.trainingProgramsService.findManyAssignments(actor, query);
   }
 
+  @StableHttpOperation(
+    'TrainingProgramAssignmentsController',
+    'findOneAssignment',
+    'Training Programs',
+  )
   @Get('assignments/:assignmentId')
   @ApiOkResponse({ schema: trainingAssignmentPublicDetailsResponseSchema })
   findOneAssignment(
@@ -64,6 +75,11 @@ export class TrainingProgramAssignmentsController {
     return this.trainingProgramsService.findOneAssignmentDetails(assignmentId, actor);
   }
 
+  @StableHttpOperation(
+    'TrainingProgramAssignmentsController',
+    'completeAssignment',
+    'Training Programs',
+  )
   @Post('assignments/:assignmentId/complete')
   @ApiOkResponse({ schema: trainingAssignmentResponseSchema })
   @HttpCode(HttpStatus.OK)
@@ -77,6 +93,11 @@ export class TrainingProgramAssignmentsController {
     return this.trainingProgramsService.completeAssignment(assignmentId, actor);
   }
 
+  @StableHttpOperation(
+    'TrainingProgramAssignmentsController',
+    'cancelAssignment',
+    'Training Programs',
+  )
   @Post('assignments/:assignmentId/cancel')
   @ApiOkResponse({ schema: trainingAssignmentResponseSchema })
   @HttpCode(HttpStatus.OK)
@@ -92,6 +113,11 @@ export class TrainingProgramAssignmentsController {
     return this.trainingProgramsService.cancelAssignment(assignmentId, actor, body ?? {});
   }
 
+  @StableHttpOperation(
+    'TrainingProgramAssignmentsController',
+    'assignVersionToAthlete',
+    'Training Programs',
+  )
   @Post(':programId/versions/:versionId/assignments')
   @ApiCreatedResponse({ schema: trainingAssignmentResponseSchema })
   assignVersionToAthlete(
