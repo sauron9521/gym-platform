@@ -4,7 +4,6 @@ import { ExercisesModule } from '#src/modules/exercises/exercises.module';
 import { TrainerAthletesModule } from '#src/modules/trainer-athletes/trainer-athletes.module';
 import { UsersModule } from '#src/modules/users/users.module';
 
-import { TrainingProgramsController } from './controllers/training-programs.controller.js';
 import { TrainingProgramVersionsController } from './controllers/training-program-versions.controller.js';
 import { TrainingProgramWorkoutsController } from './controllers/training-program-workouts.controller.js';
 import { TrainingProgramExercisesController } from './controllers/training-program-exercises.controller.js';
@@ -36,7 +35,6 @@ import { TrainingProgramAssignmentService } from './services/training-program-as
     TrainingProgramWorkoutsController,
     TrainingProgramExercisesController,
     TrainingProgramSetsController,
-    TrainingProgramsController,
   ],
   providers: [
     TrainingProgramsService,

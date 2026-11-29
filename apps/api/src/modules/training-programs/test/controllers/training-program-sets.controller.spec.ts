@@ -3,7 +3,6 @@ import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/
 
 import { TrainingProgramSetsController } from '../../controllers/training-program-sets.controller.js';
 import { TrainingProgramExercisesController } from '../../controllers/training-program-exercises.controller.js';
-import { TrainingProgramsController } from '../../controllers/training-programs.controller.js';
 import { TrainingProgramsModule } from '../../training-programs.module.js';
 import { TrainingProgramsService, type TrainingProgramActor } from '../../public-api.js';
 
@@ -114,9 +113,6 @@ describe('TrainingProgramSetsController', () => {
     );
     expect(controllers.indexOf(TrainingProgramExercisesController)).toBeLessThan(
       controllers.indexOf(TrainingProgramSetsController),
-    );
-    expect(controllers.indexOf(TrainingProgramSetsController)).toBeLessThan(
-      controllers.indexOf(TrainingProgramsController),
     );
     expect(Reflect.getMetadata(PATH_METADATA, TrainingProgramSetsController)).toBe(
       'training-programs',

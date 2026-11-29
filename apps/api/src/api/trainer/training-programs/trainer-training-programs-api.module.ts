@@ -3,8 +3,10 @@ import { Module } from '@nestjs/common';
 import { TrainingProgramsModule } from '#src/modules/training-programs/training-programs.module';
 import { TrainerTrainingProgramAssignmentsController } from './controllers/training-program-assignments.controller.js';
 
+import { TrainingProgramsController } from './controllers/training-programs.controller.js';
+
 @Module({
   imports: [TrainingProgramsModule],
-  controllers: [TrainerTrainingProgramAssignmentsController],
+  controllers: [TrainerTrainingProgramAssignmentsController, TrainingProgramsController],
 })
 export class TrainerTrainingProgramsApiModule {}

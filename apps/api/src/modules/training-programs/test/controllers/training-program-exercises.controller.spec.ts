@@ -3,7 +3,6 @@ import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/
 
 import { TrainingProgramExercisesController } from '../../controllers/training-program-exercises.controller.js';
 import { TrainingProgramWorkoutsController } from '../../controllers/training-program-workouts.controller.js';
-import { TrainingProgramsController } from '../../controllers/training-programs.controller.js';
 import { TrainingProgramsModule } from '../../training-programs.module.js';
 import { TrainingProgramsService, type TrainingProgramActor } from '../../public-api.js';
 
@@ -89,16 +88,13 @@ describe('TrainingProgramExercisesController', () => {
     );
   });
 
-  it('keeps the controller registered ahead of the generic program handler', () => {
+  it('preserves exercise controller registration and route prefix', () => {
     const controllers: unknown[] = Reflect.getMetadata(
       MODULE_METADATA.CONTROLLERS,
       TrainingProgramsModule,
     );
     expect(controllers.indexOf(TrainingProgramWorkoutsController)).toBeLessThan(
       controllers.indexOf(TrainingProgramExercisesController),
-    );
-    expect(controllers.indexOf(TrainingProgramExercisesController)).toBeLessThan(
-      controllers.indexOf(TrainingProgramsController),
     );
     expect(Reflect.getMetadata(PATH_METADATA, TrainingProgramExercisesController)).toBe(
       'training-programs',
