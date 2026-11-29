@@ -7,6 +7,25 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
+import { AdminTrainerOnboardingApiModule } from '../../../src/api/admin/trainer-onboarding/admin-trainer-onboarding-api.module.js';
+import { SharedTrainerOnboardingApiModule } from '../../../src/api/shared/trainer-onboarding/shared-trainer-onboarding-api.module.js';
+import { SharedAccountDeletionRequestsApiModule } from '../../../src/api/shared/account-deletion-requests/shared-account-deletion-requests-api.module.js';
+import { TrainerReviewController } from '../../../src/api/admin/trainer-onboarding/controllers/trainer-review.controller.js';
+import { TrainerApplicationsController } from '../../../src/api/shared/trainer-onboarding/controllers/trainer-applications.controller.js';
+import { AccountDeletionRequestsController } from '../../../src/api/shared/account-deletion-requests/controllers/account-deletion-requests.controller.js';
+import { AccountDeletionRequestsRepository } from '../../../src/modules/account-deletion-requests/repositories/account-deletion-requests.repository.js';
+import { TrainerApplicationsRepository } from '../../../src/modules/trainer-onboarding/repositories/trainer-applications.repository.js';
+import { TrainerReviewRepository } from '../../../src/modules/trainer-onboarding/repositories/trainer-review.repository.js';
+import { AdminAuditModule } from '../../../src/common/audit/admin-audit.module.js';
+import { AdminAuditLogger } from '../../../src/common/audit/admin-audit.logger.js';
+import { RateLimitStorageModule } from '../../../src/common/rate-limit/rate-limit-storage.module.js';
+import { DistributedThrottlerStorage } from '../../../src/common/rate-limit/distributed-throttler.storage.js';
+import { AdminApiModule } from '../../../src/api/admin/admin-api.module.js';
+import {
+  TrainerApplicationsService,
+  TrainerReviewService,
+} from '../../../src/modules/trainer-onboarding/public-api.js';
+import { AccountDeletionRequestsService } from '../../../src/modules/account-deletion-requests/public-api.js';
 import { TrainerApiModule } from '../../../src/api/trainer/trainer-api.module.js';
 import { PublicApiModule } from '../../../src/api/public/public-api.module.js';
 import { SharedApiModule } from '../../../src/api/shared/shared-api.module.js';
@@ -185,6 +204,27 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
         TrainingProgramsController,
       ],
     ],
+    [
+      TrainerOnboardingModule,
+      SharedApiModule,
+      SharedTrainerOnboardingApiModule,
+      TrainerApplicationsService,
+      [TrainerApplicationsController],
+    ],
+    [
+      TrainerOnboardingModule,
+      AdminApiModule,
+      AdminTrainerOnboardingApiModule,
+      TrainerReviewService,
+      [TrainerReviewController],
+    ],
+    [
+      AccountDeletionRequestsModule,
+      SharedApiModule,
+      SharedAccountDeletionRequestsApiModule,
+      AccountDeletionRequestsService,
+      [AccountDeletionRequestsController],
+    ],
   ] as const)(
     'composes %s through %s / %s without a direct root import',
     (owner, audience, leaf, service, controllers) => {
@@ -210,6 +250,23 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
         ).toEqual([leaf]);
         expect(app.select(leaf).get(controller, { strict: true })).toBe(app.get(controller));
       }
+    },
+  );
+
+  it.each([
+    [TrainerOnboardingModule, TrainerApplicationsRepository],
+    [TrainerOnboardingModule, TrainerReviewRepository],
+    [AccountDeletionRequestsModule, AccountDeletionRequestsRepository],
+    [AdminAuditModule, AdminAuditLogger],
+    [RateLimitStorageModule, DistributedThrottlerStorage],
+  ] as const)(
+    'retains unique %s / %s infrastructure or repository ownership',
+    (owner, provider) => {
+      const modules = [...app.get(ModulesContainer).values()];
+      expect(
+        modules.filter((module) => module.providers.has(provider)).map((module) => module.metatype),
+      ).toEqual([owner]);
+      expect(app.select(owner).get(provider, { strict: true })).toBe(app.get(provider));
     },
   );
 
