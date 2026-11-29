@@ -34,8 +34,6 @@ import { createMailOptions } from '#src/common/config/mail.config';
 import { getSessionTrustedOrigins } from '#src/common/config/http.config';
 import { PrismaModule } from '#src/infra/database/index';
 import { HealthModule } from '#src/infra/health/health.module';
-import { AuthModule } from '#src/modules/auth/auth.module';
-import { UsersModule } from '#src/modules/users/users.module';
 
 @Module({
   imports: [
@@ -66,7 +64,6 @@ import { UsersModule } from '#src/modules/users/users.module';
         },
       }),
     }),
-    AuthModule,
     ConfigModule.forRoot({
       isGlobal: true,
       validate: validateEnv,
@@ -96,7 +93,6 @@ import { UsersModule } from '#src/modules/users/users.module';
       }),
     }),
     ScheduleModule.forRoot(),
-    UsersModule,
     AdminApiModule,
     SharedApiModule,
     PublicApiModule,
