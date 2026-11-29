@@ -48,7 +48,7 @@ import {
   type UpdateWorkoutSetDto,
   type WorkoutActor,
   type WorkoutExportQuery,
-} from '../public-api.js';
+} from '#src/modules/workouts/public-api';
 
 @ApiTags('Workouts')
 @ApiCookieAuth('sessionCookie')

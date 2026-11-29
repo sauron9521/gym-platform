@@ -36,5 +36,8 @@
   "src/modules/training-programs/test/controllers/training-program-exercises.controller.spec.ts": "src/api/trainer/training-programs/test/controllers/training-program-exercises.controller.spec.ts",
   "src/modules/training-programs/controllers/training-program-sets.controller.ts": "src/api/trainer/training-programs/controllers/training-program-sets.controller.ts",
   "src/modules/training-programs/test/controllers/training-program-sets.controller.spec.ts": "src/api/trainer/training-programs/test/controllers/training-program-sets.controller.spec.ts",
-  "src/modules/training-programs/test/controllers/training-program-controller-registry.spec.ts": "src/api/trainer/training-programs/test/controllers/training-program-controller-registry.spec.ts"
+  "src/modules/training-programs/test/controllers/training-program-controller-registry.spec.ts": "src/api/trainer/training-programs/test/controllers/training-program-controller-registry.spec.ts",
+  "src/modules/workouts/controllers/workouts.controller.ts": "src/api/athlete/workouts/controllers/workouts.controller.ts",
+  "src/modules/workouts/test/controllers/workouts.controller.spec.ts": "src/api/athlete/workouts/test/controllers/workouts.controller.spec.ts",
+  "src/modules/workouts/test/controllers/workouts-controller-registry.spec.ts": "src/api/athlete/workouts/test/controllers/workouts-controller-registry.spec.ts"
 }

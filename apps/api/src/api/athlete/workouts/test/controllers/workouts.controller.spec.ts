@@ -1,6 +1,5 @@
 import { WorkoutsController } from '../../controllers/workouts.controller.js';
-import { WorkoutsService } from '../../services/workouts.service.js';
-import type { WorkoutActor } from '../../types/workout.types.js';
+import { WorkoutsService, type WorkoutActor } from '#src/modules/workouts/public-api';
 
 describe('WorkoutsController', () => {
   const service = {
