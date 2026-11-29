@@ -9,21 +9,18 @@ import {
 } from '@nestjs/swagger';
 
 import { trainingProgramVersionResponseSchema } from '#src/infra/openapi/response-contracts';
+
 import {
-  type CreateTrainingProgramWorkoutDto,
+  TrainingProgramsService,
   createTrainingProgramWorkoutSchema,
-} from '../dto/create-training-program-workout.dto.js';
-import {
-  type UpdateTrainingProgramWorkoutDto,
-  updateTrainingProgramWorkoutSchema,
-} from '../dto/update-training-program-workout.dto.js';
-import {
   trainingProgramIdSchema,
   trainingProgramVersionIdSchema,
   trainingProgramWorkoutIdSchema,
-} from '../dto/training-program.schemas.js';
-import { TrainingProgramsService } from '../services/training-programs.service.js';
-import type { TrainingProgramActor } from '../types/training-program.types.js';
+  type CreateTrainingProgramWorkoutDto,
+  type TrainingProgramActor,
+  type UpdateTrainingProgramWorkoutDto,
+  updateTrainingProgramWorkoutSchema,
+} from '../public-api.js';
 
 /** Manage workouts inside a training-program version without changing public route paths. */
 @ApiTags('Training Programs')

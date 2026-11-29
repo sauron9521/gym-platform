@@ -10,8 +10,7 @@ import { TrainingProgramVersionsController } from '../../controllers/training-pr
 import { TrainingProgramAssignmentsController } from '../../controllers/training-program-assignments.controller.js';
 import { TrainingProgramsController } from '../../controllers/training-programs.controller.js';
 import { TrainingProgramsModule } from '../../training-programs.module.js';
-import { TrainingProgramsService } from '../../services/training-programs.service.js';
-import type { TrainingProgramActor } from '../../types/training-program.types.js';
+import { TrainingProgramsService, type TrainingProgramActor } from '../../public-api.js';
 
 describe('TrainingProgramVersionsController', () => {
   const service = {

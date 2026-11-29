@@ -1,6 +1,5 @@
 import { TrainingProgramsController } from '../../controllers/training-programs.controller.js';
-import { TrainingProgramsService } from '../../services/training-programs.service.js';
-import type { TrainingProgramActor } from '../../types/training-program.types.js';
+import { TrainingProgramsService, type TrainingProgramActor } from '../../public-api.js';
 
 describe('TrainingProgramsController', () => {
   const service = {

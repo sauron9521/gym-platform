@@ -13,20 +13,16 @@ import {
   trainingProgramListResponseSchema,
 } from '#src/infra/openapi/response-contracts';
 import { RateLimit } from '#src/common/rate-limit/rate-limit.policies';
-import { TrainingProgramsService } from '../services/training-programs.service.js';
-import type { TrainingProgramActor } from '../types/training-program.types.js';
-
-import { trainingProgramIdSchema } from '../dto/training-program.schemas.js';
 
 import {
-  type CreateTrainingProgramDto,
+  TrainingProgramsService,
   createTrainingProgramSchema,
-} from '../dto/create-training-program.dto.js';
-
-import {
-  type QueryTrainingProgramsDto,
   queryTrainingProgramsSchema,
-} from '../dto/query-training-programs.dto.js';
+  trainingProgramIdSchema,
+  type CreateTrainingProgramDto,
+  type QueryTrainingProgramsDto,
+  type TrainingProgramActor,
+} from '../public-api.js';
 
 @ApiTags('Training Programs')
 @ApiCookieAuth('sessionCookie')

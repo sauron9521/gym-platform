@@ -67,3 +67,5 @@ Proposed sequence, subject to ABI06e1 evidence:
 4. **Cumulative review:** canonical parity, real composition, privacy, concurrency, immutable published versions, assignment transitions, linked workout history and full affected-workspace CI.
 
 ABI06f (Workouts), ABI07 composition and ABI08 acceptance remain pending. As directed in [#964](https://github.com/sauron9521/gym-platform/issues/964), final Core organization is deferred until all migration stages finish; no aggregate CoreModule, new package, new service deployment or schema changes are approved here. This is transport acceptance only, not closure of security work or production GO.
+
+[ABI06e1 boundary inventory](adr-010-training-programs-boundary-inventory.md) records the prepared contract and proposed migration slices.

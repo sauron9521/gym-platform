@@ -85,7 +85,7 @@ import { AdminTrainerOnboardingApiModule } from '../../../src/api/admin/trainer-
 import { AdminOriginGuard } from '../../../src/common/auth/admin-origin.guard.js';
 import { AdminSessionPurposeGuard } from '../../../src/common/auth/admin-session-purpose.guard.js';
 import { TrainingProgramsModule } from '../../../src/modules/training-programs/training-programs.module.js';
-import { TrainingProgramsService } from '../../../src/modules/training-programs/services/training-programs.service.js';
+import { TrainingProgramsService } from '../../../src/modules/training-programs/public-api.js';
 import { UsersModule } from '../../../src/modules/users/users.module.js';
 import { AccountDeletionRequestsModule } from '../../../src/modules/account-deletion-requests/account-deletion-requests.module.js';
 import { AccountDeletionRequestsService } from '../../../src/modules/account-deletion-requests/public-api.js';
@@ -178,6 +178,14 @@ class ExercisesBoundaryProbe {
 @Module({ imports: [ExercisesModule], providers: [ExercisesBoundaryProbe] })
 class ExercisesBoundaryProbeModule {}
 
+@Injectable()
+class TrainingProgramsBoundaryProbe {
+  constructor(readonly programs: TrainingProgramsService) {}
+}
+
+@Module({ imports: [TrainingProgramsModule], providers: [TrainingProgramsBoundaryProbe] })
+class TrainingProgramsBoundaryProbeModule {}
+
 describe('App (e2e)', () => {
   let app: INestApplication;
 
@@ -192,6 +200,7 @@ describe('App (e2e)', () => {
         WorkoutAnalyticsBoundaryProbeModule,
         TrainerAthletesBoundaryProbeModule,
         ExercisesBoundaryProbeModule,
+        TrainingProgramsBoundaryProbeModule,
       ],
     }).compile();
 
@@ -207,6 +216,22 @@ describe('App (e2e)', () => {
   it('should initialize the application', () => {
     expect(app).toBeDefined();
     expect(app.getHttpServer()).toBeDefined();
+  });
+
+  it('resolves the sole Training Programs application contract without duplicate ownership', () => {
+    const modules = [...app.get(ModulesContainer).values()];
+    const core = app.select(TrainingProgramsModule);
+    const probe = app
+      .select(TrainingProgramsBoundaryProbeModule)
+      .get(TrainingProgramsBoundaryProbe, { strict: true });
+    expect(probe.programs).toBe(core.get(TrainingProgramsService, { strict: true }));
+    expect(modules.filter((module) => module.metatype === TrainingProgramsModule)).toHaveLength(1);
+    expect(modules.filter((module) => module.providers.has(TrainingProgramsService))).toHaveLength(
+      1,
+    );
+    expect(
+      modules.find((module) => module.metatype === TrainingProgramsModule)?.controllers.size,
+    ).toBe(6);
   });
 
   it('resolves real providers in feature module scopes', () => {

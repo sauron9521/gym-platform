@@ -9,26 +9,21 @@ import {
 } from '@nestjs/swagger';
 
 import { trainingProgramVersionResponseSchema } from '#src/infra/openapi/response-contracts';
+
 import {
-  type AddTrainingProgramExerciseDto,
+  TrainingProgramsService,
   addTrainingProgramExerciseSchema,
-} from '../dto/add-training-program-exercise.dto.js';
-import {
-  type UpdateTrainingProgramExerciseDto,
-  updateTrainingProgramExerciseSchema,
-} from '../dto/update-training-program-exercise.dto.js';
-import {
-  type ReorderTrainingProgramExercisesDto,
   reorderTrainingProgramExercisesSchema,
-} from '../dto/reorder-training-program-exercises.dto.js';
-import {
   trainingProgramExerciseIdSchema,
   trainingProgramIdSchema,
   trainingProgramVersionIdSchema,
   trainingProgramWorkoutIdSchema,
-} from '../dto/training-program.schemas.js';
-import { TrainingProgramsService } from '../services/training-programs.service.js';
-import type { TrainingProgramActor } from '../types/training-program.types.js';
+  type AddTrainingProgramExerciseDto,
+  type ReorderTrainingProgramExercisesDto,
+  type TrainingProgramActor,
+  type UpdateTrainingProgramExerciseDto,
+  updateTrainingProgramExerciseSchema,
+} from '../public-api.js';
 
 /** HTTP endpoints for managing exercises inside a training-program workout. */
 @ApiTags('Training Programs')

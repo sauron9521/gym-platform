@@ -24,20 +24,17 @@ import {
   trainingProgramVersionResponseSchema,
   trainingProgramVersionListItemSchema,
 } from '#src/infra/openapi/response-contracts';
+
 import {
-  type QueryPublishedTrainingProgramVersionsDto,
+  TrainingProgramsService,
   queryPublishedTrainingProgramVersionsSchema,
-} from '../dto/query-published-training-program-versions.dto.js';
-import {
   trainingProgramIdSchema,
   trainingProgramVersionIdSchema,
-} from '../dto/training-program.schemas.js';
-import {
+  type QueryPublishedTrainingProgramVersionsDto,
+  type TrainingProgramActor,
   type UpdateTrainingProgramDraftDto,
   updateTrainingProgramDraftSchema,
-} from '../dto/update-training-program-draft.dto.js';
-import { TrainingProgramsService } from '../services/training-programs.service.js';
-import type { TrainingProgramActor } from '../types/training-program.types.js';
+} from '../public-api.js';
 
 @ApiTags('Training Programs')
 @ApiCookieAuth('sessionCookie')
