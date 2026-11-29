@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '#src/infra/database/index';
-import { UsersService } from '#src/modules/users/services/users.service';
+import { UsersService } from '#src/modules/users/public-api';
 import type { ExerciseType } from '#prisma/client';
 import { trainingProgramVersionSelect } from '../selects/training-program-version.select.js';
 import { trainingProgramExerciseOrderSelect } from '../selects/training-program-query.select.js';

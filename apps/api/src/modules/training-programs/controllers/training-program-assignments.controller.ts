@@ -13,25 +13,20 @@ import {
   trainingAssignmentListResponseSchema,
   trainingAssignmentPublicDetailsResponseSchema,
 } from '#src/infra/openapi/response-contracts';
+
 import {
-  type CreateTrainingProgramAssignmentDto,
-  createTrainingProgramAssignmentSchema,
-} from '../dto/create-training-program-assignment.dto.js';
-import {
-  type QueryTrainingProgramAssignmentsDto,
-  queryTrainingProgramAssignmentsSchema,
-} from '../dto/query-training-program-assignments.dto.js';
-import {
-  type CancelTrainingProgramAssignmentDto,
+  TrainingProgramsService,
   cancelTrainingProgramAssignmentSchema,
-} from '../dto/cancel-training-program-assignment.dto.js';
-import {
+  createTrainingProgramAssignmentSchema,
+  queryTrainingProgramAssignmentsSchema,
   trainingProgramAssignmentIdSchema,
   trainingProgramIdSchema,
   trainingProgramVersionIdSchema,
-} from '../dto/training-program.schemas.js';
-import { TrainingProgramsService } from '../services/training-programs.service.js';
-import type { TrainingProgramActor } from '../types/training-program.types.js';
+  type CancelTrainingProgramAssignmentDto,
+  type CreateTrainingProgramAssignmentDto,
+  type QueryTrainingProgramAssignmentsDto,
+  type TrainingProgramActor,
+} from '../public-api.js';
 
 /**
  * Assignment endpoints must be registered ahead of the dynamic :programId

@@ -9,27 +9,22 @@ import {
 } from '@nestjs/swagger';
 
 import { trainingProgramVersionResponseSchema } from '#src/infra/openapi/response-contracts';
+
 import {
-  type CreateTrainingProgramSetDto,
+  TrainingProgramsService,
   createTrainingProgramSetSchema,
-} from '../dto/create-training-program-set.dto.js';
-import {
-  type UpdateTrainingProgramSetDto,
-  updateTrainingProgramSetSchema,
-} from '../dto/update-training-program-set.dto.js';
-import {
-  type ReorderTrainingProgramSetsDto,
   reorderTrainingProgramSetsSchema,
-} from '../dto/reorder-training-program-sets.dto.js';
-import {
   trainingProgramExerciseIdSchema,
   trainingProgramIdSchema,
   trainingProgramSetIdSchema,
   trainingProgramVersionIdSchema,
   trainingProgramWorkoutIdSchema,
-} from '../dto/training-program.schemas.js';
-import { TrainingProgramsService } from '../services/training-programs.service.js';
-import type { TrainingProgramActor } from '../types/training-program.types.js';
+  type CreateTrainingProgramSetDto,
+  type ReorderTrainingProgramSetsDto,
+  type TrainingProgramActor,
+  type UpdateTrainingProgramSetDto,
+  updateTrainingProgramSetSchema,
+} from '../public-api.js';
 
 /** Manage sets inside training-program exercises without changing existing routes. */
 @ApiTags('Training Programs')

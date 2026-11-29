@@ -5,8 +5,7 @@ import { TrainingProgramExercisesController } from '../../controllers/training-p
 import { TrainingProgramWorkoutsController } from '../../controllers/training-program-workouts.controller.js';
 import { TrainingProgramsController } from '../../controllers/training-programs.controller.js';
 import { TrainingProgramsModule } from '../../training-programs.module.js';
-import { TrainingProgramsService } from '../../services/training-programs.service.js';
-import type { TrainingProgramActor } from '../../types/training-program.types.js';
+import { TrainingProgramsService, type TrainingProgramActor } from '../../public-api.js';
 
 describe('TrainingProgramExercisesController', () => {
   const service = {
