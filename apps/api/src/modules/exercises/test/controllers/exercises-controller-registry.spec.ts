@@ -2,22 +2,18 @@ import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
 import { ExercisesController } from '../../controllers/exercises.controller.js';
-import { ExerciseTrainerAccessController } from '../../controllers/exercise-trainer-access.controller.js';
 import { ExercisesModule } from '../../exercises.module.js';
 
 describe('ExercisesModule controller registry', () => {
-  const controllers = [ExercisesController, ExerciseTrainerAccessController];
+  const controllers = [ExercisesController];
 
-  it('keeps controller order and both route prefixes', () => {
+  it('keeps only the legacy catalog controller and original route prefix', () => {
     const registered: unknown[] = Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, ExercisesModule);
     expect(registered).toEqual(controllers);
     expect(Reflect.getMetadata(PATH_METADATA, ExercisesController)).toBe('exercises');
-    expect(Reflect.getMetadata(PATH_METADATA, ExerciseTrainerAccessController)).toBe(
-      'exercises/:id/trainer-access',
-    );
   });
 
-  it('registers exactly ten unique HTTP verb/path combinations', () => {
+  it('registers exactly seven unique HTTP verb/path combinations', () => {
     const routes = controllers.flatMap((controller) => {
       const prefix = Reflect.getMetadata(PATH_METADATA, controller) as string;
       return Object.getOwnPropertyNames(controller.prototype)
@@ -33,11 +29,10 @@ describe('ExercisesModule controller registry', () => {
           return `${method}:${prefix}/${path}`;
         });
     });
-    expect(routes).toHaveLength(10);
+    expect(routes).toHaveLength(7);
     expect(new Set(routes).size).toBe(routes.length);
     expect(routes).toContain(`${RequestMethod.GET}:exercises/muscle-groups`);
     expect(routes).toContain(`${RequestMethod.GET}:exercises/equipment`);
     expect(routes).toContain(`${RequestMethod.GET}:exercises/:id`);
-    expect(routes).toContain(`${RequestMethod.DELETE}:exercises/:id/trainer-access/:trainerId`);
   });
 });

@@ -52,7 +52,8 @@ import {
 import { ExercisesRepository } from '../../../src/modules/exercises/repositories/exercises.repository.js';
 import { ExerciseTrainerAccessRepository } from '../../../src/modules/exercises/repositories/exercise-trainer-access.repository.js';
 import { ExercisesController } from '../../../src/modules/exercises/controllers/exercises.controller.js';
-import { ExerciseTrainerAccessController } from '../../../src/modules/exercises/controllers/exercise-trainer-access.controller.js';
+import { ExerciseTrainerAccessController } from '../../../src/api/athlete/exercises/controllers/exercise-trainer-access.controller.js';
+import { AthleteExercisesApiModule } from '../../../src/api/athlete/exercises/athlete-exercises-api.module.js';
 import { TrainerAthletesModule } from '../../../src/modules/trainer-athletes/trainer-athletes.module.js';
 import {
   TrainerAthletesService,
@@ -572,13 +573,23 @@ describe('App (e2e)', () => {
         .filter((module) => module.providers.has(UsersService))
         .map((module) => module.metatype),
     ).toEqual([UsersModule]);
-    for (const controller of [ExercisesController, ExerciseTrainerAccessController]) {
-      expect(
-        modules
-          .filter((module) => module.controllers.has(controller))
-          .map((module) => module.metatype),
-      ).toEqual([ExercisesModule]);
-    }
+    expect(modules.filter((module) => module.metatype === AthleteExercisesApiModule)).toHaveLength(
+      1,
+    );
+    expect(
+      modules
+        .filter((module) => module.controllers.has(ExercisesController))
+        .map((module) => module.metatype),
+    ).toEqual([ExercisesModule]);
+    expect(
+      modules
+        .filter((module) => module.controllers.has(ExerciseTrainerAccessController))
+        .map((module) => module.metatype),
+    ).toEqual([AthleteExercisesApiModule]);
+    const adapter = app.select(AthleteExercisesApiModule);
+    expect(adapter.get(ExerciseTrainerAccessController, { strict: true })).toBeInstanceOf(
+      ExerciseTrainerAccessController,
+    );
   });
 
   it('resolves the same Prisma singleton from the declaring module and app context', () => {

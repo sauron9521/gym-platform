@@ -2,7 +2,7 @@ import { RequestMethod } from '@nestjs/common';
 import { HTTP_CODE_METADATA, METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
 import { ExerciseTrainerAccessController } from '../../controllers/exercise-trainer-access.controller.js';
-import type { ExerciseTrainerAccessService, ExerciseActor } from '../../public-api.js';
+import type { ExerciseTrainerAccessService, ExerciseActor } from '#src/modules/exercises/public-api';
 
 describe('ExerciseTrainerAccessController', () => {
   const service = {
