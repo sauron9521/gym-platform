@@ -4,12 +4,11 @@ import { RequestMethod, type ExecutionContext } from '@nestjs/common';
 import type { ThrottlerGenerateKeyFunction } from '@nestjs/throttler';
 import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
-import { TrainingProgramExercisesController } from '../../controllers/training-program-exercises.controller.js';
 import { TrainingProgramSetsController } from '../../controllers/training-program-sets.controller.js';
 import { TrainingProgramsModule } from '../../training-programs.module.js';
 
 describe('TrainingProgramsModule controller registry', () => {
-  const expectedControllers = [TrainingProgramExercisesController, TrainingProgramSetsController];
+  const expectedControllers = [TrainingProgramSetsController];
 
   it('preserves the complete controller registration order', () => {
     const controllers: unknown[] = Reflect.getMetadata(
@@ -35,18 +34,13 @@ describe('TrainingProgramsModule controller registry', () => {
           return { controller, name, handler, method, path: path ? `${base}/${path}` : base };
         });
     });
-  it('exposes exactly 8 unique HTTP method/path pairs', () => {
+  it('exposes exactly 4 unique HTTP method/path pairs', () => {
     const keys = routes().map(({ method, path }) => `${method}:${path}`);
-    expect(keys).toHaveLength(8);
+    expect(keys).toHaveLength(4);
     expect(new Set(keys).size).toBe(keys.length);
   });
 
   it.each([
-    [
-      RequestMethod.PATCH,
-      ':programId/versions/:versionId/workouts/:workoutId/exercises/reorder',
-      ':programId/versions/:versionId/workouts/:workoutId/exercises/:exerciseId',
-    ],
     [
       RequestMethod.PATCH,
       ':programId/versions/:versionId/workouts/:workoutId/exercises/:exerciseId/sets/reorder',

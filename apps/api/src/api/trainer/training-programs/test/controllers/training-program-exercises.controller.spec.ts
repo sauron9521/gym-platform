@@ -2,8 +2,11 @@ import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
 import { TrainingProgramExercisesController } from '../../controllers/training-program-exercises.controller.js';
-import { TrainingProgramsModule } from '../../training-programs.module.js';
-import { TrainingProgramsService, type TrainingProgramActor } from '../../public-api.js';
+import { TrainerTrainingProgramsApiModule } from '../../trainer-training-programs-api.module.js';
+import {
+  TrainingProgramsService,
+  type TrainingProgramActor,
+} from '#src/modules/training-programs/public-api';
 
 describe('TrainingProgramExercisesController', () => {
   const service = {
@@ -90,7 +93,7 @@ describe('TrainingProgramExercisesController', () => {
   it('preserves exercise controller registration and route prefix', () => {
     const controllers: unknown[] = Reflect.getMetadata(
       MODULE_METADATA.CONTROLLERS,
-      TrainingProgramsModule,
+      TrainerTrainingProgramsApiModule,
     );
     expect(controllers).toContain(TrainingProgramExercisesController);
     expect(Reflect.getMetadata(PATH_METADATA, TrainingProgramExercisesController)).toBe(
@@ -123,5 +126,12 @@ describe('TrainingProgramExercisesController', () => {
     const action = TrainingProgramExercisesController.prototype[handler];
     expect(Reflect.getMetadata(PATH_METADATA, action)).toBe(path);
     expect(Reflect.getMetadata(METHOD_METADATA, action)).toBe(method);
+  });
+  it('registers literal reorder before the exercise ID route', () => {
+    const handlers = Object.getOwnPropertyNames(TrainingProgramExercisesController.prototype);
+    expect(handlers.indexOf('reorderExercises')).toBeGreaterThanOrEqual(0);
+    expect(handlers.indexOf('updateExercise')).toBeGreaterThan(
+      handlers.indexOf('reorderExercises'),
+    );
   });
 });

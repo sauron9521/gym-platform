@@ -4,7 +4,6 @@ import { ExercisesModule } from '#src/modules/exercises/exercises.module';
 import { TrainerAthletesModule } from '#src/modules/trainer-athletes/trainer-athletes.module';
 import { UsersModule } from '#src/modules/users/users.module';
 
-import { TrainingProgramExercisesController } from './controllers/training-program-exercises.controller.js';
 import { TrainingProgramSetsController } from './controllers/training-program-sets.controller.js';
 import { TrainingProgramsService } from './services/training-programs.service.js';
 import { createPublishProgramUseCase, PUBLISH_PROGRAM_USE_CASE } from './publication.provider.js';
@@ -28,7 +27,7 @@ import { TrainingProgramAssignmentService } from './services/training-program-as
   imports: [ExercisesModule, TrainerAthletesModule, UsersModule],
   exports: [TrainingProgramsService],
   // Register literal /assignments routes before /:programId.
-  controllers: [TrainingProgramExercisesController, TrainingProgramSetsController],
+  controllers: [TrainingProgramSetsController],
   providers: [
     TrainingProgramsService,
 

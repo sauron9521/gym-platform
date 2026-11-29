@@ -9,13 +9,14 @@ import {
 import type { ThrottlerGenerateKeyFunction } from '@nestjs/throttler';
 
 import { TrainerTrainingProgramAssignmentsController } from '../../controllers/training-program-assignments.controller.js';
+import { TrainingProgramExercisesController } from '../../controllers/training-program-exercises.controller.js';
 import { TrainingProgramWorkoutsController } from '../../controllers/training-program-workouts.controller.js';
 import { TrainingProgramVersionsController } from '../../controllers/training-program-versions.controller.js';
 import { TrainingProgramsController } from '../../controllers/training-programs.controller.js';
 import { TrainerTrainingProgramsApiModule } from '../../trainer-training-programs-api.module.js';
 
 describe('TrainerTrainingProgramsApiModule controller registry', () => {
-  it('registers the assignment commands, program CRUD, version and workout controllers in the Trainer leaf', () => {
+  it('registers the assignment commands, program CRUD, version, workout and exercise controllers in the Trainer leaf', () => {
     expect(
       Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, TrainerTrainingProgramsApiModule),
     ).toEqual([
@@ -23,6 +24,7 @@ describe('TrainerTrainingProgramsApiModule controller registry', () => {
       TrainingProgramsController,
       TrainingProgramVersionsController,
       TrainingProgramWorkoutsController,
+      TrainingProgramExercisesController,
     ]);
     expect(Reflect.getMetadata(PATH_METADATA, TrainerTrainingProgramAssignmentsController)).toBe(
       'training-programs',
