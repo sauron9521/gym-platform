@@ -12,7 +12,7 @@ import { ExerciseTrainerAccessController } from '../../controllers/exercise-trai
 import { AthleteExercisesApiModule } from '../../athlete-exercises-api.module.js';
 
 describe('AthleteExercisesApiModule controller registry', () => {
-  it('owns only the authenticated trainer-access controller and imports the existing feature', () => {
+  it('owns the authenticated trainer-access controller and imports the feature', () => {
     expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, AthleteExercisesApiModule)).toEqual([
       ExerciseTrainerAccessController,
     ]);
@@ -25,7 +25,8 @@ describe('AthleteExercisesApiModule controller registry', () => {
     expect(
       Reflect.getMetadata('authentication:route', ExerciseTrainerAccessController),
     ).toMatchObject({ public: false });
-    expect(Reflect.getMetadata(ADMIN_COOKIE_ROUTE, ExerciseTrainerAccessController)).toBeUndefined();
+    const adminCookieRoute = Reflect.getMetadata(ADMIN_COOKIE_ROUTE, ExerciseTrainerAccessController);
+    expect(adminCookieRoute).toBeUndefined();
     expect(ExerciseTrainerAccessController.name).toBe('ExerciseTrainerAccessController');
     expect(Reflect.getMetadata(PATH_METADATA, ExerciseTrainerAccessController)).toBe(
       'exercises/:id/trainer-access',
