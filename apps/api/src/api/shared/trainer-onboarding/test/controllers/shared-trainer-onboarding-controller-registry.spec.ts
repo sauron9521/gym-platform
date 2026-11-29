@@ -10,7 +10,7 @@ import { ADMIN_COOKIE_ROUTE } from '#src/common/auth/admin-cookie-route';
 import { SharedTrainerOnboardingApiModule } from '../../shared-trainer-onboarding-api.module.js';
 
 import { TrainerApplicationsController } from '../../controllers/trainer-applications.controller.js';
-import { TrainerOnboardingModule } from '#src/modules/trainer-onboarding/trainer-onboarding.module';
+import { TrainerOnboardingModule } from '#src/core/trainer-onboarding/trainer-onboarding.module';
 
 describe('SharedTrainerOnboardingApiModule controller registry', () => {
   it('owns the only ordinary application controller and keeps core controller-free', () => {

@@ -16,10 +16,10 @@ describe('renderCoverageSummary', () => {
   it('aggregates covered/total counts across source files instead of averaging percentages', () => {
     const report = renderCoverageSummary({
       total: entry(17, 20),
-      '/runner/src/modules/auth/auth.service.ts': entry(1, 2),
-      '/runner/src/modules/auth/auth.store.ts': entry(9, 10),
-      '/runner/src/modules/workouts/workouts.service.ts': entry(7, 8),
-      '/runner/src/modules/training-programs/program.service.ts': entry(6, 8),
+      '/runner/src/core/auth/auth.service.ts': entry(1, 2),
+      '/runner/src/core/auth/auth.store.ts': entry(9, 10),
+      '/runner/src/core/workouts/workouts.service.ts': entry(7, 8),
+      '/runner/src/core/training-programs/program.service.ts': entry(6, 8),
     });
 
     assert.match(report, /All measured source \| 85\.00% \|/);
@@ -31,12 +31,12 @@ describe('renderCoverageSummary', () => {
   it('includes migrated adapters in their critical feature coverage totals', () => {
     const report = renderCoverageSummary({
       total: entry(14, 20),
-      'src/modules/auth/auth.service.ts': entry(2, 4),
+      'src/core/auth/auth.service.ts': entry(2, 4),
       '/runner/src/api/admin/auth/controllers/admin-auth.controller.ts': entry(4, 4),
       'C:\\repo\\src\\api\\shared\\auth\\controllers\\auth.controller.ts': entry(2, 4),
       'src/api/admin/users/controllers/admin-users.controller.ts': entry(0, 4),
-      'src/modules/workouts/workouts.service.ts': entry(2, 2),
-      'src/modules/training-programs/program.service.ts': entry(2, 2),
+      'src/core/workouts/workouts.service.ts': entry(2, 2),
+      'src/core/training-programs/program.service.ts': entry(2, 2),
     });
 
     assert.match(report, /auth \| 66\.67%/);
@@ -46,9 +46,9 @@ describe('renderCoverageSummary', () => {
   it('handles Windows-style paths and zero-total metrics', () => {
     const report = renderCoverageSummary({
       total: entry(0, 0),
-      'C:\\repo\\src\\modules\\auth\\auth.service.ts': entry(0, 0),
-      'C:\\repo\\src\\modules\\workouts\\workouts.service.ts': entry(0, 0),
-      'C:\\repo\\src\\modules\\training-programs\\program.service.ts': entry(0, 0),
+      'C:\\repo\\src\\core\\auth\\auth.service.ts': entry(0, 0),
+      'C:\\repo\\src\\core\\workouts\\workouts.service.ts': entry(0, 0),
+      'C:\\repo\\src\\core\\training-programs\\program.service.ts': entry(0, 0),
     });
 
     assert.match(report, /auth \| 100\.00%/);
@@ -59,8 +59,8 @@ describe('renderCoverageSummary', () => {
       () =>
         renderCoverageSummary({
           total: entry(1, 2),
-          '/runner/src/modules/auth/auth.service.ts': entry(1, 2),
-          '/runner/src/modules/workouts/workouts.service.ts': entry(1, 2),
+          '/runner/src/core/auth/auth.service.ts': entry(1, 2),
+          '/runner/src/core/workouts/workouts.service.ts': entry(1, 2),
         }),
       /Missing coverage entries for critical module: training-programs/,
     );

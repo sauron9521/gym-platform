@@ -5,11 +5,11 @@ import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 
 import { PrismaModule, PrismaService } from '../../../src/infra/database/index.js';
-import { TrainingProgramAssignmentRepository } from '../../../src/modules/training-programs/repositories/training-program-assignment.repository.js';
+import { TrainingProgramAssignmentRepository } from '../../../src/core/training-programs/repositories/training-program-assignment.repository.js';
 import {
   assignmentFullReadWhere,
   assignmentParticipantWhere,
-} from '../../../src/modules/training-programs/policies/training-program-assignment-read.policy.js';
+} from '../../../src/core/training-programs/policies/training-program-assignment-read.policy.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('TrainingProgramAssignmentRepository eligibility (PostgreSQL)', () => {

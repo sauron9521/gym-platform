@@ -1,4 +1,4 @@
-import { AdminNotificationInboxRepository } from '../../../src/modules/notifications/repositories/admin-notification-inbox.repository.js';
+import { AdminNotificationInboxRepository } from '../../../src/core/notifications/repositories/admin-notification-inbox.repository.js';
 import { AdminNotificationInboxController } from '../../../src/api/admin/notifications/controllers/admin-notification-inbox.controller.js';
 import { AdminNotificationsApiModule } from '../../../src/api/admin/notifications/admin-notifications-api.module.js';
 import { Injectable, Module, type INestApplication } from '@nestjs/common';
@@ -8,22 +8,22 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
-import { NotificationsModule } from '../../../src/modules/notifications/notifications.module.js';
+import { NotificationsModule } from '../../../src/core/notifications/notifications.module.js';
 import {
   AdminNotificationInboxService,
   NotificationInboxService,
   NotificationSettingsService,
-} from '../../../src/modules/notifications/public-api.js';
-import { OutboxDispatchRepository } from '../../../src/modules/notifications/repositories/outbox-dispatch.repository.js';
-import { OutboxDispatchService } from '../../../src/modules/notifications/services/outbox-dispatch.service.js';
-import { NotificationEmailSender } from '../../../src/modules/notifications/delivery/notification-email.sender.js';
-import { NotificationEmailDispatchService } from '../../../src/modules/notifications/services/notification-email-dispatch.service.js';
-import { NotificationRetentionRepository } from '../../../src/modules/notifications/repositories/notification-retention.repository.js';
-import { NotificationRetentionService } from '../../../src/modules/notifications/services/notification-retention.service.js';
-import { NotificationDeliveryRepository } from '../../../src/modules/notifications/repositories/notification-delivery.repository.js';
-import { NotificationInboxRepository } from '../../../src/modules/notifications/repositories/notification-inbox.repository.js';
+} from '../../../src/core/notifications/public-api.js';
+import { OutboxDispatchRepository } from '../../../src/core/notifications/repositories/outbox-dispatch.repository.js';
+import { OutboxDispatchService } from '../../../src/core/notifications/services/outbox-dispatch.service.js';
+import { NotificationEmailSender } from '../../../src/core/notifications/delivery/notification-email.sender.js';
+import { NotificationEmailDispatchService } from '../../../src/core/notifications/services/notification-email-dispatch.service.js';
+import { NotificationRetentionRepository } from '../../../src/core/notifications/repositories/notification-retention.repository.js';
+import { NotificationRetentionService } from '../../../src/core/notifications/services/notification-retention.service.js';
+import { NotificationDeliveryRepository } from '../../../src/core/notifications/repositories/notification-delivery.repository.js';
+import { NotificationInboxRepository } from '../../../src/core/notifications/repositories/notification-inbox.repository.js';
 import { NotificationInboxController } from '../../../src/api/shared/notifications/controllers/notification-inbox.controller.js';
-import { NotificationSettingsRepository } from '../../../src/modules/notifications/repositories/notification-settings.repository.js';
+import { NotificationSettingsRepository } from '../../../src/core/notifications/repositories/notification-settings.repository.js';
 import { NotificationSettingsController } from '../../../src/api/shared/notifications/controllers/notification-settings.controller.js';
 import { SharedNotificationsApiModule } from '../../../src/api/shared/notifications/shared-notifications-api.module.js';
 import { AdminAuditLogger } from '../../../src/common/audit/admin-audit.logger.js';
@@ -32,52 +32,52 @@ import { DistributedThrottlerStorage } from '../../../src/common/rate-limit/dist
 import { RateLimitStorageModule } from '../../../src/common/rate-limit/rate-limit-storage.module.js';
 import { PrismaModule } from '../../../src/infra/database/prisma.module.js';
 import { PrismaService } from '../../../src/infra/database/prisma.service.js';
-import { AuthModule } from '../../../src/modules/auth/auth.module.js';
-import { CredentialsService } from '../../../src/modules/auth/services/credentials.service.js';
-import { BodyMeasurementsModule } from '../../../src/modules/body-measurements/body-measurements.module.js';
+import { AuthModule } from '../../../src/core/auth/auth.module.js';
+import { CredentialsService } from '../../../src/core/auth/services/credentials.service.js';
+import { BodyMeasurementsModule } from '../../../src/core/body-measurements/body-measurements.module.js';
 import {
   BodyMeasurementsService,
   BodyMeasurementStatisticsService,
-} from '../../../src/modules/body-measurements/public-api.js';
-import { BodyMeasurementsRepository } from '../../../src/modules/body-measurements/repositories/body-measurements.repository.js';
-import { BodyMeasurementStatisticsRepository } from '../../../src/modules/body-measurements/repositories/body-measurement-statistics.repository.js';
+} from '../../../src/core/body-measurements/public-api.js';
+import { BodyMeasurementsRepository } from '../../../src/core/body-measurements/repositories/body-measurements.repository.js';
+import { BodyMeasurementStatisticsRepository } from '../../../src/core/body-measurements/repositories/body-measurement-statistics.repository.js';
 import { BodyMeasurementsController } from '../../../src/api/athlete/body-measurements/controllers/body-measurements.controller.js';
 import { AthleteBodyMeasurementsApiModule } from '../../../src/api/athlete/body-measurements/athlete-body-measurements-api.module.js';
 import { AthleteApiModule } from '../../../src/api/athlete/athlete-api.module.js';
-import { ExercisesModule } from '../../../src/modules/exercises/exercises.module.js';
+import { ExercisesModule } from '../../../src/core/exercises/exercises.module.js';
 import {
   ExercisesService,
   ExerciseTrainerAccessService,
-} from '../../../src/modules/exercises/public-api.js';
-import { ExercisesRepository } from '../../../src/modules/exercises/repositories/exercises.repository.js';
-import { ExerciseTrainerAccessRepository } from '../../../src/modules/exercises/repositories/exercise-trainer-access.repository.js';
+} from '../../../src/core/exercises/public-api.js';
+import { ExercisesRepository } from '../../../src/core/exercises/repositories/exercises.repository.js';
+import { ExerciseTrainerAccessRepository } from '../../../src/core/exercises/repositories/exercise-trainer-access.repository.js';
 import { PublicExercisesController } from '../../../src/api/public/exercises/controllers/public-exercises.controller.js';
 import { PublicExercisesApiModule } from '../../../src/api/public/exercises/public-exercises-api.module.js';
 import { ExercisesController } from '../../../src/api/shared/exercises/controllers/exercises.controller.js';
 import { SharedExercisesApiModule } from '../../../src/api/shared/exercises/shared-exercises-api.module.js';
 import { ExerciseTrainerAccessController } from '../../../src/api/athlete/exercises/controllers/exercise-trainer-access.controller.js';
 import { AthleteExercisesApiModule } from '../../../src/api/athlete/exercises/athlete-exercises-api.module.js';
-import { TrainerAthletesModule } from '../../../src/modules/trainer-athletes/trainer-athletes.module.js';
+import { TrainerAthletesModule } from '../../../src/core/trainer-athletes/trainer-athletes.module.js';
 import {
   TrainerAthletesService,
   TrainerDashboardService,
-} from '../../../src/modules/trainer-athletes/public-api.js';
-import { TrainerAthletesRepository } from '../../../src/modules/trainer-athletes/repositories/trainer-athletes.repository.js';
-import { TrainerDashboardRepository } from '../../../src/modules/trainer-athletes/repositories/trainer-dashboard.repository.js';
-import { TrainerAthleteTerminationService } from '../../../src/modules/trainer-athletes/services/trainer-athlete-termination.service.js';
-import { TrainerAthleteExerciseCopyService } from '../../../src/modules/trainer-athletes/services/trainer-athlete-exercise-copy.service.js';
+} from '../../../src/core/trainer-athletes/public-api.js';
+import { TrainerAthletesRepository } from '../../../src/core/trainer-athletes/repositories/trainer-athletes.repository.js';
+import { TrainerDashboardRepository } from '../../../src/core/trainer-athletes/repositories/trainer-dashboard.repository.js';
+import { TrainerAthleteTerminationService } from '../../../src/core/trainer-athletes/services/trainer-athlete-termination.service.js';
+import { TrainerAthleteExerciseCopyService } from '../../../src/core/trainer-athletes/services/trainer-athlete-exercise-copy.service.js';
 import { TrainerAthletesController } from '../../../src/api/shared/trainer-athletes/controllers/trainer-athletes.controller.js';
 import { SharedTrainerAthletesApiModule } from '../../../src/api/shared/trainer-athletes/shared-trainer-athletes-api.module.js';
 import { TrainerDashboardController } from '../../../src/api/trainer/trainer-athletes/controllers/trainer-dashboard.controller.js';
 import { TrainerApiModule } from '../../../src/api/trainer/trainer-api.module.js';
 import { TrainerTrainerAthletesApiModule } from '../../../src/api/trainer/trainer-athletes/trainer-trainer-athletes-api.module.js';
-import { TrainerOnboardingModule } from '../../../src/modules/trainer-onboarding/trainer-onboarding.module.js';
+import { TrainerOnboardingModule } from '../../../src/core/trainer-onboarding/trainer-onboarding.module.js';
 import {
   TrainerApplicationsService,
   TrainerReviewService,
-} from '../../../src/modules/trainer-onboarding/public-api.js';
-import { TrainerApplicationsRepository } from '../../../src/modules/trainer-onboarding/repositories/trainer-applications.repository.js';
-import { TrainerReviewRepository } from '../../../src/modules/trainer-onboarding/repositories/trainer-review.repository.js';
+} from '../../../src/core/trainer-onboarding/public-api.js';
+import { TrainerApplicationsRepository } from '../../../src/core/trainer-onboarding/repositories/trainer-applications.repository.js';
+import { TrainerReviewRepository } from '../../../src/core/trainer-onboarding/repositories/trainer-review.repository.js';
 import { TrainerApplicationsController } from '../../../src/api/shared/trainer-onboarding/controllers/trainer-applications.controller.js';
 import { SharedTrainerOnboardingApiModule } from '../../../src/api/shared/trainer-onboarding/shared-trainer-onboarding-api.module.js';
 import { TrainerReviewController } from '../../../src/api/admin/trainer-onboarding/controllers/trainer-review.controller.js';
@@ -95,25 +95,25 @@ import { TrainingProgramWorkoutsController } from '../../../src/api/trainer/trai
 import { TrainingProgramVersionsController } from '../../../src/api/trainer/training-programs/controllers/training-program-versions.controller.js';
 import { TrainingProgramsController } from '../../../src/api/trainer/training-programs/controllers/training-programs.controller.js';
 import { TrainerTrainingProgramsApiModule } from '../../../src/api/trainer/training-programs/trainer-training-programs-api.module.js';
-import { TrainingProgramsModule } from '../../../src/modules/training-programs/training-programs.module.js';
-import { TrainingProgramsService } from '../../../src/modules/training-programs/public-api.js';
-import { UsersModule } from '../../../src/modules/users/users.module.js';
-import { AccountDeletionRequestsModule } from '../../../src/modules/account-deletion-requests/account-deletion-requests.module.js';
-import { AccountDeletionRequestsService } from '../../../src/modules/account-deletion-requests/public-api.js';
-import { AccountDeletionRequestsRepository } from '../../../src/modules/account-deletion-requests/repositories/account-deletion-requests.repository.js';
+import { TrainingProgramsModule } from '../../../src/core/training-programs/training-programs.module.js';
+import { TrainingProgramsService } from '../../../src/core/training-programs/public-api.js';
+import { UsersModule } from '../../../src/core/users/users.module.js';
+import { AccountDeletionRequestsModule } from '../../../src/core/account-deletion-requests/account-deletion-requests.module.js';
+import { AccountDeletionRequestsService } from '../../../src/core/account-deletion-requests/public-api.js';
+import { AccountDeletionRequestsRepository } from '../../../src/core/account-deletion-requests/repositories/account-deletion-requests.repository.js';
 import { AccountDeletionRequestsController } from '../../../src/api/shared/account-deletion-requests/controllers/account-deletion-requests.controller.js';
 import { SharedAccountDeletionRequestsApiModule } from '../../../src/api/shared/account-deletion-requests/shared-account-deletion-requests-api.module.js';
-import { UsersAuthFacade } from '../../../src/modules/users/services/users-auth.facade.js';
-import { UsersService } from '../../../src/modules/users/services/users.service.js';
-import { WorkoutAnalyticsModule } from '../../../src/modules/workout-analytics/workout-analytics.module.js';
-import { WorkoutAnalyticsService } from '../../../src/modules/workout-analytics/public-api.js';
-import { WorkoutAnalyticsRepository } from '../../../src/modules/workout-analytics/repositories/workout-analytics.repository.js';
+import { UsersAuthFacade } from '../../../src/core/users/services/users-auth.facade.js';
+import { UsersService } from '../../../src/core/users/services/users.service.js';
+import { WorkoutAnalyticsModule } from '../../../src/core/workout-analytics/workout-analytics.module.js';
+import { WorkoutAnalyticsService } from '../../../src/core/workout-analytics/public-api.js';
+import { WorkoutAnalyticsRepository } from '../../../src/core/workout-analytics/repositories/workout-analytics.repository.js';
 import { WorkoutAnalyticsController } from '../../../src/api/athlete/workout-analytics/controllers/workout-analytics.controller.js';
 import { AthleteWorkoutAnalyticsApiModule } from '../../../src/api/athlete/workout-analytics/athlete-workout-analytics-api.module.js';
 import { AthleteWorkoutsApiModule } from '../../../src/api/athlete/workouts/athlete-workouts-api.module.js';
 import { WorkoutsController } from '../../../src/api/athlete/workouts/controllers/workouts.controller.js';
-import { WorkoutsModule } from '../../../src/modules/workouts/workouts.module.js';
-import { WorkoutsService } from '../../../src/modules/workouts/public-api.js';
+import { WorkoutsModule } from '../../../src/core/workouts/workouts.module.js';
+import { WorkoutsService } from '../../../src/core/workouts/public-api.js';
 
 // Test-only consumer proves future adapter modules can resolve the existing
 // services without redeclaring providers or exposing repositories.

@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common/constants';
 
 import { ADMIN_COOKIE_ROUTE } from '#src/common/auth/admin-cookie-route';
-import { ExercisesModule } from '#src/modules/exercises/exercises.module';
+import { ExercisesModule } from '#src/core/exercises/exercises.module';
 import { ExerciseTrainerAccessController } from '../../controllers/exercise-trainer-access.controller.js';
 import { AthleteExercisesApiModule } from '../../athlete-exercises-api.module.js';
 

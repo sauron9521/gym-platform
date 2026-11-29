@@ -1,6 +1,6 @@
 # Body measurements module
 
-**Source:** [`apps/api/src/modules/body-measurements/`](../../../apps/api/src/modules/body-measurements/)
+**Source:** [`apps/api/src/core/body-measurements/`](../../../apps/api/src/core/body-measurements/)
 
 Authenticated tracking of body measurements and statistics. Use the Zod request schema / generated OpenAPI for field types, precision and date handling.
 

@@ -66,18 +66,18 @@ module.exports = {
     {
       name: 'no-relative-cross-feature-api-imports',
       severity: 'error',
-      comment: 'Use the reviewed #src/modules/<feature> alias for API feature boundaries.',
-      from: { path: '^apps/api/src/modules/([^/]+)/' },
+      comment: 'Use the reviewed #src/core/<feature> alias for API feature boundaries.',
+      from: { path: '^apps/api/src/core/([^/]+)/' },
       to: {
-        path: '^apps/api/src/modules/[^/]+/',
-        pathNot: '^apps/api/src/modules/$1/',
+        path: '^apps/api/src/core/[^/]+/',
+        pathNot: '^apps/api/src/core/$1/',
         dependencyTypes: ['local'],
       },
     },
     {
       name: 'no-inward-to-api-interface-imports',
       severity: 'error',
-      from: { path: '^apps/api/src/(?:modules|common|infra)/' },
+      from: { path: '^apps/api/src/(?:core|common|infra)/' },
       to: { path: '^apps/api/src/api/' },
     },
     {
@@ -91,8 +91,8 @@ module.exports = {
       severity: 'error',
       from: { path: '^apps/api/src/api/' },
       to: {
-        path: '^apps/api/src/modules/',
-        pathNot: '^apps/api/src/modules/[^/]+/(?:[^/]+\\.module|public-api)\\.[cm]?[jt]s$',
+        path: '^apps/api/src/core/',
+        pathNot: '^apps/api/src/core/[^/]+/(?:[^/]+\\.module|public-api)\\.[cm]?[jt]s$',
       },
     },
     {

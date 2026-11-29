@@ -2,7 +2,7 @@ import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { describe, expect, it } from 'vitest';
 
-import { UsersModule } from '#src/modules/users/users.module';
+import { UsersModule } from '#src/core/users/users.module';
 import { AdminUsersApiModule } from '../../admin-users-api.module.js';
 import { AdminUsersController } from '../../controllers/admin-users.controller.js';
 import { AdminUsersReadGuard } from '../../controllers/admin-users-read.guard.js';

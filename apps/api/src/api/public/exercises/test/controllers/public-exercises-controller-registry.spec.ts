@@ -4,8 +4,8 @@ import type { ThrottlerGenerateKeyFunction } from '@nestjs/throttler';
 import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
 import { PublicExercisesController } from '../../controllers/public-exercises.controller.js';
-import { ExercisesModule } from '#src/modules/exercises/exercises.module';
-import { TrainerAthletesModule } from '#src/modules/trainer-athletes/trainer-athletes.module';
+import { ExercisesModule } from '#src/core/exercises/exercises.module';
+import { TrainerAthletesModule } from '#src/core/trainer-athletes/trainer-athletes.module';
 import { PublicExercisesApiModule } from '../../public-exercises-api.module.js';
 
 describe('PublicExercisesApiModule controller registry', () => {

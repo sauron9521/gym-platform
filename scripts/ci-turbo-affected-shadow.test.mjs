@@ -21,7 +21,7 @@ const apps = [
   '@gym/web',
 ];
 const changedCases = [
-  ['API', ['apps/api/src/modules/users/users.service.ts'], ['@gym/api']],
+  ['API', ['apps/api/src/core/users/users.service.ts'], ['@gym/api']],
   ['Web', ['apps/web/src/app/page.tsx'], ['@gym/web']],
   ['Landing', ['apps/landing/src/app/page.tsx'], ['@gym/landing']],
   ['Admin', ['apps/admin/src/app/page.tsx'], ['@gym/admin']],

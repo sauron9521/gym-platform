@@ -8,8 +8,8 @@ import {
 } from '@nestjs/common/constants';
 import { NotificationInboxController } from '../../controllers/notification-inbox.controller.js';
 import { NotificationSettingsController } from '../../controllers/notification-settings.controller.js';
-import { UsersModule } from '#src/modules/users/users.module';
-import { NotificationsModule } from '#src/modules/notifications/notifications.module';
+import { UsersModule } from '#src/core/users/users.module';
+import { NotificationsModule } from '#src/core/notifications/notifications.module';
 import { ADMIN_COOKIE_ROUTE } from '#src/common/auth/admin-cookie-route';
 import { SharedNotificationsApiModule } from '../../shared-notifications-api.module.js';
 

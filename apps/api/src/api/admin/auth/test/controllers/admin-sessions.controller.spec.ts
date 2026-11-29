@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { UnauthorizedException } from '@nestjs/common';
-import type { AdminSessionFacade } from '#src/modules/auth/public-api';
+import type { AdminSessionFacade } from '#src/core/auth/public-api';
 import { AdminSessionsController } from '../../controllers/admin-sessions.controller.js';
 
 describe('AdminSessionsController', () => {

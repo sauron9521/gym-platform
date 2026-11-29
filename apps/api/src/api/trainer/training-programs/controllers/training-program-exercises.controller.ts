@@ -24,7 +24,7 @@ import {
   type TrainingProgramActor,
   type UpdateTrainingProgramExerciseDto,
   updateTrainingProgramExerciseSchema,
-} from '#src/modules/training-programs/public-api';
+} from '#src/core/training-programs/public-api';
 
 /** HTTP endpoints for managing exercises inside a training-program workout. */
 @ApiTags('Training Programs')

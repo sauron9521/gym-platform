@@ -11,17 +11,17 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { PublicAuthApiModule } from '../../../src/api/public/auth/public-auth-api.module.js';
 import { PasswordResetController } from '../../../src/api/public/auth/controllers/password-reset.controller.js';
-import { AuthModule } from '../../../src/modules/auth/auth.module.js';
+import { AuthModule } from '../../../src/core/auth/auth.module.js';
 import {
   AuthHttpQuotaFacade,
   AccountRecoveryRateLimitGuard,
-} from '../../../src/modules/auth/public-api.js';
+} from '../../../src/core/auth/public-api.js';
 import {
   PrismaSessionStore,
   PrismaTokenStore,
   PrismaMfaStore,
-} from '../../../src/modules/auth/stores/index.js';
-import { TokenCleanupService } from '../../../src/modules/auth/services/token-cleanup.service.js';
+} from '../../../src/core/auth/stores/index.js';
+import { TokenCleanupService } from '../../../src/core/auth/services/token-cleanup.service.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 const originalEnv = {

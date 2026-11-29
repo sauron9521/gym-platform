@@ -87,7 +87,7 @@ test('detects literal dynamic imports and distinguishes type queries', () => {
 });
 
 test('ignores comments, plain strings, regexes and unrelated from clauses', () => {
-  const fakePath = '#src/modules/other/controllers/private.controller';
+  const fakePath = '#src/core/other/controllers/private.controller';
   const imports = scan(
     [
       '// import { X } from "' + fakePath + '";',
@@ -105,7 +105,7 @@ test('computed dynamic imports emit an actionable unresolved marker', () => {
   const statement =
     'const value = import(' +
     String.fromCharCode(96) +
-    './modules/$' +
+    './core/$' +
     '{name}.js' +
     String.fromCharCode(96) +
     ');';

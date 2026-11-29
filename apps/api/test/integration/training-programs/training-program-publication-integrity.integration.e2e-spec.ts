@@ -6,14 +6,14 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PrismaModule, PrismaService } from '../../../src/infra/database/index.js';
-import { ProgramPublicationError } from '../../../src/modules/training-programs/domain/publication.policy.js';
-import { TrainingProgramVersionRepository } from '../../../src/modules/training-programs/repositories/training-program-version.repository.js';
-import { TrainingProgramExerciseRepository } from '../../../src/modules/training-programs/repositories/training-program-exercise.repository.js';
-import { TrainingProgramAssignmentRepository } from '../../../src/modules/training-programs/repositories/training-program-assignment.repository.js';
-import { WorkoutsRepository } from '../../../src/modules/workouts/repositories/workouts.repository.js';
-import { WorkoutCreationRepository } from '../../../src/modules/workouts/repositories/workout-creation.repository.js';
-import { WorkoutLifecycleRepository } from '../../../src/modules/workouts/repositories/workout-lifecycle.repository.js';
-import { WorkoutSetsRepository } from '../../../src/modules/workouts/repositories/workout-sets.repository.js';
+import { ProgramPublicationError } from '../../../src/core/training-programs/domain/publication.policy.js';
+import { TrainingProgramVersionRepository } from '../../../src/core/training-programs/repositories/training-program-version.repository.js';
+import { TrainingProgramExerciseRepository } from '../../../src/core/training-programs/repositories/training-program-exercise.repository.js';
+import { TrainingProgramAssignmentRepository } from '../../../src/core/training-programs/repositories/training-program-assignment.repository.js';
+import { WorkoutsRepository } from '../../../src/core/workouts/repositories/workouts.repository.js';
+import { WorkoutCreationRepository } from '../../../src/core/workouts/repositories/workout-creation.repository.js';
+import { WorkoutLifecycleRepository } from '../../../src/core/workouts/repositories/workout-lifecycle.repository.js';
+import { WorkoutSetsRepository } from '../../../src/core/workouts/repositories/workout-sets.repository.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 /**

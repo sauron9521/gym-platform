@@ -1,6 +1,6 @@
 # Users module
 
-**Source:** [`apps/api/src/modules/users/`](../../../apps/api/src/modules/users/)
+**Source:** [`apps/api/src/core/users/`](../../../apps/api/src/core/users/)
 
 The current-user endpoints are authenticated. Public avatar serving is intentionally separate from authenticated profile mutations.
 
@@ -56,7 +56,7 @@ These routes use the `/users/me` URL namespace but belong to the separate [Accou
 ## Internal capability contract (Issue #360)
 
 Other NestJS feature modules should import `deriveAccountCapabilities` and its
-snapshot/result types from `#src/modules/users/public-api`, not from the private
+snapshot/result types from `#src/core/users/public-api`, not from the private
 `users/policies/account-capabilities.policy` implementation. This public API is a
 re-export of the **same** canonical function; there is no duplicated role logic
 or new Nest provider.
@@ -74,7 +74,7 @@ cross-domain repository accesses remain separately audited under #360.
 ## Auth persistence facade (Issue #360)
 
 `UsersAuthFacade` in
-`apps/api/src/modules/users/services/users-auth.facade.ts` is the
+`apps/api/src/core/users/services/users-auth.facade.ts` is the
 **public Nest provider** for the Auth module. `UsersModule` exports it,
 and the Auth module imports `UsersModule`. It delegates the minimum
 persistence operations needed for registration, credential verification,
@@ -99,6 +99,6 @@ boundary, private import guard, Auth providers, mailers and credential flows.
 
 Check controller, validation schema and OpenAPI for the current public profile field set. Do not return credential secrets. Avatar writes have additional throttling.
 
-**Tests:** `src/modules/users/test/`, `test/e2e/users/users.e2e-spec.ts`, `test/integration/users/users.repository.integration.e2e-spec.ts`.
+**Tests:** `src/core/users/test/`, `test/e2e/users/users.e2e-spec.ts`, `test/integration/users/users.repository.integration.e2e-spec.ts`.
 
 See [testing guide](../testing.md).

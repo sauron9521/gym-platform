@@ -153,7 +153,7 @@ function checkApiInterfaceImports(sourceRoot, known) {
 
     const inApi = parts[0] === 'api';
     const audience = inApi && apiAudiences.has(parts[1]) ? parts[1] : null;
-    const inward = ['modules', 'common', 'infra'].includes(parts[0]);
+    const inward = ['core', 'common', 'infra'].includes(parts[0]);
     if (!inApi && !inward) continue;
 
     const display = 'src/' + parts.join('/');
@@ -190,8 +190,8 @@ function checkApiInterfaceImports(sourceRoot, known) {
         fail('API interface cannot import persistence directly');
       }
 
-      if (target && !outside(join(sourceRoot, 'modules'), target)) {
-        const [feature, ...rest] = relative(join(sourceRoot, 'modules'), target).split(sep);
+      if (target && !outside(join(sourceRoot, 'core'), target)) {
+        const [feature, ...rest] = relative(join(sourceRoot, 'core'), target).split(sep);
         const contract = rest.join('/').replace(/\.[mc]?[jt]s$/, '');
         if (!known.has(feature) || ![feature + '.module', 'public-api'].includes(contract)) {
           fail('API interface must use an explicit feature module or public-api contract');
@@ -209,15 +209,15 @@ function checkApiInterfaceImports(sourceRoot, known) {
  */
 export function checkFeatureDependencies(repositoryRoot) {
   const sourceRoot = join(resolve(repositoryRoot), 'src');
-  const modulesRoot = join(sourceRoot, 'modules');
-  if (!existsSync(modulesRoot)) return ['src/modules: feature directory is missing'];
+  const modulesRoot = join(sourceRoot, 'core');
+  if (!existsSync(modulesRoot)) return ['src/core: feature directory is missing'];
 
   const modules = readdirSync(modulesRoot, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .filter((name) => existsSync(join(modulesRoot, name, name + '.module.ts')))
     .sort();
-  if (modules.length === 0) return ['src/modules: no feature modules found'];
+  if (modules.length === 0) return ['src/core: no feature modules found'];
 
   const known = new Set(modules);
   const runtime = new Map(modules.map((name) => [name, new Set()]));
@@ -321,7 +321,7 @@ export function checkFeatureDependencies(repositoryRoot) {
         let targetPath;
         let relativeCrossFeature = false;
 
-        const alias = /^#src\/modules\/([^/]+)\/(.+)$/.exec(imported.path);
+        const alias = /^#src\/core\/([^/]+)\/(.+)$/.exec(imported.path);
         if (alias) {
           targetFeature = alias[1];
           targetPath = alias[2];
@@ -343,7 +343,7 @@ export function checkFeatureDependencies(repositoryRoot) {
             display +
               ": cross-feature relative import '" +
               imported.path +
-              "'; use #src/modules/<feature>/...",
+              "'; use #src/core/<feature>/...",
           );
         }
 
@@ -391,8 +391,7 @@ export function checkFeatureDependencies(repositoryRoot) {
             if (
               !moduleImports.some(
                 (entry) =>
-                  entry.path ===
-                    '#src/modules/' + targetFeature + '/' + targetFeature + '.module' &&
+                  entry.path === '#src/core/' + targetFeature + '/' + targetFeature + '.module' &&
                   !entry.typeOnly,
               )
             ) {

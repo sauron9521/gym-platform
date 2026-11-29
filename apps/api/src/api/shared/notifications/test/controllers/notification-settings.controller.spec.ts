@@ -1,4 +1,4 @@
-import type { NotificationSettingsService } from '#src/modules/notifications/public-api';
+import type { NotificationSettingsService } from '#src/core/notifications/public-api';
 import { NotificationSettingsController } from '../../controllers/notification-settings.controller.js';
 
 describe('NotificationSettingsController', () => {

@@ -40,7 +40,7 @@ Read/write responses contain only applicant-facing fields, and the entire
 `/trainer-applications` tree sets `Cache-Control: no-store` including errors.
 Applicant endpoints do not grant Trainer capability. The separate operator moderation flow below changes the profile, and live capability resolution governs subsequent access.
 
-Tests: `src/modules/trainer-onboarding/test/`,
+Tests: `src/core/trainer-onboarding/test/`,
 `test/e2e/trainer-onboarding/`. The checked-in OpenAPI and typed client must
 be regenerated with `pnpm api:contract:generate` alongside route changes.
 

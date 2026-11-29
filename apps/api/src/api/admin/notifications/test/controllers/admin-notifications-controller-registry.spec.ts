@@ -3,7 +3,7 @@ import { AdminCookieRoute, ADMIN_COOKIE_ROUTE } from '#src/common/auth/admin-coo
 import { AdminSessionCookieProvider } from '#src/common/auth/admin-session-cookie.provider';
 import { AdminOriginGuard } from '#src/common/auth/admin-origin.guard';
 import { AdminSessionPurposeGuard } from '#src/common/auth/admin-session-purpose.guard';
-import { NotificationsModule } from '#src/modules/notifications/notifications.module';
+import { NotificationsModule } from '#src/core/notifications/notifications.module';
 import { AdminNotificationsApiModule } from '../../admin-notifications-api.module.js';
 import { AdminNotificationInboxController } from '../../controllers/admin-notification-inbox.controller.js';
 

@@ -7,10 +7,10 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../../src/app.module.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { recordMfaSecurityEvent } from '../../../src/modules/auth/services/record-mfa-security-event.js';
-import { NotificationsModule } from '../../../src/modules/notifications/notifications.module.js';
-import { OutboxDispatchRepository } from '../../../src/modules/notifications/repositories/outbox-dispatch.repository.js';
-import { OutboxDispatchService } from '../../../src/modules/notifications/services/outbox-dispatch.service.js';
+import { recordMfaSecurityEvent } from '../../../src/core/auth/services/record-mfa-security-event.js';
+import { NotificationsModule } from '../../../src/core/notifications/notifications.module.js';
+import { OutboxDispatchRepository } from '../../../src/core/notifications/repositories/outbox-dispatch.repository.js';
+import { OutboxDispatchService } from '../../../src/core/notifications/services/outbox-dispatch.service.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Notification inbox HTTP + PostgreSQL', () => {

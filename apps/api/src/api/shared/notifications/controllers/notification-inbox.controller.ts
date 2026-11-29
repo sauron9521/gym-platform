@@ -23,14 +23,14 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { z } from 'zod';
-import { UsersService } from '#src/modules/users/public-api';
+import { UsersService } from '#src/core/users/public-api';
 import { RateLimit } from '#src/common/rate-limit/rate-limit.policies';
 import {
   NotificationInboxService,
   inboxEventTypes,
   notificationInboxQuerySchema,
   type NotificationInboxQuery,
-} from '#src/modules/notifications/public-api';
+} from '#src/core/notifications/public-api';
 import {
   arraySchema,
   dateTimeSchema,

@@ -91,7 +91,7 @@ test('Mobile-only change skips API E2E and Web', () => {
 
 test('ordinary API changes use the existing API scope without the Admin browser smoke', () => {
   const actual = classifyChangedPaths([
-    'apps/api/src/modules/exercises/services/exercises.service.ts',
+    'apps/api/src/core/exercises/services/exercises.service.ts',
   ]);
   assert.equal(actual.adminBrowser, false);
   assert.equal(actual.admin, false);
@@ -103,8 +103,8 @@ test('ordinary API changes use the existing API scope without the Admin browser 
 
 test('API auth and session changes require the Admin browser smoke without Admin workspace builds', () => {
   for (const path of [
-    'apps/api/src/modules/auth/controllers/sessions.controller.ts',
-    'apps/api/src/modules/auth/services/admin-mfa-recovery.service.ts',
+    'apps/api/src/core/auth/controllers/sessions.controller.ts',
+    'apps/api/src/core/auth/services/admin-mfa-recovery.service.ts',
     'apps/api/src/common/auth/admin-origin.guard.ts',
     'apps/api/src/common/auth/admin-session-cookie.provider.ts',
     'apps/api/src/app.module.ts',
@@ -414,7 +414,7 @@ test('non-Markdown infrastructure, manifests, CI and unknown Markdown fail close
 
   const sourceMarkdown = classifyChangedPaths([
     'infra/docker/README.md',
-    'apps/api/src/modules/auth/README.md',
+    'apps/api/src/core/auth/README.md',
   ]);
   assert.equal(sourceMarkdown.full, false);
   assert.equal(sourceMarkdown.api, true);
@@ -499,7 +499,7 @@ test('known shadow fixtures and tooling activate offline monitoring without appl
 test('mixed changes preserve shadow checks and the other required scopes', () => {
   const shadow = 'ops/monitoring/shadow/config.alloy';
   const mixed = classifyChangedPaths([
-    'apps/api/src/modules/exercises/services/exercises.service.ts',
+    'apps/api/src/core/exercises/services/exercises.service.ts',
     shadow,
   ]);
   assert.equal(mixed.monitoringShadow, true);
@@ -644,7 +644,7 @@ test('CI caches only reusable build artifacts and not test or secret outputs', (
 test('real API browser suite runs only for API, Web, shared client, or cross-cutting changes', () => {
   const cases = [
     { paths: ['apps/web/src/app/page.tsx'], run: true },
-    { paths: ['apps/api/src/modules/users/users.service.ts'], run: true },
+    { paths: ['apps/api/src/core/users/users.service.ts'], run: true },
     { paths: ['packages/api-client/src/generated/schema.d.ts'], run: true },
     { paths: ['apps/api/openapi/openapi.json'], run: true },
     { paths: ['pnpm-lock.yaml'], run: true },

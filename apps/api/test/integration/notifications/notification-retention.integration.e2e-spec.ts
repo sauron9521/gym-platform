@@ -2,15 +2,15 @@ import { randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import type { AppEnv } from '../../../src/common/config/env.schema.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { NotificationRetentionRepository } from '../../../src/modules/notifications/repositories/notification-retention.repository.js';
-import { OutboxDispatchRepository } from '../../../src/modules/notifications/repositories/outbox-dispatch.repository.js';
-import { NotificationDeliveryRepository } from '../../../src/modules/notifications/repositories/notification-delivery.repository.js';
+import { NotificationRetentionRepository } from '../../../src/core/notifications/repositories/notification-retention.repository.js';
+import { OutboxDispatchRepository } from '../../../src/core/notifications/repositories/outbox-dispatch.repository.js';
+import { NotificationDeliveryRepository } from '../../../src/core/notifications/repositories/notification-delivery.repository.js';
 import {
   publishOutboxEvent,
   type OutboxEventInput,
-} from '../../../src/modules/notifications/public-api.js';
-import { RETENTION_BATCH_LIMIT } from '../../../src/modules/notifications/domain/notification-retention.policy.js';
-import { recordMfaSecurityEvent } from '../../../src/modules/auth/services/record-mfa-security-event.js';
+} from '../../../src/core/notifications/public-api.js';
+import { RETENTION_BATCH_LIMIT } from '../../../src/core/notifications/domain/notification-retention.policy.js';
+import { recordMfaSecurityEvent } from '../../../src/core/auth/services/record-mfa-security-event.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Notification retention (PostgreSQL)', () => {

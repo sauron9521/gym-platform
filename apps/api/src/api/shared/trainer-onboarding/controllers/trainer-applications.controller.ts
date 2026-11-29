@@ -19,7 +19,7 @@ import {
   trainerApplicationInputSchema,
   type TrainerApplicationInput,
   TrainerApplicationsService,
-} from '#src/modules/trainer-onboarding/public-api';
+} from '#src/core/trainer-onboarding/public-api';
 
 type Actor = { id: string };
 

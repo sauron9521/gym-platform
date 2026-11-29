@@ -10,11 +10,8 @@ import {
   PATH_METADATA,
 } from '@nestjs/common/constants';
 
-import { AuthModule } from '#src/modules/auth/auth.module';
-import {
-  AccountRecoveryRateLimitGuard,
-  AuthNoStoreInterceptor,
-} from '#src/modules/auth/public-api';
+import { AuthModule } from '#src/core/auth/auth.module';
+import { AccountRecoveryRateLimitGuard, AuthNoStoreInterceptor } from '#src/core/auth/public-api';
 import { PasswordResetController } from '../../controllers/password-reset.controller.js';
 import { TokensController } from '../../controllers/tokens.controller.js';
 import { EmailVerificationController } from '../../controllers/email-verification.controller.js';

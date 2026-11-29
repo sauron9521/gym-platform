@@ -13,7 +13,7 @@ import {
   AuthNoStoreInterceptor,
   type VerificationResendActor,
   VerificationResendRateLimitGuard,
-} from '#src/modules/auth/public-api';
+} from '#src/core/auth/public-api';
 import { StableHttpOperation } from '#src/common/http/stable-http-operation.decorator';
 
 @UseInterceptors(AuthNoStoreInterceptor)

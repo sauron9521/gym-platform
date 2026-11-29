@@ -4,7 +4,7 @@ import { TrainerTrainingProgramAssignmentsController } from '../../controllers/t
 import {
   TrainingProgramsService,
   type TrainingProgramActor,
-} from '#src/modules/training-programs/public-api';
+} from '#src/core/training-programs/public-api';
 
 describe('TrainingProgramAssignmentsController', () => {
   const service = {

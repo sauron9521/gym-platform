@@ -27,25 +27,25 @@ import {
   workoutSetResponseSchema,
   type ResponseSchema,
 } from '../response-contracts.js';
-import { exerciseSelect } from '#src/modules/exercises/selects/exercise.select';
-import { adminUserDetailSelect, userSelect } from '#src/modules/users/selects/user.select';
+import { exerciseSelect } from '#src/core/exercises/selects/exercise.select';
+import { adminUserDetailSelect, userSelect } from '#src/core/users/selects/user.select';
 import {
   workoutSelect,
   workoutSetSelect,
   workoutSummarySelect,
-} from '#src/modules/workouts/selects/workout.select';
+} from '#src/core/workouts/selects/workout.select';
 import {
   trainerAthleteHistoricalSelect,
   trainerAthleteSelect,
-} from '#src/modules/trainer-athletes/selects/trainer-athlete.select';
-import { trainingProgramSelect } from '#src/modules/training-programs/selects/training-program.select';
-import { trainingProgramVersionSelect } from '#src/modules/training-programs/selects/training-program-version.select';
+} from '#src/core/trainer-athletes/selects/trainer-athlete.select';
+import { trainingProgramSelect } from '#src/core/training-programs/selects/training-program.select';
+import { trainingProgramVersionSelect } from '#src/core/training-programs/selects/training-program-version.select';
 import {
   trainingProgramAssignmentDetailsSelect,
   trainingProgramAssignmentHistoricalSelect,
   trainingProgramAssignmentSelect,
   trainingProgramAssignmentSummarySelect,
-} from '#src/modules/training-programs/selects/training-program-assignment.select';
+} from '#src/core/training-programs/selects/training-program-assignment.select';
 
 function assertMatchesSelect(schema: ResponseSchema, select: Record<string, unknown>) {
   expect(schema.type).toBe('object');

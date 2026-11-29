@@ -9,7 +9,7 @@ import {
   trainerAthleteIdSchema,
   trainerDashboardOverviewResponse,
   trainerClientProgressResponse,
-} from '#src/modules/trainer-athletes/public-api';
+} from '#src/core/trainer-athletes/public-api';
 
 @ApiTags('Trainer Dashboard')
 @ApiCookieAuth('sessionCookie')

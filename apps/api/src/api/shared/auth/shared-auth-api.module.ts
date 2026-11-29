@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AuthModule } from '#src/modules/auth/auth.module';
+import { AuthModule } from '#src/core/auth/auth.module';
 import { EmailVerificationResendController } from './controllers/email-verification-resend.controller.js';
 import { SessionsController } from './controllers/sessions.controller.js';
 

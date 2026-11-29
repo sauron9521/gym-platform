@@ -15,7 +15,7 @@ function fixture(run) {
   };
 
   write(
-    'src/modules/example/example.module.ts',
+    'src/core/example/example.module.ts',
     `
     import { ExampleController } from './controllers/example.controller.js';
     @Module({ controllers: [ExampleController] })
@@ -23,20 +23,20 @@ function fixture(run) {
   `,
   );
   write(
-    'src/modules/example/controllers/example.controller.ts',
+    'src/core/example/controllers/example.controller.ts',
     `
     import { ExampleService } from '../services/example.service.js';
     export class ExampleController {}
   `,
   );
   write(
-    'src/modules/example/test/controllers/example.controller.spec.ts',
+    'src/core/example/test/controllers/example.controller.spec.ts',
     `
     import { ExampleController } from '../../controllers/example.controller.js';
   `,
   );
   write(
-    'src/modules/example/test/controllers/example-controller-registry.spec.ts',
+    'src/core/example/test/controllers/example-controller-registry.spec.ts',
     `
     import { ExampleModule } from '../../example.module.js';
   `,
@@ -53,9 +53,16 @@ test('accepts a properly registered, tested feature controller', () => {
   fixture(({ check }) => assert.deepEqual(check(), []));
 });
 
+test('rejects a second legacy business tree after the core directory migration', () => {
+  fixture(({ write, check }) => {
+    write('src/modules/old/old.module.ts', 'export class OldModule {}');
+    assert.match(check().join('\n'), /Legacy src\/modules directory is not allowed/);
+  });
+});
+
 test('requires controllers directly in controllers/', () => {
   fixture(({ write, check }) => {
-    write('src/modules/example/legacy.controller.ts', 'export class LegacyController {}');
+    write('src/core/example/legacy.controller.ts', 'export class LegacyController {}');
     assert.match(check().join('\n'), /legacy.controller.ts: controller must live directly/);
   });
 });
@@ -64,7 +71,7 @@ test('requires a controller spec and a registry spec', () => {
   fixture(({ write, check }) => {
     // Adding an extra controller without corresponding tests identifies both
     // an unregistered controller and its missing focused unit test.
-    write('src/modules/example/controllers/extra.controller.ts', 'export class ExtraController {}');
+    write('src/core/example/controllers/extra.controller.ts', 'export class ExtraController {}');
     assert.match(check().join('\n'), /missing controller unit test/);
     assert.match(check().join('\n'), /ExtraController not registered/);
   });
@@ -73,7 +80,7 @@ test('requires a controller spec and a registry spec', () => {
 test('rejects phantom controller tests', () => {
   fixture(({ write, check }) => {
     write(
-      'src/modules/example/test/controllers/phantom.controller.spec.ts',
+      'src/core/example/test/controllers/phantom.controller.spec.ts',
       'test("unused", () => {});',
     );
     assert.match(check().join('\n'), /no matching controller/);
@@ -83,7 +90,7 @@ test('rejects phantom controller tests', () => {
 test('rejects wrong module controller paths and registration drift', () => {
   fixture(({ write, check }) => {
     write(
-      'src/modules/example/example.module.ts',
+      'src/core/example/example.module.ts',
       `
       import { ExampleController } from './example.controller.js';
       @Module({ controllers: [UnknownController] })
@@ -100,10 +107,10 @@ test('rejects wrong module controller paths and registration drift', () => {
 test('rejects extensionless imports and TypeScript-only aliases', () => {
   fixture(({ write, check }) => {
     write(
-      'src/modules/example/controllers/example.controller.ts',
+      'src/core/example/controllers/example.controller.ts',
       `
       import { Local } from '../services/example.service';
-      import { Other } from '@src/modules/users/users.module';
+      import { Other } from '@src/core/users/users.module';
       export class ExampleController {}
     `,
     );
@@ -116,7 +123,7 @@ test('rejects extensionless imports and TypeScript-only aliases', () => {
 test('rejects cross-feature relative imports and .js suffixes on aliases', () => {
   fixture(({ write, check }) => {
     write(
-      'src/modules/example/controllers/example.controller.ts',
+      'src/core/example/controllers/example.controller.ts',
       `
       import { Other } from '../../users/users.module.js';
       import { PrismaService } from '#src/infra/database/prisma.service.js';
@@ -141,37 +148,34 @@ test('fails clearly when feature modules are missing', () => {
 test('accepts optional domain layers, barrels, helpers and nested subfeatures', () => {
   fixture(({ write, check }) => {
     write(
-      'src/modules/example/services/example.service.ts',
+      'src/core/example/services/example.service.ts',
       "import type { Item } from '../types/example.types.js'; export class ExampleService {}",
     );
     write(
-      'src/modules/example/services/index.ts',
+      'src/core/example/services/index.ts',
       "export { ExampleService } from './example.service.js';",
     );
     write(
-      'src/modules/example/repositories/example.repository.ts',
+      'src/core/example/repositories/example.repository.ts',
       "import { selectItem } from '../selects/example.select.js'; export class ExampleRepository {}",
     );
     write(
-      'src/modules/example/repositories/workout-locks.ts',
+      'src/core/example/repositories/workout-locks.ts',
       'export const withLock = () => undefined;',
     );
-    write(
-      'src/modules/example/selects/example.select.ts',
-      'export const selectItem = { id: true };',
-    );
-    write('src/modules/example/types/example.types.ts', 'export type Item = { id: string };');
-    write('src/modules/example/avatar/avatar.service.ts', 'export class AvatarService {}');
+    write('src/core/example/selects/example.select.ts', 'export const selectItem = { id: true };');
+    write('src/core/example/types/example.types.ts', 'export type Item = { id: string };');
+    write('src/core/example/avatar/avatar.service.ts', 'export class AvatarService {}');
     assert.deepEqual(check(), []);
   });
 });
 
 test('requires domain role files to live in their matching folders', () => {
   fixture(({ write, check }) => {
-    write('src/modules/example/wrong.service.ts', 'export class WrongService {}');
-    write('src/modules/example/services/wrong.repository.ts', 'export class WrongRepository {}');
-    write('src/modules/example/types/wrong.select.ts', 'export const select = {};');
-    write('src/modules/example/repositories/wrong.types.ts', 'export type Wrong = string;');
+    write('src/core/example/wrong.service.ts', 'export class WrongService {}');
+    write('src/core/example/services/wrong.repository.ts', 'export class WrongRepository {}');
+    write('src/core/example/types/wrong.select.ts', 'export const select = {};');
+    write('src/core/example/repositories/wrong.types.ts', 'export type Wrong = string;');
 
     const errors = check().join('\n');
     assert.match(errors, /wrong.service.ts: \.service\.ts file must live in services\//);
@@ -185,17 +189,17 @@ test('checks native ESM imports in domain files including barrel exports', () =>
   fixture(({ write, check }) => {
     const badAlias = '@' + 'src/common/example';
     write(
-      'src/modules/example/services/example.service.ts',
+      'src/core/example/services/example.service.ts',
       "import { Bad } from '" +
         badAlias +
         "';\nimport { Broken } from '../types/example.types';\nexport class ExampleService {}",
     );
     write(
-      'src/modules/example/repositories/index.ts',
+      'src/core/example/repositories/index.ts',
       "export { ExampleRepository } from './example.repository';",
     );
     write(
-      'src/modules/example/types/example.types.ts',
+      'src/core/example/types/example.types.ts',
       "import { Prisma } from '" + '#prisma' + "/client.js'; export type Item = string;",
     );
 
@@ -209,19 +213,19 @@ test('checks native ESM imports in domain files including barrel exports', () =>
 test('disallows domain-to-controller and persistence-to-service dependencies', () => {
   fixture(({ write, check }) => {
     write(
-      'src/modules/example/services/example.service.ts',
+      'src/core/example/services/example.service.ts',
       "import { ExampleController } from '../controllers/example.controller.js';",
     );
     write(
-      'src/modules/example/repositories/example.repository.ts',
+      'src/core/example/repositories/example.repository.ts',
       "import { ExampleService } from '../services/example.service.js';",
     );
     write(
-      'src/modules/example/selects/example.select.ts',
-      "import { ExampleService } from '#src/modules/example/services/example.service';",
+      'src/core/example/selects/example.select.ts',
+      "import { ExampleService } from '#src/core/example/services/example.service';",
     );
     write(
-      'src/modules/example/types/example.types.ts',
+      'src/core/example/types/example.types.ts',
       "import type { ExampleController } from '../controllers/example.controller.js';",
     );
 
@@ -236,7 +240,7 @@ test('disallows domain-to-controller and persistence-to-service dependencies', (
 test('rejects cross-feature relative imports from repositories', () => {
   fixture(({ write, check }) => {
     write(
-      'src/modules/example/repositories/example.repository.ts',
+      'src/core/example/repositories/example.repository.ts',
       "import { Other } from '../../other/repositories/other.repository.js';",
     );
     assert.match(check().join('\n'), /cross-feature relative import/);
@@ -246,7 +250,7 @@ test('rejects cross-feature relative imports from repositories', () => {
 test('type-only controller import does not satisfy required runtime registration', () => {
   fixture(({ write, check }) => {
     write(
-      'src/modules/example/example.module.ts',
+      'src/core/example/example.module.ts',
       "import type { ExampleController } from './controllers/example.controller.js';\n" +
         '@Module({ controllers: [ExampleController] }) export class ExampleModule {}',
     );
@@ -256,7 +260,7 @@ test('type-only controller import does not satisfy required runtime registration
 
 test('rejects wrong ESM extensions in re-exports from domain barrels', () => {
   fixture(({ write, check }) => {
-    write('src/modules/example/services/index.ts', "export * from './example.service';");
+    write('src/core/example/services/index.ts', "export * from './example.service';");
     assert.match(check().join('\n'), /relative ESM import needs \.js/);
   });
 });
@@ -264,7 +268,7 @@ test('rejects wrong ESM extensions in re-exports from domain barrels', () => {
 test('rejects computed dynamic imports and ignores commented-out imports', () => {
   fixture(({ write, check }) => {
     write(
-      'src/modules/example/services/example.service.ts',
+      'src/core/example/services/example.service.ts',
       "const note = 'import(\\'../controllers/example.controller\\')';\n" +
         "// import { X } from '../controllers/missing.controller';\n" +
         'export const load = (name) => import(name);',
@@ -277,7 +281,7 @@ test('rejects computed dynamic imports and ignores commented-out imports', () =>
 });
 
 function audienceFixture(write) {
-  write('src/modules/example/api-interfaces.json', '{"audiences":["admin"]}');
+  write('src/core/example/api-interfaces.json', '{"audiences":["admin"]}');
   write(
     'src/api/admin/example/controllers/admin-example.controller.ts',
     'export class AdminExampleController {}',
@@ -301,14 +305,14 @@ test('ADR-010 accepts an explicitly owned audience controller alongside legacy c
 test('ADR-010 accepts controller-free core only after explicit audience ownership', () => {
   fixture(({ root, write, check }) => {
     audienceFixture(write);
-    rmSync(join(root, 'src/modules/example/controllers'), { recursive: true });
-    rmSync(join(root, 'src/modules/example/test/controllers'), { recursive: true });
+    rmSync(join(root, 'src/core/example/controllers'), { recursive: true });
+    rmSync(join(root, 'src/core/example/test/controllers'), { recursive: true });
     write(
-      'src/modules/example/example.module.ts',
+      'src/core/example/example.module.ts',
       '@Module({ controllers: [] }) export class ExampleModule {}',
     );
     assert.deepEqual(check(), []);
-    rmSync(join(root, 'src/modules/example/api-interfaces.json'));
+    rmSync(join(root, 'src/core/example/api-interfaces.json'));
     assert.match(check().join('\n'), /expected controllers\/\*\.controller\.ts/);
     assert.match(check().join('\n'), /missing feature API interface ownership declaration/);
   });
@@ -316,9 +320,9 @@ test('ADR-010 accepts controller-free core only after explicit audience ownershi
 
 test('ADR-010 does not accept an empty or stale ownership declaration', () => {
   fixture(({ write, check }) => {
-    write('src/modules/example/api-interfaces.json', '{"audiences":["admin","admin"]}');
+    write('src/core/example/api-interfaces.json', '{"audiences":["admin","admin"]}');
     assert.match(check().join('\n'), /invalid API interface ownership declaration/);
-    write('src/modules/example/api-interfaces.json', '{"audiences":["admin"]}');
+    write('src/core/example/api-interfaces.json', '{"audiences":["admin"]}');
     assert.match(check().join('\n'), /declared API audience admin has no controller/);
   });
 });

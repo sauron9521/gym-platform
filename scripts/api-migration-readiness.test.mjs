@@ -101,17 +101,23 @@ test('legacy path relocation map validates test-only destinations without changi
   assert.throws(() => validateTestRelocations([], originalPaths));
 });
 
-test('source relocation map permits only known feature controller paths and matching audience paths', () => {
+test('source relocation map permits exact core moves and matching audience controller paths', () => {
   const originalPaths = new Set(inventory.files.map((item) => item.path));
   const controller = 'src/modules/users/controllers/users.controller.ts';
   const spec = 'src/modules/users/test/controllers/users.controller.spec.ts';
+  const coreSource = 'src/modules/users/users.module.ts';
   const valid = {
+    [coreSource]: 'src/core/users/users.module.ts',
     [controller]: 'src/api/shared/users/controllers/users.controller.ts',
     [spec]: 'src/api/shared/users/test/controllers/users.controller.spec.ts',
     'src/modules/auth/controllers/index.ts': 'src/api/shared/auth/controllers/index.ts',
   };
   assert.deepEqual(validateSourceRelocations(valid, originalPaths), valid);
   for (const invalid of [
+    { [coreSource]: 'src/core/auth/users.module.ts' },
+    { [coreSource]: 'src/core/users/other.module.ts' },
+    { [coreSource]: 'src/core/users/../users.module.ts' },
+    { 'src/modules/users/missing.ts': 'src/core/users/missing.ts' },
     { [controller]: 'src/api/shared/auth/controllers/users.controller.ts' },
     { [controller]: 'src/api/shared/users/controllers/other.controller.ts' },
     { [controller]: 'src/api/shared/users/test/controllers/users.controller.ts' },

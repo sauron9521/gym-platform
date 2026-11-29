@@ -1,7 +1,7 @@
 import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
-import { UsersModule } from '#src/modules/users/users.module';
+import { UsersModule } from '#src/core/users/users.module';
 import { AvatarPublicController } from '../../controllers/avatar-public.controller.js';
 import { PublicUsersApiModule } from '../../public-users-api.module.js';
 

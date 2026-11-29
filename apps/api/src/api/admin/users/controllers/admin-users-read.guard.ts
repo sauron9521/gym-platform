@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import type { AdminUsersReadActor } from '#src/modules/users/public-api';
+import type { AdminUsersReadActor } from '#src/core/users/public-api';
 import { hasAdminPermission } from '#src/common/rbac/admin-permissions';
 import { parseOperatorSuperAdminIds } from '#src/common/rbac/operator-superadmin-allowlist';
 

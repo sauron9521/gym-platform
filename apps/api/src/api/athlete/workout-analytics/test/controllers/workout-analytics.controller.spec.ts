@@ -3,7 +3,7 @@ import type {
   WorkoutAnalyticsService,
   WorkoutAnalyticsQuery,
   WorkoutActor,
-} from '#src/modules/workout-analytics/public-api';
+} from '#src/core/workout-analytics/public-api';
 
 describe('WorkoutAnalyticsController', () => {
   const service = {

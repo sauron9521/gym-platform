@@ -3,7 +3,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '#prisma/client';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
-import { defaultNotificationSettings } from '../../../src/modules/notifications/domain/notification-settings.policy.js';
+import { defaultNotificationSettings } from '../../../src/core/notifications/domain/notification-settings.policy.js';
 
 describe('notification preference persistence (real PostgreSQL)', () => {
   let prisma: PrismaClient;

@@ -2,7 +2,7 @@
 
 ## Public Athlete authorization policy (E14 / #652)
 
-`apps/api/src/modules/workouts/public-api.ts` re-exports the **canonical**
+`apps/api/src/core/workouts/public-api.ts` re-exports the **canonical**
 `assertWorkoutAthlete` policy for Workout Analytics. This public read
 contract does not make authorization decisions from JWT roles: consumers must
 first obtain the current persisted capabilities from
@@ -17,7 +17,7 @@ Personal workout read, creation and lifecycle operations authorize the **current
 
 Cross-product HTTP regression: `apps/api/test/e2e/users/users.e2e-spec.ts`. More complete security browser/mobile coverage follows in #361.
 
-**Source:** [`apps/api/src/modules/workouts/`](../../../apps/api/src/modules/workouts/)
+**Source:** [`apps/api/src/core/workouts/`](../../../apps/api/src/core/workouts/)
 
 Authenticated workout creation, retrieval, editing, set updates, lifecycle transitions and creation from a training program.
 
@@ -53,7 +53,7 @@ targets, skipped sets, private notes or account and program identifiers.
 
 `WorkoutCreationRepository` imports `buildExerciseVisibilityWhere` and
 `workoutExerciseReferenceSelect` exclusively through
-`#src/modules/exercises/public-api`. They are the **same** canonical
+`#src/core/exercises/public-api`. They are the **same** canonical
 Exercises policy function and minimal Prisma projection used previously;
 no new visibility logic or broader data selection has been introduced.
 

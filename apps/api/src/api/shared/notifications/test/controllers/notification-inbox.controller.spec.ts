@@ -1,5 +1,5 @@
-import type { UsersService } from '#src/modules/users/public-api';
-import type { NotificationInboxService } from '#src/modules/notifications/public-api';
+import type { UsersService } from '#src/core/users/public-api';
+import type { NotificationInboxService } from '#src/core/notifications/public-api';
 import { NotificationInboxController } from '../../controllers/notification-inbox.controller.js';
 
 describe('NotificationInboxController', () => {

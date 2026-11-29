@@ -10,7 +10,7 @@ import {
   type AccountDeletionRequestInput,
   accountDeletionRequestSchema,
   AccountDeletionRequestsService,
-} from '#src/modules/account-deletion-requests/public-api';
+} from '#src/core/account-deletion-requests/public-api';
 
 @ApiTags('Users')
 @ApiCookieAuth('sessionCookie')

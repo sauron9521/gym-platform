@@ -15,6 +15,8 @@ Use ADR-007 for internal operation boundaries. This decision incrementally chang
 
 ## Target layout
 
+After ABI08, the owner approved the semantic directory rename from `src/modules/` to `src/core/`. Feature modules retain their identity, boundaries and providers; no aggregate CoreModule or new workspace package is introduced. Historical reviews retain their pinned paths.
+
 Illustrative structure, not a requirement to create empty directories:
 
 ```text
@@ -28,7 +30,7 @@ apps/api/src/
       users/
       auth/
       admin-api.module.ts
-  modules/
+  core/
     users/           # business module, exported application contracts
     auth/
     workouts/
@@ -45,7 +47,7 @@ Only create an audience module when it owns actual routes. Health and metrics re
 ### Incremental controller ownership convention
 
 For a feature moving HTTP adapters, declare the participating audiences in
-`modules/<feature>/api-interfaces.json`, for example
+`core/<feature>/api-interfaces.json`, for example
 `{"audiences":["admin","shared"]}`. Add the declaration only with real migrated controllers.
 Use `api/<audience>/<feature>/controllers/`, a local
 `<audience>-<feature>-api.module.ts`, and matching

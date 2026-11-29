@@ -3,7 +3,7 @@ import { EmailVerificationService, SignInService } from '@nestjs/authentication'
 import { Logger, UnauthorizedException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthController } from '../../controllers/auth.controller.js';
-import { CredentialsService } from '#src/modules/auth/public-api';
+import { CredentialsService } from '#src/core/auth/public-api';
 
 describe('AuthController', () => {
   let controller: AuthController;

@@ -13,11 +13,11 @@ import { PublicAuthApiModule } from '../../../src/api/public/auth/public-auth-ap
 import { EmailVerificationController } from '../../../src/api/public/auth/controllers/email-verification.controller.js';
 import { SharedAuthApiModule } from '../../../src/api/shared/auth/shared-auth-api.module.js';
 import { EmailVerificationResendController } from '../../../src/api/shared/auth/controllers/email-verification-resend.controller.js';
-import { AuthModule } from '../../../src/modules/auth/auth.module.js';
+import { AuthModule } from '../../../src/core/auth/auth.module.js';
 import {
   AuthHttpQuotaFacade,
   VerificationResendRateLimitGuard,
-} from '../../../src/modules/auth/public-api.js';
+} from '../../../src/core/auth/public-api.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 const password = 'StrongPassword123!';

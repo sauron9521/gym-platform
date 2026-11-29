@@ -15,8 +15,8 @@ import {
   type QueryExercisesDto,
   queryExercisesSchema,
   exerciseIdSchema,
-} from '#src/modules/exercises/public-api';
-import { TrainerAthletesService } from '#src/modules/trainer-athletes/public-api';
+} from '#src/core/exercises/public-api';
+import { TrainerAthletesService } from '#src/core/trainer-athletes/public-api';
 
 const EMPTY_ACCESS_CONTEXT: ExerciseAccessContext = {
   activeTrainerIds: [],

@@ -2,7 +2,7 @@ import { StreamableFile } from '@nestjs/common';
 import type { Response } from 'express';
 
 import { AvatarPublicController } from '../../controllers/avatar-public.controller.js';
-import type { AvatarPublicReadFacade } from '#src/modules/users/public-api';
+import type { AvatarPublicReadFacade } from '#src/core/users/public-api';
 
 describe('AvatarPublicController', () => {
   const service = { readPublic: vi.fn() };

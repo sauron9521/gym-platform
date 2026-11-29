@@ -6,7 +6,7 @@ const metrics = ['statements', 'branches', 'functions', 'lines'];
 const criticalModules = ['auth', 'workouts', 'training-programs'];
 
 function aggregate(summary, moduleName) {
-  const marker = `src/modules/${moduleName}/`;
+  const marker = `src/core/${moduleName}/`;
   const files = Object.entries(summary).filter(([path]) => {
     const normalized = path.replaceAll('\\', '/');
     const parts = normalized.split('/');
