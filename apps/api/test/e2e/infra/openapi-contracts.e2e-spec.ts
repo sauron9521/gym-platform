@@ -365,6 +365,48 @@ describe('OpenAPI / HTTP contract regression (PostgreSQL)', () => {
     }
   });
 
+  it('keeps all ten Exercises operation IDs, tags and success statuses independent of controller placement', () => {
+    const expected = [
+      ['get', '/exercises', 'ExercisesController_findMany', 200],
+      ['get', '/exercises/muscle-groups', 'ExercisesController_listMuscleGroups', 200],
+      ['get', '/exercises/equipment', 'ExercisesController_listEquipment', 200],
+      ['get', '/exercises/{id}', 'ExercisesController_findOne', 200],
+      ['post', '/exercises', 'ExercisesController_create', 201],
+      ['patch', '/exercises/{id}', 'ExercisesController_update', 200],
+      ['delete', '/exercises/{id}', 'ExercisesController_archive', 200],
+      ['get', '/exercises/{id}/trainer-access', 'ExerciseTrainerAccessController_list', 200],
+      ['post', '/exercises/{id}/trainer-access', 'ExerciseTrainerAccessController_grant', 200],
+      [
+        'delete',
+        '/exercises/{id}/trainer-access/{trainerId}',
+        'ExerciseTrainerAccessController_revoke',
+        204,
+      ],
+    ] as const;
+    const actual = Object.entries(document.paths ?? {})
+      .filter(([path]) => path === '/exercises' || path.startsWith('/exercises/'))
+      .flatMap(([path, methods]) =>
+        Object.entries(methods).map(([method, operation]) => ({
+          method,
+          path,
+          id: operation.operationId,
+          tags: operation.tags,
+          statuses: Object.keys(operation.responses ?? {}).sort(),
+        })),
+      );
+    expect(actual).toHaveLength(expected.length);
+    expect(new Set(actual.map((operation) => operation.id)).size).toBe(expected.length);
+    for (const [method, path, id, status] of expected) {
+      expect(actual).toContainEqual({
+        method,
+        path,
+        id,
+        tags: ['Exercises'],
+        statuses: [String(status)],
+      });
+    }
+  });
+
   it('does not publish the removed legacy root route in OpenAPI', () => {
     expect(document.paths).not.toHaveProperty('/');
   });

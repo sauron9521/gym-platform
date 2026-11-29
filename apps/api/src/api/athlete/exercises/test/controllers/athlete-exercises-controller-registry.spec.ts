@@ -1,4 +1,6 @@
-import { RequestMethod } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { RequestMethod, type ExecutionContext } from '@nestjs/common';
+import type { ThrottlerGenerateKeyFunction } from '@nestjs/throttler';
 import {
   HTTP_CODE_METADATA,
   METHOD_METADATA,
@@ -48,7 +50,6 @@ describe('AthleteExercisesApiModule controller registry', () => {
     expect(Reflect.getMetadata(HTTP_CODE_METADATA, handler)).toBe(status);
     expect(Reflect.getMetadata('THROTTLER:LIMITdefault', handler)).toBeUndefined();
     expect(Reflect.getMetadata('THROTTLER:TTLdefault', handler)).toBeUndefined();
-    expect(Reflect.getMetadata('THROTTLER:KEY_GENERATORdefault', handler)).toBeUndefined();
   });
 
   it('registers exactly the three existing handlers', () => {
@@ -57,5 +58,37 @@ describe('AthleteExercisesApiModule controller registry', () => {
         (name) => name !== 'constructor',
       ),
     ).toEqual(['list', 'grant', 'revoke']);
+  });
+
+  it.each([
+    ['list', undefined],
+    ['grant', undefined],
+    ['revoke', undefined],
+  ] as const)('pins %s operation identity and throttler bucket', (name, limit) => {
+    const handler = ExerciseTrainerAccessController.prototype[name];
+    expect(Reflect.getMetadata('swagger/apiOperation', handler)).toMatchObject({
+      operationId: `ExerciseTrainerAccessController_${name}`,
+      tags: ['Exercises'],
+    });
+    expect(Reflect.getMetadata('THROTTLER:LIMITdefault', handler)).toBe(limit);
+    expect(Reflect.getMetadata('THROTTLER:TTLdefault', handler)).toBe(
+      limit === undefined ? undefined : 60_000,
+    );
+    const generateKey = Reflect.getMetadata(
+      'THROTTLER:KEY_GENERATORdefault',
+      handler,
+    ) as ThrottlerGenerateKeyFunction;
+    expect(generateKey).toBeTypeOf('function');
+    const moved = {
+      getClass: () => class RenamedController {},
+      getHandler: () => function renamedHandler() {},
+    } as unknown as ExecutionContext;
+    for (const tracker of ['127.0.0.1', '2001:db8::1']) {
+      expect(generateKey(moved, tracker, 'default')).toBe(
+        createHash('sha256')
+          .update(`ExerciseTrainerAccessController-${name}-default-${tracker}`)
+          .digest('hex'),
+      );
+    }
   });
 });
