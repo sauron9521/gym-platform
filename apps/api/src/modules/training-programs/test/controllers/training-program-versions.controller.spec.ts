@@ -7,7 +7,6 @@ import {
 } from '@nestjs/common/constants';
 
 import { TrainingProgramVersionsController } from '../../controllers/training-program-versions.controller.js';
-import { TrainingProgramAssignmentsController } from '../../controllers/training-program-assignments.controller.js';
 import { TrainingProgramsController } from '../../controllers/training-programs.controller.js';
 import { TrainingProgramsModule } from '../../training-programs.module.js';
 import { TrainingProgramsService, type TrainingProgramActor } from '../../public-api.js';
@@ -85,9 +84,6 @@ describe('TrainingProgramVersionsController', () => {
     const registered: unknown[] = Reflect.getMetadata(
       MODULE_METADATA.CONTROLLERS,
       TrainingProgramsModule,
-    );
-    expect(registered.indexOf(TrainingProgramAssignmentsController)).toBeLessThan(
-      registered.indexOf(TrainingProgramVersionsController),
     );
     expect(registered.indexOf(TrainingProgramVersionsController)).toBeLessThan(
       registered.indexOf(TrainingProgramsController),

@@ -88,6 +88,8 @@ import { AthleteTrainingProgramAssignmentsController } from '../../../src/api/at
 import { AthleteTrainingProgramsApiModule } from '../../../src/api/athlete/training-programs/athlete-training-programs-api.module.js';
 import { SharedTrainingProgramAssignmentsController } from '../../../src/api/shared/training-programs/controllers/shared-training-program-assignments.controller.js';
 import { SharedTrainingProgramsApiModule } from '../../../src/api/shared/training-programs/shared-training-programs-api.module.js';
+import { TrainerTrainingProgramAssignmentsController } from '../../../src/api/trainer/training-programs/controllers/training-program-assignments.controller.js';
+import { TrainerTrainingProgramsApiModule } from '../../../src/api/trainer/training-programs/trainer-training-programs-api.module.js';
 import { TrainingProgramsModule } from '../../../src/modules/training-programs/training-programs.module.js';
 import { TrainingProgramsService } from '../../../src/modules/training-programs/public-api.js';
 import { UsersModule } from '../../../src/modules/users/users.module.js';
@@ -235,7 +237,7 @@ describe('App (e2e)', () => {
     );
     expect(
       modules.find((module) => module.metatype === TrainingProgramsModule)?.controllers.size,
-    ).toBe(6);
+    ).toBe(5);
     expect(
       modules
         .filter((module) => module.controllers.has(SharedTrainingProgramAssignmentsController))
@@ -256,6 +258,16 @@ describe('App (e2e)', () => {
         .select(AthleteTrainingProgramsApiModule)
         .get(AthleteTrainingProgramAssignmentsController, { strict: true }),
     ).toBeInstanceOf(AthleteTrainingProgramAssignmentsController);
+    expect(
+      modules
+        .filter((module) => module.controllers.has(TrainerTrainingProgramAssignmentsController))
+        .map((module) => module.metatype),
+    ).toEqual([TrainerTrainingProgramsApiModule]);
+    expect(
+      app
+        .select(TrainerTrainingProgramsApiModule)
+        .get(TrainerTrainingProgramAssignmentsController, { strict: true }),
+    ).toBeInstanceOf(TrainerTrainingProgramAssignmentsController);
   });
 
   it('resolves real providers in feature module scopes', () => {

@@ -4,7 +4,6 @@ import { RequestMethod, type ExecutionContext } from '@nestjs/common';
 import type { ThrottlerGenerateKeyFunction } from '@nestjs/throttler';
 import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
-import { TrainingProgramAssignmentsController } from '../../controllers/training-program-assignments.controller.js';
 import { TrainingProgramVersionsController } from '../../controllers/training-program-versions.controller.js';
 import { TrainingProgramWorkoutsController } from '../../controllers/training-program-workouts.controller.js';
 import { TrainingProgramExercisesController } from '../../controllers/training-program-exercises.controller.js';
@@ -14,7 +13,6 @@ import { TrainingProgramsModule } from '../../training-programs.module.js';
 
 describe('TrainingProgramsModule controller registry', () => {
   const expectedControllers = [
-    TrainingProgramAssignmentsController,
     TrainingProgramVersionsController,
     TrainingProgramWorkoutsController,
     TrainingProgramExercisesController,
@@ -46,9 +44,9 @@ describe('TrainingProgramsModule controller registry', () => {
           return { controller, name, handler, method, path: path ? `${base}/${path}` : base };
         });
     });
-  it('exposes exactly 23 unique HTTP method/path pairs', () => {
+  it('exposes exactly 21 unique HTTP method/path pairs', () => {
     const keys = routes().map(({ method, path }) => `${method}:${path}`);
-    expect(keys).toHaveLength(23);
+    expect(keys).toHaveLength(21);
     expect(new Set(keys).size).toBe(keys.length);
   });
 

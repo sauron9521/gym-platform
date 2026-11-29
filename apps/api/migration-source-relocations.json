@@ -23,5 +23,7 @@
   "src/modules/exercises/controllers/exercise-trainer-access.controller.ts": "src/api/athlete/exercises/controllers/exercise-trainer-access.controller.ts",
   "src/modules/exercises/test/controllers/exercise-trainer-access.controller.spec.ts": "src/api/athlete/exercises/test/controllers/exercise-trainer-access.controller.spec.ts",
   "src/modules/exercises/controllers/exercises.controller.ts": "src/api/shared/exercises/controllers/exercises.controller.ts",
-  "src/modules/exercises/test/controllers/exercises.controller.spec.ts": "src/api/shared/exercises/test/controllers/exercises.controller.spec.ts"
+  "src/modules/exercises/test/controllers/exercises.controller.spec.ts": "src/api/shared/exercises/test/controllers/exercises.controller.spec.ts",
+  "src/modules/training-programs/controllers/training-program-assignments.controller.ts": "src/api/trainer/training-programs/controllers/training-program-assignments.controller.ts",
+  "src/modules/training-programs/test/controllers/training-program-assignments.controller.spec.ts": "src/api/trainer/training-programs/test/controllers/training-program-assignments.controller.spec.ts"
 }
