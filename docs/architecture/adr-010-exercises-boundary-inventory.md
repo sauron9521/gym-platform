@@ -45,3 +45,5 @@ New tests pin exact service/schema/actor identities, strict owner/context input 
 ## Next slices
 
 Continue the [ABI06c review](adr-010-abi06c-migration-review.md) sequence: d2 moves the three Athlete grant operations, d3 stabilizes mixed-controller operation identities before a split, d4 moves four optional-auth public reads, d5 moves three Shared mutations, d6 reviews the cumulative result. Both original controllers and their adapter specs are in the frozen inventory; map only exact moved historical files. Keep the original registry and verify partial/full ownership. No SQL, schema, dependency, security policy or deployment changes in d1.
+
+The [ABI06d cumulative review](adr-010-abi06d-migration-review.md) records the completed Exercises migration and its verification against this baseline.
