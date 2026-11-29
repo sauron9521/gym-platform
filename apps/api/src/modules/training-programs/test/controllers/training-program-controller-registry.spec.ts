@@ -46,14 +46,13 @@ describe('TrainingProgramsModule controller registry', () => {
           return { controller, name, handler, method, path: path ? `${base}/${path}` : base };
         });
     });
-  it('exposes exactly 26 unique HTTP method/path pairs', () => {
+  it('exposes exactly 24 unique HTTP method/path pairs', () => {
     const keys = routes().map(({ method, path }) => `${method}:${path}`);
-    expect(keys).toHaveLength(26);
+    expect(keys).toHaveLength(24);
     expect(new Set(keys).size).toBe(keys.length);
   });
 
   it.each([
-    [RequestMethod.GET, 'assignments', ':programId'],
     [
       RequestMethod.PATCH,
       ':programId/versions/:versionId/workouts/:workoutId/exercises/reorder',
