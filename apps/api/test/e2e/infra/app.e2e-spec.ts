@@ -110,8 +110,10 @@ import { WorkoutAnalyticsService } from '../../../src/modules/workout-analytics/
 import { WorkoutAnalyticsRepository } from '../../../src/modules/workout-analytics/repositories/workout-analytics.repository.js';
 import { WorkoutAnalyticsController } from '../../../src/api/athlete/workout-analytics/controllers/workout-analytics.controller.js';
 import { AthleteWorkoutAnalyticsApiModule } from '../../../src/api/athlete/workout-analytics/athlete-workout-analytics-api.module.js';
+import { AthleteWorkoutsApiModule } from '../../../src/api/athlete/workouts/athlete-workouts-api.module.js';
+import { WorkoutsController } from '../../../src/api/athlete/workouts/controllers/workouts.controller.js';
 import { WorkoutsModule } from '../../../src/modules/workouts/workouts.module.js';
-import { WorkoutsService } from '../../../src/modules/workouts/services/workouts.service.js';
+import { WorkoutsService } from '../../../src/modules/workouts/public-api.js';
 
 // Test-only consumer proves future adapter modules can resolve the existing
 // services without redeclaring providers or exposing repositories.
@@ -298,6 +300,24 @@ describe('App (e2e)', () => {
         .filter((module) => module.controllers.has(TrainingProgramSetsController))
         .map((module) => module.metatype),
     ).toEqual([TrainerTrainingProgramsApiModule]);
+  });
+
+  it('registers Workouts once in Athlete API with a single business service', () => {
+    const modules = [...app.get(ModulesContainer).values()];
+    expect(
+      modules
+        .filter((module) => module.providers.has(WorkoutsService))
+        .map((module) => module.metatype),
+    ).toEqual([WorkoutsModule]);
+    expect(
+      modules
+        .filter((module) => module.controllers.has(WorkoutsController))
+        .map((module) => module.metatype),
+    ).toEqual([AthleteWorkoutsApiModule]);
+    expect(modules.find((module) => module.metatype === WorkoutsModule)?.controllers.size).toBe(0);
+    expect(
+      app.select(AthleteWorkoutsApiModule).get(WorkoutsController, { strict: true }),
+    ).toBeInstanceOf(WorkoutsController);
   });
 
   it('resolves real providers in feature module scopes', () => {

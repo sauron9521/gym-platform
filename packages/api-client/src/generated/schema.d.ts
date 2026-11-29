@@ -1092,6 +1092,134 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/workouts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['WorkoutsController_findMany'];
+    put?: never;
+    post: operations['WorkoutsController_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/workouts/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['WorkoutsController_findOne'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations['WorkoutsController_update'];
+    trace?: never;
+  };
+  '/workouts/{id}/export': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['WorkoutsController_exportCompleted'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/workouts/{id}/start': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['WorkoutsController_start'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/workouts/{id}/sets/{setId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations['WorkoutsController_updateSet'];
+    trace?: never;
+  };
+  '/workouts/{id}/complete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['WorkoutsController_complete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/workouts/{id}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['WorkoutsController_cancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/workouts/from-program': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['WorkoutsController_createFromProgram'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/trainer-dashboard/overview': {
     parameters: {
       query?: never;
@@ -1394,134 +1522,6 @@ export interface paths {
     options?: never;
     head?: never;
     patch: operations['TrainingProgramSetsController_updateSet'];
-    trace?: never;
-  };
-  '/workouts': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['WorkoutsController_findMany'];
-    put?: never;
-    post: operations['WorkoutsController_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/workouts/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['WorkoutsController_findOne'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch: operations['WorkoutsController_update'];
-    trace?: never;
-  };
-  '/workouts/{id}/export': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['WorkoutsController_exportCompleted'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/workouts/{id}/start': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['WorkoutsController_start'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/workouts/{id}/sets/{setId}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch: operations['WorkoutsController_updateSet'];
-    trace?: never;
-  };
-  '/workouts/{id}/complete': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['WorkoutsController_complete'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/workouts/{id}/cancel': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['WorkoutsController_cancel'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/workouts/from-program': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['WorkoutsController_createFromProgram'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
     trace?: never;
   };
 }
@@ -5555,6 +5555,1026 @@ export interface operations {
       };
     };
   };
+  WorkoutsController_findMany: {
+    parameters: {
+      query?: {
+        page?: number;
+        limit?: number;
+        status?: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+        /** @description Optional compact view; full remains the default for compatibility. */
+        view?: 'full' | 'summary';
+        /** @description Order by planned date ascending (requires status=PLANNED and scheduledFrom) or by completion date descending (requires status=COMPLETED). */
+        sort?: 'scheduledAtAsc' | 'completedAtDesc';
+        scheduledFrom?: string;
+        scheduledTo?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json':
+            | {
+                data: {
+                  /** Format: uuid */
+                  id: string;
+                  title: string;
+                  notes: string | null;
+                  /** Format: uuid */
+                  athleteId: string;
+                  /** Format: uuid */
+                  createdById: string;
+                  /** @enum {string} */
+                  status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+                  /** Format: date-time */
+                  scheduledAt: string | null;
+                  /** Format: date-time */
+                  startedAt: string | null;
+                  /** Format: date-time */
+                  completedAt: string | null;
+                  /** Format: uuid */
+                  programAssignmentId: string | null;
+                  /** Format: uuid */
+                  programWorkoutId: string | null;
+                  exercises: {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    workoutId: string;
+                    /** Format: uuid */
+                    exerciseId: string;
+                    exerciseNameSnapshot: string;
+                    /** @enum {string} */
+                    exerciseTypeSnapshot:
+                      'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+                    sortOrder: number;
+                    notes: string | null;
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: date-time */
+                    updatedAt: string;
+                    sets: {
+                      /** Format: uuid */
+                      id: string;
+                      /** Format: uuid */
+                      workoutExerciseId: string;
+                      setNumber: number;
+                      /** @enum {string} */
+                      setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+                      /** @enum {string} */
+                      status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
+                      plannedReps: number | null;
+                      /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                      plannedWeightKg: string | null;
+                      plannedDurationSeconds: number | null;
+                      /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                      plannedDistanceMeters: string | null;
+                      actualReps: number | null;
+                      /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                      actualWeightKg: string | null;
+                      actualDurationSeconds: number | null;
+                      /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                      actualDistanceMeters: string | null;
+                      restSeconds: number | null;
+                      /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                      targetRpe: string | null;
+                      targetRir: number | null;
+                      /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                      rpe: string | null;
+                      rir: number | null;
+                      /** Format: date-time */
+                      completedAt: string | null;
+                      notes: string | null;
+                      /** Format: date-time */
+                      createdAt: string;
+                      /** Format: date-time */
+                      updatedAt: string;
+                    }[];
+                  }[];
+                  /** Format: date-time */
+                  createdAt: string;
+                  /** Format: date-time */
+                  updatedAt: string;
+                }[];
+                meta: {
+                  total: number;
+                  skip: number;
+                  take: number;
+                  totalPages: number;
+                };
+              }
+            | {
+                data: {
+                  /** Format: uuid */
+                  id: string;
+                  title: string;
+                  /** Format: uuid */
+                  athleteId: string;
+                  /** Format: uuid */
+                  createdById: string;
+                  /** @enum {string} */
+                  status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+                  /** Format: date-time */
+                  scheduledAt: string | null;
+                  /** Format: date-time */
+                  startedAt: string | null;
+                  /** Format: date-time */
+                  completedAt: string | null;
+                  /** Format: uuid */
+                  programAssignmentId: string | null;
+                  /** Format: uuid */
+                  programWorkoutId: string | null;
+                  /** Format: date-time */
+                  createdAt: string;
+                  /** Format: date-time */
+                  updatedAt: string;
+                  exerciseCount: number;
+                }[];
+                meta: {
+                  total: number;
+                  skip: number;
+                  take: number;
+                  totalPages: number;
+                };
+              };
+        };
+      };
+    };
+  };
+  WorkoutsController_create: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Reuse the same key for retries of the same creation request. */
+        'Idempotency-Key'?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title: string;
+          notes?: string | null;
+          /** Format: date-time */
+          scheduledAt?: string | null;
+          exercises: {
+            /** Format: uuid */
+            exerciseId: string;
+            notes?: string | null;
+            sets: {
+              /** @enum {string} */
+              setType?: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+              plannedReps?: number | null;
+              plannedWeightKg?: number | null;
+              plannedDurationSeconds?: number | null;
+              plannedDistanceMeters?: number | null;
+              restSeconds?: number | null;
+              targetRpe?: number | null;
+              targetRir?: number | null;
+            }[];
+          }[];
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            notes: string | null;
+            /** Format: uuid */
+            athleteId: string;
+            /** Format: uuid */
+            createdById: string;
+            /** @enum {string} */
+            status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: uuid */
+            programAssignmentId: string | null;
+            /** Format: uuid */
+            programWorkoutId: string | null;
+            exercises: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              workoutId: string;
+              /** Format: uuid */
+              exerciseId: string;
+              exerciseNameSnapshot: string;
+              /** @enum {string} */
+              exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+              sortOrder: number;
+              notes: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+              sets: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workoutExerciseId: string;
+                setNumber: number;
+                /** @enum {string} */
+                setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+                /** @enum {string} */
+                status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
+                plannedReps: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                plannedWeightKg: string | null;
+                plannedDurationSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                plannedDistanceMeters: string | null;
+                actualReps: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                actualWeightKg: string | null;
+                actualDurationSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                actualDistanceMeters: string | null;
+                restSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                targetRpe: string | null;
+                targetRir: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                rpe: string | null;
+                rir: number | null;
+                /** Format: date-time */
+                completedAt: string | null;
+                notes: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              }[];
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  WorkoutsController_findOne: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            notes: string | null;
+            /** Format: uuid */
+            athleteId: string;
+            /** Format: uuid */
+            createdById: string;
+            /** @enum {string} */
+            status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: uuid */
+            programAssignmentId: string | null;
+            /** Format: uuid */
+            programWorkoutId: string | null;
+            exercises: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              workoutId: string;
+              /** Format: uuid */
+              exerciseId: string;
+              exerciseNameSnapshot: string;
+              /** @enum {string} */
+              exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+              sortOrder: number;
+              notes: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+              sets: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workoutExerciseId: string;
+                setNumber: number;
+                /** @enum {string} */
+                setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+                /** @enum {string} */
+                status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
+                plannedReps: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                plannedWeightKg: string | null;
+                plannedDurationSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                plannedDistanceMeters: string | null;
+                actualReps: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                actualWeightKg: string | null;
+                actualDurationSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                actualDistanceMeters: string | null;
+                restSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                targetRpe: string | null;
+                targetRir: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                rpe: string | null;
+                rir: number | null;
+                /** Format: date-time */
+                completedAt: string | null;
+                notes: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              }[];
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  WorkoutsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title?: string;
+          notes?: string | null;
+          /** Format: date-time */
+          scheduledAt?: string | null;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            notes: string | null;
+            /** Format: uuid */
+            athleteId: string;
+            /** Format: uuid */
+            createdById: string;
+            /** @enum {string} */
+            status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: uuid */
+            programAssignmentId: string | null;
+            /** Format: uuid */
+            programWorkoutId: string | null;
+            exercises: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              workoutId: string;
+              /** Format: uuid */
+              exerciseId: string;
+              exerciseNameSnapshot: string;
+              /** @enum {string} */
+              exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+              sortOrder: number;
+              notes: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+              sets: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workoutExerciseId: string;
+                setNumber: number;
+                /** @enum {string} */
+                setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+                /** @enum {string} */
+                status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
+                plannedReps: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                plannedWeightKg: string | null;
+                plannedDurationSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                plannedDistanceMeters: string | null;
+                actualReps: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                actualWeightKg: string | null;
+                actualDurationSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                actualDistanceMeters: string | null;
+                restSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                targetRpe: string | null;
+                targetRir: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                rpe: string | null;
+                rir: number | null;
+                /** Format: date-time */
+                completedAt: string | null;
+                notes: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              }[];
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  WorkoutsController_exportCompleted: {
+    parameters: {
+      query?: {
+        locale?: 'uk' | 'en';
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {integer} */
+            schemaVersion: 1;
+            workout: {
+              title: string;
+              /** Format: date-time */
+              completedAt: string | null;
+              exercises: {
+                name: string;
+                sets: {
+                  setNumber: number;
+                  actualReps: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  actualWeightKg: string | null;
+                  actualDurationSeconds: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  actualDistanceMeters: string | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  rpe: string | null;
+                  rir: number | null;
+                }[];
+              }[];
+            };
+            /** @description Plain text in the requested locale. */
+            text: string;
+          };
+        };
+      };
+    };
+  };
+  WorkoutsController_start: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            notes: string | null;
+            /** Format: uuid */
+            athleteId: string;
+            /** Format: uuid */
+            createdById: string;
+            /** @enum {string} */
+            status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: uuid */
+            programAssignmentId: string | null;
+            /** Format: uuid */
+            programWorkoutId: string | null;
+            exercises: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              workoutId: string;
+              /** Format: uuid */
+              exerciseId: string;
+              exerciseNameSnapshot: string;
+              /** @enum {string} */
+              exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+              sortOrder: number;
+              notes: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+              sets: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workoutExerciseId: string;
+                setNumber: number;
+                /** @enum {string} */
+                setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+                /** @enum {string} */
+                status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
+                plannedReps: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                plannedWeightKg: string | null;
+                plannedDurationSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                plannedDistanceMeters: string | null;
+                actualReps: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                actualWeightKg: string | null;
+                actualDurationSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                actualDistanceMeters: string | null;
+                restSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                targetRpe: string | null;
+                targetRir: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                rpe: string | null;
+                rir: number | null;
+                /** Format: date-time */
+                completedAt: string | null;
+                notes: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              }[];
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  WorkoutsController_updateSet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        setId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          status: 'COMPLETED' | 'SKIPPED';
+          actualReps?: number | null;
+          actualWeightKg?: number | null;
+          actualDurationSeconds?: number | null;
+          actualDistanceMeters?: number | null;
+          restSeconds?: number | null;
+          rpe?: number | null;
+          rir?: number | null;
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workoutExerciseId: string;
+            setNumber: number;
+            /** @enum {string} */
+            setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+            /** @enum {string} */
+            status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
+            plannedReps: number | null;
+            /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+            plannedWeightKg: string | null;
+            plannedDurationSeconds: number | null;
+            /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+            plannedDistanceMeters: string | null;
+            actualReps: number | null;
+            /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+            actualWeightKg: string | null;
+            actualDurationSeconds: number | null;
+            /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+            actualDistanceMeters: string | null;
+            restSeconds: number | null;
+            /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+            targetRpe: string | null;
+            targetRir: number | null;
+            /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+            rpe: string | null;
+            rir: number | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            notes: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  WorkoutsController_complete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            notes: string | null;
+            /** Format: uuid */
+            athleteId: string;
+            /** Format: uuid */
+            createdById: string;
+            /** @enum {string} */
+            status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: uuid */
+            programAssignmentId: string | null;
+            /** Format: uuid */
+            programWorkoutId: string | null;
+            exercises: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              workoutId: string;
+              /** Format: uuid */
+              exerciseId: string;
+              exerciseNameSnapshot: string;
+              /** @enum {string} */
+              exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+              sortOrder: number;
+              notes: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+              sets: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workoutExerciseId: string;
+                setNumber: number;
+                /** @enum {string} */
+                setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+                /** @enum {string} */
+                status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
+                plannedReps: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                plannedWeightKg: string | null;
+                plannedDurationSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                plannedDistanceMeters: string | null;
+                actualReps: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                actualWeightKg: string | null;
+                actualDurationSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                actualDistanceMeters: string | null;
+                restSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                targetRpe: string | null;
+                targetRir: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                rpe: string | null;
+                rir: number | null;
+                /** Format: date-time */
+                completedAt: string | null;
+                notes: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              }[];
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  WorkoutsController_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            notes: string | null;
+            /** Format: uuid */
+            athleteId: string;
+            /** Format: uuid */
+            createdById: string;
+            /** @enum {string} */
+            status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: uuid */
+            programAssignmentId: string | null;
+            /** Format: uuid */
+            programWorkoutId: string | null;
+            exercises: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              workoutId: string;
+              /** Format: uuid */
+              exerciseId: string;
+              exerciseNameSnapshot: string;
+              /** @enum {string} */
+              exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+              sortOrder: number;
+              notes: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+              sets: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workoutExerciseId: string;
+                setNumber: number;
+                /** @enum {string} */
+                setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+                /** @enum {string} */
+                status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
+                plannedReps: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                plannedWeightKg: string | null;
+                plannedDurationSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                plannedDistanceMeters: string | null;
+                actualReps: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                actualWeightKg: string | null;
+                actualDurationSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                actualDistanceMeters: string | null;
+                restSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                targetRpe: string | null;
+                targetRir: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                rpe: string | null;
+                rir: number | null;
+                /** Format: date-time */
+                completedAt: string | null;
+                notes: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              }[];
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  WorkoutsController_createFromProgram: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Reuse the same key for retries of the same creation request. */
+        'Idempotency-Key'?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          assignmentId: string;
+          /** Format: uuid */
+          programWorkoutId: string;
+          /** Format: date-time */
+          scheduledAt?: string | null;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            notes: string | null;
+            /** Format: uuid */
+            athleteId: string;
+            /** Format: uuid */
+            createdById: string;
+            /** @enum {string} */
+            status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: uuid */
+            programAssignmentId: string | null;
+            /** Format: uuid */
+            programWorkoutId: string | null;
+            exercises: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              workoutId: string;
+              /** Format: uuid */
+              exerciseId: string;
+              exerciseNameSnapshot: string;
+              /** @enum {string} */
+              exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+              sortOrder: number;
+              notes: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+              sets: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workoutExerciseId: string;
+                setNumber: number;
+                /** @enum {string} */
+                setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+                /** @enum {string} */
+                status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
+                plannedReps: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                plannedWeightKg: string | null;
+                plannedDurationSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                plannedDistanceMeters: string | null;
+                actualReps: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                actualWeightKg: string | null;
+                actualDurationSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                actualDistanceMeters: string | null;
+                restSeconds: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                targetRpe: string | null;
+                targetRir: number | null;
+                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                rpe: string | null;
+                rir: number | null;
+                /** Format: date-time */
+                completedAt: string | null;
+                notes: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              }[];
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
   TrainerDashboardController_overview: {
     parameters: {
       query?: never;
@@ -7568,1026 +8588,6 @@ export interface operations {
               createdAt: string;
               /** Format: date-time */
               updatedAt: string;
-            }[];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-          };
-        };
-      };
-    };
-  };
-  WorkoutsController_findMany: {
-    parameters: {
-      query?: {
-        page?: number;
-        limit?: number;
-        status?: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
-        /** @description Optional compact view; full remains the default for compatibility. */
-        view?: 'full' | 'summary';
-        /** @description Order by planned date ascending (requires status=PLANNED and scheduledFrom) or by completion date descending (requires status=COMPLETED). */
-        sort?: 'scheduledAtAsc' | 'completedAtDesc';
-        scheduledFrom?: string;
-        scheduledTo?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json':
-            | {
-                data: {
-                  /** Format: uuid */
-                  id: string;
-                  title: string;
-                  notes: string | null;
-                  /** Format: uuid */
-                  athleteId: string;
-                  /** Format: uuid */
-                  createdById: string;
-                  /** @enum {string} */
-                  status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
-                  /** Format: date-time */
-                  scheduledAt: string | null;
-                  /** Format: date-time */
-                  startedAt: string | null;
-                  /** Format: date-time */
-                  completedAt: string | null;
-                  /** Format: uuid */
-                  programAssignmentId: string | null;
-                  /** Format: uuid */
-                  programWorkoutId: string | null;
-                  exercises: {
-                    /** Format: uuid */
-                    id: string;
-                    /** Format: uuid */
-                    workoutId: string;
-                    /** Format: uuid */
-                    exerciseId: string;
-                    exerciseNameSnapshot: string;
-                    /** @enum {string} */
-                    exerciseTypeSnapshot:
-                      'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
-                    sortOrder: number;
-                    notes: string | null;
-                    /** Format: date-time */
-                    createdAt: string;
-                    /** Format: date-time */
-                    updatedAt: string;
-                    sets: {
-                      /** Format: uuid */
-                      id: string;
-                      /** Format: uuid */
-                      workoutExerciseId: string;
-                      setNumber: number;
-                      /** @enum {string} */
-                      setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
-                      /** @enum {string} */
-                      status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
-                      plannedReps: number | null;
-                      /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                      plannedWeightKg: string | null;
-                      plannedDurationSeconds: number | null;
-                      /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                      plannedDistanceMeters: string | null;
-                      actualReps: number | null;
-                      /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                      actualWeightKg: string | null;
-                      actualDurationSeconds: number | null;
-                      /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                      actualDistanceMeters: string | null;
-                      restSeconds: number | null;
-                      /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                      targetRpe: string | null;
-                      targetRir: number | null;
-                      /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                      rpe: string | null;
-                      rir: number | null;
-                      /** Format: date-time */
-                      completedAt: string | null;
-                      notes: string | null;
-                      /** Format: date-time */
-                      createdAt: string;
-                      /** Format: date-time */
-                      updatedAt: string;
-                    }[];
-                  }[];
-                  /** Format: date-time */
-                  createdAt: string;
-                  /** Format: date-time */
-                  updatedAt: string;
-                }[];
-                meta: {
-                  total: number;
-                  skip: number;
-                  take: number;
-                  totalPages: number;
-                };
-              }
-            | {
-                data: {
-                  /** Format: uuid */
-                  id: string;
-                  title: string;
-                  /** Format: uuid */
-                  athleteId: string;
-                  /** Format: uuid */
-                  createdById: string;
-                  /** @enum {string} */
-                  status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
-                  /** Format: date-time */
-                  scheduledAt: string | null;
-                  /** Format: date-time */
-                  startedAt: string | null;
-                  /** Format: date-time */
-                  completedAt: string | null;
-                  /** Format: uuid */
-                  programAssignmentId: string | null;
-                  /** Format: uuid */
-                  programWorkoutId: string | null;
-                  /** Format: date-time */
-                  createdAt: string;
-                  /** Format: date-time */
-                  updatedAt: string;
-                  exerciseCount: number;
-                }[];
-                meta: {
-                  total: number;
-                  skip: number;
-                  take: number;
-                  totalPages: number;
-                };
-              };
-        };
-      };
-    };
-  };
-  WorkoutsController_create: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Reuse the same key for retries of the same creation request. */
-        'Idempotency-Key'?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          title: string;
-          notes?: string | null;
-          /** Format: date-time */
-          scheduledAt?: string | null;
-          exercises: {
-            /** Format: uuid */
-            exerciseId: string;
-            notes?: string | null;
-            sets: {
-              /** @enum {string} */
-              setType?: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
-              plannedReps?: number | null;
-              plannedWeightKg?: number | null;
-              plannedDurationSeconds?: number | null;
-              plannedDistanceMeters?: number | null;
-              restSeconds?: number | null;
-              targetRpe?: number | null;
-              targetRir?: number | null;
-            }[];
-          }[];
-        };
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            notes: string | null;
-            /** Format: uuid */
-            athleteId: string;
-            /** Format: uuid */
-            createdById: string;
-            /** @enum {string} */
-            status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
-            /** Format: date-time */
-            scheduledAt: string | null;
-            /** Format: date-time */
-            startedAt: string | null;
-            /** Format: date-time */
-            completedAt: string | null;
-            /** Format: uuid */
-            programAssignmentId: string | null;
-            /** Format: uuid */
-            programWorkoutId: string | null;
-            exercises: {
-              /** Format: uuid */
-              id: string;
-              /** Format: uuid */
-              workoutId: string;
-              /** Format: uuid */
-              exerciseId: string;
-              exerciseNameSnapshot: string;
-              /** @enum {string} */
-              exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
-              sortOrder: number;
-              notes: string | null;
-              /** Format: date-time */
-              createdAt: string;
-              /** Format: date-time */
-              updatedAt: string;
-              sets: {
-                /** Format: uuid */
-                id: string;
-                /** Format: uuid */
-                workoutExerciseId: string;
-                setNumber: number;
-                /** @enum {string} */
-                setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
-                /** @enum {string} */
-                status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
-                plannedReps: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                plannedWeightKg: string | null;
-                plannedDurationSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                plannedDistanceMeters: string | null;
-                actualReps: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                actualWeightKg: string | null;
-                actualDurationSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                actualDistanceMeters: string | null;
-                restSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                targetRpe: string | null;
-                targetRir: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                rpe: string | null;
-                rir: number | null;
-                /** Format: date-time */
-                completedAt: string | null;
-                notes: string | null;
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date-time */
-                updatedAt: string;
-              }[];
-            }[];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-          };
-        };
-      };
-    };
-  };
-  WorkoutsController_findOne: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            notes: string | null;
-            /** Format: uuid */
-            athleteId: string;
-            /** Format: uuid */
-            createdById: string;
-            /** @enum {string} */
-            status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
-            /** Format: date-time */
-            scheduledAt: string | null;
-            /** Format: date-time */
-            startedAt: string | null;
-            /** Format: date-time */
-            completedAt: string | null;
-            /** Format: uuid */
-            programAssignmentId: string | null;
-            /** Format: uuid */
-            programWorkoutId: string | null;
-            exercises: {
-              /** Format: uuid */
-              id: string;
-              /** Format: uuid */
-              workoutId: string;
-              /** Format: uuid */
-              exerciseId: string;
-              exerciseNameSnapshot: string;
-              /** @enum {string} */
-              exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
-              sortOrder: number;
-              notes: string | null;
-              /** Format: date-time */
-              createdAt: string;
-              /** Format: date-time */
-              updatedAt: string;
-              sets: {
-                /** Format: uuid */
-                id: string;
-                /** Format: uuid */
-                workoutExerciseId: string;
-                setNumber: number;
-                /** @enum {string} */
-                setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
-                /** @enum {string} */
-                status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
-                plannedReps: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                plannedWeightKg: string | null;
-                plannedDurationSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                plannedDistanceMeters: string | null;
-                actualReps: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                actualWeightKg: string | null;
-                actualDurationSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                actualDistanceMeters: string | null;
-                restSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                targetRpe: string | null;
-                targetRir: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                rpe: string | null;
-                rir: number | null;
-                /** Format: date-time */
-                completedAt: string | null;
-                notes: string | null;
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date-time */
-                updatedAt: string;
-              }[];
-            }[];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-          };
-        };
-      };
-    };
-  };
-  WorkoutsController_update: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          title?: string;
-          notes?: string | null;
-          /** Format: date-time */
-          scheduledAt?: string | null;
-        };
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            notes: string | null;
-            /** Format: uuid */
-            athleteId: string;
-            /** Format: uuid */
-            createdById: string;
-            /** @enum {string} */
-            status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
-            /** Format: date-time */
-            scheduledAt: string | null;
-            /** Format: date-time */
-            startedAt: string | null;
-            /** Format: date-time */
-            completedAt: string | null;
-            /** Format: uuid */
-            programAssignmentId: string | null;
-            /** Format: uuid */
-            programWorkoutId: string | null;
-            exercises: {
-              /** Format: uuid */
-              id: string;
-              /** Format: uuid */
-              workoutId: string;
-              /** Format: uuid */
-              exerciseId: string;
-              exerciseNameSnapshot: string;
-              /** @enum {string} */
-              exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
-              sortOrder: number;
-              notes: string | null;
-              /** Format: date-time */
-              createdAt: string;
-              /** Format: date-time */
-              updatedAt: string;
-              sets: {
-                /** Format: uuid */
-                id: string;
-                /** Format: uuid */
-                workoutExerciseId: string;
-                setNumber: number;
-                /** @enum {string} */
-                setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
-                /** @enum {string} */
-                status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
-                plannedReps: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                plannedWeightKg: string | null;
-                plannedDurationSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                plannedDistanceMeters: string | null;
-                actualReps: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                actualWeightKg: string | null;
-                actualDurationSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                actualDistanceMeters: string | null;
-                restSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                targetRpe: string | null;
-                targetRir: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                rpe: string | null;
-                rir: number | null;
-                /** Format: date-time */
-                completedAt: string | null;
-                notes: string | null;
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date-time */
-                updatedAt: string;
-              }[];
-            }[];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-          };
-        };
-      };
-    };
-  };
-  WorkoutsController_exportCompleted: {
-    parameters: {
-      query?: {
-        locale?: 'uk' | 'en';
-      };
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** @enum {integer} */
-            schemaVersion: 1;
-            workout: {
-              title: string;
-              /** Format: date-time */
-              completedAt: string | null;
-              exercises: {
-                name: string;
-                sets: {
-                  setNumber: number;
-                  actualReps: number | null;
-                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                  actualWeightKg: string | null;
-                  actualDurationSeconds: number | null;
-                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                  actualDistanceMeters: string | null;
-                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                  rpe: string | null;
-                  rir: number | null;
-                }[];
-              }[];
-            };
-            /** @description Plain text in the requested locale. */
-            text: string;
-          };
-        };
-      };
-    };
-  };
-  WorkoutsController_start: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            notes: string | null;
-            /** Format: uuid */
-            athleteId: string;
-            /** Format: uuid */
-            createdById: string;
-            /** @enum {string} */
-            status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
-            /** Format: date-time */
-            scheduledAt: string | null;
-            /** Format: date-time */
-            startedAt: string | null;
-            /** Format: date-time */
-            completedAt: string | null;
-            /** Format: uuid */
-            programAssignmentId: string | null;
-            /** Format: uuid */
-            programWorkoutId: string | null;
-            exercises: {
-              /** Format: uuid */
-              id: string;
-              /** Format: uuid */
-              workoutId: string;
-              /** Format: uuid */
-              exerciseId: string;
-              exerciseNameSnapshot: string;
-              /** @enum {string} */
-              exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
-              sortOrder: number;
-              notes: string | null;
-              /** Format: date-time */
-              createdAt: string;
-              /** Format: date-time */
-              updatedAt: string;
-              sets: {
-                /** Format: uuid */
-                id: string;
-                /** Format: uuid */
-                workoutExerciseId: string;
-                setNumber: number;
-                /** @enum {string} */
-                setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
-                /** @enum {string} */
-                status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
-                plannedReps: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                plannedWeightKg: string | null;
-                plannedDurationSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                plannedDistanceMeters: string | null;
-                actualReps: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                actualWeightKg: string | null;
-                actualDurationSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                actualDistanceMeters: string | null;
-                restSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                targetRpe: string | null;
-                targetRir: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                rpe: string | null;
-                rir: number | null;
-                /** Format: date-time */
-                completedAt: string | null;
-                notes: string | null;
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date-time */
-                updatedAt: string;
-              }[];
-            }[];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-          };
-        };
-      };
-    };
-  };
-  WorkoutsController_updateSet: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-        setId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          /** @enum {string} */
-          status: 'COMPLETED' | 'SKIPPED';
-          actualReps?: number | null;
-          actualWeightKg?: number | null;
-          actualDurationSeconds?: number | null;
-          actualDistanceMeters?: number | null;
-          restSeconds?: number | null;
-          rpe?: number | null;
-          rir?: number | null;
-          notes?: string | null;
-        };
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            workoutExerciseId: string;
-            setNumber: number;
-            /** @enum {string} */
-            setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
-            /** @enum {string} */
-            status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
-            plannedReps: number | null;
-            /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-            plannedWeightKg: string | null;
-            plannedDurationSeconds: number | null;
-            /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-            plannedDistanceMeters: string | null;
-            actualReps: number | null;
-            /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-            actualWeightKg: string | null;
-            actualDurationSeconds: number | null;
-            /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-            actualDistanceMeters: string | null;
-            restSeconds: number | null;
-            /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-            targetRpe: string | null;
-            targetRir: number | null;
-            /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-            rpe: string | null;
-            rir: number | null;
-            /** Format: date-time */
-            completedAt: string | null;
-            notes: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-          };
-        };
-      };
-    };
-  };
-  WorkoutsController_complete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            notes: string | null;
-            /** Format: uuid */
-            athleteId: string;
-            /** Format: uuid */
-            createdById: string;
-            /** @enum {string} */
-            status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
-            /** Format: date-time */
-            scheduledAt: string | null;
-            /** Format: date-time */
-            startedAt: string | null;
-            /** Format: date-time */
-            completedAt: string | null;
-            /** Format: uuid */
-            programAssignmentId: string | null;
-            /** Format: uuid */
-            programWorkoutId: string | null;
-            exercises: {
-              /** Format: uuid */
-              id: string;
-              /** Format: uuid */
-              workoutId: string;
-              /** Format: uuid */
-              exerciseId: string;
-              exerciseNameSnapshot: string;
-              /** @enum {string} */
-              exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
-              sortOrder: number;
-              notes: string | null;
-              /** Format: date-time */
-              createdAt: string;
-              /** Format: date-time */
-              updatedAt: string;
-              sets: {
-                /** Format: uuid */
-                id: string;
-                /** Format: uuid */
-                workoutExerciseId: string;
-                setNumber: number;
-                /** @enum {string} */
-                setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
-                /** @enum {string} */
-                status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
-                plannedReps: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                plannedWeightKg: string | null;
-                plannedDurationSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                plannedDistanceMeters: string | null;
-                actualReps: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                actualWeightKg: string | null;
-                actualDurationSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                actualDistanceMeters: string | null;
-                restSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                targetRpe: string | null;
-                targetRir: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                rpe: string | null;
-                rir: number | null;
-                /** Format: date-time */
-                completedAt: string | null;
-                notes: string | null;
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date-time */
-                updatedAt: string;
-              }[];
-            }[];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-          };
-        };
-      };
-    };
-  };
-  WorkoutsController_cancel: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            notes: string | null;
-            /** Format: uuid */
-            athleteId: string;
-            /** Format: uuid */
-            createdById: string;
-            /** @enum {string} */
-            status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
-            /** Format: date-time */
-            scheduledAt: string | null;
-            /** Format: date-time */
-            startedAt: string | null;
-            /** Format: date-time */
-            completedAt: string | null;
-            /** Format: uuid */
-            programAssignmentId: string | null;
-            /** Format: uuid */
-            programWorkoutId: string | null;
-            exercises: {
-              /** Format: uuid */
-              id: string;
-              /** Format: uuid */
-              workoutId: string;
-              /** Format: uuid */
-              exerciseId: string;
-              exerciseNameSnapshot: string;
-              /** @enum {string} */
-              exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
-              sortOrder: number;
-              notes: string | null;
-              /** Format: date-time */
-              createdAt: string;
-              /** Format: date-time */
-              updatedAt: string;
-              sets: {
-                /** Format: uuid */
-                id: string;
-                /** Format: uuid */
-                workoutExerciseId: string;
-                setNumber: number;
-                /** @enum {string} */
-                setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
-                /** @enum {string} */
-                status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
-                plannedReps: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                plannedWeightKg: string | null;
-                plannedDurationSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                plannedDistanceMeters: string | null;
-                actualReps: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                actualWeightKg: string | null;
-                actualDurationSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                actualDistanceMeters: string | null;
-                restSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                targetRpe: string | null;
-                targetRir: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                rpe: string | null;
-                rir: number | null;
-                /** Format: date-time */
-                completedAt: string | null;
-                notes: string | null;
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date-time */
-                updatedAt: string;
-              }[];
-            }[];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-          };
-        };
-      };
-    };
-  };
-  WorkoutsController_createFromProgram: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Reuse the same key for retries of the same creation request. */
-        'Idempotency-Key'?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          /** Format: uuid */
-          assignmentId: string;
-          /** Format: uuid */
-          programWorkoutId: string;
-          /** Format: date-time */
-          scheduledAt?: string | null;
-        };
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            notes: string | null;
-            /** Format: uuid */
-            athleteId: string;
-            /** Format: uuid */
-            createdById: string;
-            /** @enum {string} */
-            status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
-            /** Format: date-time */
-            scheduledAt: string | null;
-            /** Format: date-time */
-            startedAt: string | null;
-            /** Format: date-time */
-            completedAt: string | null;
-            /** Format: uuid */
-            programAssignmentId: string | null;
-            /** Format: uuid */
-            programWorkoutId: string | null;
-            exercises: {
-              /** Format: uuid */
-              id: string;
-              /** Format: uuid */
-              workoutId: string;
-              /** Format: uuid */
-              exerciseId: string;
-              exerciseNameSnapshot: string;
-              /** @enum {string} */
-              exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
-              sortOrder: number;
-              notes: string | null;
-              /** Format: date-time */
-              createdAt: string;
-              /** Format: date-time */
-              updatedAt: string;
-              sets: {
-                /** Format: uuid */
-                id: string;
-                /** Format: uuid */
-                workoutExerciseId: string;
-                setNumber: number;
-                /** @enum {string} */
-                setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
-                /** @enum {string} */
-                status: 'PENDING' | 'COMPLETED' | 'SKIPPED';
-                plannedReps: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                plannedWeightKg: string | null;
-                plannedDurationSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                plannedDistanceMeters: string | null;
-                actualReps: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                actualWeightKg: string | null;
-                actualDurationSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                actualDistanceMeters: string | null;
-                restSeconds: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                targetRpe: string | null;
-                targetRir: number | null;
-                /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
-                rpe: string | null;
-                rir: number | null;
-                /** Format: date-time */
-                completedAt: string | null;
-                notes: string | null;
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date-time */
-                updatedAt: string;
-              }[];
             }[];
             /** Format: date-time */
             createdAt: string;

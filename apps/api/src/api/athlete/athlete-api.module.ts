@@ -7,12 +7,15 @@ import { AthleteExercisesApiModule } from './exercises/athlete-exercises-api.mod
 
 import { AthleteTrainingProgramsApiModule } from './training-programs/athlete-training-programs-api.module.js';
 
+import { AthleteWorkoutsApiModule } from './workouts/athlete-workouts-api.module.js';
+
 @Module({
   imports: [
     AthleteBodyMeasurementsApiModule,
     AthleteWorkoutAnalyticsApiModule,
     AthleteExercisesApiModule,
     AthleteTrainingProgramsApiModule,
+    AthleteWorkoutsApiModule,
   ],
 })
 export class AthleteApiModule {}

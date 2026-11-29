@@ -9,11 +9,14 @@ import {
 } from '@nestjs/common/constants';
 
 import { WorkoutsController } from '../../controllers/workouts.controller.js';
-import { WorkoutsModule } from '../../workouts.module.js';
+import { AthleteWorkoutsApiModule } from '../../athlete-workouts-api.module.js';
 
-describe('WorkoutsModule controller registry', () => {
+describe('AthleteWorkoutsApiModule controller registry', () => {
   it('registers only the workouts controller at the existing prefix', () => {
-    const controllers: unknown[] = Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, WorkoutsModule);
+    const controllers: unknown[] = Reflect.getMetadata(
+      MODULE_METADATA.CONTROLLERS,
+      AthleteWorkoutsApiModule,
+    );
     expect(controllers).toEqual([WorkoutsController]);
     expect(Reflect.getMetadata(PATH_METADATA, WorkoutsController)).toBe('workouts');
   });

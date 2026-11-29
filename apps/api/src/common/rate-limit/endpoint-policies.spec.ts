@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { RATE_LIMIT_POLICIES } from './rate-limit.policies.js';
 
 import { PublicExercisesController } from '#src/api/public/exercises/controllers/public-exercises.controller';
-import { WorkoutsController } from '#src/modules/workouts/controllers/workouts.controller';
+import { WorkoutsController } from '#src/api/athlete/workouts/controllers/workouts.controller';
 import { WorkoutAnalyticsController } from '#src/api/athlete/workout-analytics/controllers/workout-analytics.controller';
 import { AuthController } from '#src/api/public/auth/controllers/auth.controller';
 import { UsersController } from '#src/api/shared/users/controllers/users.controller';
