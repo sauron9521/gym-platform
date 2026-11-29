@@ -33,6 +33,7 @@ Start here for repository documentation. Current code, generated contracts, test
 
 ## Product and business decisions
 
+- [Application Security Engineering Strategy v1.0](product-strategy/application-security-engineering-strategy-v1.md) — approved security engineering direction; implementation and release gates remain separate.
 - [Product strategy S01–S12](product-strategy/README.md) — approved and recorded, not feature implementation or release GO.
 - [Testing & Quality Assurance Strategy v1.0](product-strategy/testing-quality-assurance-strategy-v1.md) — approved testing and quality direction; implementation and release gates remain separate.
 - [API Design & Contract Management Strategy v1.0](product-strategy/api-design-contract-management-strategy-v1.md) — approved direction; implementation and release gates remain separate.
