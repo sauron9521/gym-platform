@@ -2,11 +2,34 @@ import { readFileSync } from 'node:fs';
 import { MODULE_METADATA } from '@nestjs/common/constants';
 import type { INestApplication } from '@nestjs/common';
 import { ModulesContainer } from '@nestjs/core';
-import { SchedulerRegistry } from '@nestjs/schedule';
+import { CronExpression, SchedulerRegistry } from '@nestjs/schedule';
 import { Test } from '@nestjs/testing';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
+import { AdminNotificationsApiModule } from '../../../src/api/admin/notifications/admin-notifications-api.module.js';
+import { SharedNotificationsApiModule } from '../../../src/api/shared/notifications/shared-notifications-api.module.js';
+import { AdminNotificationInboxController } from '../../../src/api/admin/notifications/controllers/admin-notification-inbox.controller.js';
+import { NotificationSettingsController } from '../../../src/api/shared/notifications/controllers/notification-settings.controller.js';
+import { NotificationInboxController } from '../../../src/api/shared/notifications/controllers/notification-inbox.controller.js';
+import { NotificationSettingsRepository } from '../../../src/modules/notifications/repositories/notification-settings.repository.js';
+import { NotificationInboxRepository } from '../../../src/modules/notifications/repositories/notification-inbox.repository.js';
+import { OutboxDispatchRepository } from '../../../src/modules/notifications/repositories/outbox-dispatch.repository.js';
+import { OutboxDispatchService } from '../../../src/modules/notifications/services/outbox-dispatch.service.js';
+import { NotificationDeliveryRepository } from '../../../src/modules/notifications/repositories/notification-delivery.repository.js';
+import { NotificationRetentionRepository } from '../../../src/modules/notifications/repositories/notification-retention.repository.js';
+import { NotificationRetentionService } from '../../../src/modules/notifications/services/notification-retention.service.js';
+import { NotificationEmailSender } from '../../../src/modules/notifications/delivery/notification-email.sender.js';
+import { NotificationEmailDispatchService } from '../../../src/modules/notifications/services/notification-email-dispatch.service.js';
+import { AdminNotificationInboxRepository } from '../../../src/modules/notifications/repositories/admin-notification-inbox.repository.js';
+import {
+  NotificationSettingsService,
+  NotificationInboxService,
+  AdminNotificationInboxService,
+} from '../../../src/modules/notifications/public-api.js';
+import { NotificationWorkerMetricsModule } from '../../../src/common/http-metrics/notification-worker-metrics.module.js';
+import { NotificationWorkerMetricsRegistry } from '../../../src/common/http-metrics/notification-worker-metrics.registry.js';
+import { NotificationQueueMetricsService } from '../../../src/common/http-metrics/notification-queue-metrics.service.js';
 import { AdminTrainerOnboardingApiModule } from '../../../src/api/admin/trainer-onboarding/admin-trainer-onboarding-api.module.js';
 import { SharedTrainerOnboardingApiModule } from '../../../src/api/shared/trainer-onboarding/shared-trainer-onboarding-api.module.js';
 import { SharedAccountDeletionRequestsApiModule } from '../../../src/api/shared/account-deletion-requests/shared-account-deletion-requests-api.module.js';
@@ -95,7 +118,20 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
   }, 30_000);
 
   afterAll(async () => {
-    await app?.close();
+    if (!app) return;
+    const registry = app.get(SchedulerRegistry);
+    const shutdown = [
+      OutboxDispatchService,
+      NotificationEmailDispatchService,
+      NotificationRetentionService,
+    ].map((worker) => vi.spyOn(app.get(worker), 'onModuleDestroy'));
+    try {
+      await app.close();
+      for (const hook of shutdown) expect(hook).toHaveBeenCalledTimes(1);
+      expect(registry.getCronJobs().size).toBe(0);
+    } finally {
+      for (const hook of shutdown) hook.mockRestore();
+    }
   }, 20_000);
 
   it('reaches every business module exactly once without business controllers', () => {
@@ -225,6 +261,27 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
       AccountDeletionRequestsService,
       [AccountDeletionRequestsController],
     ],
+    [
+      NotificationsModule,
+      SharedApiModule,
+      SharedNotificationsApiModule,
+      NotificationSettingsService,
+      [NotificationSettingsController],
+    ],
+    [
+      NotificationsModule,
+      SharedApiModule,
+      SharedNotificationsApiModule,
+      NotificationInboxService,
+      [NotificationInboxController],
+    ],
+    [
+      NotificationsModule,
+      AdminApiModule,
+      AdminNotificationsApiModule,
+      AdminNotificationInboxService,
+      [AdminNotificationInboxController],
+    ],
   ] as const)(
     'composes %s through %s / %s without a direct root import',
     (owner, audience, leaf, service, controllers) => {
@@ -259,20 +316,56 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
     [AccountDeletionRequestsModule, AccountDeletionRequestsRepository],
     [AdminAuditModule, AdminAuditLogger],
     [RateLimitStorageModule, DistributedThrottlerStorage],
-  ] as const)(
-    'retains unique %s / %s infrastructure or repository ownership',
-    (owner, provider) => {
-      const modules = [...app.get(ModulesContainer).values()];
-      expect(
-        modules.filter((module) => module.providers.has(provider)).map((module) => module.metatype),
-      ).toEqual([owner]);
-      expect(app.select(owner).get(provider, { strict: true })).toBe(app.get(provider));
-    },
-  );
+    [NotificationsModule, NotificationSettingsRepository],
+    [NotificationsModule, NotificationInboxRepository],
+    [NotificationsModule, AdminNotificationInboxRepository],
+    [NotificationsModule, OutboxDispatchRepository],
+    [NotificationsModule, OutboxDispatchService],
+    [NotificationsModule, NotificationDeliveryRepository],
+    [NotificationsModule, NotificationRetentionRepository],
+    [NotificationsModule, NotificationRetentionService],
+    [NotificationsModule, NotificationEmailSender],
+    [NotificationsModule, NotificationEmailDispatchService],
+    [NotificationWorkerMetricsModule, NotificationWorkerMetricsRegistry],
+    [AppModule, NotificationQueueMetricsService],
+  ] as const)('retains unique %s / %s provider ownership', (owner, provider) => {
+    const modules = [...app.get(ModulesContainer).values()];
+    expect(
+      modules.filter((module) => module.providers.has(provider)).map((module) => module.metatype),
+    ).toEqual([owner]);
+    expect(app.select(owner).get(provider, { strict: true })).toBe(app.get(provider));
+  });
 
-  it('retains exactly five scheduled cron jobs', () => {
+  it('exposes the same worker counters through the root queue metrics service', async () => {
+    const workers = app
+      .select(NotificationWorkerMetricsModule)
+      .get(NotificationWorkerMetricsRegistry, { strict: true });
+    const queue = app.select(AppModule).get(NotificationQueueMetricsService, { strict: true });
+    const metric = 'gym_api_notification_outbox_results_total{outcome="processed"}';
+    const read = (text: string) => {
+      const line = text.split('\n').find((row) => row.startsWith(metric + ' '));
+      expect(line).toBeDefined();
+      return Number(line!.slice(metric.length + 1));
+    };
+    const before = read(workers.render());
+    workers.recordOutbox({ processed: 1 });
+    expect(read(await queue.render())).toBe(before + 1);
+  });
+
+  it('retains exactly five scheduled cron jobs with the existing schedules', () => {
     const registry = app.get(SchedulerRegistry);
-    expect(registry.getCronJobs().size).toBe(5);
+    const jobs = [...registry.getCronJobs().values()];
+    expect(jobs.map((job) => String(job.cronTime.source)).sort()).toEqual(
+      [
+        CronExpression.EVERY_DAY_AT_3AM,
+        '0 4 * * *',
+        '*/15 * * * * *',
+        '*/15 * * * * *',
+        '0 */15 * * * *',
+      ].sort(),
+    );
+    expect(jobs.every((job) => job.waitForCompletion)).toBe(true);
+    expect(jobs.filter((job) => job.cronTime.timeZone === 'Europe/Kyiv')).toHaveLength(2);
     expect(registry.getIntervals()).toHaveLength(0);
     expect(registry.getTimeouts()).toHaveLength(0);
   });

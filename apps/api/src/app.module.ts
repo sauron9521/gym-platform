@@ -35,7 +35,6 @@ import { getSessionTrustedOrigins } from '#src/common/config/http.config';
 import { PrismaModule } from '#src/infra/database/index';
 import { HealthModule } from '#src/infra/health/health.module';
 import { AuthModule } from '#src/modules/auth/auth.module';
-import { NotificationsModule } from '#src/modules/notifications/notifications.module';
 import { UsersModule } from '#src/modules/users/users.module';
 
 @Module({
@@ -103,7 +102,6 @@ import { UsersModule } from '#src/modules/users/users.module';
     PublicApiModule,
     AthleteApiModule,
     TrainerApiModule,
-    NotificationsModule,
   ],
   controllers: [HttpMetricsController],
   providers: [
