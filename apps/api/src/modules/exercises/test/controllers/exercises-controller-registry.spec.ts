@@ -1,4 +1,6 @@
-import { RequestMethod } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { RequestMethod, type ExecutionContext } from '@nestjs/common';
+import type { ThrottlerGenerateKeyFunction } from '@nestjs/throttler';
 import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
 import { ExercisesController } from '../../controllers/exercises.controller.js';
@@ -34,5 +36,39 @@ describe('ExercisesModule controller registry', () => {
     expect(routes).toContain(`${RequestMethod.GET}:exercises/muscle-groups`);
     expect(routes).toContain(`${RequestMethod.GET}:exercises/equipment`);
     expect(routes).toContain(`${RequestMethod.GET}:exercises/:id`);
+  });
+
+  it.each([
+    ['findMany', 60],
+    ['listMuscleGroups', 60],
+    ['listEquipment', 60],
+    ['findOne', 60],
+    ['create', undefined],
+    ['update', undefined],
+    ['archive', undefined],
+  ] as const)('pins %s operation identity and throttler bucket', (name, limit) => {
+    const handler = ExercisesController.prototype[name];
+    expect(Reflect.getMetadata('swagger/apiOperation', handler)).toMatchObject({
+      operationId: `ExercisesController_${name}`,
+      tags: ['Exercises'],
+    });
+    expect(Reflect.getMetadata('THROTTLER:LIMITdefault', handler)).toBe(limit);
+    expect(Reflect.getMetadata('THROTTLER:TTLdefault', handler)).toBe(
+      limit === undefined ? undefined : 60_000,
+    );
+    const generateKey = Reflect.getMetadata(
+      'THROTTLER:KEY_GENERATORdefault',
+      handler,
+    ) as ThrottlerGenerateKeyFunction;
+    expect(generateKey).toBeTypeOf('function');
+    const moved = {
+      getClass: () => class RenamedController {},
+      getHandler: () => function renamedHandler() {},
+    } as unknown as ExecutionContext;
+    for (const tracker of ['127.0.0.1', '2001:db8::1']) {
+      expect(generateKey(moved, tracker, 'default')).toBe(
+        createHash('sha256').update(`ExercisesController-${name}-default-${tracker}`).digest('hex'),
+      );
+    }
   });
 });

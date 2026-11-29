@@ -1,4 +1,5 @@
-import { RateLimit } from '#src/common/rate-limit/rate-limit.policies';
+import { StableHttpOperation } from '#src/common/http/stable-http-operation.decorator';
+import { RATE_LIMIT_POLICIES } from '#src/common/rate-limit/rate-limit.policies';
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
@@ -43,7 +44,7 @@ export class ExercisesController {
     private readonly trainerAthletesService: TrainerAthletesService,
   ) {}
 
-  @RateLimit('read')
+  @StableHttpOperation('ExercisesController', 'findMany', 'Exercises', RATE_LIMIT_POLICIES.read)
   @Get()
   @ApiOkResponse({ schema: exerciseListResponseSchema })
   @Authenticate({ optional: true })
@@ -60,7 +61,12 @@ export class ExercisesController {
   }
 
   /** Specific routes must precede /:id, which accepts only UUIDs. */
-  @RateLimit('read')
+  @StableHttpOperation(
+    'ExercisesController',
+    'listMuscleGroups',
+    'Exercises',
+    RATE_LIMIT_POLICIES.read,
+  )
   @Get('muscle-groups')
   @ApiOkResponse({ schema: exerciseTaxonomyListResponseSchema })
   @Authenticate({ optional: true })
@@ -68,7 +74,12 @@ export class ExercisesController {
     return this.exercisesService.listMuscleGroups();
   }
 
-  @RateLimit('read')
+  @StableHttpOperation(
+    'ExercisesController',
+    'listEquipment',
+    'Exercises',
+    RATE_LIMIT_POLICIES.read,
+  )
   @Get('equipment')
   @ApiOkResponse({ schema: exerciseTaxonomyListResponseSchema })
   @Authenticate({ optional: true })
@@ -76,7 +87,7 @@ export class ExercisesController {
     return this.exercisesService.listEquipment();
   }
 
-  @RateLimit('read')
+  @StableHttpOperation('ExercisesController', 'findOne', 'Exercises', RATE_LIMIT_POLICIES.read)
   @Get(':id')
   @ApiOkResponse({ schema: exerciseResponseSchema })
   @Authenticate({ optional: true })
@@ -91,6 +102,7 @@ export class ExercisesController {
     return this.exercisesService.findOne(id, user, access);
   }
 
+  @StableHttpOperation('ExercisesController', 'create', 'Exercises')
   @Post()
   @ApiCreatedResponse({ schema: exerciseResponseSchema })
   @ApiCookieAuth('sessionCookie')
@@ -103,6 +115,7 @@ export class ExercisesController {
     return this.exercisesService.create(user, body);
   }
 
+  @StableHttpOperation('ExercisesController', 'update', 'Exercises')
   @Patch(':id')
   @ApiOkResponse({ schema: exerciseResponseSchema })
   @ApiCookieAuth('sessionCookie')
@@ -116,6 +129,7 @@ export class ExercisesController {
     return this.exercisesService.update(id, user, body);
   }
 
+  @StableHttpOperation('ExercisesController', 'archive', 'Exercises')
   @Delete(':id')
   @ApiOkResponse({ schema: archivedExerciseResponseSchema })
   @ApiCookieAuth('sessionCookie')
