@@ -1,4 +1,5 @@
-import { RateLimit } from '#src/common/rate-limit/rate-limit.policies';
+import { StableHttpOperation } from '#src/common/http/stable-http-operation.decorator';
+import { RATE_LIMIT_POLICIES } from '#src/common/rate-limit/rate-limit.policies';
 import {
   Body,
   Controller,
@@ -11,10 +12,6 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-
-import type { CreateWorkoutFromProgramInput, WorkoutActor } from '../types/workout.types.js';
-
-import { createWorkoutFromProgramSchema } from '../dto/create-workout-from-program.dto.js';
 
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import {
@@ -34,22 +31,24 @@ import {
   workoutSetResponseSchema,
 } from '#src/infra/openapi/response-contracts';
 
-import { WorkoutsService } from '../services/workouts.service.js';
-
 import {
-  type WorkoutExportQuery,
+  WorkoutsService,
+  createWorkoutFromProgramSchema,
+  createWorkoutSchema,
+  queryWorkoutsSchema,
+  updateWorkoutSchema,
+  updateWorkoutSetSchema,
   workoutExportQuerySchema,
   workoutIdSchema,
   workoutSetIdSchema,
-} from '../dto/workout.schemas.js';
-
-import { type CreateWorkoutDto, createWorkoutSchema } from '../dto/create-workout.dto.js';
-
-import { type UpdateWorkoutDto, updateWorkoutSchema } from '../dto/update-workout.dto.js';
-
-import { type QueryWorkoutsDto, queryWorkoutsSchema } from '../dto/query-workouts.dto.js';
-
-import { type UpdateWorkoutSetDto, updateWorkoutSetSchema } from '../dto/update-workout-set.dto.js';
+  type CreateWorkoutDto,
+  type CreateWorkoutFromProgramInput,
+  type QueryWorkoutsDto,
+  type UpdateWorkoutDto,
+  type UpdateWorkoutSetDto,
+  type WorkoutActor,
+  type WorkoutExportQuery,
+} from '../public-api.js';
 
 @ApiTags('Workouts')
 @ApiCookieAuth('sessionCookie')
@@ -59,6 +58,7 @@ import { type UpdateWorkoutSetDto, updateWorkoutSetSchema } from '../dto/update-
 export class WorkoutsController {
   constructor(private readonly workoutsService: WorkoutsService) {}
 
+  @StableHttpOperation('WorkoutsController', 'create', 'Workouts')
   @Post()
   @ApiCreatedResponse({ schema: workoutResponseSchema })
   @ApiHeader({
@@ -75,7 +75,7 @@ export class WorkoutsController {
     return this.workoutsService.create(user, body, idempotencyKey);
   }
 
-  @RateLimit('read')
+  @StableHttpOperation('WorkoutsController', 'findMany', 'Workouts', RATE_LIMIT_POLICIES.read)
   @Get()
   @ApiQuery({
     name: 'view',
@@ -101,14 +101,19 @@ export class WorkoutsController {
     return this.workoutsService.findMany(user, query);
   }
 
-  @RateLimit('read')
+  @StableHttpOperation('WorkoutsController', 'findOne', 'Workouts', RATE_LIMIT_POLICIES.read)
   @Get(':id')
   @ApiOkResponse({ schema: workoutResponseSchema })
   findOne(@Param('id', { schema: workoutIdSchema }) id: string, @CurrentUser() user: WorkoutActor) {
     return this.workoutsService.findOne(id, user);
   }
 
-  @RateLimit('read')
+  @StableHttpOperation(
+    'WorkoutsController',
+    'exportCompleted',
+    'Workouts',
+    RATE_LIMIT_POLICIES.read,
+  )
   @Get(':id/export')
   @ApiOkResponse({ schema: workoutExportResponseSchema })
   exportCompleted(
@@ -119,6 +124,7 @@ export class WorkoutsController {
     return this.workoutsService.exportCompleted(id, user, query);
   }
 
+  @StableHttpOperation('WorkoutsController', 'update', 'Workouts')
   @Patch(':id')
   @ApiOkResponse({ schema: workoutResponseSchema })
   update(
@@ -130,6 +136,7 @@ export class WorkoutsController {
     return this.workoutsService.update(id, user, body);
   }
 
+  @StableHttpOperation('WorkoutsController', 'start', 'Workouts')
   @Post(':id/start')
   @ApiOkResponse({ schema: workoutResponseSchema })
   @HttpCode(HttpStatus.OK)
@@ -138,7 +145,12 @@ export class WorkoutsController {
   }
 
   // Training sessions involve many legitimate writes; other mutations retain the strict default.
-  @RateLimit('workoutSet')
+  @StableHttpOperation(
+    'WorkoutsController',
+    'updateSet',
+    'Workouts',
+    RATE_LIMIT_POLICIES.workoutSet,
+  )
   @Patch(':id/sets/:setId')
   @ApiOkResponse({ schema: workoutSetResponseSchema })
   updateSet(
@@ -151,6 +163,7 @@ export class WorkoutsController {
     return this.workoutsService.updateSet(workoutId, setId, user, body);
   }
 
+  @StableHttpOperation('WorkoutsController', 'complete', 'Workouts')
   @Post(':id/complete')
   @ApiOkResponse({ schema: workoutResponseSchema })
   @HttpCode(HttpStatus.OK)
@@ -161,6 +174,7 @@ export class WorkoutsController {
     return this.workoutsService.complete(id, user);
   }
 
+  @StableHttpOperation('WorkoutsController', 'cancel', 'Workouts')
   @Post(':id/cancel')
   @ApiOkResponse({ schema: workoutResponseSchema })
   @HttpCode(HttpStatus.OK)
@@ -168,6 +182,7 @@ export class WorkoutsController {
     return this.workoutsService.cancel(id, user);
   }
 
+  @StableHttpOperation('WorkoutsController', 'createFromProgram', 'Workouts')
   @Post('from-program')
   @ApiCreatedResponse({ schema: workoutResponseSchema })
   @ApiHeader({
