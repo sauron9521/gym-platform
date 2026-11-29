@@ -4,17 +4,12 @@ import { RequestMethod, type ExecutionContext } from '@nestjs/common';
 import type { ThrottlerGenerateKeyFunction } from '@nestjs/throttler';
 import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
-import { TrainingProgramWorkoutsController } from '../../controllers/training-program-workouts.controller.js';
 import { TrainingProgramExercisesController } from '../../controllers/training-program-exercises.controller.js';
 import { TrainingProgramSetsController } from '../../controllers/training-program-sets.controller.js';
 import { TrainingProgramsModule } from '../../training-programs.module.js';
 
 describe('TrainingProgramsModule controller registry', () => {
-  const expectedControllers = [
-    TrainingProgramWorkoutsController,
-    TrainingProgramExercisesController,
-    TrainingProgramSetsController,
-  ];
+  const expectedControllers = [TrainingProgramExercisesController, TrainingProgramSetsController];
 
   it('preserves the complete controller registration order', () => {
     const controllers: unknown[] = Reflect.getMetadata(
@@ -40,9 +35,9 @@ describe('TrainingProgramsModule controller registry', () => {
           return { controller, name, handler, method, path: path ? `${base}/${path}` : base };
         });
     });
-  it('exposes exactly 11 unique HTTP method/path pairs', () => {
+  it('exposes exactly 8 unique HTTP method/path pairs', () => {
     const keys = routes().map(({ method, path }) => `${method}:${path}`);
-    expect(keys).toHaveLength(11);
+    expect(keys).toHaveLength(8);
     expect(new Set(keys).size).toBe(keys.length);
   });
 
