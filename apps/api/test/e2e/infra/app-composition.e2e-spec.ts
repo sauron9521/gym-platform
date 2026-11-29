@@ -7,6 +7,39 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
+import { TrainerApiModule } from '../../../src/api/trainer/trainer-api.module.js';
+import { PublicApiModule } from '../../../src/api/public/public-api.module.js';
+import { SharedApiModule } from '../../../src/api/shared/shared-api.module.js';
+import { AthleteExercisesApiModule } from '../../../src/api/athlete/exercises/athlete-exercises-api.module.js';
+import { AthleteTrainingProgramsApiModule } from '../../../src/api/athlete/training-programs/athlete-training-programs-api.module.js';
+import { PublicExercisesApiModule } from '../../../src/api/public/exercises/public-exercises-api.module.js';
+import { SharedExercisesApiModule } from '../../../src/api/shared/exercises/shared-exercises-api.module.js';
+import { SharedTrainerAthletesApiModule } from '../../../src/api/shared/trainer-athletes/shared-trainer-athletes-api.module.js';
+import { SharedTrainingProgramsApiModule } from '../../../src/api/shared/training-programs/shared-training-programs-api.module.js';
+import { TrainerTrainerAthletesApiModule } from '../../../src/api/trainer/trainer-athletes/trainer-trainer-athletes-api.module.js';
+import { TrainerTrainingProgramsApiModule } from '../../../src/api/trainer/training-programs/trainer-training-programs-api.module.js';
+import { ExerciseTrainerAccessController } from '../../../src/api/athlete/exercises/controllers/exercise-trainer-access.controller.js';
+import { PublicExercisesController } from '../../../src/api/public/exercises/controllers/public-exercises.controller.js';
+import { ExercisesController } from '../../../src/api/shared/exercises/controllers/exercises.controller.js';
+import { TrainerAthletesController } from '../../../src/api/shared/trainer-athletes/controllers/trainer-athletes.controller.js';
+import { TrainerDashboardController } from '../../../src/api/trainer/trainer-athletes/controllers/trainer-dashboard.controller.js';
+import { AthleteTrainingProgramAssignmentsController } from '../../../src/api/athlete/training-programs/controllers/athlete-training-program-assignments.controller.js';
+import { SharedTrainingProgramAssignmentsController } from '../../../src/api/shared/training-programs/controllers/shared-training-program-assignments.controller.js';
+import { TrainerTrainingProgramAssignmentsController } from '../../../src/api/trainer/training-programs/controllers/training-program-assignments.controller.js';
+import { TrainingProgramExercisesController } from '../../../src/api/trainer/training-programs/controllers/training-program-exercises.controller.js';
+import { TrainingProgramSetsController } from '../../../src/api/trainer/training-programs/controllers/training-program-sets.controller.js';
+import { TrainingProgramVersionsController } from '../../../src/api/trainer/training-programs/controllers/training-program-versions.controller.js';
+import { TrainingProgramWorkoutsController } from '../../../src/api/trainer/training-programs/controllers/training-program-workouts.controller.js';
+import { TrainingProgramsController } from '../../../src/api/trainer/training-programs/controllers/training-programs.controller.js';
+import {
+  ExercisesService,
+  ExerciseTrainerAccessService,
+} from '../../../src/modules/exercises/public-api.js';
+import {
+  TrainerAthletesService,
+  TrainerDashboardService,
+} from '../../../src/modules/trainer-athletes/public-api.js';
+import { TrainingProgramsService } from '../../../src/modules/training-programs/public-api.js';
 import { AthleteApiModule } from '../../../src/api/athlete/athlete-api.module.js';
 import { AthleteBodyMeasurementsApiModule } from '../../../src/api/athlete/body-measurements/athlete-body-measurements-api.module.js';
 import { AthleteWorkoutAnalyticsApiModule } from '../../../src/api/athlete/workout-analytics/athlete-workout-analytics-api.module.js';
@@ -70,42 +103,113 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
   it.each([
     [
       BodyMeasurementsModule,
+      AthleteApiModule,
       AthleteBodyMeasurementsApiModule,
       BodyMeasurementsService,
-      BodyMeasurementsController,
+      [BodyMeasurementsController],
     ],
     [
       WorkoutAnalyticsModule,
+      AthleteApiModule,
       AthleteWorkoutAnalyticsApiModule,
       WorkoutAnalyticsService,
-      WorkoutAnalyticsController,
+      [WorkoutAnalyticsController],
     ],
-    [WorkoutsModule, AthleteWorkoutsApiModule, WorkoutsService, WorkoutsController],
+    [
+      WorkoutsModule,
+      AthleteApiModule,
+      AthleteWorkoutsApiModule,
+      WorkoutsService,
+      [WorkoutsController],
+    ],
+    [
+      ExercisesModule,
+      PublicApiModule,
+      PublicExercisesApiModule,
+      ExercisesService,
+      [PublicExercisesController],
+    ],
+    [
+      ExercisesModule,
+      SharedApiModule,
+      SharedExercisesApiModule,
+      ExercisesService,
+      [ExercisesController],
+    ],
+    [
+      ExercisesModule,
+      AthleteApiModule,
+      AthleteExercisesApiModule,
+      ExerciseTrainerAccessService,
+      [ExerciseTrainerAccessController],
+    ],
+    [
+      TrainerAthletesModule,
+      SharedApiModule,
+      SharedTrainerAthletesApiModule,
+      TrainerAthletesService,
+      [TrainerAthletesController],
+    ],
+    [
+      TrainerAthletesModule,
+      TrainerApiModule,
+      TrainerTrainerAthletesApiModule,
+      TrainerDashboardService,
+      [TrainerDashboardController],
+    ],
+    [
+      TrainingProgramsModule,
+      SharedApiModule,
+      SharedTrainingProgramsApiModule,
+      TrainingProgramsService,
+      [SharedTrainingProgramAssignmentsController],
+    ],
+    [
+      TrainingProgramsModule,
+      AthleteApiModule,
+      AthleteTrainingProgramsApiModule,
+      TrainingProgramsService,
+      [AthleteTrainingProgramAssignmentsController],
+    ],
+    [
+      TrainingProgramsModule,
+      TrainerApiModule,
+      TrainerTrainingProgramsApiModule,
+      TrainingProgramsService,
+      [
+        TrainerTrainingProgramAssignmentsController,
+        TrainingProgramExercisesController,
+        TrainingProgramSetsController,
+        TrainingProgramVersionsController,
+        TrainingProgramWorkoutsController,
+        TrainingProgramsController,
+      ],
+    ],
   ] as const)(
-    'composes %s through its Athlete API leaf only',
-    (owner, leaf, service, controller) => {
+    'composes %s through %s / %s without a direct root import',
+    (owner, audience, leaf, service, controllers) => {
       const rootImports: unknown = Reflect.getMetadata(MODULE_METADATA.IMPORTS, AppModule);
-      expect(rootImports).toContain(AthleteApiModule);
+      expect(rootImports).toContain(audience);
       expect(rootImports).not.toContain(owner);
-      const audienceImports: unknown = Reflect.getMetadata(
-        MODULE_METADATA.IMPORTS,
-        AthleteApiModule,
-      );
+      const audienceImports: unknown = Reflect.getMetadata(MODULE_METADATA.IMPORTS, audience);
       expect(audienceImports).toContain(leaf);
       const leafImports: unknown = Reflect.getMetadata(MODULE_METADATA.IMPORTS, leaf);
       expect(leafImports).toContain(owner);
 
       const modules = [...app.get(ModulesContainer).values()];
+      expect(modules.filter((module) => module.metatype === leaf)).toHaveLength(1);
       expect(
         modules.filter((module) => module.providers.has(service)).map((module) => module.metatype),
       ).toEqual([owner]);
-      expect(
-        modules
-          .filter((module) => module.controllers.has(controller))
-          .map((module) => module.metatype),
-      ).toEqual([leaf]);
       expect(app.select(owner).get(service, { strict: true })).toBe(app.get(service));
-      expect(app.select(leaf).get(controller, { strict: true })).toBe(app.get(controller));
+      for (const controller of controllers) {
+        expect(
+          modules
+            .filter((module) => module.controllers.has(controller))
+            .map((module) => module.metatype),
+        ).toEqual([leaf]);
+        expect(app.select(leaf).get(controller, { strict: true })).toBe(app.get(controller));
+      }
     },
   );
 
