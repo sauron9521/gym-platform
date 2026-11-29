@@ -1,4 +1,6 @@
-import { RequestMethod } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import type { ThrottlerGenerateKeyFunction } from '@nestjs/throttler';
+import { RequestMethod, type ExecutionContext } from '@nestjs/common';
 import {
   HTTP_CODE_METADATA,
   METHOD_METADATA,
@@ -17,20 +19,37 @@ describe('WorkoutsModule controller registry', () => {
   });
 
   it.each([
-    ['create', RequestMethod.POST, '/'],
-    ['findMany', RequestMethod.GET, '/'],
-    ['findOne', RequestMethod.GET, ':id'],
-    ['exportCompleted', RequestMethod.GET, ':id/export'],
-    ['update', RequestMethod.PATCH, ':id'],
-    ['start', RequestMethod.POST, ':id/start'],
-    ['updateSet', RequestMethod.PATCH, ':id/sets/:setId'],
-    ['complete', RequestMethod.POST, ':id/complete'],
-    ['cancel', RequestMethod.POST, ':id/cancel'],
-    ['createFromProgram', RequestMethod.POST, 'from-program'],
-  ] as const)('preserves %s HTTP method and path', (name, method, path) => {
+    ['create', RequestMethod.POST, '/', undefined],
+    ['findMany', RequestMethod.GET, '/', 60],
+    ['findOne', RequestMethod.GET, ':id', 60],
+    ['exportCompleted', RequestMethod.GET, ':id/export', 60],
+    ['update', RequestMethod.PATCH, ':id', undefined],
+    ['start', RequestMethod.POST, ':id/start', undefined],
+    ['updateSet', RequestMethod.PATCH, ':id/sets/:setId', 120],
+    ['complete', RequestMethod.POST, ':id/complete', undefined],
+    ['cancel', RequestMethod.POST, ':id/cancel', undefined],
+    ['createFromProgram', RequestMethod.POST, 'from-program', undefined],
+  ] as const)('preserves %s route and operation identity', (name, method, path, limit) => {
     const handler = WorkoutsController.prototype[name];
     expect(Reflect.getMetadata(METHOD_METADATA, handler)).toBe(method);
     expect(Reflect.getMetadata(PATH_METADATA, handler)).toBe(path);
+    expect(Reflect.getMetadata('swagger/apiOperation', handler)).toMatchObject({
+      operationId: `WorkoutsController_${name}`,
+      tags: ['Workouts'],
+    });
+    expect(Reflect.getMetadata('THROTTLER:LIMITdefault', handler)).toBe(limit);
+    expect(Reflect.getMetadata('THROTTLER:TTLdefault', handler)).toBe(
+      limit === undefined ? undefined : 60_000,
+    );
+    const key = Reflect.getMetadata(
+      'THROTTLER:KEY_GENERATORdefault',
+      handler,
+    ) as ThrottlerGenerateKeyFunction;
+    for (const tracker of ['127.0.0.1', '2001:db8::1']) {
+      expect(key({} as ExecutionContext, tracker, 'default')).toBe(
+        createHash('sha256').update(`WorkoutsController-${name}-default-${tracker}`).digest('hex'),
+      );
+    }
   });
 
   it('preserves 200 for lifecycle transitions and default 201 for creation', () => {
