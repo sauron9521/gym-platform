@@ -1,4 +1,4 @@
-import type { AdminNotificationInboxService } from '#src/modules/notifications/public-api';
+import type { AdminNotificationInboxService } from '#src/core/notifications/public-api';
 import { AdminNotificationInboxController } from '../../controllers/admin-notification-inbox.controller.js';
 
 describe('AdminNotificationInboxController', () => {

@@ -5,7 +5,7 @@ import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { EmailVerificationService, SignInService } from '@nestjs/authentication';
 import request from 'supertest';
 import { AuthController } from '../../../src/api/public/auth/controllers/auth.controller.js';
-import { CredentialsService } from '../../../src/modules/auth/services/index.js';
+import { CredentialsService } from '../../../src/core/auth/services/index.js';
 
 describe('AuthController (HTTP)', () => {
   let app: INestApplication;

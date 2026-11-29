@@ -7,7 +7,7 @@ import request from 'supertest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { PrismaSessionStore } from '../../../src/modules/auth/stores/index.js';
+import { PrismaSessionStore } from '../../../src/core/auth/stores/index.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 type VisibleSession = {

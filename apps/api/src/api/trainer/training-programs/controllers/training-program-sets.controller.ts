@@ -25,7 +25,7 @@ import {
   type TrainingProgramActor,
   type UpdateTrainingProgramSetDto,
   updateTrainingProgramSetSchema,
-} from '#src/modules/training-programs/public-api';
+} from '#src/core/training-programs/public-api';
 
 /** Manage sets inside training-program exercises without changing existing routes. */
 @ApiTags('Training Programs')

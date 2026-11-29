@@ -6,7 +6,7 @@ import {
   PATH_METADATA,
 } from '@nestjs/common/constants';
 import { AccountDeletionRequestsController } from '../../controllers/account-deletion-requests.controller.js';
-import { AccountDeletionRequestsModule } from '#src/modules/account-deletion-requests/account-deletion-requests.module';
+import { AccountDeletionRequestsModule } from '#src/core/account-deletion-requests/account-deletion-requests.module';
 import { ADMIN_COOKIE_ROUTE } from '#src/common/auth/admin-cookie-route';
 import { SharedAccountDeletionRequestsApiModule } from '../../shared-account-deletion-requests-api.module.js';
 

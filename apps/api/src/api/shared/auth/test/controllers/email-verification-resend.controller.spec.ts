@@ -1,7 +1,7 @@
 import type { EmailVerificationService } from '@nestjs/authentication';
 import { ConflictException, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { VerificationResendActor } from '#src/modules/auth/public-api';
+import type { VerificationResendActor } from '#src/core/auth/public-api';
 import { EmailVerificationResendController } from '../../controllers/email-verification-resend.controller.js';
 
 describe('EmailVerificationResendController', () => {

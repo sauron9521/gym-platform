@@ -1,5 +1,5 @@
 import { UsersController } from '../../controllers/users.controller.js';
-import type { UsersService, AvatarSelfFacade } from '#src/modules/users/public-api';
+import type { UsersService, AvatarSelfFacade } from '#src/core/users/public-api';
 
 describe('UsersController', () => {
   const usersService = {

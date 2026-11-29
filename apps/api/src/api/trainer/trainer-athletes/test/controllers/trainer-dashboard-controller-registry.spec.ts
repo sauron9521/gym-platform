@@ -6,7 +6,7 @@ import {
   PATH_METADATA,
 } from '@nestjs/common/constants';
 import { ADMIN_COOKIE_ROUTE } from '#src/common/auth/admin-cookie-route';
-import { TrainerAthletesModule } from '#src/modules/trainer-athletes/trainer-athletes.module';
+import { TrainerAthletesModule } from '#src/core/trainer-athletes/trainer-athletes.module';
 import { TrainerDashboardController } from '../../controllers/trainer-dashboard.controller.js';
 import { TrainerTrainerAthletesApiModule } from '../../trainer-trainer-athletes-api.module.js';
 

@@ -10,7 +10,7 @@ import { AdminSessionCookieProvider } from '#src/common/auth/admin-session-cooki
 import { ADMIN_COOKIE_ROUTE } from '#src/common/auth/admin-cookie-route';
 import { AdminOriginGuard } from '#src/common/auth/admin-origin.guard';
 import { AdminSessionPurposeGuard } from '#src/common/auth/admin-session-purpose.guard';
-import { TrainerOnboardingModule } from '#src/modules/trainer-onboarding/trainer-onboarding.module';
+import { TrainerOnboardingModule } from '#src/core/trainer-onboarding/trainer-onboarding.module';
 import { TrainerReviewController } from '../../controllers/trainer-review.controller.js';
 import { AdminTrainerOnboardingApiModule } from '../../admin-trainer-onboarding-api.module.js';
 

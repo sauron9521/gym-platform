@@ -13,8 +13,8 @@ import { AdminOriginGuard } from '#src/common/auth/admin-origin.guard';
 import { AdminSessionPurposeGuard } from '#src/common/auth/admin-session-purpose.guard';
 import { ADMIN_COOKIE_ROUTE } from '#src/common/auth/admin-cookie-route';
 import { AdminSessionsController } from '../../controllers/admin-sessions.controller.js';
-import { AuthModule } from '#src/modules/auth/auth.module';
-import { AuthNoStoreInterceptor } from '#src/modules/auth/public-api';
+import { AuthModule } from '#src/core/auth/auth.module';
+import { AuthNoStoreInterceptor } from '#src/core/auth/public-api';
 import { AdminAuthController } from '../../controllers/admin-auth.controller.js';
 import { AdminAuthApiModule } from '../../admin-auth-api.module.js';
 

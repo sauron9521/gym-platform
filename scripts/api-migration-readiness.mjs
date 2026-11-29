@@ -111,7 +111,8 @@ export function validateTestRelocations(relocations, originalPaths) {
 }
 
 // Source relocations are separate from historical E2E relocations. Preserve
-// feature ownership and filenames while allowing reviewed audience adapters.
+// feature ownership and filenames while allowing reviewed audience adapters
+// and the exact modules/ -> core/ directory move.
 export function validateSourceRelocations(relocations, originalPaths) {
   if (!relocations || typeof relocations !== 'object' || Array.isArray(relocations)) {
     throw new Error('Invalid source relocation map');
@@ -127,13 +128,14 @@ export function validateSourceRelocations(relocations, originalPaths) {
             currentPath,
           )
         : null;
+    const coreMove =
+      legacyPath.startsWith('src/modules/') &&
+      currentPath === legacyPath.replace(/^src\/modules\//, 'src/core/');
+    const audienceMove = legacy && current && legacy[1] === current[1] && legacy[2] === current[2];
     if (
       !safeInventoryPath(legacyPath) ||
       !safeInventoryPath(currentPath) ||
-      !legacy ||
-      !current ||
-      legacy[1] !== current[1] ||
-      legacy[2] !== current[2] ||
+      (!coreMove && !audienceMove) ||
       !originalPaths.has(legacyPath) ||
       originalPaths.has(currentPath) ||
       destinations.has(currentPath)

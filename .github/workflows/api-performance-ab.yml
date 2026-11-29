@@ -10,7 +10,7 @@ on:
       - 'scripts/api-performance-ab.test.mjs'
       - 'apps/api/test/e2e/infra/performance-query-count.e2e-spec.ts'
       # Narrow opt-in PR A/B for a single performance hotspot only.
-      - 'apps/api/src/modules/exercises/repositories/exercises.repository.ts'
+      - 'apps/api/src/core/exercises/repositories/exercises.repository.ts'
   workflow_dispatch:
     inputs:
       before_sha:

@@ -21,7 +21,7 @@ import {
   type CancelTrainingProgramAssignmentDto,
   type CreateTrainingProgramAssignmentDto,
   type TrainingProgramActor,
-} from '#src/modules/training-programs/public-api';
+} from '#src/core/training-programs/public-api';
 
 @ApiTags('Training Programs')
 @ApiCookieAuth('sessionCookie')

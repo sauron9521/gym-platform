@@ -14,7 +14,7 @@ import {
   workoutAnalyticsExerciseResponseSchema,
   workoutAnalyticsPersonalRecordsResponseSchema,
   workoutAnalyticsSummaryResponseSchema,
-} from '#src/modules/workout-analytics/public-api';
+} from '#src/core/workout-analytics/public-api';
 
 @Authenticate()
 @ApiTags('Workout Analytics')

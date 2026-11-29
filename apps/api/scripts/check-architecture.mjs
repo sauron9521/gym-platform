@@ -108,7 +108,7 @@ function checkApiControllerOwnership(root, modules, errors) {
   const owners = new Map();
 
   for (const feature of modules) {
-    const manifest = join(sourceRoot, 'modules', feature, 'api-interfaces.json');
+    const manifest = join(sourceRoot, 'core', feature, 'api-interfaces.json');
     if (!existsSync(manifest)) continue;
     try {
       const value = JSON.parse(readFileSync(manifest, 'utf8'));
@@ -263,16 +263,19 @@ function checkApiControllerOwnership(root, modules, errors) {
 }
 
 /**
- * Non-mutating guard for structural conventions in src/modules and src/api.
+ * Non-mutating guard for structural conventions in src/core and src/api.
  * Returns actionable diagnostics, allowing isolated filesystem fixtures in tests.
  */
 export function checkArchitecture(repositoryRoot) {
   const root = resolve(repositoryRoot);
-  const modulesRoot = join(root, 'src', 'modules');
+  const modulesRoot = join(root, 'src', 'core');
+  if (existsSync(join(root, 'src', 'modules'))) {
+    return ['Legacy src/modules directory is not allowed; use src/core'];
+  }
   const errors = [];
 
   if (!existsSync(modulesRoot)) {
-    return ['src/modules: feature module directory is missing'];
+    return ['src/core: feature module directory is missing'];
   }
 
   const modules = readdirSync(modulesRoot, { withFileTypes: true })
@@ -282,7 +285,7 @@ export function checkArchitecture(repositoryRoot) {
     .sort();
 
   if (modules.length === 0) {
-    return ['src/modules: no feature modules found'];
+    return ['src/core: no feature modules found'];
   }
 
   const migrated = checkApiControllerOwnership(root, modules, errors);
@@ -450,7 +453,7 @@ export function checkArchitecture(repositoryRoot) {
               targetLayer = relative(directory, target).split(sep)[0];
             }
           } else {
-            const sameFeatureAlias = `#src/modules/${name}/`;
+            const sameFeatureAlias = `#src/core/${name}/`;
             if (specifier.startsWith(sameFeatureAlias)) {
               targetLayer = specifier.slice(sameFeatureAlias.length).split('/')[0];
             }

@@ -7,7 +7,7 @@ import { PrismaService } from '../../../src/infra/database/index.js';
 import {
   publishOutboxEvent,
   type OutboxEventInput,
-} from '../../../src/modules/notifications/public-api.js';
+} from '../../../src/core/notifications/public-api.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Transactional outbox publisher (PostgreSQL)', () => {

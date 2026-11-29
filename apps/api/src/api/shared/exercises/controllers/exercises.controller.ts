@@ -20,7 +20,7 @@ import {
   type UpdateExerciseDto,
   updateExerciseSchema,
   exerciseIdSchema,
-} from '#src/modules/exercises/public-api';
+} from '#src/core/exercises/public-api';
 
 @ApiTags('Exercises')
 @Controller('exercises')

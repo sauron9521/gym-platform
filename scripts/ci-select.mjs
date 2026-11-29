@@ -127,7 +127,7 @@ export function classifyChangedPaths(paths, { forceFull = false } = {}) {
       selected.api = true;
       // The Admin browser smoke exercises the API's cookie and session boundary.
       selected.adminBrowser ||=
-        path.startsWith('apps/api/src/modules/auth/') ||
+        path.startsWith('apps/api/src/core/auth/') ||
         path.startsWith('apps/api/src/common/auth/') ||
         [
           'apps/api/src/app.module.ts',

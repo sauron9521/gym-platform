@@ -15,7 +15,7 @@ import {
   Post,
   UseInterceptors,
 } from '@nestjs/common';
-import { AuthNoStoreInterceptor } from '#src/modules/auth/public-api';
+import { AuthNoStoreInterceptor } from '#src/core/auth/public-api';
 import { StableHttpOperation } from '#src/common/http/stable-http-operation.decorator';
 
 @UseInterceptors(AuthNoStoreInterceptor)

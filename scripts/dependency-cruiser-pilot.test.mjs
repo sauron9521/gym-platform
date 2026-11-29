@@ -69,15 +69,15 @@ test.each([
   [
     'relative imports between API features',
     {
-      'apps/api/src/modules/users/index.js': "import '../workouts/index.js';",
-      'apps/api/src/modules/workouts/index.js': 'export const value = 1;',
+      'apps/api/src/core/users/index.js': "import '../workouts/index.js';",
+      'apps/api/src/core/workouts/index.js': 'export const value = 1;',
     },
     'no-relative-cross-feature-api-imports',
   ],
   [
     'business modules importing API interfaces',
     {
-      'apps/api/src/modules/users/users.module.js': "import '../../api/admin/users.js';",
+      'apps/api/src/core/users/users.module.js': "import '../../api/admin/users.js';",
       'apps/api/src/api/admin/users.js': 'export const value = 1;',
     },
     'no-inward-to-api-interface-imports',
@@ -93,8 +93,8 @@ test.each([
   [
     'API interfaces importing private repositories',
     {
-      'apps/api/src/api/admin/users.js': "import '../../modules/users/repositories/users.js';",
-      'apps/api/src/modules/users/repositories/users.js': 'export const value = 1;',
+      'apps/api/src/api/admin/users.js': "import '../../core/users/repositories/users.js';",
+      'apps/api/src/core/users/repositories/users.js': 'export const value = 1;',
     },
     'no-api-interface-private-feature-imports',
   ],
@@ -135,11 +135,11 @@ test('dependency-cruiser accepts root composition and public feature contracts',
   const result = cruise({
     'apps/api/src/api/api.module.js': "import './admin/users.js';",
     'apps/api/src/api/admin/users.js': [
-      "import '../../modules/users/users.module.js';",
-      "import '../../modules/users/public-api.js';",
+      "import '../../core/users/users.module.js';",
+      "import '../../core/users/public-api.js';",
     ].join('\n'),
-    'apps/api/src/modules/users/users.module.js': 'export const value = 1;',
-    'apps/api/src/modules/users/public-api.js': 'export const value = 2;',
+    'apps/api/src/core/users/users.module.js': 'export const value = 1;',
+    'apps/api/src/core/users/public-api.js': 'export const value = 2;',
   });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);

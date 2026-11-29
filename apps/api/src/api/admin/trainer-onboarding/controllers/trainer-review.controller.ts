@@ -27,7 +27,7 @@ import {
   type TrainerReviewDecision,
   TrainerReviewService,
   type Reviewer,
-} from '#src/modules/trainer-onboarding/public-api';
+} from '#src/core/trainer-onboarding/public-api';
 
 @ApiTags('Trainer moderation')
 @ApiCookieAuth('adminSessionCookie')

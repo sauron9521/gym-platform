@@ -6,7 +6,7 @@ import { PrismaClient, type Prisma } from '#prisma/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { PrismaService } from '../../../src/infra/database/prisma.service.js';
-import { ExercisesRepository } from '../../../src/modules/exercises/repositories/exercises.repository.js';
+import { ExercisesRepository } from '../../../src/core/exercises/repositories/exercises.repository.js';
 import { SafePrismaQueryWindow } from '../../utility/safe-prisma-query-profile.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 

@@ -1,7 +1,7 @@
 import {
   TrainingProgramsService,
   type TrainingProgramActor,
-} from '#src/modules/training-programs/public-api';
+} from '#src/core/training-programs/public-api';
 import { AthleteTrainingProgramAssignmentsController } from '../../controllers/athlete-training-program-assignments.controller.js';
 
 describe('AthleteTrainingProgramAssignmentsController', () => {

@@ -9,11 +9,11 @@ import {
   MODULE_METADATA,
   PATH_METADATA,
 } from '@nestjs/common/constants';
-import { AuthModule } from '#src/modules/auth/auth.module';
+import { AuthModule } from '#src/core/auth/auth.module';
 import {
   AuthNoStoreInterceptor,
   VerificationResendRateLimitGuard,
-} from '#src/modules/auth/public-api';
+} from '#src/core/auth/public-api';
 import { EmailVerificationResendController } from '../../controllers/email-verification-resend.controller.js';
 import { SharedAuthApiModule } from '../../shared-auth-api.module.js';
 import { SessionsController } from '../../controllers/sessions.controller.js';

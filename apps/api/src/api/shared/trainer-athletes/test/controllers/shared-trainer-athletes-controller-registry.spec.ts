@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common/constants';
 
 import { TrainerAthletesController } from '../../controllers/trainer-athletes.controller.js';
-import { TrainerAthletesModule } from '#src/modules/trainer-athletes/trainer-athletes.module';
+import { TrainerAthletesModule } from '#src/core/trainer-athletes/trainer-athletes.module';
 import { ADMIN_COOKIE_ROUTE } from '#src/common/auth/admin-cookie-route';
 import { SharedTrainerAthletesApiModule } from '../../shared-trainer-athletes-api.module.js';
 

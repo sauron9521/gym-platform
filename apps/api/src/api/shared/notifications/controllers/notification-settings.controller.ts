@@ -24,7 +24,7 @@ import {
   reminderLeadMinutes,
   type NotificationSettingsPatch,
   NotificationSettingsService,
-} from '#src/modules/notifications/public-api';
+} from '#src/core/notifications/public-api';
 
 const emptyQuery = z.strictObject({});
 const preference = (categories: string[], channel: string) => ({

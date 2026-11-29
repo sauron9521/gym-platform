@@ -14,7 +14,7 @@ import {
   type SignInInput,
   type SignUpInput,
   CredentialsService,
-} from '#src/modules/auth/public-api';
+} from '#src/core/auth/public-api';
 import { StableHttpOperation } from '#src/common/http/stable-http-operation.decorator';
 import { EmailVerificationService, Public, SignInService } from '@nestjs/authentication';
 import { RATE_LIMIT_POLICIES } from '#src/common/rate-limit/rate-limit.policies';

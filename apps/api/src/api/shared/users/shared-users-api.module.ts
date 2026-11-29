@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import { UsersModule } from '#src/modules/users/users.module';
+import { UsersModule } from '#src/core/users/users.module';
 import { UsersController } from './controllers/users.controller.js';
 
 @Module({

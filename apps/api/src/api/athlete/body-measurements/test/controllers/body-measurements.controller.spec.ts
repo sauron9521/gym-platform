@@ -2,7 +2,7 @@ import { BodyMeasurementsController } from '../../controllers/body-measurements.
 import type {
   BodyMeasurementsService,
   BodyMeasurementStatisticsService,
-} from '#src/modules/body-measurements/public-api';
+} from '#src/core/body-measurements/public-api';
 
 describe('BodyMeasurementsController', () => {
   const service = {

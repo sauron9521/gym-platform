@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Request, Response } from 'express';
-import type { AdminSignInService } from '#src/modules/auth/public-api';
+import type { AdminSignInService } from '#src/core/auth/public-api';
 import { AdminAuthController } from '../../controllers/admin-auth.controller.js';
 
 describe('AdminAuthController', () => {

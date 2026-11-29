@@ -37,18 +37,18 @@ import { PublicAuthApiModule } from '../../../src/api/public/auth/public-auth-ap
 import { AdminOriginGuard } from '../../../src/common/auth/admin-origin.guard.js';
 import { AdminUsersApiModule } from '../../../src/api/admin/users/admin-users-api.module.js';
 import { AdminUsersController } from '../../../src/api/admin/users/controllers/admin-users.controller.js';
-import { UsersModule } from '../../../src/modules/users/users.module.js';
-import { AdminUsersReadService } from '../../../src/modules/users/public-api.js';
+import { UsersModule } from '../../../src/core/users/users.module.js';
+import { AdminUsersReadService } from '../../../src/core/users/public-api.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { AdminMfaChallengeService } from '../../../src/modules/auth/services/admin-mfa-challenge.service.js';
-import { AdminMfaEnrollmentService } from '../../../src/modules/auth/services/admin-mfa-enrollment.service.js';
-import { AdminCookieAuthService } from '../../../src/modules/auth/services/admin-cookie-auth.service.js';
+import { AdminMfaChallengeService } from '../../../src/core/auth/services/admin-mfa-challenge.service.js';
+import { AdminMfaEnrollmentService } from '../../../src/core/auth/services/admin-mfa-enrollment.service.js';
+import { AdminCookieAuthService } from '../../../src/core/auth/services/admin-cookie-auth.service.js';
 import {
   PrismaMfaStore,
   PrismaSessionStore,
   PrismaTokenStore,
-} from '../../../src/modules/auth/stores/index.js';
-import { AuthModule } from '../../../src/modules/auth/auth.module.js';
+} from '../../../src/core/auth/stores/index.js';
+import { AuthModule } from '../../../src/core/auth/auth.module.js';
 import {
   AdminSessionFacade,
   AdminSignInService,
@@ -56,14 +56,14 @@ import {
   AuthHttpQuotaFacade,
   AccountRecoveryRateLimitGuard,
   VerificationResendRateLimitGuard,
-} from '../../../src/modules/auth/public-api.js';
-import { TokenCleanupService } from '../../../src/modules/auth/services/token-cleanup.service.js';
-import { SessionAuth, JwtAuth } from '../../../src/modules/auth/providers/index.js';
-import { AdminSessionAuth } from '../../../src/modules/auth/providers/admin-session-auth.provider.js';
+} from '../../../src/core/auth/public-api.js';
+import { TokenCleanupService } from '../../../src/core/auth/services/token-cleanup.service.js';
+import { SessionAuth, JwtAuth } from '../../../src/core/auth/providers/index.js';
+import { AdminSessionAuth } from '../../../src/core/auth/providers/admin-session-auth.provider.js';
 import {
   EmailVerificationMailer,
   PasswordResetMailer,
-} from '../../../src/modules/auth/mailers/index.js';
+} from '../../../src/core/auth/mailers/index.js';
 import { PasswordResetController } from '../../../src/api/public/auth/controllers/password-reset.controller.js';
 import { TokensController } from '../../../src/api/public/auth/controllers/tokens.controller.js';
 import { EmailVerificationController } from '../../../src/api/public/auth/controllers/email-verification.controller.js';

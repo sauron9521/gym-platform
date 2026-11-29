@@ -4,9 +4,9 @@ import type { Prisma } from '#prisma/client';
 import { afterAll, beforeAll, afterEach, describe, expect, it } from 'vitest';
 import type { AppEnv } from '../../../src/common/config/env.schema.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { OutboxDispatchRepository } from '../../../src/modules/notifications/repositories/outbox-dispatch.repository.js';
-import { recordMfaSecurityEvent } from '../../../src/modules/auth/services/record-mfa-security-event.js';
-import { OUTBOX_MAX_ATTEMPTS } from '../../../src/modules/notifications/domain/outbox-dispatch.policy.js';
+import { OutboxDispatchRepository } from '../../../src/core/notifications/repositories/outbox-dispatch.repository.js';
+import { recordMfaSecurityEvent } from '../../../src/core/auth/services/record-mfa-security-event.js';
+import { OUTBOX_MAX_ATTEMPTS } from '../../../src/core/notifications/domain/outbox-dispatch.policy.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('PostgreSQL notification dispatch', () => {

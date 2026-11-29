@@ -47,7 +47,7 @@ The canonical baseline remains 95 paths / 117 operations, 79 audience-owned. All
 
 ## Application contract
 
-The [public API](../../apps/api/src/modules/training-programs/public-api.ts) re-exports the existing TrainingProgramsService, actor type and only the DTO/ID schemas and DTO types consumed by the six controllers. Exact schema and service identities are tested. The module still imports ExercisesModule, TrainerAthletesModule and UsersModule, exports only TrainingProgramsService, and owns all six controllers. No repository or private service export. Existing UsersService cross-feature imports are routed through the Users public contract.
+The [public API](../../apps/api/src/core/training-programs/public-api.ts) re-exports the existing TrainingProgramsService, actor type and only the DTO/ID schemas and DTO types consumed by the six controllers. Exact schema and service identities are tested. The module still imports ExercisesModule, TrainerAthletesModule and UsersModule, exports only TrainingProgramsService, and owns all six controllers. No repository or private service export. Existing UsersService cross-feature imports are routed through the Users public contract.
 
 The original controller registry order remains unchanged. Literal GET /training-programs/assignments must precede GET /training-programs/:programId; nested exercises/reorder and sets/reorder must precede corresponding parameter routes. Preserve all six original controller files and their tests in the frozen migration inventory until exact relocation.
 

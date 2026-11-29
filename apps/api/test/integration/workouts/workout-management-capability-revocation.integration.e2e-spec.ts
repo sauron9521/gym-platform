@@ -7,9 +7,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { WorkoutsService } from '../../../src/modules/workouts/services/workouts.service.js';
-import { UsersRepository } from '../../../src/modules/users/repositories/users.repository.js';
-import { UsersService } from '../../../src/modules/users/services/users.service.js';
+import { WorkoutsService } from '../../../src/core/workouts/services/workouts.service.js';
+import { UsersRepository } from '../../../src/core/users/repositories/users.repository.js';
+import { UsersService } from '../../../src/core/users/services/users.service.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Workout management capability revocation (PostgreSQL)', () => {

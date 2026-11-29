@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common/constants';
 
 import { WorkoutAnalyticsController } from '../../controllers/workout-analytics.controller.js';
-import { WorkoutAnalyticsModule } from '#src/modules/workout-analytics/workout-analytics.module';
+import { WorkoutAnalyticsModule } from '#src/core/workout-analytics/workout-analytics.module';
 import { ADMIN_COOKIE_ROUTE } from '#src/common/auth/admin-cookie-route';
 import { AthleteWorkoutAnalyticsApiModule } from '../../athlete-workout-analytics-api.module.js';
 

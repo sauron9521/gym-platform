@@ -30,7 +30,7 @@ The existing source-exercise → relationship → version → program lock order
 
 **Next security milestone:** #361 cross-product matrix before enabling Trainer Web protected routes.
 
-**Source:** [`apps/api/src/modules/training-programs/`](../../../apps/api/src/modules/training-programs/)
+**Source:** [`apps/api/src/core/training-programs/`](../../../apps/api/src/core/training-programs/)
 
 Programs have versioned content. This module manages program lifecycle, versions (draft/published), workouts, exercises, sets, athlete assignments and assignment transitions. All exposed controllers advertise bearer authentication.
 

@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common/constants';
 
 import { BodyMeasurementsController } from '../../controllers/body-measurements.controller.js';
-import { BodyMeasurementsModule } from '#src/modules/body-measurements/body-measurements.module';
+import { BodyMeasurementsModule } from '#src/core/body-measurements/body-measurements.module';
 import { ADMIN_COOKIE_ROUTE } from '#src/common/auth/admin-cookie-route';
 import { AthleteBodyMeasurementsApiModule } from '../../athlete-body-measurements-api.module.js';
 

@@ -35,7 +35,7 @@ import {
   type UpdateMyProfileDto,
   type UpdateMyPreferencesDto,
   type UpdateMyWorkoutPreferencesDto,
-} from '#src/modules/users/public-api';
+} from '#src/core/users/public-api';
 
 type UserActor = { id: string };
 

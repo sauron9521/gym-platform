@@ -9,14 +9,14 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { PublicAuthApiModule } from '../../../src/api/public/auth/public-auth-api.module.js';
 import { TokensController } from '../../../src/api/public/auth/controllers/tokens.controller.js';
-import { AuthModule } from '../../../src/modules/auth/auth.module.js';
-import { CredentialsService } from '../../../src/modules/auth/public-api.js';
+import { AuthModule } from '../../../src/core/auth/auth.module.js';
+import { CredentialsService } from '../../../src/core/auth/public-api.js';
 import {
   PrismaSessionStore,
   PrismaTokenStore,
   PrismaMfaStore,
-} from '../../../src/modules/auth/stores/index.js';
-import { TokenCleanupService } from '../../../src/modules/auth/services/token-cleanup.service.js';
+} from '../../../src/core/auth/stores/index.js';
+import { TokenCleanupService } from '../../../src/core/auth/services/token-cleanup.service.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 import { ThrottlerGuard } from '@nestjs/throttler';
 

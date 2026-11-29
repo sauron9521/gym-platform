@@ -21,7 +21,7 @@ import {
   AuthNoStoreInterceptor,
   signInSchema,
   type SignInInput,
-} from '#src/modules/auth/public-api';
+} from '#src/core/auth/public-api';
 
 @Public()
 @ApiTags('Authentication')

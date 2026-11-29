@@ -24,8 +24,8 @@ The applicant can submit or edit only as an eligible email-verified ATHLETE with
 
 The existing services are sufficiently narrow; a new facade would only duplicate their behavior.
 
-- [public-api.ts](../../apps/api/src/modules/trainer-onboarding/public-api.ts) exposes TrainerApplicationsService (findMine, submit, updateMine), TrainerReviewService (findPending, decide), the existing input schemas and types, Reviewer and TrainerReviewAction.
-- [TrainerOnboardingModule](../../apps/api/src/modules/trainer-onboarding/trainer-onboarding.module.ts) exports only the two existing service providers. Both repositories, persistence selects, audit infrastructure and guards remain internal or owned by their existing infrastructure module.
+- [public-api.ts](../../apps/api/src/core/trainer-onboarding/public-api.ts) exposes TrainerApplicationsService (findMine, submit, updateMine), TrainerReviewService (findPending, decide), the existing input schemas and types, Reviewer and TrainerReviewAction.
+- [TrainerOnboardingModule](../../apps/api/src/core/trainer-onboarding/trainer-onboarding.module.ts) exports only the two existing service providers. Both repositories, persistence selects, audit infrastructure and guards remain internal or owned by their existing infrastructure module.
 - Move the action vocabulary from the review repository to its existing domain lifecycle contract; no transition implementation changes. Both legacy controllers consume the new public barrel without physical relocation.
 - A test-only consuming module imports TrainerOnboardingModule, injects the exact exported instances, and verifies unique ownership of both controllers, services and repositories. Module metadata tests pin the runtime exports. The service contracts assume authenticated actor data supplied by the HTTP adapter; they are not independent authentication mechanisms.
 

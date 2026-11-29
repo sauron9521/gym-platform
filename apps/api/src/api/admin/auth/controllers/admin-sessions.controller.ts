@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiNoContentResponse, ApiOkResponse } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { AuthNoStoreInterceptor, AdminSessionFacade } from '#src/modules/auth/public-api';
+import { AuthNoStoreInterceptor, AdminSessionFacade } from '#src/core/auth/public-api';
 import { StableHttpOperation } from '#src/common/http/stable-http-operation.decorator';
 import { AdminSessionPurposeGuard } from '#src/common/auth/admin-session-purpose.guard';
 import { AdminOriginGuard } from '#src/common/auth/admin-origin.guard';

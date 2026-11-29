@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common/constants';
 
 import { UsersController } from '../../controllers/users.controller.js';
-import { UsersModule } from '#src/modules/users/users.module';
+import { UsersModule } from '#src/core/users/users.module';
 import { SharedUsersApiModule } from '../../shared-users-api.module.js';
 
 describe('SharedUsersApiModule controller registry', () => {

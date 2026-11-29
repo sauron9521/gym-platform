@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AccountDeletionRequestsModule } from '#src/modules/account-deletion-requests/account-deletion-requests.module';
+import { AccountDeletionRequestsModule } from '#src/core/account-deletion-requests/account-deletion-requests.module';
 import { AccountDeletionRequestsController } from './controllers/account-deletion-requests.controller.js';
 
 @Module({

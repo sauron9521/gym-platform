@@ -7,18 +7,18 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { AdminMfaChallengeService } from '../../../src/modules/auth/services/admin-mfa-challenge.service.js';
-import { AdminMfaReplacementService } from '../../../src/modules/auth/services/admin-mfa-replacement.service.js';
-import { AdminMfaRecoveryService } from '../../../src/modules/auth/services/admin-mfa-recovery.service.js';
-import { AdminMfaEnrollmentService } from '../../../src/modules/auth/services/admin-mfa-enrollment.service.js';
+import { AdminMfaChallengeService } from '../../../src/core/auth/services/admin-mfa-challenge.service.js';
+import { AdminMfaReplacementService } from '../../../src/core/auth/services/admin-mfa-replacement.service.js';
+import { AdminMfaRecoveryService } from '../../../src/core/auth/services/admin-mfa-recovery.service.js';
+import { AdminMfaEnrollmentService } from '../../../src/core/auth/services/admin-mfa-enrollment.service.js';
 import {
   PrismaMfaStore,
   PrismaSessionStore,
   PrismaTokenStore,
-} from '../../../src/modules/auth/stores/index.js';
-import { UsersAuthFacade } from '../../../src/modules/users/services/users-auth.facade.js';
-import { AuthAccountThrottleService } from '../../../src/modules/auth/services/auth-account-throttle.service.js';
-import { recordMfaSecurityEvent } from '../../../src/modules/auth/services/record-mfa-security-event.js';
+} from '../../../src/core/auth/stores/index.js';
+import { UsersAuthFacade } from '../../../src/core/users/services/users-auth.facade.js';
+import { AuthAccountThrottleService } from '../../../src/core/auth/services/auth-account-throttle.service.js';
+import { recordMfaSecurityEvent } from '../../../src/core/auth/services/record-mfa-security-event.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 import { codeAt } from '../../utility/totp-code.js';
 

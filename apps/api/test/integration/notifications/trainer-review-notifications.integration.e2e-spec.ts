@@ -3,10 +3,10 @@ import { ConfigService } from '@nestjs/config';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { AppEnv } from '../../../src/common/config/env.schema.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { TrainerReviewRepository } from '../../../src/modules/trainer-onboarding/repositories/trainer-review.repository.js';
-import { OutboxDispatchRepository } from '../../../src/modules/notifications/repositories/outbox-dispatch.repository.js';
-import { NotificationInboxRepository } from '../../../src/modules/notifications/repositories/notification-inbox.repository.js';
-import { NotificationDeliveryRepository } from '../../../src/modules/notifications/repositories/notification-delivery.repository.js';
+import { TrainerReviewRepository } from '../../../src/core/trainer-onboarding/repositories/trainer-review.repository.js';
+import { OutboxDispatchRepository } from '../../../src/core/notifications/repositories/outbox-dispatch.repository.js';
+import { NotificationInboxRepository } from '../../../src/core/notifications/repositories/notification-inbox.repository.js';
+import { NotificationDeliveryRepository } from '../../../src/core/notifications/repositories/notification-delivery.repository.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Trainer review notification transitions (PostgreSQL)', () => {

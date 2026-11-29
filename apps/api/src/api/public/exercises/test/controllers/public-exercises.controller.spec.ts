@@ -1,13 +1,13 @@
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { PublicExercisesController } from '../../controllers/public-exercises.controller.js';
-import { TrainerAthletesService } from '#src/modules/trainer-athletes/public-api';
+import { TrainerAthletesService } from '#src/core/trainer-athletes/public-api';
 import {
   ExercisesService,
   type ExerciseAccessContext,
   type ExerciseActor,
   type QueryExercisesDto,
-} from '#src/modules/exercises/public-api';
+} from '#src/core/exercises/public-api';
 
 describe('PublicExercisesController', () => {
   let controller: PublicExercisesController;

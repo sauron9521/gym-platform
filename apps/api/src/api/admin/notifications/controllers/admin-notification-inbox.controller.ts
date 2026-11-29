@@ -29,7 +29,7 @@ import {
   AdminNotificationInboxService,
   adminNotificationInboxQuerySchema,
   type AdminNotificationInboxQuery,
-} from '#src/modules/notifications/public-api';
+} from '#src/core/notifications/public-api';
 import {
   arraySchema,
   dateTimeSchema,

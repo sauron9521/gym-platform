@@ -21,7 +21,7 @@ import {
   type TrainingProgramActor,
   type UpdateTrainingProgramWorkoutDto,
   updateTrainingProgramWorkoutSchema,
-} from '#src/modules/training-programs/public-api';
+} from '#src/core/training-programs/public-api';
 
 /** Manage workouts inside a training-program version without changing public route paths. */
 @ApiTags('Training Programs')

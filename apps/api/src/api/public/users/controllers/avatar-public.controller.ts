@@ -2,7 +2,7 @@ import { Controller, Get, Param, Res, StreamableFile } from '@nestjs/common';
 import type { Response } from 'express';
 import { Public } from '@nestjs/authentication';
 
-import { AvatarPublicReadFacade } from '#src/modules/users/public-api';
+import { AvatarPublicReadFacade } from '#src/core/users/public-api';
 
 @Public()
 @Controller('avatars')
