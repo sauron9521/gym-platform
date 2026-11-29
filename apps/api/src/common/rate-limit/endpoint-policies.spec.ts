@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { RATE_LIMIT_POLICIES } from './rate-limit.policies.js';
 
-import { ExercisesController } from '#src/modules/exercises/controllers/exercises.controller';
+import { PublicExercisesController } from '#src/api/public/exercises/controllers/public-exercises.controller';
 import { WorkoutsController } from '#src/modules/workouts/controllers/workouts.controller';
 import { WorkoutAnalyticsController } from '#src/api/athlete/workout-analytics/controllers/workout-analytics.controller';
 import { AuthController } from '#src/api/public/auth/controllers/auth.controller';
@@ -32,8 +32,8 @@ describe('Endpoint-aware throttling policies', () => {
   // Read the method's descriptor; these handlers are metadata targets, not
   // callbacks, and must never be invoked without their controller instance.
   it.each([
-    [ExercisesController, 'findMany', 60],
-    [ExercisesController, 'findOne', 60],
+    [PublicExercisesController, 'findMany', 60],
+    [PublicExercisesController, 'findOne', 60],
     [WorkoutsController, 'findMany', 60],
     [WorkoutsController, 'findOne', 60],
     [WorkoutsController, 'updateSet', 120],

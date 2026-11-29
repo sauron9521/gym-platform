@@ -22,7 +22,7 @@ import type { ExerciseActor, ExerciseAccessContext } from '../types/exercise.typ
 import * as publicApi from '../public-api.js';
 
 describe('ExercisesModule public boundary', () => {
-  it('keeps the remaining catalog controller and exports only the two application services', () => {
+  it('keeps the remaining mutation controller and exports only the two application services', () => {
     expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, ExercisesModule)).toEqual([
       TrainerAthletesModule,
       UsersModule,
