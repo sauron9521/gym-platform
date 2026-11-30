@@ -59,11 +59,10 @@ function coverageSourcePath(coveragePath) {
 function scopeForSource(path) {
   const segments = path.split('/');
   if (segments[1] === 'core' && segments[2]) return 'core/' + segments[2];
-  if (['api', 'interfaces'].includes(segments[1]) && segments.length >= 5) {
-    return 'api/' + segments[2] + '/' + segments[3];
+  if (['api', 'interfaces'].includes(segments[1])) {
+    // Keep the same report labels for historical and current adapter paths.
+    return ['api', ...segments.slice(2, Math.min(4, segments.length - 1))].join('/');
   }
-  if (['api', 'interfaces'].includes(segments[1]) && segments.length >= 4)
-    return 'api/' + segments[2];
   return segments[1] ?? 'src';
 }
 
