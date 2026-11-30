@@ -25,18 +25,18 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
-import { AdminAuthController } from '../../../src/api/admin/auth/controllers/admin-auth.controller.js';
-import { AdminSessionsController } from '../../../src/api/admin/auth/controllers/admin-sessions.controller.js';
-import { SessionsController } from '../../../src/api/shared/auth/controllers/sessions.controller.js';
-import { SharedAuthApiModule } from '../../../src/api/shared/auth/shared-auth-api.module.js';
-import { SignOutController } from '../../../src/api/public/auth/controllers/sign-out.controller.js';
+import { AdminAuthController } from '../../../src/interfaces/admin/auth/controllers/admin-auth.controller.js';
+import { AdminSessionsController } from '../../../src/interfaces/admin/auth/controllers/admin-sessions.controller.js';
+import { SessionsController } from '../../../src/interfaces/shared/auth/controllers/sessions.controller.js';
+import { SharedAuthApiModule } from '../../../src/interfaces/shared/auth/shared-auth-api.module.js';
+import { SignOutController } from '../../../src/interfaces/public/auth/controllers/sign-out.controller.js';
 import { AdminSessionPurposeGuard } from '../../../src/common/auth/admin-session-purpose.guard.js';
-import { AdminAuthApiModule } from '../../../src/api/admin/auth/admin-auth-api.module.js';
-import { AuthController } from '../../../src/api/public/auth/controllers/auth.controller.js';
-import { PublicAuthApiModule } from '../../../src/api/public/auth/public-auth-api.module.js';
+import { AdminAuthApiModule } from '../../../src/interfaces/admin/auth/admin-auth-api.module.js';
+import { AuthController } from '../../../src/interfaces/public/auth/controllers/auth.controller.js';
+import { PublicAuthApiModule } from '../../../src/interfaces/public/auth/public-auth-api.module.js';
 import { AdminOriginGuard } from '../../../src/common/auth/admin-origin.guard.js';
-import { AdminUsersApiModule } from '../../../src/api/admin/users/admin-users-api.module.js';
-import { AdminUsersController } from '../../../src/api/admin/users/controllers/admin-users.controller.js';
+import { AdminUsersApiModule } from '../../../src/interfaces/admin/users/admin-users-api.module.js';
+import { AdminUsersController } from '../../../src/interfaces/admin/users/controllers/admin-users.controller.js';
 import { UsersModule } from '../../../src/core/users/users.module.js';
 import { AdminUsersReadService } from '../../../src/core/users/public-api.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
@@ -64,10 +64,10 @@ import {
   EmailVerificationMailer,
   PasswordResetMailer,
 } from '../../../src/core/auth/mailers/index.js';
-import { PasswordResetController } from '../../../src/api/public/auth/controllers/password-reset.controller.js';
-import { TokensController } from '../../../src/api/public/auth/controllers/tokens.controller.js';
-import { EmailVerificationController } from '../../../src/api/public/auth/controllers/email-verification.controller.js';
-import { EmailVerificationResendController } from '../../../src/api/shared/auth/controllers/email-verification-resend.controller.js';
+import { PasswordResetController } from '../../../src/interfaces/public/auth/controllers/password-reset.controller.js';
+import { TokensController } from '../../../src/interfaces/public/auth/controllers/tokens.controller.js';
+import { EmailVerificationController } from '../../../src/interfaces/public/auth/controllers/email-verification.controller.js';
+import { EmailVerificationResendController } from '../../../src/interfaces/shared/auth/controllers/email-verification-resend.controller.js';
 
 import { createMfaEncryptionOptions } from '../../../src/common/config/mfa-keyring.config.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';

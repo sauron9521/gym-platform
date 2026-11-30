@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sourceAliasPath } from '../apps/api/scripts/source-aliases.mjs';
 import {
   applicationPackageNames,
   findNamedApplicationImports,
@@ -46,7 +47,7 @@ function edges(graph) {
 export function summarizeApiGraph(graph) {
   const all = edges(graph);
   const coreAliases = all.filter(
-    (edge) => feature(edge.source) && edge.module.startsWith('#src/core/'),
+    (edge) => feature(edge.source) && sourceAliasPath(edge.module)?.startsWith('core/'),
   );
   return {
     modules: graph.modules.length,
@@ -72,12 +73,13 @@ export function classifyApiShadow(graph) {
     const edge = all.find(
       (entry) => entry.source === from && entry.resolved === to && entry.module === unresolvedTo,
     );
+    const aliasPath = edge ? sourceAliasPath(edge.module) : null;
     if (
       rule.name === relativeRule &&
       edge &&
       !edge.couldNotResolve &&
-      /^#src\/core\/[^/]+\/.+/.test(edge.module) &&
-      feature(to) === edge.module.split('/')[2]
+      /^core\/[^/]+\/.+/.test(aliasPath ?? '') &&
+      feature(to) === aliasPath.split('/')[1]
     ) {
       aliasMisclassifications.push(violation);
     } else if (
@@ -85,9 +87,9 @@ export function classifyApiShadow(graph) {
       edge &&
       !edge.couldNotResolve &&
       from === endpointTest &&
-      edge.module.startsWith('#src/api/') &&
-      endpointTargets.has(edge.module.slice(9)) &&
-      to === 'apps/api/src/api/' + edge.module.slice(9) + '.ts'
+      aliasPath?.startsWith('interfaces/') &&
+      endpointTargets.has(aliasPath.slice('interfaces/'.length)) &&
+      to === 'apps/api/src/' + aliasPath + '.ts'
     ) {
       existingTestEdges.push(violation);
     } else {

@@ -1,6 +1,6 @@
 # NestJS API handbook
 
-Business modules live in `apps/api/src/core/`; HTTP controllers live in audience-specific `apps/api/src/api/` directories. The former `src/modules/` path remains only in historical evidence.
+Business modules live in `apps/api/src/core/`; HTTP controllers live in audience-specific `apps/api/src/interfaces/` directories. The former `src/modules/` path remains only in historical evidence.
 
 The API lives in `apps/api` and uses NestJS 12 (ESM), Prisma 7/PostgreSQL, Redis and Zod. Keep source code, generated OpenAPI and behavior tests in sync. This handbook describes the **current** repository; it does not authorize production cutover.
 

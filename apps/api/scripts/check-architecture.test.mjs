@@ -126,7 +126,7 @@ test('rejects cross-feature relative imports and .js suffixes on aliases', () =>
       'src/core/example/controllers/example.controller.ts',
       `
       import { Other } from '../../users/users.module.js';
-      import { PrismaService } from '#src/infra/database/prisma.service.js';
+      import { PrismaService } from '#infra/database/prisma.service.js';
       export class ExampleController {}
     `,
     );
@@ -283,16 +283,19 @@ test('rejects computed dynamic imports and ignores commented-out imports', () =>
 function audienceFixture(write) {
   write('src/core/example/api-interfaces.json', '{"audiences":["admin"]}');
   write(
-    'src/api/admin/example/controllers/admin-example.controller.ts',
+    'src/interfaces/admin/example/controllers/admin-example.controller.ts',
     'export class AdminExampleController {}',
   );
   write(
-    'src/api/admin/example/admin-example-api.module.ts',
+    'src/interfaces/admin/example/admin-example-api.module.ts',
     "import { AdminExampleController } from './controllers/admin-example.controller.js';\n" +
       '@Module({ controllers: [AdminExampleController] }) export class AdminExampleApiModule {}',
   );
-  write('src/api/admin/example/test/controllers/admin-example.controller.spec.ts', '');
-  write('src/api/admin/example/test/controllers/admin-example-controller-registry.spec.ts', '');
+  write('src/interfaces/admin/example/test/controllers/admin-example.controller.spec.ts', '');
+  write(
+    'src/interfaces/admin/example/test/controllers/admin-example-controller-registry.spec.ts',
+    '',
+  );
 }
 
 test('ADR-010 accepts an explicitly owned audience controller alongside legacy controllers', () => {
@@ -330,8 +333,8 @@ test('ADR-010 does not accept an empty or stale ownership declaration', () => {
 test('ADR-010 requires the owning module and both audience test files', () => {
   fixture(({ root, write, check }) => {
     audienceFixture(write);
-    rmSync(join(root, 'src/api/admin/example/admin-example-api.module.ts'));
-    rmSync(join(root, 'src/api/admin/example/test'), { recursive: true });
+    rmSync(join(root, 'src/interfaces/admin/example/admin-example-api.module.ts'));
+    rmSync(join(root, 'src/interfaces/admin/example/test'), { recursive: true });
     const errors = check().join('\n');
     assert.match(errors, /missing owning API module/);
     assert.match(errors, /missing controller unit test/);
@@ -343,13 +346,13 @@ test('ADR-010 rejects double and foreign controller registration', () => {
   fixture(({ write, check }) => {
     audienceFixture(write);
     write(
-      'src/api/admin/example/admin-example-api.module.ts',
+      'src/interfaces/admin/example/admin-example-api.module.ts',
       "import { AdminExampleController } from './controllers/admin-example.controller.js';\n" +
         '@Module({ controllers: [AdminExampleController, AdminExampleController] }) export class AdminExampleApiModule {}',
     );
     write(
       'src/app.module.ts',
-      "import { AdminExampleController as Duplicate } from './api/admin/example/controllers/admin-example.controller.js';\n" +
+      "import { AdminExampleController as Duplicate } from './interfaces/admin/example/controllers/admin-example.controller.js';\n" +
         '@Module({ controllers: [Duplicate] }) export class AppModule {}',
     );
     const errors = check().join('\n');
@@ -362,7 +365,7 @@ test('ADR-010 rejects type-only and computed audience registrations', () => {
   fixture(({ write, check }) => {
     audienceFixture(write);
     write(
-      'src/api/admin/example/admin-example-api.module.ts',
+      'src/interfaces/admin/example/admin-example-api.module.ts',
       "import type { AdminExampleController } from './controllers/admin-example.controller.js';\n" +
         '@Module({ controllers: [...controllers] }) export class AdminExampleApiModule {}',
     );
@@ -376,14 +379,17 @@ test('ADR-010 rejects type-only and computed audience registrations', () => {
 test('ADR-010 rejects misplaced controllers, phantom tests and root controller registration', () => {
   fixture(({ write, check }) => {
     audienceFixture(write);
-    write('src/api/admin/example/misplaced.controller.ts', 'export class MisplacedController {}');
-    write('src/api/admin/example/test/controllers/phantom.controller.spec.ts', '');
     write(
-      'src/api/api.module.ts',
+      'src/interfaces/admin/example/misplaced.controller.ts',
+      'export class MisplacedController {}',
+    );
+    write('src/interfaces/admin/example/test/controllers/phantom.controller.spec.ts', '');
+    write(
+      'src/interfaces/api.module.ts',
       '@Module({ controllers: [UnknownController] }) export class ApiModule {}',
     );
     const errors = check().join('\n');
-    assert.match(errors, /expected api\/<audience>\/<feature>\/controllers/);
+    assert.match(errors, /expected interfaces\/<audience>\/<feature>\/controllers/);
     assert.match(errors, /no matching API controller/);
     assert.match(errors, /unrecognized registered API controller/);
   });

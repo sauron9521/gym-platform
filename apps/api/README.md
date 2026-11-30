@@ -85,6 +85,18 @@ against disposable PostgreSQL 17 and Redis 7, and tests migration replay
 and same-digest restart. It does **not** deploy or approve production.
 See [staging operator guide](../../docs/operations/staging-ghcr-monorepo.md).
 
+## Source layout and aliases
+
+HTTP adapters live under `src/interfaces/`, grouped by audience. Business
+modules, cross-cutting policies, and infrastructure live under `src/core/`,
+`src/common/`, and `src/infra/`.
+
+Use `#interfaces/*`, `#core/*`, `#common/*`, and `#infra/*` for cross-boundary
+imports. Alias specifiers omit the extension. Relative ESM imports within a
+module use `.js`. Keep business imports at the provider's public contract or
+explicit Nest module entrypoint. Existing `#src/*` imports still resolve during
+the migration. Generated Prisma imports use `#prisma/*`.
+
 ## Module documentation
 
 Start with the [NestJS API handbook](../../docs/api/README.md) for feature modules, HTTP route maps and contract ownership. The [API testing guide](../../docs/api/testing.md) describes unit, e2e and PostgreSQL integration checks. The [documentation index](../../docs/README.md) keeps the migration and operational runbooks discoverable.

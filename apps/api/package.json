@@ -71,6 +71,22 @@
     "vitest": "^5.1.1"
   },
   "imports": {
+    "#interfaces/*": {
+      "types": "./src/interfaces/*.ts",
+      "default": "./dist/interfaces/*.js"
+    },
+    "#core/*": {
+      "types": "./src/core/*.ts",
+      "default": "./dist/core/*.js"
+    },
+    "#common/*": {
+      "types": "./src/common/*.ts",
+      "default": "./dist/common/*.js"
+    },
+    "#infra/*": {
+      "types": "./src/infra/*.ts",
+      "default": "./dist/infra/*.js"
+    },
     "#src/*": {
       "types": "./src/*.ts",
       "default": "./dist/*.js"

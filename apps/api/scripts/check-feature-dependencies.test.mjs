@@ -906,19 +906,19 @@ test('ADR-010 allows root composition and independent audience adapters using ex
     module('users');
     write('src/core/users/public-api.ts', 'export class UsersRead {}');
     write(
-      'src/api/admin/admin-api.module.ts',
-      "import { UsersModule } from '#src/core/users/users.module';",
+      'src/interfaces/admin/admin-api.module.ts',
+      "import { UsersModule } from '#core/users/users.module';",
     );
     write(
-      'src/api/admin/users/users.controller.ts',
-      "import { UsersRead } from '#src/core/users/public-api';",
+      'src/interfaces/admin/users/users.controller.ts',
+      "import { UsersRead } from '#core/users/public-api'; import { Limit } from '#common/limit';",
     );
     write(
-      'src/api/shared/users/users.controller.ts',
+      'src/interfaces/shared/users/users.controller.ts',
       "import type { UsersRead } from '../../../core/users/public-api.js';",
     );
     write(
-      'src/api/api.module.ts',
+      'src/interfaces/api.module.ts',
       "import './admin/admin-api.module.js'; import './shared/users/users.controller.js';",
     );
     assert.deepEqual(check(), []);
@@ -928,17 +928,20 @@ test('ADR-010 allows root composition and independent audience adapters using ex
 test('ADR-010 rejects reverse dependencies from modules, common and infrastructure, including type-only imports', () => {
   fixture(({ module, source, write, check }) => {
     module('users');
-    write('src/api/admin/admin-api.module.ts', 'export class AdminApiModule {}');
+    write('src/interfaces/admin/admin-api.module.ts', 'export class AdminApiModule {}');
     source(
       'users',
       'services/users.service.ts',
-      "import type { AdminApiModule } from '#src/api/admin/admin-api.module';",
+      "import type { AdminApiModule } from '#interfaces/admin/admin-api.module';",
     );
     write(
       'src/common/auth/policy.ts',
-      "export type Policy = import('../../api/admin/admin-api.module.js').AdminApiModule;",
+      "export type Policy = import('../../interfaces/admin/admin-api.module.js').AdminApiModule;",
     );
-    write('src/infra/health/health.service.ts', "import '../../api/admin/admin-api.module.js';");
+    write(
+      'src/infra/health/health.service.ts',
+      "import '../../interfaces/admin/admin-api.module.js';",
+    );
     assert.equal(
       check().filter((error) => error.includes('inward layer cannot import API interface')).length,
       3,
@@ -950,11 +953,11 @@ test('ADR-010 rejects cross-audience imports and root composition imports from a
   fixture(({ module, write, check }) => {
     module('users');
     write(
-      'src/api/admin/admin-api.module.ts',
-      "import '../shared/shared-api.module.js'; import type { ApiModule } from '#src/api/api.module';",
+      'src/interfaces/admin/admin-api.module.ts',
+      "import '../shared/shared-api.module.js'; import type { ApiModule } from '#interfaces/api.module';",
     );
-    write('src/api/shared/shared-api.module.ts', 'export class SharedApiModule {}');
-    write('src/api/api.module.ts', 'export class ApiModule {}');
+    write('src/interfaces/shared/shared-api.module.ts', 'export class SharedApiModule {}');
+    write('src/interfaces/api.module.ts', 'export class ApiModule {}');
     assert.equal(check().filter((error) => error.includes('audience cannot import')).length, 2);
   });
 });
@@ -963,9 +966,9 @@ test('ADR-010 rejects private feature files through aliases, relative imports, r
   fixture(({ module, write, check }) => {
     module('users');
     write(
-      'src/api/admin/users/users.controller.ts',
+      'src/interfaces/admin/users/users.controller.ts',
       [
-        "import { Repository } from '#src/core/users/repositories/users.repository';",
+        "import { Repository } from '#core/users/repositories/users.repository';",
         "import type { Row } from '../../../core/users/selects/users.select.js';",
         "export { Service } from '#src/core/users/services/users.service';",
         "type Policy = import('#src/core/users/policies/users.policy').Policy;",
@@ -983,12 +986,12 @@ test('ADR-010 blocks persistence and computed imports from audience adapters', (
   fixture(({ module, write, check }) => {
     module('users');
     write(
-      'src/api/admin/users/users.controller.ts',
+      'src/interfaces/admin/users/users.controller.ts',
       [
         "import type { Role } from '#prisma/client';",
         "import { PrismaClient } from '@prisma/client';",
         "import { PrismaService } from '../../../infra/database/prisma.service.js';",
-        "import('#src/infra/database/index');",
+        "import('#infra/database/index');",
         'import(path); require(path);',
       ].join('\n'),
     );
@@ -1004,7 +1007,7 @@ test('ADR-010 blocks persistence and computed imports from audience adapters', (
 test('ADR-010 does not allow an unclassified API source directory', () => {
   fixture(({ module, write, check }) => {
     module('users');
-    write('src/api/misc/users.controller.ts', 'export class UsersController {}');
+    write('src/interfaces/misc/users.controller.ts', 'export class UsersController {}');
     assert.match(check().join('\n'), /API interface must belong to an audience/);
   });
 });
@@ -1015,7 +1018,7 @@ test('SA02a Workouts-to-Users accepts the narrow token and type, rejects deep im
       'users',
       '@Module({ exports: [ACCOUNT_CAPABILITIES_READER, UsersService] }) export class UsersModule {}',
     );
-    module('workouts', "import { UsersModule } from '#src/core/users/users.module';");
+    module('workouts', "import { UsersModule } from '#core/users/users.module';");
     const file = 'services/workouts.service.ts';
     source(
       'workouts',

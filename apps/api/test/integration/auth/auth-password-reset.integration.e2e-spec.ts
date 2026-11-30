@@ -9,8 +9,8 @@ import request from 'supertest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { PublicAuthApiModule } from '../../../src/api/public/auth/public-auth-api.module.js';
-import { PasswordResetController } from '../../../src/api/public/auth/controllers/password-reset.controller.js';
+import { PublicAuthApiModule } from '../../../src/interfaces/public/auth/public-auth-api.module.js';
+import { PasswordResetController } from '../../../src/interfaces/public/auth/controllers/password-reset.controller.js';
 import { AuthModule } from '../../../src/core/auth/auth.module.js';
 import {
   AuthHttpQuotaFacade,

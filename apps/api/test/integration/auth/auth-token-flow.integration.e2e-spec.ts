@@ -7,8 +7,8 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { PublicAuthApiModule } from '../../../src/api/public/auth/public-auth-api.module.js';
-import { TokensController } from '../../../src/api/public/auth/controllers/tokens.controller.js';
+import { PublicAuthApiModule } from '../../../src/interfaces/public/auth/public-auth-api.module.js';
+import { TokensController } from '../../../src/interfaces/public/auth/controllers/tokens.controller.js';
 import { AuthModule } from '../../../src/core/auth/auth.module.js';
 import { CredentialsService } from '../../../src/core/auth/public-api.js';
 import {

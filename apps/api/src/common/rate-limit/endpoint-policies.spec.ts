@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import { RATE_LIMIT_POLICIES } from './rate-limit.policies.js';
 
-import { PublicExercisesController } from '#src/api/public/exercises/controllers/public-exercises.controller';
-import { WorkoutsController } from '#src/api/athlete/workouts/controllers/workouts.controller';
-import { WorkoutAnalyticsController } from '#src/api/athlete/workout-analytics/controllers/workout-analytics.controller';
-import { AuthController } from '#src/api/public/auth/controllers/auth.controller';
-import { UsersController } from '#src/api/shared/users/controllers/users.controller';
-import { TrainerApplicationsController } from '#src/api/shared/trainer-onboarding/controllers/trainer-applications.controller';
-import { TrainerReviewController } from '#src/api/admin/trainer-onboarding/controllers/trainer-review.controller';
-import { TrainerAthletesController } from '#src/api/shared/trainer-athletes/controllers/trainer-athletes.controller';
-import { TrainingProgramsController } from '#src/api/trainer/training-programs/controllers/training-programs.controller';
-import { TrainingProgramVersionsController } from '#src/api/trainer/training-programs/controllers/training-program-versions.controller';
+import { PublicExercisesController } from '#interfaces/public/exercises/controllers/public-exercises.controller';
+import { WorkoutsController } from '#interfaces/athlete/workouts/controllers/workouts.controller';
+import { WorkoutAnalyticsController } from '#interfaces/athlete/workout-analytics/controllers/workout-analytics.controller';
+import { AuthController } from '#interfaces/public/auth/controllers/auth.controller';
+import { UsersController } from '#interfaces/shared/users/controllers/users.controller';
+import { TrainerApplicationsController } from '#interfaces/shared/trainer-onboarding/controllers/trainer-applications.controller';
+import { TrainerReviewController } from '#interfaces/admin/trainer-onboarding/controllers/trainer-review.controller';
+import { TrainerAthletesController } from '#interfaces/shared/trainer-athletes/controllers/trainer-athletes.controller';
+import { TrainingProgramsController } from '#interfaces/trainer/training-programs/controllers/training-programs.controller';
+import { TrainingProgramVersionsController } from '#interfaces/trainer/training-programs/controllers/training-program-versions.controller';
 
 describe('Endpoint-aware throttling policies', () => {
   it('centralizes the global default and every semantic endpoint budget', () => {

@@ -2,16 +2,16 @@ import type { INestApplication } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
-import { AdminAuthController } from '../../../src/api/admin/auth/controllers/admin-auth.controller.js';
+import { AdminAuthController } from '../../../src/interfaces/admin/auth/controllers/admin-auth.controller.js';
 import { AdminSignInService } from '../../../src/core/auth/public-api.js';
 import { EmailVerificationService, SignInService, TokenService } from '@nestjs/authentication';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { AuthController } from '../../../src/api/public/auth/controllers/auth.controller.js';
-import { EmailVerificationController } from '../../../src/api/public/auth/controllers/email-verification.controller.js';
-import { TokensController } from '../../../src/api/public/auth/controllers/tokens.controller.js';
+import { AuthController } from '../../../src/interfaces/public/auth/controllers/auth.controller.js';
+import { EmailVerificationController } from '../../../src/interfaces/public/auth/controllers/email-verification.controller.js';
+import { TokensController } from '../../../src/interfaces/public/auth/controllers/tokens.controller.js';
 import { CredentialsService } from '../../../src/core/auth/services/credentials.service.js';
 import { AuthNoStoreMiddleware } from '../../../src/core/auth/middleware/auth-no-store.middleware.js';
 

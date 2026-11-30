@@ -124,7 +124,7 @@ export function validateSourceRelocations(relocations, originalPaths) {
     );
     const current =
       typeof currentPath === 'string'
-        ? /^src\/api\/(?:public|shared|athlete|trainer|admin)\/([a-z-]+)\/((?:test\/)?controllers\/[a-z0-9.-]+\.ts)$/.exec(
+        ? /^src\/interfaces\/(?:public|shared|athlete|trainer|admin)\/([a-z-]+)\/((?:test\/)?controllers\/[a-z0-9.-]+\.ts)$/.exec(
             currentPath,
           )
         : null;

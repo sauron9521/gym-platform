@@ -5,7 +5,7 @@ import { StandardSchemaValidationPipe, UnauthorizedException } from '@nestjs/com
 import { TokenService } from '@nestjs/authentication';
 import request from 'supertest';
 import { CredentialsService } from '../../../src/core/auth/services/index.js';
-import { TokensController } from '../../../src/api/public/auth/controllers/tokens.controller.js';
+import { TokensController } from '../../../src/interfaces/public/auth/controllers/tokens.controller.js';
 
 describe('TokensController (HTTP)', () => {
   let app: INestApplication;

@@ -1,0 +1,62 @@
+import {
+  CurrentSession,
+  CurrentUser,
+  SessionService,
+  SignInService,
+  type SessionRecord,
+} from '@nestjs/authentication';
+import {
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  NotFoundException,
+  Param,
+  Post,
+  UseInterceptors,
+} from '@nestjs/common';
+import { AuthNoStoreInterceptor } from '#core/auth/public-api';
+import { StableHttpOperation } from '#common/http/stable-http-operation.decorator';
+
+@UseInterceptors(AuthNoStoreInterceptor)
+@Controller('auth')
+export class SessionsController {
+  constructor(
+    private readonly sessionService: SessionService,
+    private readonly signInService: SignInService,
+  ) {}
+
+  @StableHttpOperation('SessionsController', 'list', 'Sessions')
+  @Get('sessions')
+  async list(
+    @CurrentUser('id') userId: string,
+    @CurrentSession() current: SessionRecord | undefined,
+  ) {
+    const sessions = await this.sessionService.list(userId);
+
+    return sessions.map(({ id, createdAt, lastActiveAt, metadata }) => ({
+      id,
+      createdAt,
+      lastActiveAt,
+      userAgent: metadata?.userAgent ?? null,
+      current: id === current?.id,
+    }));
+  }
+
+  // A user may revoke only their own sessions.
+  @StableHttpOperation('SessionsController', 'revoke', 'Sessions')
+  @Delete('sessions/:id')
+  @HttpCode(204)
+  async revoke(@CurrentUser('id') userId: string, @Param('id') id: string) {
+    if (!(await this.sessionService.revoke(id, { userId }))) {
+      throw new NotFoundException();
+    }
+  }
+
+  @StableHttpOperation('SessionsController', 'signOutEverywhere', 'Sessions')
+  @Post('sign-out-everywhere')
+  @HttpCode(204)
+  async signOutEverywhere(@CurrentUser('id') userId: string): Promise<void> {
+    await this.signInService.signOutEverywhere(userId);
+  }
+}

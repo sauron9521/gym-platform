@@ -1,0 +1,140 @@
+import { StableHttpOperation } from '#common/http/stable-http-operation.decorator';
+import { RATE_LIMIT_POLICIES } from '#common/rate-limit/rate-limit.policies';
+import { Authenticate, CurrentUser } from '@nestjs/authentication';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiCookieAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+
+import {
+  publishedTrainingProgramVersionsResponseSchema,
+  trainingProgramVersionResponseSchema,
+  trainingProgramVersionListItemSchema,
+} from '#infra/openapi/response-contracts';
+
+import {
+  TrainingProgramsService,
+  queryPublishedTrainingProgramVersionsSchema,
+  trainingProgramIdSchema,
+  trainingProgramVersionIdSchema,
+  type QueryPublishedTrainingProgramVersionsDto,
+  type TrainingProgramActor,
+  type UpdateTrainingProgramDraftDto,
+  updateTrainingProgramDraftSchema,
+} from '#core/training-programs/public-api';
+
+@ApiTags('Training Programs')
+@ApiCookieAuth('sessionCookie')
+@ApiBearerAuth('accessToken')
+@Controller('training-programs')
+@Authenticate()
+export class TrainingProgramVersionsController {
+  constructor(private readonly trainingProgramsService: TrainingProgramsService) {}
+
+  // VERSIONS
+
+  @StableHttpOperation(
+    'TrainingProgramVersionsController',
+    'findVersions',
+    'Training Programs',
+    RATE_LIMIT_POLICIES.read,
+  )
+  @Get(':programId/versions')
+  @ApiOkResponse({ schema: { type: 'array', items: trainingProgramVersionListItemSchema } })
+  findVersions(
+    @Param('programId', { schema: trainingProgramIdSchema })
+    programId: string,
+    @CurrentUser() actor: TrainingProgramActor,
+  ) {
+    return this.trainingProgramsService.findVersions(programId, actor);
+  }
+
+  @StableHttpOperation(
+    'TrainingProgramVersionsController',
+    'findPublishedVersions',
+    'Training Programs',
+    RATE_LIMIT_POLICIES.read,
+  )
+  @Get(':programId/published-versions')
+  @ApiOkResponse({ schema: publishedTrainingProgramVersionsResponseSchema })
+  findPublishedVersions(
+    @Param('programId', { schema: trainingProgramIdSchema })
+    programId: string,
+    @CurrentUser() actor: TrainingProgramActor,
+    @Query({ schema: queryPublishedTrainingProgramVersionsSchema })
+    query: QueryPublishedTrainingProgramVersionsDto,
+  ) {
+    return this.trainingProgramsService.findPublishedVersions(programId, actor, query);
+  }
+
+  @StableHttpOperation('TrainingProgramVersionsController', 'createNextDraft', 'Training Programs')
+  @Post(':programId/versions/drafts')
+  @ApiCreatedResponse({ schema: trainingProgramVersionResponseSchema })
+  createNextDraft(
+    @Param('programId', { schema: trainingProgramIdSchema })
+    programId: string,
+    @CurrentUser() actor: TrainingProgramActor,
+  ) {
+    return this.trainingProgramsService.createNextDraft(programId, actor);
+  }
+
+  @StableHttpOperation('TrainingProgramVersionsController', 'findVersion', 'Training Programs')
+  @Get(':programId/versions/:versionId')
+  @ApiOkResponse({ schema: trainingProgramVersionResponseSchema })
+  findVersion(
+    @Param('programId', { schema: trainingProgramIdSchema })
+    programId: string,
+    @Param('versionId', { schema: trainingProgramVersionIdSchema })
+    versionId: string,
+    @CurrentUser() actor: TrainingProgramActor,
+  ) {
+    return this.trainingProgramsService.findVersion(programId, versionId, actor);
+  }
+
+  @StableHttpOperation(
+    'TrainingProgramVersionsController',
+    'updateDraftVersion',
+    'Training Programs',
+  )
+  @Patch(':programId/versions/:versionId')
+  @ApiOkResponse({ schema: trainingProgramVersionResponseSchema })
+  updateDraftVersion(
+    @Param('programId', { schema: trainingProgramIdSchema })
+    programId: string,
+    @Param('versionId', { schema: trainingProgramVersionIdSchema })
+    versionId: string,
+    @CurrentUser() actor: TrainingProgramActor,
+    @Body({ schema: updateTrainingProgramDraftSchema })
+    body: UpdateTrainingProgramDraftDto,
+  ) {
+    return this.trainingProgramsService.updateDraftVersion(programId, versionId, actor, body);
+  }
+
+  @StableHttpOperation('TrainingProgramVersionsController', 'publishVersion', 'Training Programs')
+  @Post(':programId/versions/:versionId/publish')
+  @ApiOkResponse({ schema: trainingProgramVersionResponseSchema })
+  @HttpCode(HttpStatus.OK)
+  publishVersion(
+    @Param('programId', { schema: trainingProgramIdSchema })
+    programId: string,
+    @Param('versionId', { schema: trainingProgramVersionIdSchema })
+    versionId: string,
+    @CurrentUser() actor: TrainingProgramActor,
+  ) {
+    return this.trainingProgramsService.publishVersion(programId, versionId, actor);
+  }
+}

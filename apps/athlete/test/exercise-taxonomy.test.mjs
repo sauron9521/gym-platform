@@ -64,7 +64,7 @@ test('catalog uses dropdowns from live taxonomy rather than editable slug string
 
 test('API taxonomy endpoints specify minimal OpenAPI responses', async () => {
   const controller = await source(
-    '../../api/src/api/public/exercises/controllers/public-exercises.controller.ts',
+    '../../api/src/interfaces/public/exercises/controllers/public-exercises.controller.ts',
   );
   const contracts = await source('../../api/src/infra/openapi/response-contracts.ts');
   assert.match(controller, /@Get\('muscle-groups'\)/);
