@@ -87,7 +87,7 @@ test('detects literal dynamic imports and distinguishes type queries', () => {
 });
 
 test('ignores comments, plain strings, regexes and unrelated from clauses', () => {
-  const fakePath = '#src/core/other/controllers/private.controller';
+  const fakePath = '#core/other/controllers/private.controller';
   const imports = scan(
     [
       '// import { X } from "' + fakePath + '";',

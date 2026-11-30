@@ -290,6 +290,22 @@ export function checkArchitecture(repositoryRoot) {
     return ['src/core: no feature modules found'];
   }
 
+  // NR011: reject the retired alias throughout handwritten API code, including
+  // tests, Prisma seed code and tooling, not only feature-layer imports.
+  const generated = join(root, 'src', 'infra', 'database', 'generated');
+  for (const directory of ['src', 'test', 'prisma', 'scripts']) {
+    for (const file of filesUnder(join(root, directory))) {
+      if (!/\.[mc]?[jt]sx?$/.test(file) || !isOutside(generated, file)) continue;
+      for (const imported of parseModuleImports(readFileSync(file, 'utf8'), file)) {
+        if (imported.path?.startsWith('#src/')) {
+          errors.push(
+            `${relative(root, file).split(sep).join('/')}: retired #src/* alias '${imported.path}'; use a canonical native alias or relative ESM import`,
+          );
+        }
+      }
+    }
+  }
+
   const migrated = checkApiControllerOwnership(root, modules, errors);
 
   for (const name of modules) {
@@ -432,7 +448,7 @@ export function checkArchitecture(repositoryRoot) {
         const specifier = imported.path;
         const aliasPath = sourceAliasPath(specifier);
         if (specifier.startsWith('@src/') || specifier.startsWith('@prisma/')) {
-          errors.push(`${display(file)}: use native #src/#prisma instead of '${specifier}'`);
+          errors.push(`${display(file)}: use canonical native aliases instead of '${specifier}'`);
         } else if (aliasPath !== null) {
           if (specifier.endsWith('.js') || specifier.endsWith('.ts')) {
             errors.push(`${display(file)}: native alias must omit .js/.ts: '${specifier}'`);

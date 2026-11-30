@@ -94,8 +94,8 @@ modules, cross-cutting policies, and infrastructure live under `src/core/`,
 Use `#interfaces/*`, `#core/*`, `#common/*`, and `#infra/*` for cross-boundary
 imports. Alias specifiers omit the extension. Relative ESM imports within a
 module use `.js`. Keep business imports at the provider's public contract or
-explicit Nest module entrypoint. Existing `#src/*` imports still resolve during
-the migration. Generated Prisma imports use `#prisma/*`.
+explicit Nest module entrypoint. Root AppModule imports use relative ESM paths.
+The retired `#src/*` alias is forbidden. Generated Prisma imports use `#prisma/*`.
 
 ## Module documentation
 

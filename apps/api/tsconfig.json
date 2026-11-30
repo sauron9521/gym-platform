@@ -24,7 +24,6 @@
       "#core/*": ["./src/core/*"],
       "#common/*": ["./src/common/*"],
       "#infra/*": ["./src/infra/*"],
-      "#src/*": ["./src/*"],
       "#prisma/*": ["./src/infra/database/generated/prisma/*"]
     }
   }
