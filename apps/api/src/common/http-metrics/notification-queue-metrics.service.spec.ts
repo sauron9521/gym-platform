@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
-import type { AppEnv } from '#src/common/config/env.schema';
-import type { PrismaService } from '#src/infra/database/index';
+import type { AppEnv } from '#common/config/env.schema';
+import type { PrismaService } from '#infra/database/index';
 import {
   NotificationQueueMetricsService,
   QUEUE_METRIC_CACHE_MS,

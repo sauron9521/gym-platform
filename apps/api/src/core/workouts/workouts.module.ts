@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 
-import { ExercisesModule } from '#src/core/exercises/exercises.module';
-import { TrainerAthletesModule } from '#src/core/trainer-athletes/trainer-athletes.module';
-import { UsersModule } from '#src/core/users/users.module';
+import { ExercisesModule } from '#core/exercises/exercises.module';
+import { TrainerAthleteRelationshipsModule } from '#core/trainer-athlete-relationships/trainer-athlete-relationships.module';
+import { AccountsModule } from '#core/accounts/accounts.module';
 
 import { WorkoutsRepository } from './repositories/workouts.repository.js';
 import { WorkoutCreationRepository } from './repositories/workout-creation.repository.js';
@@ -11,7 +11,7 @@ import { WorkoutSetsRepository } from './repositories/workout-sets.repository.js
 import { WorkoutsService } from './services/workouts.service.js';
 
 @Module({
-  imports: [ExercisesModule, TrainerAthletesModule, UsersModule],
+  imports: [ExercisesModule, TrainerAthleteRelationshipsModule, AccountsModule],
   providers: [
     WorkoutCreationRepository,
     WorkoutLifecycleRepository,

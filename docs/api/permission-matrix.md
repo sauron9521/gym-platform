@@ -19,7 +19,7 @@ remain authoritative.
 | Allowlisted operator | Admin + scoped admin permission | Admin-purpose session and audited privileged route   |
 
 Capabilities are derived from the **current persisted account**, not a JWT role
-claim: [account policy](../../apps/api/src/core/users/policies/account-capabilities.policy.ts).
+claim: [account policy](../../apps/api/src/core/accounts/policies/account-capabilities.policy.ts).
 An `ATHLETE` may also have an active TrainerProfile; a legacy `TRAINER` without
 a profile retains compatibility. A revoked TrainerProfile overrides the legacy
 role. `ADMIN` is not a general-purpose override for private Athlete data.
@@ -54,7 +54,7 @@ an assignment; relationship `accept`/`decline` require the recipient;
 `cancel` requires the initiator. Former trainers only receive restricted
 relationship/assignment projections after revocation. See
 [Workout policy](../../apps/api/src/core/workouts/policies/workout-access.policy.ts),
-[TrainerAthlete service](../../apps/api/src/core/trainer-athletes/services/trainer-athletes.service.ts)
+[TrainerAthlete service](../../apps/api/src/core/trainer-athlete-relationships/services/trainer-athletes.service.ts)
 and [Program access](../../apps/api/src/core/training-programs/services/training-program-access.service.ts).
 
 ## Explicit denies and priority risks

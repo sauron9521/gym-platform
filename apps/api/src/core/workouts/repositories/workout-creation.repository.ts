@@ -1,11 +1,11 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 import { Prisma } from '#prisma/client';
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import {
   buildExerciseVisibilityWhere,
   workoutExerciseReferenceSelect,
-} from '#src/core/exercises/public-api';
+} from '#core/exercises/public-api';
 import { workoutSelect } from '../selects/workout.select.js';
 import { lockActiveTrainerRelationships, lockExerciseReferences } from './workout-locks.js';
 

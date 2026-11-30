@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { AppEnv } from '#src/common/config/env.schema';
+import type { AppEnv } from '#common/config/env.schema';
 import type { NotificationRetentionRepository } from '../repositories/notification-retention.repository.js';
 import { NotificationRetentionService } from '../services/notification-retention.service.js';
 

@@ -1,6 +1,6 @@
 // Owner-scoped analytics use cases and existing HTTP contracts.
 export { WorkoutAnalyticsService } from './services/workout-analytics.service.js';
-export type { WorkoutActor } from '#src/core/workouts/public-api';
+export type { WorkoutActor } from '#core/workouts/public-api';
 export {
   analyticsExerciseIdSchema,
   previousSetsQuerySchema,

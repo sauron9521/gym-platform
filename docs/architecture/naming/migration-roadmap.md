@@ -36,7 +36,7 @@ Reuse [#380](https://github.com/sauron9521/gym-platform/issues/380) architecture
 | NM04          | root name and @ovranto/* workspace names, lockfile and package exports; coordinate NM03 order after audit. |
 | NM05.0        | src/api → src/interfaces; backend aliases and relocation registry; preserve all five audience roots.       |
 | NM05.1–NM05.3 | auth, users and trainer-athletes renames, one module per PR; public-api.ts, DI and contract checks.        |
-| NM05.4        | Backend naming acceptance.                                                                                 |
+| NM05.4        | [Backend naming acceptance](nm05-backend-acceptance.md); technical review complete, owner merge pending.   |
 | NM06          | Risk-based internal service/repository/DTO/policy naming and imports/barrels; no gratuitous abstraction.   |
 | NM07          | Frontend FSD, UI, hooks, state, forms, aliases and public API boundaries.                                  |
 | NM08          | REST/OpenAPI and Prisma logical/physical naming assessment; no wire or schema changes without separate GO. |

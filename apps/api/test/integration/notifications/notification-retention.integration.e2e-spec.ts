@@ -10,7 +10,7 @@ import {
   type OutboxEventInput,
 } from '../../../src/core/notifications/public-api.js';
 import { RETENTION_BATCH_LIMIT } from '../../../src/core/notifications/domain/notification-retention.policy.js';
-import { recordMfaSecurityEvent } from '../../../src/core/auth/services/record-mfa-security-event.js';
+import { recordMfaSecurityEvent } from '../../../src/core/authentication/services/record-mfa-security-event.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Notification retention (PostgreSQL)', () => {

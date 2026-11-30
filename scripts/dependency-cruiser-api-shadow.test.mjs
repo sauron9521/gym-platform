@@ -17,30 +17,35 @@ test('API resolver shadow distinguishes aliases, relative imports and exact test
         compilerOptions: {
           module: 'nodenext',
           moduleResolution: 'nodenext',
-          paths: { '#src/*': ['./src/*'] },
+          paths: {
+            '#src/*': ['./src/*'],
+            '#interfaces/*': ['./src/interfaces/*'],
+            '#core/*': ['./src/core/*'],
+            '#infra/*': ['./src/infra/*'],
+          },
         },
       }),
-      'apps/api/src/core/users/public-api.ts':
+      'apps/api/src/core/accounts/public-api.ts':
         'export type Identity = string; export const value = 1;',
       'apps/api/src/core/workouts/allowed.ts':
-        "import type { Identity } from '#src/core/users/public-api'; export type T = Identity;",
+        "import type { Identity } from '#core/accounts/public-api'; export type T = Identity;",
       'apps/api/src/core/workouts/relative.ts':
-        "import { value } from '../users/public-api.js'; export const x = value;",
+        "import { value } from '../accounts/public-api.js'; export const x = value;",
       'apps/api/src/core/workouts/missing.ts':
-        "import type { Missing } from '../users/missing.js'; export type T = Missing;",
-      'apps/api/src/core/users/private.ts': 'export const secret = 1;',
-      'apps/api/src/api/admin/trainer-onboarding/controllers/trainer-review.controller.ts':
+        "import type { Missing } from '../accounts/missing.js'; export type T = Missing;",
+      'apps/api/src/core/accounts/private.ts': 'export const secret = 1;',
+      'apps/api/src/interfaces/admin/trainer-onboarding/controllers/trainer-review.controller.ts':
         'export const controller = 1;',
-      'apps/api/src/api/admin/other.ts':
-        "export const other = 1; import '#src/core/users/private'; import '#src/api/shared/shared'; import '#src/infra/database/db';",
-      'apps/api/src/api/shared/shared.ts': 'export const shared = 1;',
+      'apps/api/src/interfaces/admin/other.ts':
+        "export const other = 1; import '#src/core/accounts/private'; import '#interfaces/shared/shared'; import '#infra/database/db';",
+      'apps/api/src/interfaces/shared/shared.ts': 'export const shared = 1;',
       'apps/api/src/infra/database/db.ts': 'export const db = 1;',
       'apps/api/src/common/rate-limit/endpoint-policies.spec.ts':
-        "import '#src/api/admin/trainer-onboarding/controllers/trainer-review.controller'; import '#src/api/admin/other';",
+        "import '#interfaces/admin/trainer-onboarding/controllers/trainer-review.controller'; import '#interfaces/admin/other';",
       'apps/api/src/common/other.spec.ts':
-        "import '#src/api/admin/trainer-onboarding/controllers/trainer-review.controller';",
-      'apps/api/src/core/users/runtime.ts':
-        "import '#src/api/admin/trainer-onboarding/controllers/trainer-review.controller';",
+        "import '#interfaces/admin/trainer-onboarding/controllers/trainer-review.controller';",
+      'apps/api/src/core/accounts/runtime.ts':
+        "import '#interfaces/admin/trainer-onboarding/controllers/trainer-review.controller';",
     };
     for (const [path, source] of Object.entries(files)) {
       const target = join(root, path);
@@ -85,7 +90,7 @@ test('SA03c resolves installed public ESM exports without opening private subpat
         compilerOptions: {
           module: 'nodenext',
           moduleResolution: 'nodenext',
-          paths: { '#src/*': ['./src/*'] },
+          paths: { '#src/*': ['./src/*'], '#interfaces/*': ['./src/interfaces/*'] },
         },
       }),
       'apps/api/package.json': JSON.stringify({
@@ -153,7 +158,7 @@ test('SA03f retains generated entrypoints and forbidden installed dist/build edg
   try {
     const files = {
       'apps/api/package.json': JSON.stringify({ name: '@fixture/api', type: 'module' }),
-      'apps/api/src/api/admin/forbidden.ts':
+      'apps/api/src/interfaces/admin/forbidden.ts':
         "import type { Prisma } from '#prisma/client'; export type Forbidden = Prisma;",
 
       'apps/api/tsconfig.json': JSON.stringify({
@@ -165,7 +170,7 @@ test('SA03f retains generated entrypoints and forbidden installed dist/build edg
           },
         },
       }),
-      'apps/api/src/core/users/probe.ts': [
+      'apps/api/src/core/accounts/probe.ts': [
         "import { value } from 'date-fns';",
         "import { value as other } from 'luxon';",
         "import { harmless } from 'fixture-built';",

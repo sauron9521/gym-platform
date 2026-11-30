@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '#prisma/client';
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import {
   decodeInboxCursor,
   encodeInboxCursor,

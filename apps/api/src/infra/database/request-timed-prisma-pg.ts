@@ -1,5 +1,5 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import { measureRequestDatabaseCall } from '#src/common/request-context/request-database-timing';
+import { measureRequestDatabaseCall } from '#common/request-context/request-database-timing';
 
 /** Use the installed adapter's public queryable contract, not the global
  * Prisma query-event listener (which cannot establish request ownership).

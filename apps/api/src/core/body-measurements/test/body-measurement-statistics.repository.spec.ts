@@ -1,5 +1,5 @@
 import { Prisma } from '#prisma/client';
-import type { PrismaService } from '#src/infra/database/index';
+import type { PrismaService } from '#infra/database/index';
 
 import { BodyMeasurementStatisticsRepository } from '../repositories/body-measurement-statistics.repository.js';
 

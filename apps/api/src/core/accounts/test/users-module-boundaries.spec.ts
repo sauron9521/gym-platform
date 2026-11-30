@@ -1,0 +1,73 @@
+import { MODULE_METADATA } from '@nestjs/common/constants';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+
+import { UsersRepository } from '../repositories/users.repository.js';
+import { AvatarSelfFacade } from '../avatar/avatar-self.facade.js';
+import { AvatarPublicReadFacade } from '../avatar/avatar-public-read.facade.js';
+import { AvatarService } from '../avatar/avatar.service.js';
+import { AvatarDiskStorage } from '../avatar/avatar-disk.storage.js';
+import { AvatarImageProcessor } from '../avatar/avatar-image.processor.js';
+import { AvatarOrphanCleanupService } from '../avatar/avatar-orphan-cleanup.service.js';
+import { AdminUsersReadService } from '../services/admin-users-read.service.js';
+import { UsersAuthFacade } from '../services/users-auth.facade.js';
+import { UsersService } from '../services/users.service.js';
+import { AccountsModule } from '../accounts.module.js';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
+  UsersAuthFacade as PublicUsersAuthFacade,
+  type UserResponse,
+  type UserWithCredentialsPayload,
+} from '../public-api.js';
+import type {
+  UserResponse as InternalUserResponse,
+  UserWithCredentialsPayload as InternalCredentialsPayload,
+} from '../types/user-payload.types.js';
+
+describe('AccountsModule public dependency boundary', () => {
+  it('re-exports the canonical Auth facade and exact payload types without exposing private storage', () => {
+    expect(PublicUsersAuthFacade).toBe(UsersAuthFacade);
+    expectTypeOf<UserResponse>().toEqualTypeOf<InternalUserResponse>();
+    expectTypeOf<UserWithCredentialsPayload>().toEqualTypeOf<InternalCredentialsPayload>();
+  });
+
+  it('exposes only the two capability operations through the narrow contract', () => {
+    expectTypeOf<keyof AccountCapabilitiesReader>().toEqualTypeOf<
+      'findMyCapabilities' | 'findMyCapabilitiesForWrite'
+    >();
+    expectTypeOf<UsersService>().toExtend<AccountCapabilitiesReader>();
+  });
+
+  it('provides UsersRepository privately and exports only public services', () => {
+    const providers = Reflect.getMetadata(MODULE_METADATA.PROVIDERS, AccountsModule) as unknown[];
+    const exportedProviders = Reflect.getMetadata(
+      MODULE_METADATA.EXPORTS,
+      AccountsModule,
+    ) as unknown[];
+
+    expect(providers).toContain(UsersRepository);
+    expect(providers).toContain(AdminUsersReadService);
+    expect(exportedProviders).toContain(UsersService);
+    expect(providers).toContainEqual({
+      provide: ACCOUNT_CAPABILITIES_READER,
+      useExisting: UsersService,
+    });
+    expect(exportedProviders).toContain(ACCOUNT_CAPABILITIES_READER);
+    expect(exportedProviders).toContain(UsersAuthFacade);
+    expect(exportedProviders).toContain(AdminUsersReadService);
+    expect(providers).toContain(AvatarSelfFacade);
+    expect(exportedProviders).toContain(AvatarSelfFacade);
+    expect(providers).toContain(AvatarPublicReadFacade);
+    expect(exportedProviders).toContain(AvatarPublicReadFacade);
+    for (const internal of [
+      UsersRepository,
+      AvatarService,
+      AvatarDiskStorage,
+      AvatarImageProcessor,
+      AvatarOrphanCleanupService,
+    ]) {
+      expect(providers).toContain(internal);
+      expect(exportedProviders).not.toContain(internal);
+    }
+  });
+});

@@ -9,15 +9,15 @@ import request from 'supertest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { PublicAuthApiModule } from '../../../src/api/public/auth/public-auth-api.module.js';
-import { EmailVerificationController } from '../../../src/api/public/auth/controllers/email-verification.controller.js';
-import { SharedAuthApiModule } from '../../../src/api/shared/auth/shared-auth-api.module.js';
-import { EmailVerificationResendController } from '../../../src/api/shared/auth/controllers/email-verification-resend.controller.js';
-import { AuthModule } from '../../../src/core/auth/auth.module.js';
+import { PublicAuthenticationApiModule } from '../../../src/interfaces/public/authentication/public-authentication-api.module.js';
+import { EmailVerificationController } from '../../../src/interfaces/public/authentication/controllers/email-verification.controller.js';
+import { SharedAuthenticationApiModule } from '../../../src/interfaces/shared/authentication/shared-authentication-api.module.js';
+import { EmailVerificationResendController } from '../../../src/interfaces/shared/authentication/controllers/email-verification-resend.controller.js';
+import { AuthenticationModule } from '../../../src/core/authentication/authentication.module.js';
 import {
   AuthHttpQuotaFacade,
   VerificationResendRateLimitGuard,
-} from '../../../src/core/auth/public-api.js';
+} from '../../../src/core/authentication/public-api.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 const password = 'StrongPassword123!';
@@ -159,13 +159,13 @@ describe('Email verification security (HTTP + PostgreSQL)', () => {
       modules
         .filter((module) => module.controllers.has(EmailVerificationController))
         .map((module) => module.metatype),
-    ).toEqual([PublicAuthApiModule]);
+    ).toEqual([PublicAuthenticationApiModule]);
     expect(
       modules
         .filter((module) => module.controllers.has(EmailVerificationResendController))
         .map((module) => module.metatype),
-    ).toEqual([SharedAuthApiModule]);
-    expect(modules.filter((module) => module.metatype === AuthModule)).toHaveLength(1);
+    ).toEqual([SharedAuthenticationApiModule]);
+    expect(modules.filter((module) => module.metatype === AuthenticationModule)).toHaveLength(1);
     expect(modules.filter((module) => module.providers.has(EmailVerificationService))).toHaveLength(
       1,
     );
@@ -173,17 +173,19 @@ describe('Email verification security (HTTP + PostgreSQL)', () => {
       modules
         .filter((module) => module.providers.has(AuthHttpQuotaFacade))
         .map((module) => module.metatype),
-    ).toEqual([AuthModule]);
+    ).toEqual([AuthenticationModule]);
     expect(
       modules
         .filter((module) => module.injectables.has(VerificationResendRateLimitGuard))
         .map((module) => module.metatype),
-    ).toEqual([SharedAuthApiModule]);
+    ).toEqual([SharedAuthenticationApiModule]);
     expect(
-      app.select(PublicAuthApiModule).get(EmailVerificationController, { strict: true }),
+      app.select(PublicAuthenticationApiModule).get(EmailVerificationController, { strict: true }),
     ).toBeInstanceOf(EmailVerificationController);
     expect(
-      app.select(SharedAuthApiModule).get(EmailVerificationResendController, { strict: true }),
+      app
+        .select(SharedAuthenticationApiModule)
+        .get(EmailVerificationResendController, { strict: true }),
     ).toBeInstanceOf(EmailVerificationResendController);
     const denied = await request(app.getHttpServer()).post('/auth/email/verification').expect(401);
     expect(denied.headers['cache-control']).toBe('no-store');

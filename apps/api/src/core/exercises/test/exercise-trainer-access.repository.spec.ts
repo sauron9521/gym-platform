@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import { ExerciseTrainerAccessRepository } from '../repositories/exercise-trainer-access.repository.js';
 
 describe('ExerciseTrainerAccessRepository lock ordering', () => {

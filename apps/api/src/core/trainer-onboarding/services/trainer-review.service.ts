@@ -7,9 +7,9 @@ import {
 import { ConfigService } from '@nestjs/config';
 
 import { Prisma } from '#prisma/client';
-import { AdminAuditLogger } from '#src/common/audit/admin-audit.logger';
-import { hasAdminPermission } from '#src/common/rbac/admin-permissions';
-import { parseOperatorSuperAdminIds } from '#src/common/rbac/operator-superadmin-allowlist';
+import { AdminAuditLogger } from '#common/audit/admin-audit.logger';
+import { hasAdminPermission } from '#common/rbac/admin-permissions';
+import { parseOperatorSuperAdminIds } from '#common/rbac/operator-superadmin-allowlist';
 
 import type { TrainerReviewDecision } from '../dto/trainer-review.schemas.js';
 import type { TrainerReviewAction } from '../domain/trainer-application.lifecycle.js';

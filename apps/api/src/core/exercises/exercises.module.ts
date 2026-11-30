@@ -4,11 +4,11 @@ import { ExercisesRepository } from './repositories/exercises.repository.js';
 import { ExerciseTrainerAccessRepository } from './repositories/exercise-trainer-access.repository.js';
 import { ExercisesService } from './services/exercises.service.js';
 import { ExerciseTrainerAccessService } from './services/exercise-trainer-access.service.js';
-import { TrainerAthletesModule } from '#src/core/trainer-athletes/trainer-athletes.module';
-import { UsersModule } from '#src/core/users/users.module';
+import { TrainerAthleteRelationshipsModule } from '#core/trainer-athlete-relationships/trainer-athlete-relationships.module';
+import { AccountsModule } from '#core/accounts/accounts.module';
 
 @Module({
-  imports: [TrainerAthletesModule, UsersModule],
+  imports: [TrainerAthleteRelationshipsModule, AccountsModule],
   controllers: [],
   providers: [
     ExercisesRepository,

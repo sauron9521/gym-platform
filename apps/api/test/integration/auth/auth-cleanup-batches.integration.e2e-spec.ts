@@ -4,8 +4,9 @@ import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { AuthenticationStorage } from '@nestjs/authentication';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { AuthCleanupLockService } from '../../../src/core/auth/services/auth-cleanup-lock.service.js';
-import { PrismaSessionStore, PrismaTokenStore } from '../../../src/core/auth/stores/index.js';
+import { AuthCleanupLockService } from '../../../src/core/authentication/services/auth-cleanup-lock.service.js';
+import { PrismaSessionStore } from '../../../src/core/authentication/stores/prisma-session.store.js';
+import { PrismaTokenStore } from '../../../src/core/authentication/stores/prisma-token.store.js';
 import { PrismaModule, PrismaService } from '../../../src/infra/database/index.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 

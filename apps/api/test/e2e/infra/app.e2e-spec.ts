@@ -1,6 +1,6 @@
 import { AdminNotificationInboxRepository } from '../../../src/core/notifications/repositories/admin-notification-inbox.repository.js';
-import { AdminNotificationInboxController } from '../../../src/api/admin/notifications/controllers/admin-notification-inbox.controller.js';
-import { AdminNotificationsApiModule } from '../../../src/api/admin/notifications/admin-notifications-api.module.js';
+import { AdminNotificationInboxController } from '../../../src/interfaces/admin/notifications/controllers/admin-notification-inbox.controller.js';
+import { AdminNotificationsApiModule } from '../../../src/interfaces/admin/notifications/admin-notifications-api.module.js';
 import { Injectable, Module, type INestApplication } from '@nestjs/common';
 import { ModulesContainer } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
@@ -22,18 +22,18 @@ import { NotificationRetentionRepository } from '../../../src/core/notifications
 import { NotificationRetentionService } from '../../../src/core/notifications/services/notification-retention.service.js';
 import { NotificationDeliveryRepository } from '../../../src/core/notifications/repositories/notification-delivery.repository.js';
 import { NotificationInboxRepository } from '../../../src/core/notifications/repositories/notification-inbox.repository.js';
-import { NotificationInboxController } from '../../../src/api/shared/notifications/controllers/notification-inbox.controller.js';
+import { NotificationInboxController } from '../../../src/interfaces/shared/notifications/controllers/notification-inbox.controller.js';
 import { NotificationSettingsRepository } from '../../../src/core/notifications/repositories/notification-settings.repository.js';
-import { NotificationSettingsController } from '../../../src/api/shared/notifications/controllers/notification-settings.controller.js';
-import { SharedNotificationsApiModule } from '../../../src/api/shared/notifications/shared-notifications-api.module.js';
+import { NotificationSettingsController } from '../../../src/interfaces/shared/notifications/controllers/notification-settings.controller.js';
+import { SharedNotificationsApiModule } from '../../../src/interfaces/shared/notifications/shared-notifications-api.module.js';
 import { AdminAuditLogger } from '../../../src/common/audit/admin-audit.logger.js';
 import { AdminAuditModule } from '../../../src/common/audit/admin-audit.module.js';
 import { DistributedThrottlerStorage } from '../../../src/common/rate-limit/distributed-throttler.storage.js';
 import { RateLimitStorageModule } from '../../../src/common/rate-limit/rate-limit-storage.module.js';
 import { PrismaModule } from '../../../src/infra/database/prisma.module.js';
 import { PrismaService } from '../../../src/infra/database/prisma.service.js';
-import { AuthModule } from '../../../src/core/auth/auth.module.js';
-import { CredentialsService } from '../../../src/core/auth/services/credentials.service.js';
+import { AuthenticationModule } from '../../../src/core/authentication/authentication.module.js';
+import { CredentialsService } from '../../../src/core/authentication/services/credentials.service.js';
 import { BodyMeasurementsModule } from '../../../src/core/body-measurements/body-measurements.module.js';
 import {
   BodyMeasurementsService,
@@ -41,9 +41,9 @@ import {
 } from '../../../src/core/body-measurements/public-api.js';
 import { BodyMeasurementsRepository } from '../../../src/core/body-measurements/repositories/body-measurements.repository.js';
 import { BodyMeasurementStatisticsRepository } from '../../../src/core/body-measurements/repositories/body-measurement-statistics.repository.js';
-import { BodyMeasurementsController } from '../../../src/api/athlete/body-measurements/controllers/body-measurements.controller.js';
-import { AthleteBodyMeasurementsApiModule } from '../../../src/api/athlete/body-measurements/athlete-body-measurements-api.module.js';
-import { AthleteApiModule } from '../../../src/api/athlete/athlete-api.module.js';
+import { BodyMeasurementsController } from '../../../src/interfaces/athlete/body-measurements/controllers/body-measurements.controller.js';
+import { AthleteBodyMeasurementsApiModule } from '../../../src/interfaces/athlete/body-measurements/athlete-body-measurements-api.module.js';
+import { AthleteApiModule } from '../../../src/interfaces/athlete/athlete-api.module.js';
 import { ExercisesModule } from '../../../src/core/exercises/exercises.module.js';
 import {
   ExercisesService,
@@ -51,26 +51,26 @@ import {
 } from '../../../src/core/exercises/public-api.js';
 import { ExercisesRepository } from '../../../src/core/exercises/repositories/exercises.repository.js';
 import { ExerciseTrainerAccessRepository } from '../../../src/core/exercises/repositories/exercise-trainer-access.repository.js';
-import { PublicExercisesController } from '../../../src/api/public/exercises/controllers/public-exercises.controller.js';
-import { PublicExercisesApiModule } from '../../../src/api/public/exercises/public-exercises-api.module.js';
-import { ExercisesController } from '../../../src/api/shared/exercises/controllers/exercises.controller.js';
-import { SharedExercisesApiModule } from '../../../src/api/shared/exercises/shared-exercises-api.module.js';
-import { ExerciseTrainerAccessController } from '../../../src/api/athlete/exercises/controllers/exercise-trainer-access.controller.js';
-import { AthleteExercisesApiModule } from '../../../src/api/athlete/exercises/athlete-exercises-api.module.js';
-import { TrainerAthletesModule } from '../../../src/core/trainer-athletes/trainer-athletes.module.js';
+import { PublicExercisesController } from '../../../src/interfaces/public/exercises/controllers/public-exercises.controller.js';
+import { PublicExercisesApiModule } from '../../../src/interfaces/public/exercises/public-exercises-api.module.js';
+import { ExercisesController } from '../../../src/interfaces/shared/exercises/controllers/exercises.controller.js';
+import { SharedExercisesApiModule } from '../../../src/interfaces/shared/exercises/shared-exercises-api.module.js';
+import { ExerciseTrainerAccessController } from '../../../src/interfaces/athlete/exercises/controllers/exercise-trainer-access.controller.js';
+import { AthleteExercisesApiModule } from '../../../src/interfaces/athlete/exercises/athlete-exercises-api.module.js';
+import { TrainerAthleteRelationshipsModule } from '../../../src/core/trainer-athlete-relationships/trainer-athlete-relationships.module.js';
 import {
   TrainerAthletesService,
   TrainerDashboardService,
-} from '../../../src/core/trainer-athletes/public-api.js';
-import { TrainerAthletesRepository } from '../../../src/core/trainer-athletes/repositories/trainer-athletes.repository.js';
-import { TrainerDashboardRepository } from '../../../src/core/trainer-athletes/repositories/trainer-dashboard.repository.js';
-import { TrainerAthleteTerminationService } from '../../../src/core/trainer-athletes/services/trainer-athlete-termination.service.js';
-import { TrainerAthleteExerciseCopyService } from '../../../src/core/trainer-athletes/services/trainer-athlete-exercise-copy.service.js';
-import { TrainerAthletesController } from '../../../src/api/shared/trainer-athletes/controllers/trainer-athletes.controller.js';
-import { SharedTrainerAthletesApiModule } from '../../../src/api/shared/trainer-athletes/shared-trainer-athletes-api.module.js';
-import { TrainerDashboardController } from '../../../src/api/trainer/trainer-athletes/controllers/trainer-dashboard.controller.js';
-import { TrainerApiModule } from '../../../src/api/trainer/trainer-api.module.js';
-import { TrainerTrainerAthletesApiModule } from '../../../src/api/trainer/trainer-athletes/trainer-trainer-athletes-api.module.js';
+} from '../../../src/core/trainer-athlete-relationships/public-api.js';
+import { TrainerAthletesRepository } from '../../../src/core/trainer-athlete-relationships/repositories/trainer-athletes.repository.js';
+import { TrainerDashboardRepository } from '../../../src/core/trainer-athlete-relationships/repositories/trainer-dashboard.repository.js';
+import { TrainerAthleteTerminationService } from '../../../src/core/trainer-athlete-relationships/services/trainer-athlete-termination.service.js';
+import { TrainerAthleteExerciseCopyService } from '../../../src/core/trainer-athlete-relationships/services/trainer-athlete-exercise-copy.service.js';
+import { TrainerAthletesController } from '../../../src/interfaces/shared/trainer-athlete-relationships/controllers/trainer-athletes.controller.js';
+import { SharedTrainerAthleteRelationshipsApiModule } from '../../../src/interfaces/shared/trainer-athlete-relationships/shared-trainer-athlete-relationships-api.module.js';
+import { TrainerDashboardController } from '../../../src/interfaces/trainer/trainer-athlete-relationships/controllers/trainer-dashboard.controller.js';
+import { TrainerApiModule } from '../../../src/interfaces/trainer/trainer-api.module.js';
+import { TrainerTrainerAthleteRelationshipsApiModule } from '../../../src/interfaces/trainer/trainer-athlete-relationships/trainer-trainer-athlete-relationships-api.module.js';
 import { TrainerOnboardingModule } from '../../../src/core/trainer-onboarding/trainer-onboarding.module.js';
 import {
   TrainerApplicationsService,
@@ -78,40 +78,40 @@ import {
 } from '../../../src/core/trainer-onboarding/public-api.js';
 import { TrainerApplicationsRepository } from '../../../src/core/trainer-onboarding/repositories/trainer-applications.repository.js';
 import { TrainerReviewRepository } from '../../../src/core/trainer-onboarding/repositories/trainer-review.repository.js';
-import { TrainerApplicationsController } from '../../../src/api/shared/trainer-onboarding/controllers/trainer-applications.controller.js';
-import { SharedTrainerOnboardingApiModule } from '../../../src/api/shared/trainer-onboarding/shared-trainer-onboarding-api.module.js';
-import { TrainerReviewController } from '../../../src/api/admin/trainer-onboarding/controllers/trainer-review.controller.js';
-import { AdminTrainerOnboardingApiModule } from '../../../src/api/admin/trainer-onboarding/admin-trainer-onboarding-api.module.js';
+import { TrainerApplicationsController } from '../../../src/interfaces/shared/trainer-onboarding/controllers/trainer-applications.controller.js';
+import { SharedTrainerOnboardingApiModule } from '../../../src/interfaces/shared/trainer-onboarding/shared-trainer-onboarding-api.module.js';
+import { TrainerReviewController } from '../../../src/interfaces/admin/trainer-onboarding/controllers/trainer-review.controller.js';
+import { AdminTrainerOnboardingApiModule } from '../../../src/interfaces/admin/trainer-onboarding/admin-trainer-onboarding-api.module.js';
 import { AdminOriginGuard } from '../../../src/common/auth/admin-origin.guard.js';
 import { AdminSessionPurposeGuard } from '../../../src/common/auth/admin-session-purpose.guard.js';
-import { AthleteTrainingProgramAssignmentsController } from '../../../src/api/athlete/training-programs/controllers/athlete-training-program-assignments.controller.js';
-import { AthleteTrainingProgramsApiModule } from '../../../src/api/athlete/training-programs/athlete-training-programs-api.module.js';
-import { SharedTrainingProgramAssignmentsController } from '../../../src/api/shared/training-programs/controllers/shared-training-program-assignments.controller.js';
-import { SharedTrainingProgramsApiModule } from '../../../src/api/shared/training-programs/shared-training-programs-api.module.js';
-import { TrainerTrainingProgramAssignmentsController } from '../../../src/api/trainer/training-programs/controllers/training-program-assignments.controller.js';
-import { TrainingProgramSetsController } from '../../../src/api/trainer/training-programs/controllers/training-program-sets.controller.js';
-import { TrainingProgramExercisesController } from '../../../src/api/trainer/training-programs/controllers/training-program-exercises.controller.js';
-import { TrainingProgramWorkoutsController } from '../../../src/api/trainer/training-programs/controllers/training-program-workouts.controller.js';
-import { TrainingProgramVersionsController } from '../../../src/api/trainer/training-programs/controllers/training-program-versions.controller.js';
-import { TrainingProgramsController } from '../../../src/api/trainer/training-programs/controllers/training-programs.controller.js';
-import { TrainerTrainingProgramsApiModule } from '../../../src/api/trainer/training-programs/trainer-training-programs-api.module.js';
+import { AthleteTrainingProgramAssignmentsController } from '../../../src/interfaces/athlete/training-programs/controllers/athlete-training-program-assignments.controller.js';
+import { AthleteTrainingProgramsApiModule } from '../../../src/interfaces/athlete/training-programs/athlete-training-programs-api.module.js';
+import { SharedTrainingProgramAssignmentsController } from '../../../src/interfaces/shared/training-programs/controllers/shared-training-program-assignments.controller.js';
+import { SharedTrainingProgramsApiModule } from '../../../src/interfaces/shared/training-programs/shared-training-programs-api.module.js';
+import { TrainerTrainingProgramAssignmentsController } from '../../../src/interfaces/trainer/training-programs/controllers/training-program-assignments.controller.js';
+import { TrainingProgramSetsController } from '../../../src/interfaces/trainer/training-programs/controllers/training-program-sets.controller.js';
+import { TrainingProgramExercisesController } from '../../../src/interfaces/trainer/training-programs/controllers/training-program-exercises.controller.js';
+import { TrainingProgramWorkoutsController } from '../../../src/interfaces/trainer/training-programs/controllers/training-program-workouts.controller.js';
+import { TrainingProgramVersionsController } from '../../../src/interfaces/trainer/training-programs/controllers/training-program-versions.controller.js';
+import { TrainingProgramsController } from '../../../src/interfaces/trainer/training-programs/controllers/training-programs.controller.js';
+import { TrainerTrainingProgramsApiModule } from '../../../src/interfaces/trainer/training-programs/trainer-training-programs-api.module.js';
 import { TrainingProgramsModule } from '../../../src/core/training-programs/training-programs.module.js';
 import { TrainingProgramsService } from '../../../src/core/training-programs/public-api.js';
-import { UsersModule } from '../../../src/core/users/users.module.js';
+import { AccountsModule } from '../../../src/core/accounts/accounts.module.js';
 import { AccountDeletionRequestsModule } from '../../../src/core/account-deletion-requests/account-deletion-requests.module.js';
 import { AccountDeletionRequestsService } from '../../../src/core/account-deletion-requests/public-api.js';
 import { AccountDeletionRequestsRepository } from '../../../src/core/account-deletion-requests/repositories/account-deletion-requests.repository.js';
-import { AccountDeletionRequestsController } from '../../../src/api/shared/account-deletion-requests/controllers/account-deletion-requests.controller.js';
-import { SharedAccountDeletionRequestsApiModule } from '../../../src/api/shared/account-deletion-requests/shared-account-deletion-requests-api.module.js';
-import { UsersAuthFacade } from '../../../src/core/users/services/users-auth.facade.js';
-import { UsersService } from '../../../src/core/users/services/users.service.js';
+import { AccountDeletionRequestsController } from '../../../src/interfaces/shared/account-deletion-requests/controllers/account-deletion-requests.controller.js';
+import { SharedAccountDeletionRequestsApiModule } from '../../../src/interfaces/shared/account-deletion-requests/shared-account-deletion-requests-api.module.js';
+import { UsersAuthFacade } from '../../../src/core/accounts/services/users-auth.facade.js';
+import { UsersService } from '../../../src/core/accounts/services/users.service.js';
 import { WorkoutAnalyticsModule } from '../../../src/core/workout-analytics/workout-analytics.module.js';
 import { WorkoutAnalyticsService } from '../../../src/core/workout-analytics/public-api.js';
 import { WorkoutAnalyticsRepository } from '../../../src/core/workout-analytics/repositories/workout-analytics.repository.js';
-import { WorkoutAnalyticsController } from '../../../src/api/athlete/workout-analytics/controllers/workout-analytics.controller.js';
-import { AthleteWorkoutAnalyticsApiModule } from '../../../src/api/athlete/workout-analytics/athlete-workout-analytics-api.module.js';
-import { AthleteWorkoutsApiModule } from '../../../src/api/athlete/workouts/athlete-workouts-api.module.js';
-import { WorkoutsController } from '../../../src/api/athlete/workouts/controllers/workouts.controller.js';
+import { WorkoutAnalyticsController } from '../../../src/interfaces/athlete/workout-analytics/controllers/workout-analytics.controller.js';
+import { AthleteWorkoutAnalyticsApiModule } from '../../../src/interfaces/athlete/workout-analytics/athlete-workout-analytics-api.module.js';
+import { AthleteWorkoutsApiModule } from '../../../src/interfaces/athlete/workouts/athlete-workouts-api.module.js';
+import { WorkoutsController } from '../../../src/interfaces/athlete/workouts/controllers/workouts.controller.js';
 import { WorkoutsModule } from '../../../src/core/workouts/workouts.module.js';
 import { WorkoutsService } from '../../../src/core/workouts/public-api.js';
 
@@ -177,7 +177,7 @@ class TrainerAthletesBoundaryProbe {
   ) {}
 }
 
-@Module({ imports: [TrainerAthletesModule], providers: [TrainerAthletesBoundaryProbe] })
+@Module({ imports: [TrainerAthleteRelationshipsModule], providers: [TrainerAthletesBoundaryProbe] })
 class TrainerAthletesBoundaryProbeModule {}
 
 @Injectable()
@@ -324,15 +324,15 @@ describe('App (e2e)', () => {
     // Select each declaring module, not the application-wide provider lookup.
     // This catches accidentally removed or moved Nest registrations.
     const scopes = [
-      [AuthModule, CredentialsService],
-      [UsersModule, UsersService],
-      [UsersModule, UsersAuthFacade],
+      [AuthenticationModule, CredentialsService],
+      [AccountsModule, UsersService],
+      [AccountsModule, UsersAuthFacade],
       [AccountDeletionRequestsModule, AccountDeletionRequestsService],
       [ExercisesModule, ExercisesService],
       [WorkoutsModule, WorkoutsService],
       [WorkoutAnalyticsModule, WorkoutAnalyticsService],
       [BodyMeasurementsModule, BodyMeasurementsService],
-      [TrainerAthletesModule, TrainerAthletesService],
+      [TrainerAthleteRelationshipsModule, TrainerAthletesService],
       [TrainerOnboardingModule, TrainerApplicationsService],
       [TrainingProgramsModule, TrainingProgramsService],
     ] as const;
@@ -588,7 +588,7 @@ describe('App (e2e)', () => {
       modules
         .filter((module) => module.providers.has(UsersService))
         .map((module) => module.metatype),
-    ).toEqual([UsersModule]);
+    ).toEqual([AccountsModule]);
     expect(
       modules
         .filter((module) => module.controllers.has(WorkoutAnalyticsController))
@@ -598,11 +598,13 @@ describe('App (e2e)', () => {
 
   it('resolves both relationship and dashboard contracts without duplicating transactional providers or controllers', () => {
     const modules = [...app.get(ModulesContainer).values()];
-    const core = app.select(TrainerAthletesModule);
+    const core = app.select(TrainerAthleteRelationshipsModule);
     const probe = app
       .select(TrainerAthletesBoundaryProbeModule)
       .get(TrainerAthletesBoundaryProbe, { strict: true });
-    expect(modules.filter((module) => module.metatype === TrainerAthletesModule)).toHaveLength(1);
+    expect(
+      modules.filter((module) => module.metatype === TrainerAthleteRelationshipsModule),
+    ).toHaveLength(1);
     expect(probe.relationships).toBe(core.get(TrainerAthletesService, { strict: true }));
     expect(probe.dashboard).toBe(core.get(TrainerDashboardService, { strict: true }));
     for (const provider of [
@@ -615,47 +617,52 @@ describe('App (e2e)', () => {
     ]) {
       expect(
         modules.filter((module) => module.providers.has(provider)).map((module) => module.metatype),
-      ).toEqual([TrainerAthletesModule]);
+      ).toEqual([TrainerAthleteRelationshipsModule]);
     }
     expect(
       modules
         .filter((module) => module.providers.has(UsersService))
         .map((module) => module.metatype),
-    ).toEqual([UsersModule]);
+    ).toEqual([AccountsModule]);
     expect(
-      modules.filter((module) => module.metatype === SharedTrainerAthletesApiModule),
+      modules.filter((module) => module.metatype === SharedTrainerAthleteRelationshipsApiModule),
     ).toHaveLength(1);
     expect(
-      modules.find((module) => module.metatype === SharedTrainerAthletesApiModule)?.controllers
-        .size,
+      modules.find((module) => module.metatype === SharedTrainerAthleteRelationshipsApiModule)
+        ?.controllers.size,
     ).toBe(1);
     expect(
-      modules.find((module) => module.metatype === TrainerAthletesModule)?.controllers.size,
+      modules.find((module) => module.metatype === TrainerAthleteRelationshipsModule)?.controllers
+        .size,
     ).toBe(0);
     expect(modules.filter((module) => module.metatype === TrainerApiModule)).toHaveLength(1);
     expect(
-      modules.filter((module) => module.metatype === TrainerTrainerAthletesApiModule),
+      modules.filter((module) => module.metatype === TrainerTrainerAthleteRelationshipsApiModule),
     ).toHaveLength(1);
     expect(
-      modules.find((module) => module.metatype === TrainerTrainerAthletesApiModule)?.controllers
-        .size,
+      modules.find((module) => module.metatype === TrainerTrainerAthleteRelationshipsApiModule)
+        ?.controllers.size,
     ).toBe(1);
     expect(
-      app.select(SharedTrainerAthletesApiModule).get(TrainerAthletesController, { strict: true }),
+      app
+        .select(SharedTrainerAthleteRelationshipsApiModule)
+        .get(TrainerAthletesController, { strict: true }),
     ).toBeInstanceOf(TrainerAthletesController);
     expect(
-      app.select(TrainerTrainerAthletesApiModule).get(TrainerDashboardController, { strict: true }),
+      app
+        .select(TrainerTrainerAthleteRelationshipsApiModule)
+        .get(TrainerDashboardController, { strict: true }),
     ).toBeInstanceOf(TrainerDashboardController);
     expect(
       modules
         .filter((module) => module.controllers.has(TrainerAthletesController))
         .map((module) => module.metatype),
-    ).toEqual([SharedTrainerAthletesApiModule]);
+    ).toEqual([SharedTrainerAthleteRelationshipsApiModule]);
     expect(
       modules
         .filter((module) => module.controllers.has(TrainerDashboardController))
         .map((module) => module.metatype),
-    ).toEqual([TrainerTrainerAthletesApiModule]);
+    ).toEqual([TrainerTrainerAthleteRelationshipsApiModule]);
   });
 
   it('resolves both exercise contracts without duplicating repositories or relationship providers', () => {
@@ -681,12 +688,12 @@ describe('App (e2e)', () => {
       modules
         .filter((module) => module.providers.has(TrainerAthletesService))
         .map((module) => module.metatype),
-    ).toEqual([TrainerAthletesModule]);
+    ).toEqual([TrainerAthleteRelationshipsModule]);
     expect(
       modules
         .filter((module) => module.providers.has(UsersService))
         .map((module) => module.metatype),
-    ).toEqual([UsersModule]);
+    ).toEqual([AccountsModule]);
     expect(modules.filter((module) => module.metatype === AthleteExercisesApiModule)).toHaveLength(
       1,
     );

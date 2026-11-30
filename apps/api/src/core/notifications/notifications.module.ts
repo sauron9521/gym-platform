@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { NotificationWorkerMetricsModule } from '#src/common/http-metrics/notification-worker-metrics.module';
+import { NotificationWorkerMetricsModule } from '#common/http-metrics/notification-worker-metrics.module';
 import { NotificationSettingsRepository } from './repositories/notification-settings.repository.js';
 import { NotificationSettingsService } from './services/notification-settings.service.js';
 

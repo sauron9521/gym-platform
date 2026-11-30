@@ -8,65 +8,63 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
 import { AuthenticationRegistry, AuthenticationStorage } from '@nestjs/authentication';
-import {
-  EmailVerificationMailer,
-  PasswordResetMailer,
-} from '../../../src/core/auth/mailers/index.js';
-import { JwtAuth, SessionAuth } from '../../../src/core/auth/providers/index.js';
-import { AdminSessionAuth } from '../../../src/core/auth/providers/admin-session-auth.provider.js';
-import { AdminMfaSessionReader } from '../../../src/core/auth/stores/admin-mfa-session-reader.js';
-import { AdminMfaChallengeService } from '../../../src/core/auth/services/admin-mfa-challenge.service.js';
-import { AdminMfaReplacementService } from '../../../src/core/auth/services/admin-mfa-replacement.service.js';
-import { AdminMfaRecoveryService } from '../../../src/core/auth/services/admin-mfa-recovery.service.js';
-import { AdminMfaEnrollmentService } from '../../../src/core/auth/services/admin-mfa-enrollment.service.js';
-import { AdminCookieAuthService } from '../../../src/core/auth/services/admin-cookie-auth.service.js';
-import { AdminSessionFacade } from '../../../src/core/auth/services/admin-session.facade.js';
-import { AdminSignInService } from '../../../src/core/auth/services/admin-sign-in.service.js';
-import { AuthHttpQuotaFacade } from '../../../src/core/auth/services/auth-http-quota.facade.js';
-import { CredentialsService, TokenCleanupService } from '../../../src/core/auth/services/index.js';
-import { AuthAccountThrottleService } from '../../../src/core/auth/services/auth-account-throttle.service.js';
-import { AuthCleanupLockService } from '../../../src/core/auth/services/auth-cleanup-lock.service.js';
-import {
-  PrismaMfaStore,
-  PrismaSessionStore,
-  PrismaTokenStore,
-} from '../../../src/core/auth/stores/index.js';
-import { UsersRepository } from '../../../src/core/users/repositories/users.repository.js';
-import { AdminUsersReadService } from '../../../src/core/users/services/admin-users-read.service.js';
-import { UsersService } from '../../../src/core/users/services/users.service.js';
-import { UsersAuthFacade } from '../../../src/core/users/public-api.js';
-import { AdminAccountStatusService } from '../../../src/core/users/services/admin-account-status.service.js';
-import { AvatarDiskStorage } from '../../../src/core/users/avatar/avatar-disk.storage.js';
-import { AvatarService } from '../../../src/core/users/avatar/avatar.service.js';
-import { AvatarSelfFacade } from '../../../src/core/users/avatar/avatar-self.facade.js';
-import { AvatarImageProcessor } from '../../../src/core/users/avatar/avatar-image.processor.js';
-import { AvatarOrphanCleanupService } from '../../../src/core/users/avatar/avatar-orphan-cleanup.service.js';
-import { AvatarPublicReadFacade } from '../../../src/core/users/avatar/avatar-public-read.facade.js';
-import { PublicAuthApiModule } from '../../../src/api/public/auth/public-auth-api.module.js';
-import { AuthController } from '../../../src/api/public/auth/controllers/auth.controller.js';
-import { EmailVerificationController } from '../../../src/api/public/auth/controllers/email-verification.controller.js';
-import { PasswordResetController } from '../../../src/api/public/auth/controllers/password-reset.controller.js';
-import { SignOutController } from '../../../src/api/public/auth/controllers/sign-out.controller.js';
-import { TokensController } from '../../../src/api/public/auth/controllers/tokens.controller.js';
-import { SharedAuthApiModule } from '../../../src/api/shared/auth/shared-auth-api.module.js';
-import { EmailVerificationResendController } from '../../../src/api/shared/auth/controllers/email-verification-resend.controller.js';
-import { SessionsController } from '../../../src/api/shared/auth/controllers/sessions.controller.js';
-import { AdminAuthApiModule } from '../../../src/api/admin/auth/admin-auth-api.module.js';
-import { AdminAuthController } from '../../../src/api/admin/auth/controllers/admin-auth.controller.js';
-import { AdminSessionsController } from '../../../src/api/admin/auth/controllers/admin-sessions.controller.js';
-import { PublicUsersApiModule } from '../../../src/api/public/users/public-users-api.module.js';
-import { AvatarPublicController } from '../../../src/api/public/users/controllers/avatar-public.controller.js';
-import { SharedUsersApiModule } from '../../../src/api/shared/users/shared-users-api.module.js';
-import { UsersController } from '../../../src/api/shared/users/controllers/users.controller.js';
-import { AdminUsersApiModule } from '../../../src/api/admin/users/admin-users-api.module.js';
-import { AdminUsersController } from '../../../src/api/admin/users/controllers/admin-users.controller.js';
+import { EmailVerificationMailer } from '../../../src/core/authentication/mailers/email-verification.mailer.js';
+import { PasswordResetMailer } from '../../../src/core/authentication/mailers/password-reset.mailer.js';
+import { JwtAuth } from '../../../src/core/authentication/providers/jwt-auth.provider.js';
+import { SessionAuth } from '../../../src/core/authentication/providers/session-auth.provider.js';
+import { AdminSessionAuth } from '../../../src/core/authentication/providers/admin-session-auth.provider.js';
+import { AdminMfaSessionReader } from '../../../src/core/authentication/stores/admin-mfa-session-reader.js';
+import { AdminMfaChallengeService } from '../../../src/core/authentication/services/admin-mfa-challenge.service.js';
+import { AdminMfaReplacementService } from '../../../src/core/authentication/services/admin-mfa-replacement.service.js';
+import { AdminMfaRecoveryService } from '../../../src/core/authentication/services/admin-mfa-recovery.service.js';
+import { AdminMfaEnrollmentService } from '../../../src/core/authentication/services/admin-mfa-enrollment.service.js';
+import { AdminCookieAuthService } from '../../../src/core/authentication/services/admin-cookie-auth.service.js';
+import { AdminSessionFacade } from '../../../src/core/authentication/services/admin-session.facade.js';
+import { AdminSignInService } from '../../../src/core/authentication/services/admin-sign-in.service.js';
+import { AuthHttpQuotaFacade } from '../../../src/core/authentication/services/auth-http-quota.facade.js';
+import { CredentialsService } from '../../../src/core/authentication/services/credentials.service.js';
+import { TokenCleanupService } from '../../../src/core/authentication/services/token-cleanup.service.js';
+import { AuthAccountThrottleService } from '../../../src/core/authentication/services/auth-account-throttle.service.js';
+import { AuthCleanupLockService } from '../../../src/core/authentication/services/auth-cleanup-lock.service.js';
+import { PrismaMfaStore } from '../../../src/core/authentication/stores/prisma-mfa.store.js';
+import { PrismaSessionStore } from '../../../src/core/authentication/stores/prisma-session.store.js';
+import { PrismaTokenStore } from '../../../src/core/authentication/stores/prisma-token.store.js';
+import { UsersRepository } from '../../../src/core/accounts/repositories/users.repository.js';
+import { AdminUsersReadService } from '../../../src/core/accounts/services/admin-users-read.service.js';
+import { UsersService } from '../../../src/core/accounts/services/users.service.js';
+import { UsersAuthFacade } from '../../../src/core/accounts/public-api.js';
+import { AdminAccountStatusService } from '../../../src/core/accounts/services/admin-account-status.service.js';
+import { AvatarDiskStorage } from '../../../src/core/accounts/avatar/avatar-disk.storage.js';
+import { AvatarService } from '../../../src/core/accounts/avatar/avatar.service.js';
+import { AvatarSelfFacade } from '../../../src/core/accounts/avatar/avatar-self.facade.js';
+import { AvatarImageProcessor } from '../../../src/core/accounts/avatar/avatar-image.processor.js';
+import { AvatarOrphanCleanupService } from '../../../src/core/accounts/avatar/avatar-orphan-cleanup.service.js';
+import { AvatarPublicReadFacade } from '../../../src/core/accounts/avatar/avatar-public-read.facade.js';
+import { PublicAuthenticationApiModule } from '../../../src/interfaces/public/authentication/public-authentication-api.module.js';
+import { AuthController } from '../../../src/interfaces/public/authentication/controllers/auth.controller.js';
+import { EmailVerificationController } from '../../../src/interfaces/public/authentication/controllers/email-verification.controller.js';
+import { PasswordResetController } from '../../../src/interfaces/public/authentication/controllers/password-reset.controller.js';
+import { SignOutController } from '../../../src/interfaces/public/authentication/controllers/sign-out.controller.js';
+import { TokensController } from '../../../src/interfaces/public/authentication/controllers/tokens.controller.js';
+import { SharedAuthenticationApiModule } from '../../../src/interfaces/shared/authentication/shared-authentication-api.module.js';
+import { EmailVerificationResendController } from '../../../src/interfaces/shared/authentication/controllers/email-verification-resend.controller.js';
+import { SessionsController } from '../../../src/interfaces/shared/authentication/controllers/sessions.controller.js';
+import { AdminAuthenticationApiModule } from '../../../src/interfaces/admin/authentication/admin-authentication-api.module.js';
+import { AdminAuthController } from '../../../src/interfaces/admin/authentication/controllers/admin-auth.controller.js';
+import { AdminSessionsController } from '../../../src/interfaces/admin/authentication/controllers/admin-sessions.controller.js';
+import { PublicAccountsApiModule } from '../../../src/interfaces/public/accounts/public-accounts-api.module.js';
+import { AvatarPublicController } from '../../../src/interfaces/public/accounts/controllers/avatar-public.controller.js';
+import { SharedAccountsApiModule } from '../../../src/interfaces/shared/accounts/shared-accounts-api.module.js';
+import { UsersController } from '../../../src/interfaces/shared/accounts/controllers/users.controller.js';
+import { AdminAccountsApiModule } from '../../../src/interfaces/admin/accounts/admin-accounts-api.module.js';
+import { AdminUsersController } from '../../../src/interfaces/admin/accounts/controllers/admin-users.controller.js';
 import { RolesGuard } from '../../../src/common/guards/roles.guard.js';
 import { PermissionsGuard } from '../../../src/common/rbac/permissions.guard.js';
-import { AdminNotificationsApiModule } from '../../../src/api/admin/notifications/admin-notifications-api.module.js';
-import { SharedNotificationsApiModule } from '../../../src/api/shared/notifications/shared-notifications-api.module.js';
-import { AdminNotificationInboxController } from '../../../src/api/admin/notifications/controllers/admin-notification-inbox.controller.js';
-import { NotificationSettingsController } from '../../../src/api/shared/notifications/controllers/notification-settings.controller.js';
-import { NotificationInboxController } from '../../../src/api/shared/notifications/controllers/notification-inbox.controller.js';
+import { AdminNotificationsApiModule } from '../../../src/interfaces/admin/notifications/admin-notifications-api.module.js';
+import { SharedNotificationsApiModule } from '../../../src/interfaces/shared/notifications/shared-notifications-api.module.js';
+import { AdminNotificationInboxController } from '../../../src/interfaces/admin/notifications/controllers/admin-notification-inbox.controller.js';
+import { NotificationSettingsController } from '../../../src/interfaces/shared/notifications/controllers/notification-settings.controller.js';
+import { NotificationInboxController } from '../../../src/interfaces/shared/notifications/controllers/notification-inbox.controller.js';
 import { NotificationSettingsRepository } from '../../../src/core/notifications/repositories/notification-settings.repository.js';
 import { NotificationInboxRepository } from '../../../src/core/notifications/repositories/notification-inbox.repository.js';
 import { OutboxDispatchRepository } from '../../../src/core/notifications/repositories/outbox-dispatch.repository.js';
@@ -85,12 +83,12 @@ import {
 import { NotificationWorkerMetricsModule } from '../../../src/common/http-metrics/notification-worker-metrics.module.js';
 import { NotificationWorkerMetricsRegistry } from '../../../src/common/http-metrics/notification-worker-metrics.registry.js';
 import { NotificationQueueMetricsService } from '../../../src/common/http-metrics/notification-queue-metrics.service.js';
-import { AdminTrainerOnboardingApiModule } from '../../../src/api/admin/trainer-onboarding/admin-trainer-onboarding-api.module.js';
-import { SharedTrainerOnboardingApiModule } from '../../../src/api/shared/trainer-onboarding/shared-trainer-onboarding-api.module.js';
-import { SharedAccountDeletionRequestsApiModule } from '../../../src/api/shared/account-deletion-requests/shared-account-deletion-requests-api.module.js';
-import { TrainerReviewController } from '../../../src/api/admin/trainer-onboarding/controllers/trainer-review.controller.js';
-import { TrainerApplicationsController } from '../../../src/api/shared/trainer-onboarding/controllers/trainer-applications.controller.js';
-import { AccountDeletionRequestsController } from '../../../src/api/shared/account-deletion-requests/controllers/account-deletion-requests.controller.js';
+import { AdminTrainerOnboardingApiModule } from '../../../src/interfaces/admin/trainer-onboarding/admin-trainer-onboarding-api.module.js';
+import { SharedTrainerOnboardingApiModule } from '../../../src/interfaces/shared/trainer-onboarding/shared-trainer-onboarding-api.module.js';
+import { SharedAccountDeletionRequestsApiModule } from '../../../src/interfaces/shared/account-deletion-requests/shared-account-deletion-requests-api.module.js';
+import { TrainerReviewController } from '../../../src/interfaces/admin/trainer-onboarding/controllers/trainer-review.controller.js';
+import { TrainerApplicationsController } from '../../../src/interfaces/shared/trainer-onboarding/controllers/trainer-applications.controller.js';
+import { AccountDeletionRequestsController } from '../../../src/interfaces/shared/account-deletion-requests/controllers/account-deletion-requests.controller.js';
 import { AccountDeletionRequestsRepository } from '../../../src/core/account-deletion-requests/repositories/account-deletion-requests.repository.js';
 import { TrainerApplicationsRepository } from '../../../src/core/trainer-onboarding/repositories/trainer-applications.repository.js';
 import { TrainerReviewRepository } from '../../../src/core/trainer-onboarding/repositories/trainer-review.repository.js';
@@ -98,36 +96,36 @@ import { AdminAuditModule } from '../../../src/common/audit/admin-audit.module.j
 import { AdminAuditLogger } from '../../../src/common/audit/admin-audit.logger.js';
 import { RateLimitStorageModule } from '../../../src/common/rate-limit/rate-limit-storage.module.js';
 import { DistributedThrottlerStorage } from '../../../src/common/rate-limit/distributed-throttler.storage.js';
-import { AdminApiModule } from '../../../src/api/admin/admin-api.module.js';
+import { AdminApiModule } from '../../../src/interfaces/admin/admin-api.module.js';
 import {
   TrainerApplicationsService,
   TrainerReviewService,
 } from '../../../src/core/trainer-onboarding/public-api.js';
 import { AccountDeletionRequestsService } from '../../../src/core/account-deletion-requests/public-api.js';
-import { TrainerApiModule } from '../../../src/api/trainer/trainer-api.module.js';
-import { PublicApiModule } from '../../../src/api/public/public-api.module.js';
-import { SharedApiModule } from '../../../src/api/shared/shared-api.module.js';
-import { AthleteExercisesApiModule } from '../../../src/api/athlete/exercises/athlete-exercises-api.module.js';
-import { AthleteTrainingProgramsApiModule } from '../../../src/api/athlete/training-programs/athlete-training-programs-api.module.js';
-import { PublicExercisesApiModule } from '../../../src/api/public/exercises/public-exercises-api.module.js';
-import { SharedExercisesApiModule } from '../../../src/api/shared/exercises/shared-exercises-api.module.js';
-import { SharedTrainerAthletesApiModule } from '../../../src/api/shared/trainer-athletes/shared-trainer-athletes-api.module.js';
-import { SharedTrainingProgramsApiModule } from '../../../src/api/shared/training-programs/shared-training-programs-api.module.js';
-import { TrainerTrainerAthletesApiModule } from '../../../src/api/trainer/trainer-athletes/trainer-trainer-athletes-api.module.js';
-import { TrainerTrainingProgramsApiModule } from '../../../src/api/trainer/training-programs/trainer-training-programs-api.module.js';
-import { ExerciseTrainerAccessController } from '../../../src/api/athlete/exercises/controllers/exercise-trainer-access.controller.js';
-import { PublicExercisesController } from '../../../src/api/public/exercises/controllers/public-exercises.controller.js';
-import { ExercisesController } from '../../../src/api/shared/exercises/controllers/exercises.controller.js';
-import { TrainerAthletesController } from '../../../src/api/shared/trainer-athletes/controllers/trainer-athletes.controller.js';
-import { TrainerDashboardController } from '../../../src/api/trainer/trainer-athletes/controllers/trainer-dashboard.controller.js';
-import { AthleteTrainingProgramAssignmentsController } from '../../../src/api/athlete/training-programs/controllers/athlete-training-program-assignments.controller.js';
-import { SharedTrainingProgramAssignmentsController } from '../../../src/api/shared/training-programs/controllers/shared-training-program-assignments.controller.js';
-import { TrainerTrainingProgramAssignmentsController } from '../../../src/api/trainer/training-programs/controllers/training-program-assignments.controller.js';
-import { TrainingProgramExercisesController } from '../../../src/api/trainer/training-programs/controllers/training-program-exercises.controller.js';
-import { TrainingProgramSetsController } from '../../../src/api/trainer/training-programs/controllers/training-program-sets.controller.js';
-import { TrainingProgramVersionsController } from '../../../src/api/trainer/training-programs/controllers/training-program-versions.controller.js';
-import { TrainingProgramWorkoutsController } from '../../../src/api/trainer/training-programs/controllers/training-program-workouts.controller.js';
-import { TrainingProgramsController } from '../../../src/api/trainer/training-programs/controllers/training-programs.controller.js';
+import { TrainerApiModule } from '../../../src/interfaces/trainer/trainer-api.module.js';
+import { PublicApiModule } from '../../../src/interfaces/public/public-api.module.js';
+import { SharedApiModule } from '../../../src/interfaces/shared/shared-api.module.js';
+import { AthleteExercisesApiModule } from '../../../src/interfaces/athlete/exercises/athlete-exercises-api.module.js';
+import { AthleteTrainingProgramsApiModule } from '../../../src/interfaces/athlete/training-programs/athlete-training-programs-api.module.js';
+import { PublicExercisesApiModule } from '../../../src/interfaces/public/exercises/public-exercises-api.module.js';
+import { SharedExercisesApiModule } from '../../../src/interfaces/shared/exercises/shared-exercises-api.module.js';
+import { SharedTrainerAthleteRelationshipsApiModule } from '../../../src/interfaces/shared/trainer-athlete-relationships/shared-trainer-athlete-relationships-api.module.js';
+import { SharedTrainingProgramsApiModule } from '../../../src/interfaces/shared/training-programs/shared-training-programs-api.module.js';
+import { TrainerTrainerAthleteRelationshipsApiModule } from '../../../src/interfaces/trainer/trainer-athlete-relationships/trainer-trainer-athlete-relationships-api.module.js';
+import { TrainerTrainingProgramsApiModule } from '../../../src/interfaces/trainer/training-programs/trainer-training-programs-api.module.js';
+import { ExerciseTrainerAccessController } from '../../../src/interfaces/athlete/exercises/controllers/exercise-trainer-access.controller.js';
+import { PublicExercisesController } from '../../../src/interfaces/public/exercises/controllers/public-exercises.controller.js';
+import { ExercisesController } from '../../../src/interfaces/shared/exercises/controllers/exercises.controller.js';
+import { TrainerAthletesController } from '../../../src/interfaces/shared/trainer-athlete-relationships/controllers/trainer-athletes.controller.js';
+import { TrainerDashboardController } from '../../../src/interfaces/trainer/trainer-athlete-relationships/controllers/trainer-dashboard.controller.js';
+import { AthleteTrainingProgramAssignmentsController } from '../../../src/interfaces/athlete/training-programs/controllers/athlete-training-program-assignments.controller.js';
+import { SharedTrainingProgramAssignmentsController } from '../../../src/interfaces/shared/training-programs/controllers/shared-training-program-assignments.controller.js';
+import { TrainerTrainingProgramAssignmentsController } from '../../../src/interfaces/trainer/training-programs/controllers/training-program-assignments.controller.js';
+import { TrainingProgramExercisesController } from '../../../src/interfaces/trainer/training-programs/controllers/training-program-exercises.controller.js';
+import { TrainingProgramSetsController } from '../../../src/interfaces/trainer/training-programs/controllers/training-program-sets.controller.js';
+import { TrainingProgramVersionsController } from '../../../src/interfaces/trainer/training-programs/controllers/training-program-versions.controller.js';
+import { TrainingProgramWorkoutsController } from '../../../src/interfaces/trainer/training-programs/controllers/training-program-workouts.controller.js';
+import { TrainingProgramsController } from '../../../src/interfaces/trainer/training-programs/controllers/training-programs.controller.js';
 import {
   ExercisesService,
   ExerciseTrainerAccessService,
@@ -135,26 +133,26 @@ import {
 import {
   TrainerAthletesService,
   TrainerDashboardService,
-} from '../../../src/core/trainer-athletes/public-api.js';
+} from '../../../src/core/trainer-athlete-relationships/public-api.js';
 import { TrainingProgramsService } from '../../../src/core/training-programs/public-api.js';
-import { AthleteApiModule } from '../../../src/api/athlete/athlete-api.module.js';
-import { AthleteBodyMeasurementsApiModule } from '../../../src/api/athlete/body-measurements/athlete-body-measurements-api.module.js';
-import { AthleteWorkoutAnalyticsApiModule } from '../../../src/api/athlete/workout-analytics/athlete-workout-analytics-api.module.js';
-import { AthleteWorkoutsApiModule } from '../../../src/api/athlete/workouts/athlete-workouts-api.module.js';
-import { BodyMeasurementsController } from '../../../src/api/athlete/body-measurements/controllers/body-measurements.controller.js';
-import { WorkoutAnalyticsController } from '../../../src/api/athlete/workout-analytics/controllers/workout-analytics.controller.js';
-import { WorkoutsController } from '../../../src/api/athlete/workouts/controllers/workouts.controller.js';
+import { AthleteApiModule } from '../../../src/interfaces/athlete/athlete-api.module.js';
+import { AthleteBodyMeasurementsApiModule } from '../../../src/interfaces/athlete/body-measurements/athlete-body-measurements-api.module.js';
+import { AthleteWorkoutAnalyticsApiModule } from '../../../src/interfaces/athlete/workout-analytics/athlete-workout-analytics-api.module.js';
+import { AthleteWorkoutsApiModule } from '../../../src/interfaces/athlete/workouts/athlete-workouts-api.module.js';
+import { BodyMeasurementsController } from '../../../src/interfaces/athlete/body-measurements/controllers/body-measurements.controller.js';
+import { WorkoutAnalyticsController } from '../../../src/interfaces/athlete/workout-analytics/controllers/workout-analytics.controller.js';
+import { WorkoutsController } from '../../../src/interfaces/athlete/workouts/controllers/workouts.controller.js';
 import { createOpenApiDocument } from '../../../src/infra/openapi/openapi.js';
 import { AccountDeletionRequestsModule } from '../../../src/core/account-deletion-requests/account-deletion-requests.module.js';
-import { AuthModule } from '../../../src/core/auth/auth.module.js';
+import { AuthenticationModule } from '../../../src/core/authentication/authentication.module.js';
 import { BodyMeasurementsModule } from '../../../src/core/body-measurements/body-measurements.module.js';
 import { BodyMeasurementsService } from '../../../src/core/body-measurements/public-api.js';
 import { ExercisesModule } from '../../../src/core/exercises/exercises.module.js';
 import { NotificationsModule } from '../../../src/core/notifications/notifications.module.js';
-import { TrainerAthletesModule } from '../../../src/core/trainer-athletes/trainer-athletes.module.js';
+import { TrainerAthleteRelationshipsModule } from '../../../src/core/trainer-athlete-relationships/trainer-athlete-relationships.module.js';
 import { TrainerOnboardingModule } from '../../../src/core/trainer-onboarding/trainer-onboarding.module.js';
 import { TrainingProgramsModule } from '../../../src/core/training-programs/training-programs.module.js';
-import { UsersModule } from '../../../src/core/users/users.module.js';
+import { AccountsModule } from '../../../src/core/accounts/accounts.module.js';
 import { WorkoutAnalyticsModule } from '../../../src/core/workout-analytics/workout-analytics.module.js';
 import { WorkoutAnalyticsService } from '../../../src/core/workout-analytics/public-api.js';
 import { WorkoutsModule } from '../../../src/core/workouts/workouts.module.js';
@@ -193,14 +191,14 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
     const modules = [...app.get(ModulesContainer).values()];
     for (const owner of [
       AccountDeletionRequestsModule,
-      AuthModule,
+      AuthenticationModule,
       BodyMeasurementsModule,
       ExercisesModule,
       NotificationsModule,
-      TrainerAthletesModule,
+      TrainerAthleteRelationshipsModule,
       TrainerOnboardingModule,
       TrainingProgramsModule,
-      UsersModule,
+      AccountsModule,
       WorkoutAnalyticsModule,
       WorkoutsModule,
     ]) {
@@ -254,16 +252,16 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
       [ExerciseTrainerAccessController],
     ],
     [
-      TrainerAthletesModule,
+      TrainerAthleteRelationshipsModule,
       SharedApiModule,
-      SharedTrainerAthletesApiModule,
+      SharedTrainerAthleteRelationshipsApiModule,
       TrainerAthletesService,
       [TrainerAthletesController],
     ],
     [
-      TrainerAthletesModule,
+      TrainerAthleteRelationshipsModule,
       TrainerApiModule,
-      TrainerTrainerAthletesApiModule,
+      TrainerTrainerAthleteRelationshipsApiModule,
       TrainerDashboardService,
       [TrainerDashboardController],
     ],
@@ -338,9 +336,9 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
       [AdminNotificationInboxController],
     ],
     [
-      AuthModule,
+      AuthenticationModule,
       PublicApiModule,
-      PublicAuthApiModule,
+      PublicAuthenticationApiModule,
       CredentialsService,
       [
         AuthController,
@@ -351,27 +349,39 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
       ],
     ],
     [
-      AuthModule,
+      AuthenticationModule,
       SharedApiModule,
-      SharedAuthApiModule,
+      SharedAuthenticationApiModule,
       AuthHttpQuotaFacade,
       [EmailVerificationResendController, SessionsController],
     ],
-    [AuthModule, AdminApiModule, AdminAuthApiModule, AdminSignInService, [AdminAuthController]],
-    [AuthModule, AdminApiModule, AdminAuthApiModule, AdminSessionFacade, [AdminSessionsController]],
     [
-      UsersModule,
+      AuthenticationModule,
+      AdminApiModule,
+      AdminAuthenticationApiModule,
+      AdminSignInService,
+      [AdminAuthController],
+    ],
+    [
+      AuthenticationModule,
+      AdminApiModule,
+      AdminAuthenticationApiModule,
+      AdminSessionFacade,
+      [AdminSessionsController],
+    ],
+    [
+      AccountsModule,
       PublicApiModule,
-      PublicUsersApiModule,
+      PublicAccountsApiModule,
       AvatarPublicReadFacade,
       [AvatarPublicController],
     ],
-    [UsersModule, SharedApiModule, SharedUsersApiModule, UsersService, [UsersController]],
-    [UsersModule, SharedApiModule, SharedUsersApiModule, AvatarSelfFacade, [UsersController]],
+    [AccountsModule, SharedApiModule, SharedAccountsApiModule, UsersService, [UsersController]],
+    [AccountsModule, SharedApiModule, SharedAccountsApiModule, AvatarSelfFacade, [UsersController]],
     [
-      UsersModule,
+      AccountsModule,
       AdminApiModule,
-      AdminUsersApiModule,
+      AdminAccountsApiModule,
       AdminUsersReadService,
       [AdminUsersController],
     ],
@@ -421,30 +431,30 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
     [NotificationsModule, NotificationEmailDispatchService],
     [NotificationWorkerMetricsModule, NotificationWorkerMetricsRegistry],
     [AppModule, NotificationQueueMetricsService],
-    [AuthModule, AuthAccountThrottleService],
-    [AuthModule, SessionAuth],
-    [AuthModule, AdminCookieAuthService],
-    [AuthModule, AdminMfaEnrollmentService],
-    [AuthModule, AdminMfaChallengeService],
-    [AuthModule, AdminMfaRecoveryService],
-    [AuthModule, AdminMfaReplacementService],
-    [AuthModule, AdminMfaSessionReader],
-    [AuthModule, AdminSessionAuth],
-    [AuthModule, EmailVerificationMailer],
-    [AuthModule, JwtAuth],
-    [AuthModule, PasswordResetMailer],
-    [AuthModule, PrismaMfaStore],
-    [AuthModule, PrismaSessionStore],
-    [AuthModule, PrismaTokenStore],
-    [AuthModule, TokenCleanupService],
-    [AuthModule, AuthCleanupLockService],
-    [UsersModule, UsersRepository],
-    [UsersModule, UsersAuthFacade],
-    [UsersModule, AdminAccountStatusService],
-    [UsersModule, AvatarService],
-    [UsersModule, AvatarDiskStorage],
-    [UsersModule, AvatarImageProcessor],
-    [UsersModule, AvatarOrphanCleanupService],
+    [AuthenticationModule, AuthAccountThrottleService],
+    [AuthenticationModule, SessionAuth],
+    [AuthenticationModule, AdminCookieAuthService],
+    [AuthenticationModule, AdminMfaEnrollmentService],
+    [AuthenticationModule, AdminMfaChallengeService],
+    [AuthenticationModule, AdminMfaRecoveryService],
+    [AuthenticationModule, AdminMfaReplacementService],
+    [AuthenticationModule, AdminMfaSessionReader],
+    [AuthenticationModule, AdminSessionAuth],
+    [AuthenticationModule, EmailVerificationMailer],
+    [AuthenticationModule, JwtAuth],
+    [AuthenticationModule, PasswordResetMailer],
+    [AuthenticationModule, PrismaMfaStore],
+    [AuthenticationModule, PrismaSessionStore],
+    [AuthenticationModule, PrismaTokenStore],
+    [AuthenticationModule, TokenCleanupService],
+    [AuthenticationModule, AuthCleanupLockService],
+    [AccountsModule, UsersRepository],
+    [AccountsModule, UsersAuthFacade],
+    [AccountsModule, AdminAccountStatusService],
+    [AccountsModule, AvatarService],
+    [AccountsModule, AvatarDiskStorage],
+    [AccountsModule, AvatarImageProcessor],
+    [AccountsModule, AvatarOrphanCleanupService],
   ] as const)('retains unique %s / %s provider ownership', (owner, provider) => {
     const modules = [...app.get(ModulesContainer).values()];
     expect(
@@ -457,14 +467,14 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
     const rootImports: unknown = Reflect.getMetadata(MODULE_METADATA.IMPORTS, AppModule);
     for (const owner of [
       AccountDeletionRequestsModule,
-      AuthModule,
+      AuthenticationModule,
       BodyMeasurementsModule,
       ExercisesModule,
       NotificationsModule,
-      TrainerAthletesModule,
+      TrainerAthleteRelationshipsModule,
       TrainerOnboardingModule,
       TrainingProgramsModule,
-      UsersModule,
+      AccountsModule,
       WorkoutAnalyticsModule,
       WorkoutsModule,
     ]) {
@@ -483,7 +493,7 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
 
   it('registers the existing ordered authentication providers, handlers and database stores exactly once', () => {
     const modules = [...app.get(ModulesContainer).values()];
-    const auth = app.select(AuthModule);
+    const auth = app.select(AuthenticationModule);
     const registry = app.get(AuthenticationRegistry);
     const storage = app.get(AuthenticationStorage);
     const chain = [SessionAuth, JwtAuth, AdminSessionAuth] as const;

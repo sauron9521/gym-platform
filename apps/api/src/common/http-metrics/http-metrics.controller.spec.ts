@@ -2,7 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import type { Request } from 'express';
 import { describe, expect, it } from 'vitest';
 
-import type { AppConfigService } from '#src/common/config/app-config.types';
+import type { AppConfigService } from '#common/config/app-config.types';
 import { HttpMetricsController } from './http-metrics.controller.js';
 import type { NotificationQueueMetricsService } from './notification-queue-metrics.service.js';
 import { HttpMetricsRegistry } from './http-metrics.registry.js';

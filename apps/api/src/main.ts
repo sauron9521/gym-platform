@@ -3,11 +3,11 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from '#src/app.module';
-import type { AppConfigService } from '#src/common/config/app-config.types';
-import { getCorsOrigins, getCsrfTrustedOrigins } from '#src/common/config/http.config';
-import { getTrustedProxies } from '#src/common/config/proxy.config';
-import { getLogLevels } from '#src/common/config/logger.config';
-import { enableOpenApi } from '#src/infra/openapi/openapi';
+import type { AppConfigService } from '#common/config/app-config.types';
+import { getCorsOrigins, getCsrfTrustedOrigins } from '#common/config/http.config';
+import { getTrustedProxies } from '#common/config/proxy.config';
+import { getLogLevels } from '#common/config/logger.config';
+import { enableOpenApi } from '#infra/openapi/openapi';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {

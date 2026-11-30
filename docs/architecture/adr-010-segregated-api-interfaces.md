@@ -21,21 +21,21 @@ Illustrative structure, not a requirement to create empty directories:
 
 ```text
 apps/api/src/
-  api/
+  interfaces/
     public/          # unauthenticated product endpoints
     shared/          # common authenticated contracts
     athlete/         # athlete-specific HTTP adapters
     trainer/         # trainer-specific HTTP adapters
     admin/           # privileged HTTP adapters and composition
-      users/
-      auth/
+      accounts/
+      authentication/
       admin-api.module.ts
   core/
-    users/           # business module, exported application contracts
-    auth/
+    accounts/           # business module, exported application contracts
+    authentication/
     workouts/
     training-programs/
-    trainer-athletes/
+    trainer-athlete-relationships/
   common/            # cross-cutting technical policies and helpers
   infra/             # database, OpenAPI, health, external adapters
   app.module.ts
@@ -49,7 +49,7 @@ Only create an audience module when it owns actual routes. Health and metrics re
 For a feature moving HTTP adapters, declare the participating audiences in
 `core/<feature>/api-interfaces.json`, for example
 `{"audiences":["admin","shared"]}`. Add the declaration only with real migrated controllers.
-Use `api/<audience>/<feature>/controllers/`, a local
+Use `interfaces/<audience>/<feature>/controllers/`, a local
 `<audience>-<feature>-api.module.ts`, and matching
 `test/controllers/` unit and registry specs. During partial migration, the
 legacy feature retains all its existing registration and test obligations.

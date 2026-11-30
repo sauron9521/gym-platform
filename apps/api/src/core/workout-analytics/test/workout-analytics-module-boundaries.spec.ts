@@ -1,7 +1,7 @@
 import { MODULE_METADATA } from '@nestjs/common/constants';
 import { expectTypeOf } from 'vitest';
-import { UsersModule } from '#src/core/users/users.module';
-import type { WorkoutActor } from '#src/core/workouts/public-api';
+import { AccountsModule } from '#core/accounts/accounts.module';
+import type { WorkoutActor } from '#core/workouts/public-api';
 import { WorkoutAnalyticsModule } from '../workout-analytics.module.js';
 import * as publicApi from '../public-api.js';
 import { WorkoutAnalyticsRepository } from '../repositories/workout-analytics.repository.js';
@@ -11,7 +11,7 @@ import * as responses from '../workout-analytics.responses.js';
 describe('WorkoutAnalyticsModule public boundary', () => {
   it('exports exactly its existing service and keeps the repository private', () => {
     expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, WorkoutAnalyticsModule)).toEqual([
-      UsersModule,
+      AccountsModule,
     ]);
     expect(Reflect.getMetadata(MODULE_METADATA.PROVIDERS, WorkoutAnalyticsModule)).toEqual([
       WorkoutAnalyticsRepository,

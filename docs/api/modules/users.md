@@ -1,6 +1,6 @@
-# Users module
+# Accounts module
 
-**Source:** [`apps/api/src/core/users/`](../../../apps/api/src/core/users/)
+**Source:** [`apps/api/src/core/accounts/`](../../../apps/api/src/core/accounts/)
 
 The current-user endpoints are authenticated. Public avatar serving is intentionally separate from authenticated profile mutations.
 
@@ -56,7 +56,7 @@ These routes use the `/users/me` URL namespace but belong to the separate [Accou
 ## Internal capability contract (Issue #360)
 
 Other NestJS feature modules should import `deriveAccountCapabilities` and its
-snapshot/result types from `#src/core/users/public-api`, not from the private
+snapshot/result types from `#core/accounts/public-api`, not from the private
 `users/policies/account-capabilities.policy` implementation. This public API is a
 re-export of the **same** canonical function; there is no duplicated role logic
 or new Nest provider.
@@ -74,9 +74,9 @@ cross-domain repository accesses remain separately audited under #360.
 ## Auth persistence facade (Issue #360)
 
 `UsersAuthFacade` in
-`apps/api/src/core/users/services/users-auth.facade.ts` is the
-**public Nest provider** for the Auth module. `UsersModule` exports it,
-and the Auth module imports `UsersModule`. It delegates the minimum
+`apps/api/src/core/accounts/services/users-auth.facade.ts` is the
+**public Nest provider** for the Authentication module. `AccountsModule` exports it,
+and the Authentication module imports `AccountsModule`. It delegates the minimum
 persistence operations needed for registration, credential verification,
 password updates, JWT/session identity lookups, persisted mail locale
 and email verification to the canonical `UsersRepository`.
@@ -90,7 +90,7 @@ The earlier pure `users/public-api.ts` remains separate so consumers of
 `deriveAccountCapabilities` do not import Nest provider code.
 
 The architecture guard rejects cross-feature `UsersRepository` imports from both
-Auth and Trainer–Athletes. `UsersModule` keeps the repository as a private
+Auth and Trainer–Athletes. `AccountsModule` keeps the repository as a private
 provider and exports only `UsersService` and `UsersAuthFacade`. The stale
 Trainer–Athletes allowlist exception was removed in follow-up [#648](https://github.com/sauron9521/gym-platform/issues/648).
 The public, pure `users/public-api.ts` capability contract remains available
@@ -99,6 +99,6 @@ boundary, private import guard, Auth providers, mailers and credential flows.
 
 Check controller, validation schema and OpenAPI for the current public profile field set. Do not return credential secrets. Avatar writes have additional throttling.
 
-**Tests:** `src/core/users/test/`, `test/e2e/users/users.e2e-spec.ts`, `test/integration/users/users.repository.integration.e2e-spec.ts`.
+**Tests:** `src/core/accounts/test/`, `test/e2e/users/users.e2e-spec.ts`, `test/integration/users/users.repository.integration.e2e-spec.ts`.
 
 See [testing guide](../testing.md).

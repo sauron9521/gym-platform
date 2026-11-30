@@ -1,9 +1,9 @@
 import { MODULE_METADATA } from '@nestjs/common/constants';
 import { expectTypeOf } from 'vitest';
 import { TrainingProgramsModule } from '../training-programs.module.js';
-import { ExercisesModule } from '#src/core/exercises/exercises.module';
-import { TrainerAthletesModule } from '#src/core/trainer-athletes/trainer-athletes.module';
-import { UsersModule } from '#src/core/users/users.module';
+import { ExercisesModule } from '#core/exercises/exercises.module';
+import { TrainerAthleteRelationshipsModule } from '#core/trainer-athlete-relationships/trainer-athlete-relationships.module';
+import { AccountsModule } from '#core/accounts/accounts.module';
 import * as publicApi from '../public-api.js';
 import {
   addTrainingProgramExerciseSchema,
@@ -79,8 +79,8 @@ describe('TrainingProgramsModule public boundary', () => {
   it('keeps the existing module imports and sole application-service export', () => {
     expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, TrainingProgramsModule)).toEqual([
       ExercisesModule,
-      TrainerAthletesModule,
-      UsersModule,
+      TrainerAthleteRelationshipsModule,
+      AccountsModule,
     ]);
     expect(Reflect.getMetadata(MODULE_METADATA.EXPORTS, TrainingProgramsModule)).toEqual([
       TrainingProgramsService,

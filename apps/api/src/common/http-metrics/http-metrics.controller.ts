@@ -7,7 +7,7 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { Request } from 'express';
 
-import type { AppConfigService } from '#src/common/config/app-config.types';
+import type { AppConfigService } from '#common/config/app-config.types';
 import { NotificationQueueMetricsService } from './notification-queue-metrics.service.js';
 import { HttpMetricsRegistry } from './http-metrics.registry.js';
 

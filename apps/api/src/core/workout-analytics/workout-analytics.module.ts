@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
 
-import { UsersModule } from '#src/core/users/users.module';
+import { AccountsModule } from '#core/accounts/accounts.module';
 
 import { WorkoutAnalyticsRepository } from './repositories/workout-analytics.repository.js';
 import { WorkoutAnalyticsService } from './services/workout-analytics.service.js';
 
 @Module({
-  imports: [UsersModule],
+  imports: [AccountsModule],
   controllers: [],
   providers: [WorkoutAnalyticsRepository, WorkoutAnalyticsService],
   exports: [WorkoutAnalyticsService],

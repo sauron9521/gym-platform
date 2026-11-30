@@ -8,9 +8,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../../../src/app.module.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { WorkoutsService } from '../../../src/core/workouts/services/workouts.service.js';
-import { UsersRepository } from '../../../src/core/users/repositories/users.repository.js';
-import { UsersService } from '../../../src/core/users/services/users.service.js';
-import { ACCOUNT_CAPABILITIES_READER } from '../../../src/core/users/public-api.js';
+import { UsersRepository } from '../../../src/core/accounts/repositories/users.repository.js';
+import { UsersService } from '../../../src/core/accounts/services/users.service.js';
+import { ACCOUNT_CAPABILITIES_READER } from '../../../src/core/accounts/public-api.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Manual workout creation permission revocation (PostgreSQL)', () => {

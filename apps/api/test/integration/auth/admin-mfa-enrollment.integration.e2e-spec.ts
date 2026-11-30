@@ -7,18 +7,16 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { AdminMfaChallengeService } from '../../../src/core/auth/services/admin-mfa-challenge.service.js';
-import { AdminMfaReplacementService } from '../../../src/core/auth/services/admin-mfa-replacement.service.js';
-import { AdminMfaRecoveryService } from '../../../src/core/auth/services/admin-mfa-recovery.service.js';
-import { AdminMfaEnrollmentService } from '../../../src/core/auth/services/admin-mfa-enrollment.service.js';
-import {
-  PrismaMfaStore,
-  PrismaSessionStore,
-  PrismaTokenStore,
-} from '../../../src/core/auth/stores/index.js';
-import { UsersAuthFacade } from '../../../src/core/users/services/users-auth.facade.js';
-import { AuthAccountThrottleService } from '../../../src/core/auth/services/auth-account-throttle.service.js';
-import { recordMfaSecurityEvent } from '../../../src/core/auth/services/record-mfa-security-event.js';
+import { AdminMfaChallengeService } from '../../../src/core/authentication/services/admin-mfa-challenge.service.js';
+import { AdminMfaReplacementService } from '../../../src/core/authentication/services/admin-mfa-replacement.service.js';
+import { AdminMfaRecoveryService } from '../../../src/core/authentication/services/admin-mfa-recovery.service.js';
+import { AdminMfaEnrollmentService } from '../../../src/core/authentication/services/admin-mfa-enrollment.service.js';
+import { PrismaMfaStore } from '../../../src/core/authentication/stores/prisma-mfa.store.js';
+import { PrismaSessionStore } from '../../../src/core/authentication/stores/prisma-session.store.js';
+import { PrismaTokenStore } from '../../../src/core/authentication/stores/prisma-token.store.js';
+import { UsersAuthFacade } from '../../../src/core/accounts/services/users-auth.facade.js';
+import { AuthAccountThrottleService } from '../../../src/core/authentication/services/auth-account-throttle.service.js';
+import { recordMfaSecurityEvent } from '../../../src/core/authentication/services/record-mfa-security-event.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 import { codeAt } from '../../utility/totp-code.js';
 

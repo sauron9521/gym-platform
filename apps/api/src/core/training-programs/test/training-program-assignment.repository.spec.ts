@@ -1,4 +1,4 @@
-import { publishProgramAssignmentTransition } from '#src/core/notifications/public-api';
+import { publishProgramAssignmentTransition } from '#core/notifications/public-api';
 import { Prisma } from '#prisma/client';
 import { AssignmentCancellationStateChanged } from '../application/assignment-cancellation.js';
 import { AssignmentCreationError } from '../application/assignment-creation.js';
@@ -10,7 +10,7 @@ import {
   trainingProgramAssignmentSummarySelect,
 } from '../selects/training-program-assignment.select.js';
 
-vi.mock('#src/core/notifications/public-api', () => ({
+vi.mock('#core/notifications/public-api', () => ({
   publishProgramAssignmentTransition: vi.fn(),
 }));
 

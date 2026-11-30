@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import { Prisma } from '#prisma/client';
 import {
   AssignmentCancellationStateChanged,
@@ -13,8 +13,8 @@ import {
   AssignmentCreationError,
   type CreateProgramAssignment,
 } from '../application/assignment-creation.js';
-import { publishProgramAssignmentTransition } from '#src/core/notifications/public-api';
-import { deriveAccountCapabilities } from '#src/core/users/public-api';
+import { publishProgramAssignmentTransition } from '#core/notifications/public-api';
+import { deriveAccountCapabilities } from '#core/accounts/public-api';
 import { assignmentFullReadWhere } from '../policies/training-program-assignment-read.policy.js';
 import {
   trainingProgramAssignmentSelect,

@@ -103,8 +103,9 @@ test('ordinary API changes use the existing API scope without the Admin browser 
 
 test('API auth and session changes require the Admin browser smoke without Admin workspace builds', () => {
   for (const path of [
-    'apps/api/src/core/auth/controllers/sessions.controller.ts',
     'apps/api/src/core/auth/services/admin-mfa-recovery.service.ts',
+    'apps/api/src/interfaces/admin/authentication/controllers/admin-auth.controller.ts',
+    'apps/api/src/core/authentication/services/admin-mfa-recovery.service.ts',
     'apps/api/src/common/auth/admin-origin.guard.ts',
     'apps/api/src/common/auth/admin-session-cookie.provider.ts',
     'apps/api/src/app.module.ts',
@@ -414,7 +415,7 @@ test('non-Markdown infrastructure, manifests, CI and unknown Markdown fail close
 
   const sourceMarkdown = classifyChangedPaths([
     'infra/docker/README.md',
-    'apps/api/src/core/auth/README.md',
+    'apps/api/src/core/authentication/README.md',
   ]);
   assert.equal(sourceMarkdown.full, false);
   assert.equal(sourceMarkdown.api, true);
@@ -644,7 +645,7 @@ test('CI caches only reusable build artifacts and not test or secret outputs', (
 test('real API browser suite runs only for API, Web, shared client, or cross-cutting changes', () => {
   const cases = [
     { paths: ['apps/athlete/src/app/page.tsx'], run: true },
-    { paths: ['apps/api/src/core/users/users.service.ts'], run: true },
+    { paths: ['apps/api/src/core/accounts/services/users.service.ts'], run: true },
     { paths: ['packages/api-client/src/generated/schema.d.ts'], run: true },
     { paths: ['apps/api/openapi/openapi.json'], run: true },
     { paths: ['pnpm-lock.yaml'], run: true },

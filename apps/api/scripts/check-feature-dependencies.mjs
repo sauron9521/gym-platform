@@ -7,6 +7,7 @@ import {
   parseModuleImports,
   parseNestModuleMetadata,
 } from './import-parser.mjs';
+import { sourceAliasPath } from './source-aliases.mjs';
 
 function walk(dir) {
   if (!existsSync(dir)) return [];
@@ -68,8 +69,8 @@ const legacyInnerImports = new Map([
     'notifications/domain/admin-notification.policy.ts',
     [
       ['#prisma/client', 'type { Prisma }'],
-      ['#src/common/rbac/admin-permissions', '{ hasAdminPermission }'],
-      ['#src/common/rbac/operator-superadmin-allowlist', '{ parseOperatorSuperAdminIds }'],
+      ['#common/rbac/admin-permissions', '{ hasAdminPermission }'],
+      ['#common/rbac/operator-superadmin-allowlist', '{ parseOperatorSuperAdminIds }'],
     ],
   ],
   ['notifications/domain/notification-inbox.policy.ts', [['zod', '{ z }']]],
@@ -118,8 +119,9 @@ function cleanLayer(featureRoot, file) {
 
 function resolveCleanImport(sourceRoot, file, specifier, files) {
   let target;
-  if (specifier.startsWith('#src/')) {
-    target = resolve(sourceRoot, specifier.slice('#src/'.length));
+  const aliasPath = sourceAliasPath(specifier);
+  if (aliasPath !== null) {
+    target = resolve(sourceRoot, aliasPath);
   } else if (specifier.startsWith('./') || specifier.startsWith('../')) {
     target = resolve(dirname(file), specifier);
     const extension = extname(specifier);
@@ -133,7 +135,7 @@ function resolveCleanImport(sourceRoot, file, specifier, files) {
     return null;
   }
 
-  // Match NodeNext source conventions, including extensionless #src aliases.
+  // Match NodeNext source conventions, including extensionless native aliases.
   const candidates = [
     target,
     target.replace(/\.js$/, '.ts'),
@@ -175,10 +177,8 @@ function checkCleanImport(sourceRoot, featureRoot, file, imported, files, graph,
 const apiAudiences = new Set(['public', 'shared', 'athlete', 'trainer', 'admin']);
 
 function sourceImportTarget(sourceRoot, file, specifier) {
-  if (specifier.startsWith('#src/')) return resolve(sourceRoot, specifier.slice(5));
-  if (specifier.startsWith('#prisma/')) {
-    return resolve(sourceRoot, 'infra/database/generated/prisma', specifier.slice(8));
-  }
+  const aliasPath = sourceAliasPath(specifier);
+  if (aliasPath !== null) return resolve(sourceRoot, aliasPath);
   if (specifier.startsWith('./') || specifier.startsWith('../')) {
     return resolve(dirname(file), specifier);
   }
@@ -186,7 +186,7 @@ function sourceImportTarget(sourceRoot, file, specifier) {
 }
 
 function checkApiInterfaceImports(sourceRoot, known) {
-  const apiRoot = join(sourceRoot, 'api');
+  const apiRoot = join(sourceRoot, 'interfaces');
   const errors = [];
 
   for (const file of walk(sourceRoot)) {
@@ -199,7 +199,7 @@ function checkApiInterfaceImports(sourceRoot, known) {
     )
       continue;
 
-    const inApi = parts[0] === 'api';
+    const inApi = parts[0] === 'interfaces';
     const audience = inApi && apiAudiences.has(parts[1]) ? parts[1] : null;
     const inward = ['core', 'common', 'infra'].includes(parts[0]);
     if (!inApi && !inward) continue;
@@ -374,7 +374,7 @@ export function checkFeatureDependencies(repositoryRoot) {
         let targetPath;
         let relativeCrossFeature = false;
 
-        const alias = /^#src\/core\/([^/]+)\/(.+)$/.exec(imported.path);
+        const alias = /^core\/([^/]+)\/(.+)$/.exec(sourceAliasPath(imported.path) ?? '');
         if (alias) {
           targetFeature = alias[1];
           targetPath = alias[2];
@@ -396,7 +396,7 @@ export function checkFeatureDependencies(repositoryRoot) {
             display +
               ": cross-feature relative import '" +
               imported.path +
-              "'; use #src/core/<feature>/...",
+              "'; use #core/<feature>/...",
           );
         }
 
@@ -428,17 +428,19 @@ export function checkFeatureDependencies(repositoryRoot) {
           // repositories, policies, selects and internal files stay private.
           const isPublicContract = targetPath === 'public-api';
           // SA02b: preserve DI checks when the existing Auth facade moves to public-api.
-          if (name === 'auth' && targetFeature === 'users') {
+          if (name === 'authentication' && targetFeature === 'accounts') {
             if (!isModule && !isPublicContract) {
               errors.push(
                 display +
-                  ": Auth-to-Users must use public-api or UsersModule: '" +
+                  ": Authentication-to-Accounts must use public-api or AccountsModule: '" +
                   imported.path +
                   "'",
               );
             }
             if (isPublicContract && imported.symbols.includes('UsersService')) {
-              errors.push(display + ': Auth-to-Users must use UsersAuthFacade, not UsersService');
+              errors.push(
+                display + ': Authentication-to-Accounts must use UsersAuthFacade, not UsersService',
+              );
             }
             if (
               isPublicContract &&
@@ -451,22 +453,26 @@ export function checkFeatureDependencies(repositoryRoot) {
               );
               if (
                 !moduleImports.some(
-                  (entry) => entry.path === '#src/core/users/users.module' && !entry.typeOnly,
+                  (entry) =>
+                    sourceAliasPath(entry.path ?? '') === 'core/accounts/accounts.module' &&
+                    !entry.typeOnly,
                 )
               ) {
-                errors.push(display + ': UsersAuthFacade requires UsersModule in auth.module.ts');
+                errors.push(
+                  display + ': UsersAuthFacade requires AccountsModule in authentication.module.ts',
+                );
               }
               if (!moduleMetadata.get(targetFeature).exports.has('UsersAuthFacade')) {
-                errors.push(display + ': UsersAuthFacade must be exported by users.module.ts');
+                errors.push(display + ': UsersAuthFacade must be exported by accounts.module.ts');
               }
             }
           }
           // SA02a: Workouts consumes the narrow account capability contract.
-          if (name === 'workouts' && targetFeature === 'users') {
+          if (name === 'workouts' && targetFeature === 'accounts') {
             if (!isModule && !isPublicContract) {
               errors.push(
                 display +
-                  ": Workouts-to-Users must use public-api or UsersModule: '" +
+                  ": Workouts-to-Accounts must use public-api or AccountsModule: '" +
                   imported.path +
                   "'",
               );
@@ -474,24 +480,26 @@ export function checkFeatureDependencies(repositoryRoot) {
             if (isPublicContract && imported.symbols.includes('UsersService')) {
               errors.push(
                 display +
-                  ': Workouts-to-Users must inject ACCOUNT_CAPABILITIES_READER, not UsersService',
+                  ': Workouts-to-Accounts must inject ACCOUNT_CAPABILITIES_READER, not UsersService',
               );
             }
             if (isPublicContract && imported.symbols.includes('ACCOUNT_CAPABILITIES_READER')) {
               const moduleImports = parseModuleImports(moduleSources.get(name));
               if (
                 !moduleImports.some(
-                  (entry) => entry.path === '#src/core/users/users.module' && !entry.typeOnly,
+                  (entry) =>
+                    sourceAliasPath(entry.path ?? '') === 'core/accounts/accounts.module' &&
+                    !entry.typeOnly,
                 )
               ) {
                 errors.push(
                   display +
-                    ': ACCOUNT_CAPABILITIES_READER requires UsersModule in workouts.module.ts',
+                    ': ACCOUNT_CAPABILITIES_READER requires AccountsModule in workouts.module.ts',
                 );
               }
               if (!moduleMetadata.get(targetFeature).exports.has('ACCOUNT_CAPABILITIES_READER')) {
                 errors.push(
-                  display + ': ACCOUNT_CAPABILITIES_READER must be exported by users.module.ts',
+                  display + ': ACCOUNT_CAPABILITIES_READER must be exported by accounts.module.ts',
                 );
               }
             }
@@ -513,8 +521,8 @@ export function checkFeatureDependencies(repositoryRoot) {
             if (
               !moduleImports.some(
                 (entry) =>
-                  entry.path === '#src/core/' + targetFeature + '/' + targetFeature + '.module' &&
-                  !entry.typeOnly,
+                  sourceAliasPath(entry.path ?? '') ===
+                    'core/' + targetFeature + '/' + targetFeature + '.module' && !entry.typeOnly,
               )
             ) {
               errors.push(

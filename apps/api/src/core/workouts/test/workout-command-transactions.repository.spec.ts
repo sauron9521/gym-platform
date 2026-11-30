@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Prisma } from '#prisma/client';
 import { WorkoutSetStateChanged } from '../application/workout-set-result.js';
 import { WorkoutCompletionStateChanged } from '../application/workout-completion.js';
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import { workoutSelect, workoutSetSelect } from '../selects/workout.select.js';
 import { WorkoutLifecycleRepository } from '../repositories/workout-lifecycle.repository.js';
 import { WorkoutSetsRepository } from '../repositories/workout-sets.repository.js';

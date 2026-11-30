@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import { Prisma } from '#prisma/client';
 
 import { trainingProgramSelect } from '../selects/training-program.select.js';

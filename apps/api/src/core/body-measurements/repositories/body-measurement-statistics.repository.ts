@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import { Prisma } from '#prisma/client';
 import type { BodyMeasurementMetric } from '../dto/body-measurement-statistics.schemas.js';
 import { measurementStatisticsSelect } from '../selects/body-measurement.select.js';
