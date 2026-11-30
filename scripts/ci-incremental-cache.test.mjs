@@ -30,7 +30,7 @@ test('only build artifacts are cached, including all Next applications', () => {
   assert.ok(paths);
   for (const entry of [
     '.turbo/cache',
-    'apps/web/.next/cache',
+    'apps/athlete/.next/cache',
     'apps/landing/.next/cache',
     'apps/admin/.next/cache',
     'apps/trainer/.next/cache',

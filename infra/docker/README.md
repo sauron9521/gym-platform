@@ -60,7 +60,7 @@ It does **not** apply test migrations or run test seeds automatically.
 - `pnpm db:logs` — follow service logs
 - `pnpm db:down` — stop containers while retaining data volumes
 - `pnpm dev` — start all six application dev tasks using Turborepo
-- `pnpm dev:api`, `pnpm dev:web`, `pnpm dev:landing`, `pnpm dev:admin`, `pnpm dev:trainer`, `pnpm dev:mobile` — start separately
+- `pnpm dev:api`, `pnpm dev:athlete`, `pnpm dev:landing`, `pnpm dev:admin`, `pnpm dev:trainer`, `pnpm dev:mobile` — start separately
 
 ## Safety
 

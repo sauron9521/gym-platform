@@ -120,13 +120,13 @@ test('API Dockerfile-specific ignore only includes required API sources and mani
   const docker = await read('../Dockerfile');
   assert.ok(docker.includes('test -d apps/api/src'));
   assert.ok(docker.includes('test -d apps/api/prisma/migrations'));
-  assert.ok(docker.includes('test -f apps/web/package.json'));
+  assert.ok(docker.includes('test -f apps/athlete/package.json'));
   assert.ok(docker.includes('test -f packages/i18n/package.json'));
   assert.ok(docker.includes('test -f packages/domain/src/index.js'));
   assert.ok(docker.includes('test -f packages/domain/src/index.d.ts'));
   assert.ok(docker.includes('test -f packages/datetime/src/index.js'));
   assert.ok(docker.includes('test -f packages/datetime/src/index.d.ts'));
-  assert.ok(docker.includes('test ! -e apps/web/src'));
+  assert.ok(docker.includes('test ! -e apps/athlete/src'));
   assert.ok(docker.includes('test ! -e apps/mobile/src'));
   assert.ok(docker.includes('test ! -e packages/i18n/src'));
 });

@@ -20,8 +20,8 @@ the commit. Never use `--no-verify` to bypass these checks in ordinary work.
 To format manually before staging:
 
 ```bash
-pnpm exec prettier --write apps/web/src/features/profile
-git add apps/web/src/features/profile
+pnpm exec prettier --write apps/athlete/src/features/profile
+git add apps/athlete/src/features/profile
 git commit -m "feat(web): example"
 ```
 

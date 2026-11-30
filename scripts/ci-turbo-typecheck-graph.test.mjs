@@ -53,7 +53,7 @@ test('Turbo dry-run typechecks shared source without dependency builds', () => {
   const cmd = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
   const result = spawnSync(
     cmd,
-    ['exec', 'turbo', 'run', 'typecheck', '--filter=@gym/web', '--dry=json'],
+    ['exec', 'turbo', 'run', 'typecheck', '--filter=@gym/athlete', '--dry=json'],
     {
       cwd: new URL('../', import.meta.url),
       encoding: 'utf8',
@@ -62,7 +62,7 @@ test('Turbo dry-run typechecks shared source without dependency builds', () => {
   );
   assert.equal(result.status, 0, result.stderr);
   const tasks = JSON.parse(result.stdout).tasks.map((task) => task.taskId);
-  assert.ok(tasks.includes('@gym/web#typecheck'));
+  assert.ok(tasks.includes('@gym/athlete#typecheck'));
   assert.ok(tasks.includes('@gym/api-client#typecheck'));
   assert.ok(tasks.includes('@gym/ui-web#typecheck'));
   assert.ok(!tasks.some((task) => task.endsWith('#build')));
@@ -72,7 +72,7 @@ test('CI preserves incremental Next cache for all Next applications', () => {
   assert.ok(quality);
   const cache = quality.split('      - name: Restore Turborepo')[1];
   assert.ok(cache);
-  for (const name of ['web', 'landing', 'admin', 'trainer']) {
+  for (const name of ['athlete', 'landing', 'admin', 'trainer']) {
     assert.ok(cache.includes('apps/' + name + '/.next/cache'));
   }
 });

@@ -12,7 +12,7 @@ Independent **Trainer** Next.js 16 + React 19 application in the existing pnpm/T
 | `/workspace/clients/[relationId]`                | Scoped client progress and assigned-program summaries             |
 | `/workspace/clients/[relationId]/select-program` | Published version selection and explicit assignment               |
 
-The full three-pane builder and broader coaching workflows are not exposed by these routes. Legacy trainer program editing still resides in [Athlete Web](../web/README.md); follow the controlled migration in ADR-005 rather than copying implementation.
+The full three-pane builder and broader coaching workflows are not exposed by these routes. Legacy trainer program editing still resides in [Athlete Web](../athlete/README.md); follow the controlled migration in ADR-005 rather than copying implementation.
 
 ## Local development
 
@@ -213,7 +213,7 @@ eligibility again within the locked transaction.
 ## Real-browser security regression
 
 The existing `Web / Integration E2E` workflow runs
-`apps/web/e2e/integration/trainer-web-auth.spec.ts` against real NestJS,
+`apps/athlete/e2e/integration/trainer-web-auth.spec.ts` against real NestJS,
 PostgreSQL, and the independent Trainer Next app; it is not a mocked auth test.
 The Trainer server only starts for that spec. `127.0.0.1:3200` (Athlete Web)
 and `localhost:3202` (Trainer Web) are intentionally **different hosts**

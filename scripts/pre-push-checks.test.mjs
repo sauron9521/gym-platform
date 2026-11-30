@@ -40,12 +40,12 @@ test('existing branch checks only the exact pushed diff and supports filenames w
   const result = findPushedPaths(line(oldSha), {
     git: (args) => {
       seen.push(args);
-      return 'M\0apps/web/app/page.tsx\0A\0docs/a file.md\0';
+      return 'M\0apps/athlete/app/page.tsx\0A\0docs/a file.md\0';
     },
   });
   assert.deepEqual(result, {
     full: false,
-    files: ['apps/web/app/page.tsx', 'docs/a file.md'],
+    files: ['apps/athlete/app/page.tsx', 'docs/a file.md'],
     deletedFiles: [],
   });
   assert.deepEqual(seen[0].slice(0, 4), ['diff', '--name-status', '-z', '--no-renames']);
@@ -72,12 +72,12 @@ test('multiple refs union changed files and deduplicate work', () => {
   const result = findPushedPaths(line(oldSha) + line(oldSha, 'e'.repeat(40)), {
     git: (args) =>
       args.includes(headSha)
-        ? 'M\0apps/web/src/index.ts\0D\0docs/README.md\0'
-        : 'A\0apps/mobile/app/index.tsx\0M\0apps/web/src/index.ts\0',
+        ? 'M\0apps/athlete/src/index.ts\0D\0docs/README.md\0'
+        : 'A\0apps/mobile/app/index.tsx\0M\0apps/athlete/src/index.ts\0',
   });
   assert.deepEqual(result.files, [
+    'apps/athlete/src/index.ts',
     'apps/mobile/app/index.tsx',
-    'apps/web/src/index.ts',
     'docs/README.md',
   ]);
   assert.deepEqual(result.deletedFiles, ['docs/README.md']);
@@ -111,15 +111,15 @@ test('ref deletion or unchanged tip does not require source verification', () =>
 
 test('deleted source files select workspaces without passing absent paths to Prettier', () => {
   const result = findPushedPaths(line(oldSha), {
-    git: () => 'D\0apps/web/src/deleted.ts\0M\0docs/changed.md\0',
+    git: () => 'D\0apps/athlete/src/deleted.ts\0M\0docs/changed.md\0',
   });
-  assert.deepEqual(result.deletedFiles, ['apps/web/src/deleted.ts']);
+  assert.deepEqual(result.deletedFiles, ['apps/athlete/src/deleted.ts']);
   const plan = createPrePushPlan(result);
   assert.equal(plan.scopes.web, true);
   assert.equal(plan.scopes.api, false);
   assert.deepEqual(plan.commands[0].slice(6), ['docs/changed.md']);
-  assert.ok(plan.commands.some((command) => command.includes('@gym/web')));
-  assert.ok(!plan.commands.flat().includes('apps/web/src/deleted.ts'));
+  assert.ok(plan.commands.some((command) => command.includes('@gym/athlete')));
+  assert.ok(!plan.commands.flat().includes('apps/athlete/src/deleted.ts'));
 });
 
 test('deletion-only shared and root changes retain conservative checks', () => {
@@ -144,11 +144,11 @@ test('deletion-only shared and root changes retain conservative checks', () => {
 });
 
 test('malformed diff output or conflicting multi-ref path states fail closed', () => {
-  for (const diff of ['D\0', 'M\0apps/web/a.ts', 'U\0apps/web/a.ts\0']) {
+  for (const diff of ['D\0', 'M\0apps/athlete/a.ts', 'U\0apps/athlete/a.ts\0']) {
     assert.equal(findPushedPaths(line(oldSha), { git: () => diff }).full, true);
   }
   const conflict = findPushedPaths(line(oldSha) + line(oldSha, 'e'.repeat(40)), {
-    git: (args) => (args.includes(headSha) ? 'D\0apps/web/a.ts\0' : 'M\0apps/web/a.ts\0'),
+    git: (args) => (args.includes(headSha) ? 'D\0apps/athlete/a.ts\0' : 'M\0apps/athlete/a.ts\0'),
   });
   assert.equal(conflict.full, true);
 });
@@ -167,20 +167,20 @@ test('real Git diff detects deletion and cross-workspace move as separate paths'
     git(['config', 'user.email', 'pre-push@example.test']);
     git(['config', 'commit.gpgsign', 'false']);
     git(['config', 'core.hooksPath', join(directory, 'no-hooks')]);
-    mkdirSync(join(directory, 'apps/web/src'), { recursive: true });
+    mkdirSync(join(directory, 'apps/athlete/src'), { recursive: true });
     mkdirSync(join(directory, 'apps/mobile/src'), { recursive: true });
-    writeFileSync(join(directory, 'apps/web/src/old file.ts'), 'export const value = 1;\n');
+    writeFileSync(join(directory, 'apps/athlete/src/old file.ts'), 'export const value = 1;\n');
     git(['add', '.']);
     git(['commit', '-qm', 'base']);
     const base = git(['rev-parse', 'HEAD']).trim();
-    git(['mv', 'apps/web/src/old file.ts', 'apps/mobile/src/new file.ts']);
+    git(['mv', 'apps/athlete/src/old file.ts', 'apps/mobile/src/new file.ts']);
     git(['commit', '-qm', 'move']);
     const head = git(['rev-parse', 'HEAD']).trim();
     const result = findPushedPaths(line(base, head), { git });
     assert.deepEqual(result, {
       full: false,
-      files: ['apps/mobile/src/new file.ts', 'apps/web/src/old file.ts'],
-      deletedFiles: ['apps/web/src/old file.ts'],
+      files: ['apps/athlete/src/old file.ts', 'apps/mobile/src/new file.ts'],
+      deletedFiles: ['apps/athlete/src/old file.ts'],
     });
     const plan = createPrePushPlan(result);
     assert.equal(plan.scopes.web, true);
@@ -192,10 +192,10 @@ test('real Git diff detects deletion and cross-workspace move as separate paths'
 });
 
 test('web-only push skips API and Mobile checks', () => {
-  const plan = createPrePushPlan({ full: false, files: ['apps/web/src/app/page.tsx'] });
+  const plan = createPrePushPlan({ full: false, files: ['apps/athlete/src/app/page.tsx'] });
   assert.equal(plan.scopes.web, true);
   assert.equal(plan.scopes.api, false);
-  assert.ok(plan.commands.some((cmd) => cmd.includes('@gym/web') && cmd.includes('lint')));
+  assert.ok(plan.commands.some((cmd) => cmd.includes('@gym/athlete') && cmd.includes('lint')));
   assert.ok(!plan.commands.some((cmd) => cmd.includes('@gym/api')));
   assert.ok(!plan.commands.some((cmd) => cmd.includes('@gym/mobile')));
 });
@@ -241,7 +241,7 @@ test('shared UI changes check every web consumer without running API checks', ()
     files: ['packages/ui-web/src/index.ts'],
   });
   assert.equal(plan.scopes.api, false);
-  for (const workspace of ['@gym/web', '@gym/admin', '@gym/trainer', '@gym/landing']) {
+  for (const workspace of ['@gym/athlete', '@gym/admin', '@gym/trainer', '@gym/landing']) {
     for (const task of ['lint', 'typecheck']) {
       assert.ok(
         plan.commands.some((cmd) => cmd[2] === workspace && cmd[3] === task),
@@ -270,7 +270,7 @@ test('API-only push generates Prisma client before lint and typecheck', () => {
     commands.indexOf('pnpm --filter @gym/api db:generate') <
       commands.indexOf('pnpm --filter @gym/api typecheck'),
   );
-  assert.ok(!commands.some((cmd) => cmd.includes('@gym/web')));
+  assert.ok(!commands.some((cmd) => cmd.includes('@gym/athlete')));
 });
 
 test('API client changes check all consumers and shared types', () => {
@@ -279,7 +279,13 @@ test('API client changes check all consumers and shared types', () => {
     files: ['packages/api-client/src/generated/schema.d.ts'],
   });
   assert.equal(plan.scopes.api, false);
-  for (const name of ['@gym/api-client', '@gym/web', '@gym/admin', '@gym/trainer', '@gym/mobile']) {
+  for (const name of [
+    '@gym/api-client',
+    '@gym/athlete',
+    '@gym/admin',
+    '@gym/trainer',
+    '@gym/mobile',
+  ]) {
     assert.ok(plan.commands.some((cmd) => cmd.includes(name)));
   }
 });
@@ -308,7 +314,7 @@ test('root, unknown, and failed diff fallback to whole-repo validation', () => {
 
 test('pre-push never rewrites committed source files', () => {
   const scenarios = [
-    ['apps/web/src/app/page.tsx'],
+    ['apps/athlete/src/app/page.tsx'],
     ['apps/admin/src/app/page.tsx'],
     ['apps/trainer/src/app/page.tsx'],
     ['apps/api/src/main.ts'],
@@ -334,8 +340,8 @@ test('Windows passes adversarial Git filenames directly to Node, never to cmd.ex
   const unsafeNames = [
     'docs/a & echo INJECTION.md',
     'docs/a ^ (echo exploit).md',
-    'apps/web/src/%PATH% & echo injected.tsx',
-    'apps/web/src/!USERNAME! file.tsx',
+    'apps/athlete/src/%PATH% & echo injected.tsx',
+    'apps/athlete/src/!USERNAME! file.tsx',
     'docs/semicolon;dollar$(touch file).md',
     'docs/файл зі пробілами.md',
   ];
@@ -357,9 +363,9 @@ test('Windows passes adversarial Git filenames directly to Node, never to cmd.ex
 test('only fixed pnpm commands use Windows shell shim', () => {
   const plan = createPrePushPlan({
     full: false,
-    files: ['apps/web/src/page.tsx'],
+    files: ['apps/athlete/src/page.tsx'],
   });
-  const pnpmCommands = plan.commands.filter((command) => command[2] === '@gym/web');
+  const pnpmCommands = plan.commands.filter((command) => command[2] === '@gym/athlete');
   assert.equal(pnpmCommands.length, 2);
   for (const command of pnpmCommands) {
     const invocation = resolvePrePushCommand(command, { platform: 'win32' });
@@ -373,7 +379,7 @@ test('only fixed pnpm commands use Windows shell shim', () => {
 
 test('rejects dynamic shell commands and unsafe scoped Prettier modes', () => {
   assert.throws(() =>
-    resolvePrePushCommand(['pnpm', '--filter', 'apps/web & whoami', 'lint'], {
+    resolvePrePushCommand(['pnpm', '--filter', 'apps/athlete & whoami', 'lint'], {
       platform: 'win32',
     }),
   );
@@ -417,7 +423,7 @@ test('runner preserves literal filenames and fails closed on subprocess errors',
 
 /** Report-only parity probe: never execute lint/typecheck or replace the hook. */
 test.each([
-  ['Web', 'apps/web/src/app/page.tsx'],
+  ['Web', 'apps/athlete/src/app/page.tsx'],
   ['API', 'apps/api/src/main.ts'],
   ['Mobile', 'apps/mobile/app/index.tsx'],
   ['shared UI', 'packages/ui-web/src/index.ts'],

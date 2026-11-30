@@ -10,7 +10,7 @@ const commitSha = /^[a-f0-9]{40}$/i;
 const tasksToCompare = new Set(['lint', 'typecheck', 'build']);
 const applicationPackages = Object.freeze({
   api: '@gym/api',
-  web: '@gym/web',
+  web: '@gym/athlete',
   landing: '@gym/landing',
   admin: '@gym/admin',
   trainer: '@gym/trainer',
@@ -121,7 +121,7 @@ const historyCategoryMatchers = [
   ['i18n', /^packages\/i18n\//],
   ['design-tokens', /^packages\/design-tokens\//],
   ['api', /^apps\/api\//],
-  ['web', /^apps\/web\//],
+  ['web', /^apps\/(?:athlete|web)\//],
   ['landing', /^apps\/landing\//],
   ['admin', /^apps\/admin\//],
   ['trainer', /^apps\/trainer\//],

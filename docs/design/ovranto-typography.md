@@ -4,9 +4,9 @@ The approved OVRANTO direction uses **Manrope**. This stage adopts it in **Athle
 
 ## Athlete Web
 
-- Load Manrope once in `apps/web/src/app/layout.tsx` via `next/font/google` with `latin`, `cyrillic` and `cyrillic-ext` subsets for English and Ukrainian (including Ґ, Є, І, Ї).
+- Load Manrope once in `apps/athlete/src/app/layout.tsx` via `next/font/google` with `latin`, `cyrillic` and `cyrillic-ext` subsets for English and Ukrainian (including Ґ, Є, І, Ї).
 - Use `display: 'swap'`; let Next.js serve optimized font assets instead of adding runtime Google Fonts stylesheet requests or committing font binaries.
-- The font variable `--font-manrope` is mapped to Tailwind's `font-sans` in `apps/web/src/app/globals.css`, with a system font fallback. No direct brand font overrides should be required in each component.
+- The font variable `--font-manrope` is mapped to Tailwind's `font-sans` in `apps/athlete/src/app/globals.css`, with a system font fallback. No direct brand font overrides should be required in each component.
 - `BrandLogo` continues to render the SVG **mark** as a decorative graphic and the **OVRANTO** wordmark as real HTML text, inheriting the app font. A page's meaningful `h1` is separate from the shared site header.
 
 ## QA when migrating screens

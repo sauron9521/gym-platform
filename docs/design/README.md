@@ -14,4 +14,4 @@ Use the [shared token package](../../packages/design-tokens/README.md) for curre
 - [Workout status metrics](ovranto-dashboard-workout-status-metrics.md)
 - [Personal records](ovranto-dashboard-personal-records.md)
 
-See the [current Athlete Web guide](../../apps/web/README.md), [Landing visual identity](../landing/visual-identity.md) and [Trainer workspace](../../apps/trainer/README.md) for application context. Review responsive behavior, accessibility, localization and both themes before visual acceptance.
+See the [current Athlete Web guide](../../apps/athlete/README.md), [Landing visual identity](../landing/visual-identity.md) and [Trainer workspace](../../apps/trainer/README.md) for application context. Review responsive behavior, accessibility, localization and both themes before visual acceptance.

@@ -1,6 +1,6 @@
 # FSD shared-layer import boundaries
 
-Frontend ESLint checks enforce a one-way boundary for absolute `@/` imports
+Frontend ESLint checks enforce a one-way boundary for absolute `@/` imports and, in Athlete, the new layer-specific aliases
 from `src/shared`:
 
 - Next Web, Landing and Admin: shared cannot import `entities`, `features`,
@@ -17,3 +17,5 @@ The existing ESLint commands enforce these checks in affected CI.
 This is an incremental rule, **not** a complete dependency graph validator.
 Relative traversals and cross-feature imports need a later resolver-aware rule;
 this guard alone does not prove full FSD compliance.
+
+Athlete (`apps/athlete`) uses `@app/*`, `@features/*`, `@i18n/*`, `@shared/*` and `@widgets/*`. The legacy `@/*` mapping is temporarily retained; both spellings are subject to the same existing ESLint restrictions. Full slice entrypoint adoption and relative-import parity remain NM07 work.

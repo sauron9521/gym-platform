@@ -14,7 +14,7 @@ Start here for repository documentation. Current code, generated contracts, test
 | ------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | Architecture | [Decision register and implementation evidence](architecture/README.md)                                                     |
 | API          | [Handbook](api/README.md) · [Local setup](../apps/api/README.md) · [Generated API client](../packages/api-client/README.md) |
-| Athlete Web  | [Application guide](../apps/web/README.md)                                                                                  |
+| Athlete Web  | [Application guide](../apps/athlete/README.md)                                                                              |
 | Trainer Web  | [Application guide](../apps/trainer/README.md)                                                                              |
 | Admin        | [Application guide](../apps/admin/README.md) · [Technical documentation](admin/README.md)                                   |
 | Mobile       | [Application guide](../apps/mobile/README.md) · [Native documentation](mobile/README.md)                                    |

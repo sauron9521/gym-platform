@@ -19,7 +19,7 @@ function withFixture(run) {
   const root = mkdtempSync(join(tmpdir(), 'gym-boundaries-'));
   try {
     const api = workspace(root, 'apps', 'api', '@gym/api');
-    const web = workspace(root, 'apps', 'web', '@gym/web', {
+    const web = workspace(root, 'apps', 'athlete', '@gym/athlete', {
       '@gym/api-client': 'workspace:*',
     });
     const client = workspace(root, 'packages', 'api-client', '@gym/api-client');
@@ -45,7 +45,7 @@ test('reject direct workspace dependencies on another application', () => {
   withFixture(({ root, web }) => {
     writeFileSync(
       join(web, 'package.json'),
-      JSON.stringify({ name: '@gym/web', dependencies: { '@gym/api': 'workspace:*' } }),
+      JSON.stringify({ name: '@gym/athlete', dependencies: { '@gym/api': 'workspace:*' } }),
     );
     assert.ok(
       checkWorkspaceBoundaries(root).some((message) =>
@@ -72,7 +72,7 @@ test('reject package-to-app relative imports', () => {
   withFixture(({ root, domain }) => {
     writeFileSync(
       join(domain, 'src', 'index.ts'),
-      "const source = import('../../../apps/web/src/index');\n",
+      "const source = import('../../../apps/athlete/src/index');\n",
     );
     assert.deepEqual(checkWorkspaceBoundaries(root), []);
     assert.ok(
@@ -134,10 +134,10 @@ test('tooling packages participate in shared dependency cycle detection', () => 
 });
 
 test.each([
-  ['app to shared package', 'apps/web', '../../../packages/domain/src/index'],
+  ['app to shared package', 'apps/athlete', '../../../packages/domain/src/index'],
   ['package to tooling', 'packages/domain', '../../../tooling/checks/src/index'],
   ['tooling to package', 'tooling/checks', '../../../packages/domain/src/index'],
-  ['tooling to app', 'tooling/checks', '../../../apps/web/src/index'],
+  ['tooling to app', 'tooling/checks', '../../../apps/athlete/src/index'],
 ])('reject cross-workspace relative import: %s', (_name, source, imported) => {
   withFixture(({ root }) => {
     workspace(root, 'tooling', 'checks', '@gym/checks');
@@ -172,7 +172,7 @@ test('manifest guard retains missing names and application dependencies in every
     ]) {
       writeFileSync(
         join(web, 'package.json'),
-        JSON.stringify({ name: '@gym/web', [field]: { '@gym/api': 'workspace:*' } }),
+        JSON.stringify({ name: '@gym/athlete', [field]: { '@gym/api': 'workspace:*' } }),
       );
       assert.ok(
         checkWorkspaceBoundaries(root).some((message) => message.includes('(' + field + ')')),
@@ -192,7 +192,7 @@ test('date library manifests must use the single datetime owner, including npm a
     writeFileSync(
       join(web, 'package.json'),
       JSON.stringify({
-        name: '@gym/web',
+        name: '@gym/athlete',
         dependencies: { 'date-fns': '4.4.0', clock: 'npm:dayjs@1.11.0' },
       }),
     );

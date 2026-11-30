@@ -24,7 +24,7 @@ RUN echo 'Docker context: API Prisma config' \
     && echo 'Docker context: Prisma migrations' \
     && test -d apps/api/prisma/migrations \
     && echo 'Docker context: Web workspace manifest' \
-    && test -f apps/web/package.json \
+    && test -f apps/athlete/package.json \
     && echo 'Docker context: i18n workspace manifest' \
     && test -f packages/i18n/package.json \
     && echo 'Docker context: domain runtime and types' \
@@ -33,7 +33,7 @@ RUN echo 'Docker context: API Prisma config' \
     && test -f packages/datetime/src/index.js \
     && test -f packages/datetime/src/index.d.ts \
     && echo 'Docker context: Web src excluded' \
-    && test ! -e apps/web/src \
+    && test ! -e apps/athlete/src \
     && echo 'Docker context: Mobile src excluded' \
     && test ! -e apps/mobile/src \
     && echo 'Docker context: i18n src excluded' \

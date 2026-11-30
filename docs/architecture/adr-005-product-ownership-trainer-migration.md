@@ -12,7 +12,7 @@ The monorepo already has a single NestJS API, shared identity, Athlete Web, Athl
 
 **Decision:** keep one NestJS modular monolith (`apps/api`), one `User` identity, one PostgreSQL/Prisma data model and distinct frontend products:
 
-- **Athlete Web** — owner: `apps/web`; responsibility: Athlete dashboard, workouts, exercise library, athlete programs, personal profile and sign-in.
+- **Athlete Web** — owner: `apps/athlete`; responsibility: Athlete dashboard, workouts, exercise library, athlete programs, personal profile and sign-in.
 - **Athlete Mobile** — owner: `apps/mobile`; responsibility: Native athlete sessions, history, programs, profile and progress; trainer-only legacy screen is an audit/cutover item.
 - **Trainer Web** — owner: `apps/trainer`; responsibility: Trainer clients, programs, templates, builder, assignments, feedback and trainer dashboard.
 - **Admin Web** — owner: `apps/admin`; responsibility: Privileged admin review, roles, audit and operations.
@@ -25,13 +25,13 @@ Trainer capability is additive to an athlete account; a trainer keeps the abilit
 
 These were file-backed routes at the original decision date; consult the current implementation update below before planning cutover.
 
-- **`/dashboard`** — current: `apps/web/src/app/(protected)/dashboard/page.tsx`; target: Athlete Web; cutover: Retain.
-- **`/workouts`, `/workouts/new`, `/workouts/[id]`** — current: `apps/web/src/app/(protected)/workouts/`; target: Athlete Web; cutover: Retain.
-- **`/exercises`, `/exercises/new`, `/exercises/[id]`** — current: `apps/web/src/app/(protected)/exercises/`; target: Athlete Web; cutover: Retain; keep current owner policies.
-- **`/profile`, `/athlete/programs`, `/athlete/trainers`** — current: `apps/web/src/app/(protected)/`; target: Athlete Web; cutover: Retain athlete flows.
-- **`/trainer/athletes`** — current: `apps/web/src/app/(protected)/trainer/athletes/page.tsx`; target: Trainer Web; cutover: Migrate after capability and client-list parity.
-- **`/trainer/programs`, `/trainer/programs/new`, `/trainer/programs/[programId]`** — current: `apps/web/src/app/(protected)/trainer/programs/`; target: Trainer Web; cutover: Migrate after builder/version/locale parity.
-- **`/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`** — current: `apps/web/src/app/`; target: Athlete Web; cutover: Retain; future Trainer sign-in reuses same identity, not necessarily these URLs.
+- **`/dashboard`** — current: `apps/athlete/src/app/(protected)/dashboard/page.tsx`; target: Athlete Web; cutover: Retain.
+- **`/workouts`, `/workouts/new`, `/workouts/[id]`** — current: `apps/athlete/src/app/(protected)/workouts/`; target: Athlete Web; cutover: Retain.
+- **`/exercises`, `/exercises/new`, `/exercises/[id]`** — current: `apps/athlete/src/app/(protected)/exercises/`; target: Athlete Web; cutover: Retain; keep current owner policies.
+- **`/profile`, `/athlete/programs`, `/athlete/trainers`** — current: `apps/athlete/src/app/(protected)/`; target: Athlete Web; cutover: Retain athlete flows.
+- **`/trainer/athletes`** — current: `apps/athlete/src/app/(protected)/trainer/athletes/page.tsx`; target: Trainer Web; cutover: Migrate after capability and client-list parity.
+- **`/trainer/programs`, `/trainer/programs/new`, `/trainer/programs/[programId]`** — current: `apps/athlete/src/app/(protected)/trainer/programs/`; target: Trainer Web; cutover: Migrate after builder/version/locale parity.
+- **`/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`** — current: `apps/athlete/src/app/`; target: Athlete Web; cutover: Retain; future Trainer sign-in reuses same identity, not necessarily these URLs.
 - **`/sign-in`, `/`** — current: `apps/admin/src/app/`; target: Admin Web; cutover: Retain privileged admin boundary.
 - **`/trainer/athletes` (Expo route)** — current: `apps/mobile/src/app/trainer/athletes.tsx`; target: Athlete Mobile scope review; cutover: Audit in #368; do not silently remove deep links or athlete functionality.
 - **`/for-trainers`, `/apps/*`** — current: `apps/landing/src/app/`; target: Landing; cutover: Add Trainer product links only after usable destination/host exists.
@@ -43,7 +43,7 @@ The current Web protected layout is visual only and explicitly says each protect
 ## Implementation update (2026-11-24)
 
 - Trainer onboarding, review, persisted capabilities and independent Trainer authentication are implemented. Trainer Web owns `/login`, `/workspace`, `/workspace/clients/[relationId]` and `/workspace/clients/[relationId]/select-program`, including scoped dashboard/client reads and explicit assignment of published versions. See the [Trainer README](../../apps/trainer/README.md).
-- Legacy `/trainer/*` pages remain in Athlete Web; the new builder and complete cutover are not established. Mobile uses live account capabilities, while its trainer relationship route remains present. See the [Web](../../apps/web/README.md) and [Mobile](../../apps/mobile/README.md) guides.
+- Legacy `/trainer/*` pages remain in Athlete Web; the new builder and complete cutover are not established. Mobile uses live account capabilities, while its trainer relationship route remains present. See the [Web](../../apps/athlete/README.md) and [Mobile](../../apps/mobile/README.md) guides.
 - Admin now has dedicated admin-purpose session endpoints and protected read-only operator pages. Distinct hostnames are required for host-only cookie isolation; localhost ports alone do not isolate cookies.
 - Earlier PRs #271 and #275 are superseded reference material, not pending merge dependencies. Preserve behavior requirements in focused feature work rather than reopening old stacks automatically.
 - No production deployment, redirect or legacy route removal is approved by this update.

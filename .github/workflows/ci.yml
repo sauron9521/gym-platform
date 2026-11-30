@@ -256,13 +256,13 @@ jobs:
       # Catch compile/lint regressions before starting a browser or dev server.
       - name: Fast Web lint and typecheck gate
         run: |
-          pnpm --filter @gym/web lint
-          pnpm --filter @gym/web typecheck
+          pnpm --filter @gym/athlete lint
+          pnpm --filter @gym/athlete typecheck
 
       # The official pinned container already includes Chromium and OS libraries.
 
       - name: Browser tests against a loopback fixture HTTP API
-        run: pnpm --filter @gym/web exec playwright test --shard=${{ matrix.shard }}/2
+        run: pnpm --filter @gym/athlete exec playwright test --shard=${{ matrix.shard }}/2
         env:
           CI: 'true'
 
@@ -272,8 +272,8 @@ jobs:
         with:
           name: web-playwright-failures-${{ matrix.shard }}
           path: |
-            apps/web/test-results/
-            apps/web/playwright-report/
+            apps/athlete/test-results/
+            apps/athlete/playwright-report/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -411,9 +411,9 @@ jobs:
         with:
           node-version: '24'
       - name: Build isolated Athlete Web pilot
-        run: docker build -f apps/web/Dockerfile -t gym-platform-web:pilot .
+        run: docker build -f apps/athlete/Dockerfile -t gym-platform-web:pilot .
       - name: Smoke fixed upstream and session forwarding
-        run: node apps/web/scripts/docker-smoke.mjs gym-platform-web:pilot
+        run: node apps/athlete/scripts/docker-smoke.mjs gym-platform-web:pilot
 
   trainer-docker:
     name: Trainer Web Docker / Node 24
@@ -488,7 +488,7 @@ jobs:
         with:
           path: |
             .turbo/cache
-            apps/web/.next/cache
+            apps/athlete/.next/cache
             apps/landing/.next/cache
             apps/admin/.next/cache
             apps/trainer/.next/cache
@@ -508,7 +508,7 @@ jobs:
             *) echo "No compatible incremental build cache found" ;;
           esac
           for dir in .turbo/cache \
-            apps/web/.next/cache \
+            apps/athlete/.next/cache \
             apps/landing/.next/cache \
             apps/admin/.next/cache \
             apps/trainer/.next/cache; do
@@ -561,7 +561,7 @@ jobs:
           pnpm lint
           pnpm typecheck
           # API unit tests with coverage are enforced by the protected E2E gate.
-          pnpm exec turbo run test --filter=@gym/web --filter=@gym/mobile --filter=@gym/api-client --filter=@gym/landing --filter=@gym/admin --filter=@gym/trainer --filter=@gym/domain --filter=@gym/datetime
+          pnpm exec turbo run test --filter=@gym/athlete --filter=@gym/mobile --filter=@gym/api-client --filter=@gym/landing --filter=@gym/admin --filter=@gym/trainer --filter=@gym/domain --filter=@gym/datetime
           pnpm build
 
       - name: Lint, typecheck, test and build affected workspaces
@@ -578,7 +578,7 @@ jobs:
           set -euo pipefail
           filters=()
           if [ "$CI_API" = true ]; then filters+=(--filter=@gym/api); fi
-          if [ "$CI_WEB" = true ]; then filters+=(--filter=@gym/web); fi
+          if [ "$CI_WEB" = true ]; then filters+=(--filter=@gym/athlete); fi
           # Include the UI package typecheck when its Web consumer is selected.
           if [ "$CI_WEB" = true ]; then filters+=(--filter=@gym/ui-web); fi
           if [ "$CI_LANDING" = true ]; then filters+=(--filter=@gym/landing); fi
@@ -593,7 +593,7 @@ jobs:
           pnpm exec turbo run typecheck "${filters[@]}"
           # API unit tests run in the dedicated coverage job.
           test_filters=()
-          if [ "$CI_WEB" = true ]; then test_filters+=(--filter=@gym/web); fi
+          if [ "$CI_WEB" = true ]; then test_filters+=(--filter=@gym/athlete); fi
           if [ "$CI_MOBILE" = true ]; then test_filters+=(--filter=@gym/mobile); fi
           if [ "$CI_CLIENT" = true ]; then test_filters+=(--filter=@gym/api-client); fi
           if [ "$CI_LANDING" = true ]; then test_filters+=(--filter=@gym/landing); fi

@@ -4,8 +4,8 @@ import { test } from 'vitest';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const workflow = read('../.github/workflows/web-integration.yml');
-const config = read('../apps/web/playwright.integration.config.ts');
-const web = JSON.parse(read('../apps/web/package.json'));
+const config = read('../apps/athlete/playwright.integration.config.ts');
+const web = JSON.parse(read('../apps/athlete/package.json'));
 const matrix = workflow.split('  browser-api-suite:\n')[1];
 const suite = matrix?.split('\n  browser-api:\n')[0];
 
@@ -44,7 +44,7 @@ test('requires CI for the explicit disposable service database', () => {
 });
 
 test('E2E role fixtures enforce the same disposable DB restriction', () => {
-  const fixtures = read('../apps/web/e2e/support/real-api-accounts.ts');
+  const fixtures = read('../apps/athlete/e2e/support/real-api-accounts.ts');
   assert.match(fixtures, /database !== process\.env\.DATABASE_URL/);
   assert.match(fixtures, /process\.env\.CI === 'true'/);
   assert.match(fixtures, /url\.hostname === 'postgres'/);

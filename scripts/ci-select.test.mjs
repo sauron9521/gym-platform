@@ -20,7 +20,7 @@ test('workspace quality executes independently before long integration suites fi
 });
 
 test('Web-only change skips API E2E, Docker and Mobile', () => {
-  assert.deepEqual(classifyChangedPaths(['apps/web/src/app/page.tsx']), {
+  assert.deepEqual(classifyChangedPaths(['apps/athlete/src/app/page.tsx']), {
     full: false,
     api: false,
     web: true,
@@ -167,7 +167,7 @@ test('CI wires Admin and Trainer consumer checks to affected workspace scopes', 
 });
 
 test('app-local manifest changes trigger vulnerability audit', () => {
-  const actual = classifyChangedPaths(['apps/web/package.json']);
+  const actual = classifyChangedPaths(['apps/athlete/package.json']);
   assert.equal(actual.api, false);
   assert.equal(actual.web, true);
   assert.equal(actual.deps, true);
@@ -316,7 +316,7 @@ test('application handbooks and nested infrastructure Markdown skip expensive PR
     'docs/api/testing.md',
     'apps/api/README.md',
     'apps/api/test/README.md',
-    'apps/web/README.md',
+    'apps/athlete/README.md',
     'apps/admin/README.md',
     'apps/trainer/README.md',
     'apps/landing/README.md',
@@ -351,7 +351,7 @@ test('application handbooks and nested infrastructure Markdown skip expensive PR
 test('documentation changes never override real affected workspace checks', () => {
   const docs = [
     'apps/api/README.md',
-    'apps/web/README.md',
+    'apps/athlete/README.md',
     'apps/admin/README.md',
     'apps/mobile/docs/development-roadmap.md',
     'infra/docker/README.md',
@@ -363,7 +363,7 @@ test('documentation changes never override real affected workspace checks', () =
   assert.equal(api.web, false);
   assert.equal(api.deps, false);
 
-  const web = classifyChangedPaths([...docs, 'apps/web/src/app/page.tsx']);
+  const web = classifyChangedPaths([...docs, 'apps/athlete/src/app/page.tsx']);
   assert.equal(web.api, false);
   assert.equal(web.web, true);
   assert.equal(web.full, false);
@@ -447,7 +447,7 @@ test('root dependencies and cross-cutting changes force full regression', () => 
     'scripts/ci-select.mjs',
     'packages/some-new-package/src/index.ts',
   ]) {
-    const actual = classifyChangedPaths(['apps/web/src/page.tsx', file]);
+    const actual = classifyChangedPaths(['apps/athlete/src/page.tsx', file]);
     assert.equal(actual.full, true, 'Must force full CI: ' + file);
     assert.equal(actual.api, true);
     assert.equal(actual.mobile, true);
@@ -612,7 +612,7 @@ test('API coverage replaces duplicate API unit tests without weakening required 
   assert.match(yaml, /run: pnpm --filter @gym\/api test:cov/);
   assert.match(
     yaml,
-    /pnpm exec turbo run test --filter=@gym\/web --filter=@gym\/mobile --filter=@gym\/api-client/,
+    /pnpm exec turbo run test --filter=@gym\/athlete --filter=@gym\/mobile --filter=@gym\/api-client/,
   );
   assert.doesNotMatch(yaml, /pnpm exec turbo run test "\$\{filters\[@\]\}"/);
   assert.match(yaml, /needs: \[changes, api-e2e-suite, api-coverage\]/);
@@ -634,7 +634,7 @@ test('CI caches only reusable build artifacts and not test or secret outputs', (
   );
   assert.match(cacheBlock, /uses: actions\/cache@v6/);
   assert.match(cacheBlock, /\.turbo\/cache/);
-  assert.match(cacheBlock, /apps\/web\/\.next\/cache/);
+  assert.match(cacheBlock, /apps\/athlete\/\.next\/cache/);
   assert.match(cacheBlock, /hashFiles\('pnpm-lock\.yaml', 'turbo\.json'/);
   const paths = cacheBlock.split('path: |')[1]?.split('key:')[0];
   assert.ok(paths);
@@ -643,7 +643,7 @@ test('CI caches only reusable build artifacts and not test or secret outputs', (
 
 test('real API browser suite runs only for API, Web, shared client, or cross-cutting changes', () => {
   const cases = [
-    { paths: ['apps/web/src/app/page.tsx'], run: true },
+    { paths: ['apps/athlete/src/app/page.tsx'], run: true },
     { paths: ['apps/api/src/core/users/users.service.ts'], run: true },
     { paths: ['packages/api-client/src/generated/schema.d.ts'], run: true },
     { paths: ['apps/api/openapi/openapi.json'], run: true },
@@ -652,9 +652,12 @@ test('real API browser suite runs only for API, Web, shared client, or cross-cut
     { paths: ['apps/mobile/app/index.tsx'], run: false },
     { paths: ['apps/landing/src/app/page.tsx'], run: false },
     { paths: ['README.md', 'docs/api/testing.md'], run: false },
-    { paths: ['apps/api/README.md', 'apps/web/README.md', 'infra/docker/README.md'], run: false },
+    {
+      paths: ['apps/api/README.md', 'apps/athlete/README.md', 'infra/docker/README.md'],
+      run: false,
+    },
     { paths: ['infra/docker/production/README.md'], run: false },
-    { paths: ['apps/mobile/app/index.tsx', 'apps/web/src/app/page.tsx'], run: true },
+    { paths: ['apps/mobile/app/index.tsx', 'apps/athlete/src/app/page.tsx'], run: true },
     { paths: [], run: true },
   ];
 
@@ -686,7 +689,7 @@ test('real API browser suite preserves the required gate and fails closed', () =
   assert.ok(suite.includes('real-api-browser-failures-'));
   assert.ok(suite.includes('POSTGRES_DB: gym_browser_test'));
   assert.ok(
-    suite.includes('pnpm --filter @gym/web exec vitest run test/real-api-e2e-shards.test.mjs'),
+    suite.includes('pnpm --filter @gym/athlete exec vitest run test/real-api-e2e-shards.test.mjs'),
   );
   assert.match(yaml, /needs: \[changes, browser-api-suite\]/);
   assert.match(yaml, /if: always\(\)/);
@@ -741,7 +744,7 @@ test('dependency-security job is an enforced prerequisite of the protected Quali
 test('dependency audit runs for changed manifests and lockfile, not unrelated source files', () => {
   for (const path of [
     'apps/api/package.json',
-    'apps/web/package.json',
+    'apps/athlete/package.json',
     'apps/landing/package.json',
     'apps/mobile/package.json',
     'packages/api-client/package.json',
@@ -752,7 +755,7 @@ test('dependency audit runs for changed manifests and lockfile, not unrelated so
     assert.equal(classifyChangedPaths([path]).deps, true, 'Missing audit: ' + path);
   }
   for (const path of [
-    'apps/web/src/app/page.tsx',
+    'apps/athlete/src/app/page.tsx',
     'apps/mobile/app/index.tsx',
     'docs/api/index.md',
   ]) {
@@ -787,7 +790,7 @@ test('Redis 7 to 8 migration check is selected only on relevant pull requests', 
     assert.equal(selection.redis, true, 'Redis test not selected: ' + path);
     assert.equal(selection.full, true);
   }
-  for (const path of ['apps/web/src/app/page.tsx', 'apps/api/src/main.ts', 'README.md']) {
+  for (const path of ['apps/athlete/src/app/page.tsx', 'apps/api/src/main.ts', 'README.md']) {
     assert.equal(classifyChangedPaths([path]).redis, false);
   }
   assert.equal(classifyChangedPaths(['pnpm-lock.yaml']).redis, false);
@@ -812,4 +815,12 @@ test('Redis migration rehearsal does not use real Compose volumes or downgrade i
   assert.match(script, /redis7-data\.tar/);
   assert.match(script, /docker volume rm/);
   assert.doesNotMatch(script, /docker compose down|gym-platform-local_redis_data/);
+});
+
+test('Athlete directory and historical Web deletions select the same required scopes', () => {
+  assert.deepEqual(
+    classifyChangedPaths(['apps/athlete/package.json']),
+    classifyChangedPaths(['apps/web/package.json']),
+  );
+  assert.equal(classifyChangedPaths(['apps/athlete/src/app/page.tsx']).web, true);
 });

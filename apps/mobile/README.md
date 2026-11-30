@@ -82,7 +82,7 @@ refresh token in SecureStore. The legacy `account.role` is display metadata,
   cannot reuse a stale grant or reopen a privileged screen.
 - Revocation, resource ownership and IDOR checks are **always** enforced by
   NestJS; these Expo UI guards are defense-in-depth, not an API security policy.
-- Real API regression: `apps/web/e2e/integration/mobile-token-capabilities.spec.ts`
+- Real API regression: `apps/athlete/e2e/integration/mobile-token-capabilities.spec.ts`
   uses the **actual Expo bearer client and MobileTokenSession** with an
   in-memory SecureStore stand-in against disposable Nest/PostgreSQL and compares
   grants with the Web cookie identity. It checks approval/revocation, ADMIN,
