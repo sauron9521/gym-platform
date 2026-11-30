@@ -2,7 +2,7 @@ import type { ExecutionContext } from '@nestjs/common';
 import { ServiceUnavailableException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { DistributedThrottlerStorage } from '#src/common/rate-limit/distributed-throttler.storage';
+import type { DistributedThrottlerStorage } from '#common/rate-limit/distributed-throttler.storage';
 import { AuthAccountThrottleService } from '../services/auth-account-throttle.service.js';
 import { AuthHttpQuotaFacade } from '../public-api.js';
 import {

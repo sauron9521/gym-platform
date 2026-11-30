@@ -3,7 +3,7 @@ import { createHmac } from 'node:crypto';
 import { ServiceUnavailableException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { DistributedThrottlerStorage } from '#src/common/rate-limit/distributed-throttler.storage';
+import type { DistributedThrottlerStorage } from '#common/rate-limit/distributed-throttler.storage';
 import {
   AUTH_ACCOUNT_THROTTLE_POLICIES,
   AuthAccountThrottleService,

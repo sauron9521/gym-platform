@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { NotificationWorkerMetricsRegistry } from '#src/common/http-metrics/notification-worker-metrics.registry';
-import type { AppEnv } from '#src/common/config/env.schema';
+import { NotificationWorkerMetricsRegistry } from '#common/http-metrics/notification-worker-metrics.registry';
+import type { AppEnv } from '#common/config/env.schema';
 import {
   OUTBOX_BATCH_LIMIT,
   OUTBOX_RETRY_CAP_MS,

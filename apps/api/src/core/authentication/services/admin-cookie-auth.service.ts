@@ -11,9 +11,9 @@ import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 
-import type { AppConfigService } from '#src/common/config/app-config.types';
-import { isAllowedAdminOrigin } from '#src/common/auth/admin-origin.guard';
-import { ADMIN_SESSION_PURPOSE } from '#src/common/auth/admin-session-purpose.guard';
+import type { AppConfigService } from '#common/config/app-config.types';
+import { isAllowedAdminOrigin } from '#common/auth/admin-origin.guard';
+import { ADMIN_SESSION_PURPOSE } from '#common/auth/admin-session-purpose.guard';
 
 import { AdminMfaChallengeService } from './admin-mfa-challenge.service.js';
 import { AdminMfaSessionReader } from '../stores/admin-mfa-session-reader.js';

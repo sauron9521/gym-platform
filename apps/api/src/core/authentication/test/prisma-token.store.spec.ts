@@ -5,7 +5,7 @@ import type {
 } from '@nestjs/authentication';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '#infra/database/index';
-import { PASSWORD_ONLY_OWNER_FILTER } from '#src/common/auth/password-only-owner.filter';
+import { PASSWORD_ONLY_OWNER_FILTER } from '#common/auth/password-only-owner.filter';
 import { authRefreshTokenSelect } from '../selects/auth-token.select.js';
 import { PrismaTokenStore } from '../stores/prisma-token.store.js';
 

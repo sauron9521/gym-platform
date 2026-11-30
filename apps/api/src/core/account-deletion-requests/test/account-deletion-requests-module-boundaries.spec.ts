@@ -1,5 +1,5 @@
 import { MODULE_METADATA } from '@nestjs/common/constants';
-import { RateLimitStorageModule } from '#src/common/rate-limit/rate-limit-storage.module';
+import { RateLimitStorageModule } from '#common/rate-limit/rate-limit-storage.module';
 import { AccountDeletionRequestsModule } from '../account-deletion-requests.module.js';
 import * as publicApi from '../public-api.js';
 import { AccountDeletionRequestsRepository } from '../repositories/account-deletion-requests.repository.js';

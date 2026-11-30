@@ -1,7 +1,7 @@
 import type { SessionRecord } from '@nestjs/authentication';
 
 import type { Prisma } from '#prisma/client';
-import { ADMIN_SESSION_PURPOSE } from '#src/common/auth/admin-session-purpose.guard';
+import { ADMIN_SESSION_PURPOSE } from '#common/auth/admin-session-purpose.guard';
 
 // Server-written provenance, never copied from client input. Old synthetic
 // verified rows cannot become trusted after deploying the scoped reader.

@@ -13,9 +13,9 @@ import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config';
 
 import type { Prisma } from '#prisma/client';
-import { isAdminSessionExpired } from '#src/common/auth/admin-session-lifetime.policy';
-import type { AppConfigService } from '#src/common/config/app-config.types';
-import { createMfaEncryptionOptions } from '#src/common/config/mfa-keyring.config';
+import { isAdminSessionExpired } from '#common/auth/admin-session-lifetime.policy';
+import type { AppConfigService } from '#common/config/app-config.types';
+import { createMfaEncryptionOptions } from '#common/config/mfa-keyring.config';
 import { PrismaService } from '#infra/database/index';
 import { toSessionRecord } from '../mappers/auth-session.mapper.js';
 import { recordMfaSecurityEvent } from './record-mfa-security-event.js';

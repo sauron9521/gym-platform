@@ -8,7 +8,7 @@ import {
   MailTimeoutError,
   MailConnectionError,
 } from '@nestjs/mail';
-import type { AppConfigService } from '#src/common/config/app-config.types';
+import type { AppConfigService } from '#common/config/app-config.types';
 import type { DeliveryOutcome, EmailDestination } from '../domain/notification-delivery.policy.js';
 
 export function classifyEmailFailure(error: unknown): DeliveryOutcome {

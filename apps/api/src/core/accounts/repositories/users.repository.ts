@@ -3,7 +3,7 @@ import type { UpdateMyWorkoutPreferencesDto } from '../dto/update-my-workout-pre
 import type { AdminUsersQuery } from '../dto/admin-users-query.dto.js';
 import { Prisma, type Role } from '#prisma/client';
 import { PrismaService } from '#infra/database/index';
-import { PASSWORD_ONLY_OWNER_FILTER } from '#src/common/auth/password-only-owner.filter';
+import { PASSWORD_ONLY_OWNER_FILTER } from '#common/auth/password-only-owner.filter';
 
 import {
   profileAvatarOwnerSelect,

@@ -1,8 +1,8 @@
 import { Inject, Injectable, Logger, OnModuleDestroy, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
-import { NotificationWorkerMetricsRegistry } from '#src/common/http-metrics/notification-worker-metrics.registry';
-import type { AppConfigService } from '#src/common/config/app-config.types';
+import { NotificationWorkerMetricsRegistry } from '#common/http-metrics/notification-worker-metrics.registry';
+import type { AppConfigService } from '#common/config/app-config.types';
 import { OUTBOX_BATCH_LIMIT } from '../domain/outbox-dispatch.policy.js';
 import { OutboxDispatchRepository } from '../repositories/outbox-dispatch.repository.js';
 

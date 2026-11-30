@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import type { AppConfigService } from '#src/common/config/app-config.types';
-import { isAdminSessionExpired } from '#src/common/auth/admin-session-lifetime.policy';
+import type { AppConfigService } from '#common/config/app-config.types';
+import { isAdminSessionExpired } from '#common/auth/admin-session-lifetime.policy';
 import { PrismaService } from '#infra/database/index';
 import { toSessionRecord } from '../mappers/auth-session.mapper.js';
 import { authSessionSelect } from '../selects/auth-session.select.js';

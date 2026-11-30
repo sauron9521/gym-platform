@@ -1,7 +1,7 @@
 import { ConflictException, ForbiddenException } from '@nestjs/common';
 
 import type { Role } from '#prisma/client';
-import { hasAdminPermission } from '#src/common/rbac/admin-permissions';
+import { hasAdminPermission } from '#common/rbac/admin-permissions';
 
 export const ACCOUNT_STATUSES = ['ACTIVE', 'SUSPENDED'] as const;
 type AccountStatus = (typeof ACCOUNT_STATUSES)[number];

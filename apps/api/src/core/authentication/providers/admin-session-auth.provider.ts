@@ -2,9 +2,9 @@ import { AuthenticationRegistry } from '@nestjs/authentication';
 import { Injectable, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import { ADMIN_COOKIE_ROUTE } from '#src/common/auth/admin-cookie-route';
-import { AdminSessionCookieProvider } from '#src/common/auth/admin-session-cookie.provider';
-import { ADMIN_SESSION_PURPOSE } from '#src/common/auth/admin-session-purpose.guard';
+import { ADMIN_COOKIE_ROUTE } from '#common/auth/admin-cookie-route';
+import { AdminSessionCookieProvider } from '#common/auth/admin-session-cookie.provider';
+import { ADMIN_SESSION_PURPOSE } from '#common/auth/admin-session-purpose.guard';
 import { UsersAuthFacade } from '#src/core/accounts/public-api';
 import { readAdminMfaAssurance } from '../stores/admin-mfa-session-scope.js';
 import { AdminCookieAuthService } from '../services/admin-cookie-auth.service.js';
