@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '#prisma/client';
-import { PrismaService } from '#src/infra/database/index';
-import type { AppConfigService } from '#src/common/config/app-config.types';
+import { PrismaService } from '#infra/database/index';
+import type { AppConfigService } from '#common/config/app-config.types';
 import { NotificationWorkerMetricsRegistry } from './notification-worker-metrics.registry.js';
 
 export const QUEUE_METRIC_COUNT_CAP = 10_001;

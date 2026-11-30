@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ForbiddenException } from '@nestjs/common';
 import type { ExecutionContext } from '@nestjs/common';
-import type { AppConfigService } from '#src/common/config/app-config.types';
+import type { AppConfigService } from '#common/config/app-config.types';
 import { AdminOriginGuard, isAllowedAdminOrigin } from './admin-origin.guard.js';
 
 const admin = 'https://admin.example.test';

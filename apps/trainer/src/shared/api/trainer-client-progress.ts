@@ -1,4 +1,4 @@
-import { parseInstant, rollingDaysStart } from '@gym/datetime';
+import { parseInstant, rollingDaysStart } from '@ovranto/datetime';
 import { createTrainerServerApiClient } from './trainer-server-api';
 
 const RELATION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

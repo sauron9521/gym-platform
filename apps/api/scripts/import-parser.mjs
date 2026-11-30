@@ -7,7 +7,7 @@ import ts from 'typescript';
 export function parseModuleImports(
   source,
   filename = 'source.ts',
-  { checkComputedRequire = false } = {},
+  { checkComputedRequire = false, includeImportClause = false } = {},
 ) {
   const parsed = ts.createSourceFile(
     filename,
@@ -48,6 +48,9 @@ export function parseModuleImports(
               .map((binding) => binding.propertyName?.text ?? binding.name.text)
           : [],
       );
+      if (includeImportClause && imports.at(-1)?.path !== null) {
+        imports.at(-1).clause = clause?.getText(parsed).replace(/\s+/g, ' ').trim() ?? '';
+      }
     } else if (ts.isExportDeclaration(declaration) && declaration.moduleSpecifier) {
       const named = declaration.exportClause;
       const inlineTypesOnly =

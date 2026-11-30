@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
-import { rollingDaysStart, utcCalendarDaysStart } from '@gym/datetime';
+import { rollingDaysStart, utcCalendarDaysStart } from '@ovranto/datetime';
 
 test('UTC calendar dates include the anchor UTC day, not rolling elapsed days', () => {
   for (const [anchor, days, expected] of [
@@ -35,7 +35,7 @@ for (const zone of ['UTC', 'Europe/Kyiv', 'America/Los_Angeles', 'Asia/Kathmandu
         '-e',
         `
       import assert from 'node:assert/strict';
-      import { utcCalendarDaysStart,rollingDaysStart } from '@gym/datetime';
+      import { utcCalendarDaysStart,rollingDaysStart } from '@ovranto/datetime';
       for (const [anchor,expected] of [
         ['2026-03-29T12:34:56.789Z','2026-03-23T00:00:00.000Z'],
         ['2026-10-25T12:34:56.789Z','2026-10-19T00:00:00.000Z'],

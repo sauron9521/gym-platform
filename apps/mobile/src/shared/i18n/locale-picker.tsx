@@ -1,4 +1,4 @@
-import type { Locale } from '@gym/i18n';
+import type { Locale } from '@ovranto/i18n';
 import { useIntl } from 'react-intl';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 

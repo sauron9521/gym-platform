@@ -2,6 +2,8 @@
 
 Start with the [current Expo application README](../../apps/mobile/README.md). JavaScript tests and exports do not replace signed-device and staging verification.
 
+- [Mobile Architecture Strategy v1.0](../product-strategy/mobile-architecture-strategy-v1.md) — approved architecture and acceptance direction; not a claim of native readiness.
+
 - [Native testing foundation](native-testing.md)
 - [Offline workout draft safety proposal](offline-workout-drafts.md)
 - [Native staging smoke](../../apps/mobile/docs/native-staging-smoke.md)

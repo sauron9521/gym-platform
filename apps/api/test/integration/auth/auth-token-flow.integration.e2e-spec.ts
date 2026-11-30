@@ -7,16 +7,14 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { PublicAuthApiModule } from '../../../src/api/public/auth/public-auth-api.module.js';
-import { TokensController } from '../../../src/api/public/auth/controllers/tokens.controller.js';
-import { AuthModule } from '../../../src/modules/auth/auth.module.js';
-import { CredentialsService } from '../../../src/modules/auth/public-api.js';
-import {
-  PrismaSessionStore,
-  PrismaTokenStore,
-  PrismaMfaStore,
-} from '../../../src/modules/auth/stores/index.js';
-import { TokenCleanupService } from '../../../src/modules/auth/services/token-cleanup.service.js';
+import { PublicAuthenticationApiModule } from '../../../src/interfaces/public/authentication/public-authentication-api.module.js';
+import { TokensController } from '../../../src/interfaces/public/authentication/controllers/tokens.controller.js';
+import { AuthenticationModule } from '../../../src/core/authentication/authentication.module.js';
+import { CredentialsService } from '../../../src/core/authentication/public-api.js';
+import { PrismaSessionStore } from '../../../src/core/authentication/stores/prisma-session.store.js';
+import { PrismaTokenStore } from '../../../src/core/authentication/stores/prisma-token.store.js';
+import { PrismaMfaStore } from '../../../src/core/authentication/stores/prisma-mfa.store.js';
+import { TokenCleanupService } from '../../../src/core/authentication/services/token-cleanup.service.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 import { ThrottlerGuard } from '@nestjs/throttler';
 
@@ -131,8 +129,8 @@ describe('Auth token flow (HTTP + PostgreSQL)', () => {
       modules
         .filter((module) => module.controllers.has(TokensController))
         .map((module) => module.metatype),
-    ).toEqual([PublicAuthApiModule]);
-    expect(modules.filter((module) => module.metatype === AuthModule)).toHaveLength(1);
+    ).toEqual([PublicAuthenticationApiModule]);
+    expect(modules.filter((module) => module.metatype === AuthenticationModule)).toHaveLength(1);
     for (const provider of [
       CredentialsService,
       PrismaSessionStore,
@@ -142,12 +140,12 @@ describe('Auth token flow (HTTP + PostgreSQL)', () => {
     ]) {
       expect(
         modules.filter((module) => module.providers.has(provider)).map((module) => module.metatype),
-      ).toEqual([AuthModule]);
+      ).toEqual([AuthenticationModule]);
     }
     expect(modules.filter((module) => module.providers.has(TokenService))).toHaveLength(1);
-    expect(app.select(PublicAuthApiModule).get(TokensController, { strict: true })).toBeInstanceOf(
-      TokensController,
-    );
+    expect(
+      app.select(PublicAuthenticationApiModule).get(TokensController, { strict: true }),
+    ).toBeInstanceOf(TokensController);
   });
 
   it('rotates a refresh token and revokes its whole family when the old token is reused', async () => {

@@ -5,8 +5,8 @@ import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 
 import { PrismaModule, PrismaService } from '../../../src/infra/database/index.js';
-import { DraftVersionStateChanged } from '../../../src/modules/training-programs/application/draft-version-update.js';
-import { TrainingProgramVersionRepository } from '../../../src/modules/training-programs/repositories/training-program-version.repository.js';
+import { DraftVersionStateChanged } from '../../../src/core/training-programs/application/draft-version-update.js';
+import { TrainingProgramVersionRepository } from '../../../src/core/training-programs/repositories/training-program-version.repository.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('TrainingProgramVersionRepository integration (e2e)', () => {

@@ -11,13 +11,13 @@ import request from 'supertest';
 import sharp from 'sharp';
 
 import { AppModule } from '../../../src/app.module.js';
-import { SharedUsersApiModule } from '../../../src/api/shared/users/shared-users-api.module.js';
-import { UsersController } from '../../../src/api/shared/users/controllers/users.controller.js';
-import { UsersModule } from '../../../src/modules/users/users.module.js';
-import { AvatarSelfFacade, AvatarPublicReadFacade } from '../../../src/modules/users/public-api.js';
-import { PublicUsersApiModule } from '../../../src/api/public/users/public-users-api.module.js';
-import { AvatarPublicController } from '../../../src/api/public/users/controllers/avatar-public.controller.js';
-import { AvatarOrphanCleanupService } from '../../../src/modules/users/avatar/avatar-orphan-cleanup.service.js';
+import { SharedAccountsApiModule } from '../../../src/interfaces/shared/accounts/shared-accounts-api.module.js';
+import { UsersController } from '../../../src/interfaces/shared/accounts/controllers/users.controller.js';
+import { AccountsModule } from '../../../src/core/accounts/accounts.module.js';
+import { AvatarSelfFacade, AvatarPublicReadFacade } from '../../../src/core/accounts/public-api.js';
+import { PublicAccountsApiModule } from '../../../src/interfaces/public/accounts/public-accounts-api.module.js';
+import { AvatarPublicController } from '../../../src/interfaces/public/accounts/controllers/avatar-public.controller.js';
+import { AvatarOrphanCleanupService } from '../../../src/core/accounts/avatar/avatar-orphan-cleanup.service.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
@@ -107,19 +107,19 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
       modules
         .filter((module) => module.controllers.has(UsersController))
         .map((module) => module.metatype),
-    ).toEqual([SharedUsersApiModule]);
-    expect(modules.filter((module) => module.metatype === UsersModule)).toHaveLength(1);
+    ).toEqual([SharedAccountsApiModule]);
+    expect(modules.filter((module) => module.metatype === AccountsModule)).toHaveLength(1);
     expect(
       modules
         .filter((module) => module.providers.has(AvatarOrphanCleanupService))
         .map((module) => module.metatype),
-    ).toEqual([UsersModule]);
-    expect(app.select(UsersModule).get(AvatarSelfFacade, { strict: true })).toBeInstanceOf(
+    ).toEqual([AccountsModule]);
+    expect(app.select(AccountsModule).get(AvatarSelfFacade, { strict: true })).toBeInstanceOf(
       AvatarSelfFacade,
     );
-    expect(app.select(SharedUsersApiModule).get(UsersController, { strict: true })).toBeInstanceOf(
-      UsersController,
-    );
+    expect(
+      app.select(SharedAccountsApiModule).get(UsersController, { strict: true }),
+    ).toBeInstanceOf(UsersController);
   });
 
   it('registers the public avatar controller once without duplicating Users or its private providers', () => {
@@ -128,20 +128,20 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
       modules
         .filter((module) => module.controllers.has(AvatarPublicController))
         .map((module) => module.metatype),
-    ).toEqual([PublicUsersApiModule]);
-    const core = modules.filter((module) => module.metatype === UsersModule);
+    ).toEqual([PublicAccountsApiModule]);
+    const core = modules.filter((module) => module.metatype === AccountsModule);
     expect(core).toHaveLength(1);
     expect(core[0]?.controllers.size).toBe(0);
     expect(
       modules
         .filter((module) => module.providers.has(AvatarOrphanCleanupService))
         .map((module) => module.metatype),
-    ).toEqual([UsersModule]);
-    expect(app.select(UsersModule).get(AvatarPublicReadFacade, { strict: true })).toBeInstanceOf(
+    ).toEqual([AccountsModule]);
+    expect(app.select(AccountsModule).get(AvatarPublicReadFacade, { strict: true })).toBeInstanceOf(
       AvatarPublicReadFacade,
     );
     expect(
-      app.select(PublicUsersApiModule).get(AvatarPublicController, { strict: true }),
+      app.select(PublicAccountsApiModule).get(AvatarPublicController, { strict: true }),
     ).toBeInstanceOf(AvatarPublicController);
   });
 

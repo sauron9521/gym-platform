@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BrandLogo } from '@gym/ui-web';
+import { BrandLogo } from '@ovranto/ui-web';
 import { cookies, headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import { AdminInboxProvider } from '@/features/notifications/model/inbox-session';

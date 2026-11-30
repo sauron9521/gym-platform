@@ -7,6 +7,7 @@ import {
   parseModuleImports,
   parseNestModuleMetadata,
 } from './import-parser.mjs';
+import { sourceAliasPath } from './source-aliases.mjs';
 
 function walk(dir) {
   if (!existsSync(dir)) return [];
@@ -59,8 +60,56 @@ function firstCycle(graph) {
   return null;
 }
 
-// Opt in per feature after review; legacy folders are deliberately not migrated.
-const cleanArchitectureFeatures = new Set(['training-programs', 'workouts', 'trainer-athletes']);
+// SA03a: explicit inner directories opt in by their presence. Existing outer
+// folders stay outside the inward rule. No blanket module restructuring.
+// Exact, single-use legacy import clauses only; never add a wildcard or grow
+// this inventory without owner review. See ADR-007 adoption checklist / #920.
+const legacyInnerImports = new Map([
+  [
+    'notifications/domain/admin-notification.policy.ts',
+    [
+      ['#prisma/client', 'type { Prisma }'],
+      ['#common/rbac/admin-permissions', '{ hasAdminPermission }'],
+      ['#common/rbac/operator-superadmin-allowlist', '{ parseOperatorSuperAdminIds }'],
+    ],
+  ],
+  ['notifications/domain/notification-inbox.policy.ts', [['zod', '{ z }']]],
+  [
+    'notifications/domain/notification-settings.policy.ts',
+    [
+      ['zod', '{ z }'],
+      [
+        '@ovranto/domain',
+        '{ notificationQuietHoursAt, workoutReminderDueAt, workoutReminderLeadMinutes, }',
+      ],
+    ],
+  ],
+  ['notifications/domain/outbox-event.policy.ts', [['zod', '{ z }']]],
+  [
+    'notifications/domain/program-notification.policy.ts',
+    [['#prisma/client', 'type { Prisma, TrainingProgramAssignmentStatus }']],
+  ],
+  ['notifications/domain/review-notification.policy.ts', [['#prisma/client', 'type { Prisma }']]],
+  [
+    'notifications/domain/trainer-notification.policy.ts',
+    [['#prisma/client', 'type { Prisma, TrainerAthleteStatus }']],
+  ],
+  [
+    'trainer-onboarding/domain/trainer-application.lifecycle.ts',
+    [['#prisma/client', 'type { TrainerApplicationStatus }']],
+  ],
+]);
+
+function consumeLegacyInnerImport(featurePath, imported, used) {
+  if (imported.kind !== 'static-import') return false;
+  const allowances = legacyInnerImports.get(featurePath) ?? [];
+  const index = allowances.findIndex(
+    ([path, clause]) => path === imported.path && clause === imported.clause,
+  );
+  if (index < 0 || used.has(index)) return false;
+  used.add(index);
+  return true;
+}
 
 function cleanLayer(featureRoot, file) {
   if (outside(featureRoot, file)) return null;
@@ -70,8 +119,9 @@ function cleanLayer(featureRoot, file) {
 
 function resolveCleanImport(sourceRoot, file, specifier, files) {
   let target;
-  if (specifier.startsWith('#src/')) {
-    target = resolve(sourceRoot, specifier.slice('#src/'.length));
+  const aliasPath = sourceAliasPath(specifier);
+  if (aliasPath !== null) {
+    target = resolve(sourceRoot, aliasPath);
   } else if (specifier.startsWith('./') || specifier.startsWith('../')) {
     target = resolve(dirname(file), specifier);
     const extension = extname(specifier);
@@ -85,7 +135,7 @@ function resolveCleanImport(sourceRoot, file, specifier, files) {
     return null;
   }
 
-  // Match NodeNext source conventions, including extensionless #src aliases.
+  // Match NodeNext source conventions, including extensionless native aliases.
   const candidates = [
     target,
     target.replace(/\.js$/, '.ts'),
@@ -127,10 +177,8 @@ function checkCleanImport(sourceRoot, featureRoot, file, imported, files, graph,
 const apiAudiences = new Set(['public', 'shared', 'athlete', 'trainer', 'admin']);
 
 function sourceImportTarget(sourceRoot, file, specifier) {
-  if (specifier.startsWith('#src/')) return resolve(sourceRoot, specifier.slice(5));
-  if (specifier.startsWith('#prisma/')) {
-    return resolve(sourceRoot, 'infra/database/generated/prisma', specifier.slice(8));
-  }
+  const aliasPath = sourceAliasPath(specifier);
+  if (aliasPath !== null) return resolve(sourceRoot, aliasPath);
   if (specifier.startsWith('./') || specifier.startsWith('../')) {
     return resolve(dirname(file), specifier);
   }
@@ -138,7 +186,7 @@ function sourceImportTarget(sourceRoot, file, specifier) {
 }
 
 function checkApiInterfaceImports(sourceRoot, known) {
-  const apiRoot = join(sourceRoot, 'api');
+  const apiRoot = join(sourceRoot, 'interfaces');
   const errors = [];
 
   for (const file of walk(sourceRoot)) {
@@ -151,9 +199,9 @@ function checkApiInterfaceImports(sourceRoot, known) {
     )
       continue;
 
-    const inApi = parts[0] === 'api';
+    const inApi = parts[0] === 'interfaces';
     const audience = inApi && apiAudiences.has(parts[1]) ? parts[1] : null;
-    const inward = ['modules', 'common', 'infra'].includes(parts[0]);
+    const inward = ['core', 'common', 'infra'].includes(parts[0]);
     if (!inApi && !inward) continue;
 
     const display = 'src/' + parts.join('/');
@@ -190,8 +238,8 @@ function checkApiInterfaceImports(sourceRoot, known) {
         fail('API interface cannot import persistence directly');
       }
 
-      if (target && !outside(join(sourceRoot, 'modules'), target)) {
-        const [feature, ...rest] = relative(join(sourceRoot, 'modules'), target).split(sep);
+      if (target && !outside(join(sourceRoot, 'core'), target)) {
+        const [feature, ...rest] = relative(join(sourceRoot, 'core'), target).split(sep);
         const contract = rest.join('/').replace(/\.[mc]?[jt]s$/, '');
         if (!known.has(feature) || ![feature + '.module', 'public-api'].includes(contract)) {
           fail('API interface must use an explicit feature module or public-api contract');
@@ -209,15 +257,15 @@ function checkApiInterfaceImports(sourceRoot, known) {
  */
 export function checkFeatureDependencies(repositoryRoot) {
   const sourceRoot = join(resolve(repositoryRoot), 'src');
-  const modulesRoot = join(sourceRoot, 'modules');
-  if (!existsSync(modulesRoot)) return ['src/modules: feature directory is missing'];
+  const modulesRoot = join(sourceRoot, 'core');
+  if (!existsSync(modulesRoot)) return ['src/core: feature directory is missing'];
 
   const modules = readdirSync(modulesRoot, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .filter((name) => existsSync(join(modulesRoot, name, name + '.module.ts')))
     .sort();
-  if (modules.length === 0) return ['src/modules: no feature modules found'];
+  if (modules.length === 0) return ['src/core: no feature modules found'];
 
   const known = new Set(modules);
   const runtime = new Map(modules.map((name) => [name, new Set()]));
@@ -240,11 +288,7 @@ export function checkFeatureDependencies(repositoryRoot) {
         !relative(join(modulesRoot, name), file).split(sep).includes('test'),
     );
     const featureRoot = join(modulesRoot, name);
-    const cleanFiles = new Set(
-      cleanArchitectureFeatures.has(name)
-        ? files.filter((file) => cleanLayer(featureRoot, file))
-        : [],
-    );
+    const cleanFiles = new Set(files.filter((file) => cleanLayer(featureRoot, file)));
     const cleanGraph = new Map([...cleanFiles].map((file) => [file, new Set()]));
     const registration = moduleMetadata.get(name);
     const localClasses = new Map();
@@ -301,7 +345,9 @@ export function checkFeatureDependencies(repositoryRoot) {
       const display = relative(resolve(repositoryRoot), file).split(sep).join('/');
       const imports = parseModuleImports(readFileSync(file, 'utf8'), file, {
         checkComputedRequire: cleanFiles.has(file),
+        includeImportClause: cleanFiles.has(file),
       });
+      const usedLegacyImports = new Set();
       for (const imported of imports) {
         if (imported.path === null) {
           errors.push(
@@ -314,14 +360,21 @@ export function checkFeatureDependencies(repositoryRoot) {
           );
           continue;
         }
-        if (cleanFiles.has(file)) {
+        if (
+          cleanFiles.has(file) &&
+          !consumeLegacyInnerImport(
+            relative(modulesRoot, file).split(sep).join('/'),
+            imported,
+            usedLegacyImports,
+          )
+        ) {
           checkCleanImport(sourceRoot, featureRoot, file, imported, cleanFiles, cleanGraph, errors);
         }
         let targetFeature;
         let targetPath;
         let relativeCrossFeature = false;
 
-        const alias = /^#src\/modules\/([^/]+)\/(.+)$/.exec(imported.path);
+        const alias = /^core\/([^/]+)\/(.+)$/.exec(sourceAliasPath(imported.path) ?? '');
         if (alias) {
           targetFeature = alias[1];
           targetPath = alias[2];
@@ -343,7 +396,7 @@ export function checkFeatureDependencies(repositoryRoot) {
             display +
               ": cross-feature relative import '" +
               imported.path +
-              "'; use #src/modules/<feature>/...",
+              "'; use #core/<feature>/...",
           );
         }
 
@@ -374,6 +427,83 @@ export function checkFeatureDependencies(repositoryRoot) {
           // A module may expose an explicit stable root contract while its
           // repositories, policies, selects and internal files stay private.
           const isPublicContract = targetPath === 'public-api';
+          // SA02b: preserve DI checks when the existing Auth facade moves to public-api.
+          if (name === 'authentication' && targetFeature === 'accounts') {
+            if (!isModule && !isPublicContract) {
+              errors.push(
+                display +
+                  ": Authentication-to-Accounts must use public-api or AccountsModule: '" +
+                  imported.path +
+                  "'",
+              );
+            }
+            if (isPublicContract && imported.symbols.includes('UsersService')) {
+              errors.push(
+                display + ': Authentication-to-Accounts must use UsersAuthFacade, not UsersService',
+              );
+            }
+            if (
+              isPublicContract &&
+              !imported.typeOnly &&
+              imported.symbols.includes('UsersAuthFacade')
+            ) {
+              const moduleImports = parseModuleImports(
+                moduleSources.get(name),
+                name + '.module.ts',
+              );
+              if (
+                !moduleImports.some(
+                  (entry) =>
+                    sourceAliasPath(entry.path ?? '') === 'core/accounts/accounts.module' &&
+                    !entry.typeOnly,
+                )
+              ) {
+                errors.push(
+                  display + ': UsersAuthFacade requires AccountsModule in authentication.module.ts',
+                );
+              }
+              if (!moduleMetadata.get(targetFeature).exports.has('UsersAuthFacade')) {
+                errors.push(display + ': UsersAuthFacade must be exported by accounts.module.ts');
+              }
+            }
+          }
+          // SA02a: Workouts consumes the narrow account capability contract.
+          if (name === 'workouts' && targetFeature === 'accounts') {
+            if (!isModule && !isPublicContract) {
+              errors.push(
+                display +
+                  ": Workouts-to-Accounts must use public-api or AccountsModule: '" +
+                  imported.path +
+                  "'",
+              );
+            }
+            if (isPublicContract && imported.symbols.includes('UsersService')) {
+              errors.push(
+                display +
+                  ': Workouts-to-Accounts must inject ACCOUNT_CAPABILITIES_READER, not UsersService',
+              );
+            }
+            if (isPublicContract && imported.symbols.includes('ACCOUNT_CAPABILITIES_READER')) {
+              const moduleImports = parseModuleImports(moduleSources.get(name));
+              if (
+                !moduleImports.some(
+                  (entry) =>
+                    sourceAliasPath(entry.path ?? '') === 'core/accounts/accounts.module' &&
+                    !entry.typeOnly,
+                )
+              ) {
+                errors.push(
+                  display +
+                    ': ACCOUNT_CAPABILITIES_READER requires AccountsModule in workouts.module.ts',
+                );
+              }
+              if (!moduleMetadata.get(targetFeature).exports.has('ACCOUNT_CAPABILITIES_READER')) {
+                errors.push(
+                  display + ': ACCOUNT_CAPABILITIES_READER must be exported by accounts.module.ts',
+                );
+              }
+            }
+          }
           if (!isModule && !isServiceOrType && !isPublicContract) {
             errors.push(
               display +
@@ -391,9 +521,8 @@ export function checkFeatureDependencies(repositoryRoot) {
             if (
               !moduleImports.some(
                 (entry) =>
-                  entry.path ===
-                    '#src/modules/' + targetFeature + '/' + targetFeature + '.module' &&
-                  !entry.typeOnly,
+                  sourceAliasPath(entry.path ?? '') ===
+                    'core/' + targetFeature + '/' + targetFeature + '.module' && !entry.typeOnly,
               )
             ) {
               errors.push(

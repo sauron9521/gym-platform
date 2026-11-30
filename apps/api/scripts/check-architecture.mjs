@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 import { parseModuleImports } from './import-parser.mjs';
+import { sourceAliasPath } from './source-aliases.mjs';
 
 function filesUnder(directory) {
   if (!existsSync(directory)) return [];
@@ -88,7 +89,8 @@ function registeredControllers(source, file) {
 
 function controllerImportTarget(sourceRoot, file, specifier) {
   let target;
-  if (specifier.startsWith('#src/')) target = resolve(sourceRoot, specifier.slice(5));
+  const aliasPath = sourceAliasPath(specifier);
+  if (aliasPath !== null) target = resolve(sourceRoot, aliasPath);
   else if (specifier.startsWith('./') || specifier.startsWith('../')) {
     target = resolve(dirname(file), specifier);
   }
@@ -101,14 +103,14 @@ function controllerImportTarget(sourceRoot, file, specifier) {
 // real controllers. Keep the legacy checks for every controller still in place.
 function checkApiControllerOwnership(root, modules, errors) {
   const sourceRoot = join(root, 'src');
-  const apiRoot = join(sourceRoot, 'api');
+  const apiRoot = join(sourceRoot, 'interfaces');
   const display = (file) => relative(root, file).split(sep).join('/');
   const declared = new Map();
   const moved = new Map();
   const owners = new Map();
 
   for (const feature of modules) {
-    const manifest = join(sourceRoot, 'modules', feature, 'api-interfaces.json');
+    const manifest = join(sourceRoot, 'core', feature, 'api-interfaces.json');
     if (!existsSync(manifest)) continue;
     try {
       const value = JSON.parse(readFileSync(manifest, 'utf8'));
@@ -140,7 +142,7 @@ function checkApiControllerOwnership(root, modules, errors) {
       extra.length
     ) {
       errors.push(
-        display(file) + ': expected api/<audience>/<feature>/controllers/*.controller.ts',
+        display(file) + ': expected interfaces/<audience>/<feature>/controllers/*.controller.ts',
       );
       continue;
     }
@@ -263,16 +265,19 @@ function checkApiControllerOwnership(root, modules, errors) {
 }
 
 /**
- * Non-mutating guard for structural conventions in src/modules and src/api.
+ * Non-mutating guard for structural conventions in src/core and src/interfaces.
  * Returns actionable diagnostics, allowing isolated filesystem fixtures in tests.
  */
 export function checkArchitecture(repositoryRoot) {
   const root = resolve(repositoryRoot);
-  const modulesRoot = join(root, 'src', 'modules');
+  const modulesRoot = join(root, 'src', 'core');
+  if (existsSync(join(root, 'src', 'modules'))) {
+    return ['Legacy src/modules directory is not allowed; use src/core'];
+  }
   const errors = [];
 
   if (!existsSync(modulesRoot)) {
-    return ['src/modules: feature module directory is missing'];
+    return ['src/core: feature module directory is missing'];
   }
 
   const modules = readdirSync(modulesRoot, { withFileTypes: true })
@@ -282,7 +287,23 @@ export function checkArchitecture(repositoryRoot) {
     .sort();
 
   if (modules.length === 0) {
-    return ['src/modules: no feature modules found'];
+    return ['src/core: no feature modules found'];
+  }
+
+  // NR011: reject the retired alias throughout handwritten API code, including
+  // tests, Prisma seed code and tooling, not only feature-layer imports.
+  const generated = join(root, 'src', 'infra', 'database', 'generated');
+  for (const directory of ['src', 'test', 'prisma', 'scripts']) {
+    for (const file of filesUnder(join(root, directory))) {
+      if (!/\.[mc]?[jt]sx?$/.test(file) || !isOutside(generated, file)) continue;
+      for (const imported of parseModuleImports(readFileSync(file, 'utf8'), file)) {
+        if (imported.path?.startsWith('#src/')) {
+          errors.push(
+            `${relative(root, file).split(sep).join('/')}: retired #src/* alias '${imported.path}'; use a canonical native alias or relative ESM import`,
+          );
+        }
+      }
+    }
   }
 
   const migrated = checkApiControllerOwnership(root, modules, errors);
@@ -425,9 +446,10 @@ export function checkArchitecture(repositoryRoot) {
           continue;
         }
         const specifier = imported.path;
+        const aliasPath = sourceAliasPath(specifier);
         if (specifier.startsWith('@src/') || specifier.startsWith('@prisma/')) {
-          errors.push(`${display(file)}: use native #src/#prisma instead of '${specifier}'`);
-        } else if (specifier.startsWith('#src/') || specifier.startsWith('#prisma/')) {
+          errors.push(`${display(file)}: use canonical native aliases instead of '${specifier}'`);
+        } else if (aliasPath !== null) {
           if (specifier.endsWith('.js') || specifier.endsWith('.ts')) {
             errors.push(`${display(file)}: native alias must omit .js/.ts: '${specifier}'`);
           }
@@ -437,7 +459,7 @@ export function checkArchitecture(repositoryRoot) {
           }
           if (isOutside(directory, resolve(dirname(file), specifier))) {
             errors.push(
-              `${display(file)}: cross-feature relative import '${specifier}'; use #src/*`,
+              `${display(file)}: cross-feature relative import '${specifier}'; use #core/*`,
             );
           }
         }
@@ -450,9 +472,9 @@ export function checkArchitecture(repositoryRoot) {
               targetLayer = relative(directory, target).split(sep)[0];
             }
           } else {
-            const sameFeatureAlias = `#src/modules/${name}/`;
-            if (specifier.startsWith(sameFeatureAlias)) {
-              targetLayer = specifier.slice(sameFeatureAlias.length).split('/')[0];
+            const sameFeatureAlias = `core/${name}/`;
+            if (aliasPath?.startsWith(sameFeatureAlias)) {
+              targetLayer = aliasPath.slice(sameFeatureAlias.length).split('/')[0];
             }
           }
 

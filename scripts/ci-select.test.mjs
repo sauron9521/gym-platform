@@ -20,7 +20,7 @@ test('workspace quality executes independently before long integration suites fi
 });
 
 test('Web-only change skips API E2E, Docker and Mobile', () => {
-  assert.deepEqual(classifyChangedPaths(['apps/web/src/app/page.tsx']), {
+  assert.deepEqual(classifyChangedPaths(['apps/athlete/src/app/page.tsx']), {
     full: false,
     api: false,
     web: true,
@@ -38,7 +38,7 @@ test('Web-only change skips API E2E, Docker and Mobile', () => {
 });
 
 test('Landing-only changes check landing without requiring API or Web browser suites', () => {
-  assert.deepEqual(classifyChangedPaths(['apps/landing/src/app/page.tsx']), {
+  assert.deepEqual(classifyChangedPaths(['apps/website/src/app/page.tsx']), {
     full: false,
     api: false,
     web: false,
@@ -54,7 +54,7 @@ test('Landing-only changes check landing without requiring API or Web browser su
     redis: false,
   });
 
-  const manifest = classifyChangedPaths(['apps/landing/package.json']);
+  const manifest = classifyChangedPaths(['apps/website/package.json']);
   assert.equal(manifest.landing, true);
   assert.equal(manifest.deps, true);
   assert.equal(manifest.web, false);
@@ -91,7 +91,7 @@ test('Mobile-only change skips API E2E and Web', () => {
 
 test('ordinary API changes use the existing API scope without the Admin browser smoke', () => {
   const actual = classifyChangedPaths([
-    'apps/api/src/modules/exercises/services/exercises.service.ts',
+    'apps/api/src/core/exercises/services/exercises.service.ts',
   ]);
   assert.equal(actual.adminBrowser, false);
   assert.equal(actual.admin, false);
@@ -103,8 +103,9 @@ test('ordinary API changes use the existing API scope without the Admin browser 
 
 test('API auth and session changes require the Admin browser smoke without Admin workspace builds', () => {
   for (const path of [
-    'apps/api/src/modules/auth/controllers/sessions.controller.ts',
-    'apps/api/src/modules/auth/services/admin-mfa-recovery.service.ts',
+    'apps/api/src/core/auth/services/admin-mfa-recovery.service.ts',
+    'apps/api/src/interfaces/admin/authentication/controllers/admin-auth.controller.ts',
+    'apps/api/src/core/authentication/services/admin-mfa-recovery.service.ts',
     'apps/api/src/common/auth/admin-origin.guard.ts',
     'apps/api/src/common/auth/admin-session-cookie.provider.ts',
     'apps/api/src/app.module.ts',
@@ -160,14 +161,14 @@ test('CI wires Admin and Trainer consumer checks to affected workspace scopes', 
   assert.ok(quality);
   assert.ok(admin);
   assert.match(quality, /CI_ADMIN: \$\{\{ needs\.changes\.outputs\.admin \}\}/);
-  assert.ok(quality.includes('filters+=(--filter=@gym/admin); fi'));
-  assert.ok(quality.includes('filters+=(--filter=@gym/trainer); fi'));
-  assert.ok(quality.includes('test_filters+=(--filter=@gym/admin); fi'));
-  assert.ok(quality.includes('test_filters+=(--filter=@gym/trainer); fi'));
+  assert.ok(quality.includes('filters+=(--filter=@ovranto/admin); fi'));
+  assert.ok(quality.includes('filters+=(--filter=@ovranto/trainer); fi'));
+  assert.ok(quality.includes('test_filters+=(--filter=@ovranto/admin); fi'));
+  assert.ok(quality.includes('test_filters+=(--filter=@ovranto/trainer); fi'));
 });
 
 test('app-local manifest changes trigger vulnerability audit', () => {
-  const actual = classifyChangedPaths(['apps/web/package.json']);
+  const actual = classifyChangedPaths(['apps/athlete/package.json']);
   assert.equal(actual.api, false);
   assert.equal(actual.web, true);
   assert.equal(actual.deps, true);
@@ -238,9 +239,9 @@ test('Trainer-only changes validate the shared locale package', () => {
   const yaml = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
   assert.match(
     yaml,
-    /if \[ "\$CI_TRAINER" = true \]; then filters\+=\(--filter=@gym\/trainer\); fi/,
+    /if \[ "\$CI_TRAINER" = true \]; then filters\+=\(--filter=@ovranto\/trainer\); fi/,
   );
-  assert.match(yaml, /\|\| \[ "\$CI_TRAINER" = true \].*filters\+=\(--filter=@gym\/i18n\)/);
+  assert.match(yaml, /\|\| \[ "\$CI_TRAINER" = true \].*filters\+=\(--filter=@ovranto\/i18n\)/);
 });
 
 test('shared package manifests require dependency vulnerability audits', () => {
@@ -299,7 +300,7 @@ test('affected Web quality also typechecks the shared UI workspace', () => {
   assert.ok(workspaces);
   assert.match(
     workspaces,
-    /if \[ "\$CI_WEB" = true \]; then filters\+=\(--filter=@gym\/ui-web\); fi/,
+    /if \[ "\$CI_WEB" = true \]; then filters\+=\(--filter=@ovranto\/ui-web\); fi/,
   );
 });
 
@@ -316,10 +317,10 @@ test('application handbooks and nested infrastructure Markdown skip expensive PR
     'docs/api/testing.md',
     'apps/api/README.md',
     'apps/api/test/README.md',
-    'apps/web/README.md',
+    'apps/athlete/README.md',
     'apps/admin/README.md',
     'apps/trainer/README.md',
-    'apps/landing/README.md',
+    'apps/website/README.md',
     'apps/mobile/README.md',
     'apps/mobile/docs/development-roadmap.md',
     'apps/mobile/docs/guides/installation.md',
@@ -351,7 +352,7 @@ test('application handbooks and nested infrastructure Markdown skip expensive PR
 test('documentation changes never override real affected workspace checks', () => {
   const docs = [
     'apps/api/README.md',
-    'apps/web/README.md',
+    'apps/athlete/README.md',
     'apps/admin/README.md',
     'apps/mobile/docs/development-roadmap.md',
     'infra/docker/README.md',
@@ -363,7 +364,7 @@ test('documentation changes never override real affected workspace checks', () =
   assert.equal(api.web, false);
   assert.equal(api.deps, false);
 
-  const web = classifyChangedPaths([...docs, 'apps/web/src/app/page.tsx']);
+  const web = classifyChangedPaths([...docs, 'apps/athlete/src/app/page.tsx']);
   assert.equal(web.api, false);
   assert.equal(web.web, true);
   assert.equal(web.full, false);
@@ -414,7 +415,7 @@ test('non-Markdown infrastructure, manifests, CI and unknown Markdown fail close
 
   const sourceMarkdown = classifyChangedPaths([
     'infra/docker/README.md',
-    'apps/api/src/modules/auth/README.md',
+    'apps/api/src/core/authentication/README.md',
   ]);
   assert.equal(sourceMarkdown.full, false);
   assert.equal(sourceMarkdown.api, true);
@@ -447,7 +448,7 @@ test('root dependencies and cross-cutting changes force full regression', () => 
     'scripts/ci-select.mjs',
     'packages/some-new-package/src/index.ts',
   ]) {
-    const actual = classifyChangedPaths(['apps/web/src/page.tsx', file]);
+    const actual = classifyChangedPaths(['apps/athlete/src/page.tsx', file]);
     assert.equal(actual.full, true, 'Must force full CI: ' + file);
     assert.equal(actual.api, true);
     assert.equal(actual.mobile, true);
@@ -499,7 +500,7 @@ test('known shadow fixtures and tooling activate offline monitoring without appl
 test('mixed changes preserve shadow checks and the other required scopes', () => {
   const shadow = 'ops/monitoring/shadow/config.alloy';
   const mixed = classifyChangedPaths([
-    'apps/api/src/modules/exercises/services/exercises.service.ts',
+    'apps/api/src/core/exercises/services/exercises.service.ts',
     shadow,
   ]);
   assert.equal(mixed.monitoringShadow, true);
@@ -580,11 +581,11 @@ test('PostgreSQL E2E is split across isolated runners and all shards remain requ
   assert.match(suite, /strategy:\n\s+fail-fast: false\n\s+matrix:\n\s+shard: \[1, 2\]/);
   assert.match(
     suite,
-    /run: pnpm --filter @gym\/api exec vitest run --config \.\/vitest\.config\.e2e\.ts --shard=\$\{\{ matrix\.shard \}\}\/2/,
+    /run: pnpm --filter @ovranto\/api exec vitest run --config \.\/vitest\.config\.e2e\.ts --shard=\$\{\{ matrix\.shard \}\}\/2/,
   );
   assert.match(
     suite,
-    /name: Typecheck integration and HTTP e2e tests\n\s+if: matrix\.shard == 1\n\s+run: pnpm --filter @gym\/api typecheck:e2e/,
+    /name: Typecheck integration and HTTP e2e tests\n\s+if: matrix\.shard == 1\n\s+run: pnpm --filter @ovranto\/api typecheck:e2e/,
   );
   assert.match(suite, /if: matrix\.shard == 1\n\s+run: pnpm api:contract:check/);
   assert.match(
@@ -609,10 +610,10 @@ test('API coverage replaces duplicate API unit tests without weakening required 
   const turbo = JSON.parse(readFileSync(new URL('../turbo.json', import.meta.url), 'utf8'));
 
   assert.equal(turbo.tasks.test.cache, false);
-  assert.match(yaml, /run: pnpm --filter @gym\/api test:cov/);
+  assert.match(yaml, /run: pnpm --filter @ovranto\/api test:cov/);
   assert.match(
     yaml,
-    /pnpm exec turbo run test --filter=@gym\/web --filter=@gym\/mobile --filter=@gym\/api-client/,
+    /pnpm exec turbo run test --filter=@ovranto\/athlete --filter=@ovranto\/mobile --filter=@ovranto\/api-client/,
   );
   assert.doesNotMatch(yaml, /pnpm exec turbo run test "\$\{filters\[@\]\}"/);
   assert.match(yaml, /needs: \[changes, api-e2e-suite, api-coverage\]/);
@@ -634,7 +635,7 @@ test('CI caches only reusable build artifacts and not test or secret outputs', (
   );
   assert.match(cacheBlock, /uses: actions\/cache@v6/);
   assert.match(cacheBlock, /\.turbo\/cache/);
-  assert.match(cacheBlock, /apps\/web\/\.next\/cache/);
+  assert.match(cacheBlock, /apps\/athlete\/\.next\/cache/);
   assert.match(cacheBlock, /hashFiles\('pnpm-lock\.yaml', 'turbo\.json'/);
   const paths = cacheBlock.split('path: |')[1]?.split('key:')[0];
   assert.ok(paths);
@@ -643,18 +644,21 @@ test('CI caches only reusable build artifacts and not test or secret outputs', (
 
 test('real API browser suite runs only for API, Web, shared client, or cross-cutting changes', () => {
   const cases = [
-    { paths: ['apps/web/src/app/page.tsx'], run: true },
-    { paths: ['apps/api/src/modules/users/users.service.ts'], run: true },
+    { paths: ['apps/athlete/src/app/page.tsx'], run: true },
+    { paths: ['apps/api/src/core/accounts/services/users.service.ts'], run: true },
     { paths: ['packages/api-client/src/generated/schema.d.ts'], run: true },
     { paths: ['apps/api/openapi/openapi.json'], run: true },
     { paths: ['pnpm-lock.yaml'], run: true },
     { paths: ['.github/workflows/web-integration.yml'], run: true },
     { paths: ['apps/mobile/app/index.tsx'], run: false },
-    { paths: ['apps/landing/src/app/page.tsx'], run: false },
+    { paths: ['apps/website/src/app/page.tsx'], run: false },
     { paths: ['README.md', 'docs/api/testing.md'], run: false },
-    { paths: ['apps/api/README.md', 'apps/web/README.md', 'infra/docker/README.md'], run: false },
+    {
+      paths: ['apps/api/README.md', 'apps/athlete/README.md', 'infra/docker/README.md'],
+      run: false,
+    },
     { paths: ['infra/docker/production/README.md'], run: false },
-    { paths: ['apps/mobile/app/index.tsx', 'apps/web/src/app/page.tsx'], run: true },
+    { paths: ['apps/mobile/app/index.tsx', 'apps/athlete/src/app/page.tsx'], run: true },
     { paths: [], run: true },
   ];
 
@@ -686,7 +690,9 @@ test('real API browser suite preserves the required gate and fails closed', () =
   assert.ok(suite.includes('real-api-browser-failures-'));
   assert.ok(suite.includes('POSTGRES_DB: gym_browser_test'));
   assert.ok(
-    suite.includes('pnpm --filter @gym/web exec vitest run test/real-api-e2e-shards.test.mjs'),
+    suite.includes(
+      'pnpm --filter @ovranto/athlete exec vitest run test/real-api-e2e-shards.test.mjs',
+    ),
   );
   assert.match(yaml, /needs: \[changes, browser-api-suite\]/);
   assert.match(yaml, /if: always\(\)/);
@@ -711,8 +717,8 @@ test('dependency-security job is an enforced prerequisite of the protected Quali
   const admin = yaml.split('  admin-browser-e2e:\n')[1]?.split('\n  landing-browser-e2e:\n')[0];
   assert.ok(admin, 'Admin Chromium job must exist');
   assert.match(admin, /if: needs\.changes\.outputs\.admin_browser == 'true'/);
-  assert.match(admin, /pnpm --filter @gym\/admin test:e2e:real-api/);
-  assert.match(admin, /pnpm --filter @gym\/admin test:e2e/);
+  assert.match(admin, /pnpm --filter @ovranto\/admin test:e2e:real-api/);
+  assert.match(admin, /pnpm --filter @ovranto\/admin test:e2e/);
   assert.match(admin, /mcr\.microsoft\.com\/playwright:v1\.65\.1/);
   assert.match(quality, /test "\$ADMIN_E2E_RESULT" = success/);
   assert.match(quality, /test "\$ADMIN_E2E_RESULT" = skipped/);
@@ -741,8 +747,8 @@ test('dependency-security job is an enforced prerequisite of the protected Quali
 test('dependency audit runs for changed manifests and lockfile, not unrelated source files', () => {
   for (const path of [
     'apps/api/package.json',
-    'apps/web/package.json',
-    'apps/landing/package.json',
+    'apps/athlete/package.json',
+    'apps/website/package.json',
     'apps/mobile/package.json',
     'packages/api-client/package.json',
     'package.json',
@@ -752,7 +758,7 @@ test('dependency audit runs for changed manifests and lockfile, not unrelated so
     assert.equal(classifyChangedPaths([path]).deps, true, 'Missing audit: ' + path);
   }
   for (const path of [
-    'apps/web/src/app/page.tsx',
+    'apps/athlete/src/app/page.tsx',
     'apps/mobile/app/index.tsx',
     'docs/api/index.md',
   ]) {
@@ -787,7 +793,7 @@ test('Redis 7 to 8 migration check is selected only on relevant pull requests', 
     assert.equal(selection.redis, true, 'Redis test not selected: ' + path);
     assert.equal(selection.full, true);
   }
-  for (const path of ['apps/web/src/app/page.tsx', 'apps/api/src/main.ts', 'README.md']) {
+  for (const path of ['apps/athlete/src/app/page.tsx', 'apps/api/src/main.ts', 'README.md']) {
     assert.equal(classifyChangedPaths([path]).redis, false);
   }
   assert.equal(classifyChangedPaths(['pnpm-lock.yaml']).redis, false);
@@ -812,4 +818,20 @@ test('Redis migration rehearsal does not use real Compose volumes or downgrade i
   assert.match(script, /redis7-data\.tar/);
   assert.match(script, /docker volume rm/);
   assert.doesNotMatch(script, /docker compose down|gym-platform-local_redis_data/);
+});
+
+test('Athlete directory and historical Web deletions select the same required scopes', () => {
+  assert.deepEqual(
+    classifyChangedPaths(['apps/athlete/package.json']),
+    classifyChangedPaths(['apps/web/package.json']),
+  );
+  assert.equal(classifyChangedPaths(['apps/athlete/src/app/page.tsx']).web, true);
+});
+
+test('Website directory and historical Landing deletions select the same required scopes', () => {
+  assert.deepEqual(
+    classifyChangedPaths(['apps/website/package.json']),
+    classifyChangedPaths(['apps/landing/package.json']),
+  );
+  assert.equal(classifyChangedPaths(['apps/website/src/app/page.tsx']).landing, true);
 });

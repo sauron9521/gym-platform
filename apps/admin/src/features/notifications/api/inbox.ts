@@ -1,4 +1,4 @@
-import { createBrowserSessionClient, type operations } from '@gym/api-client';
+import { createBrowserSessionClient, type operations } from '@ovranto/api-client';
 
 const api = createBrowserSessionClient({
   baseUrl: '/backend',

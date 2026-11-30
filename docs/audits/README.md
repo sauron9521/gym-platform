@@ -11,6 +11,16 @@ This index separates dated observations from current operating procedures. Revie
 
 [Platform audit and delivery reconciliation — 2026-11-27](ovranto-platform-audit-2026-11-27.md) — pinned current-platform review, milestone reconciliation and proposed next delivery sequence.
 
+[Architecture composition baseline — 2026-11-30 (SA01a)](architecture-composition-baseline-2026-11-30.md) — pinned module-composition graph and selected scalability findings; full source graph and runtime evidence remain pending under #918.
+
+[Architecture source graph baseline — 2026-11-30 (SA01b)](architecture-source-graph-baseline-2026-11-30.md) — local dependency graph and Core AST inventory, with resolution limitations and existing follow-ups.
+
+[Architecture runtime inventory — 2026-11-30 (SA01c)](architecture-runtime-inventory-2026-11-30.md) — local source inventory of process state, scheduled work, resources and policy gaps.
+
+[Architecture policy reconciliation — 2026-11-30 (SA01d)](architecture-policy-reconciliation-2026-11-30.md) — tool ownership, resolver parity experiment and diagnostic allowances.
+
+[Architecture baseline acceptance — 2026-11-30 (SA01e)](architecture-baseline-acceptance-2026-11-30.md) — cumulative SA01 evidence, scoped acceptance recommendation and ordered follow-ups.
+
 ## Living guides and evidence in owning domains
 
 - [Development tooling diagnostics and follow-up runs](../development/tooling-audit.md) — repeatable commands and subsequent Knip/Turbo evidence; kept with the development workflow rather than duplicated here.

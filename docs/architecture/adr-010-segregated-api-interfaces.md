@@ -1,6 +1,6 @@
 # ADR-010 — Segregated API interfaces inside the modular monolith
 
-- **Status:** Accepted target direction by the owner, 2026-11-26; Users and Auth migrations merged; [Users pilot review](adr-010-users-pilot-review.md) and [Auth migration review](adr-010-auth-migration-review.md) record evidence. ABI06 limited expansion recommended pending review.
+- **Status:** Accepted target direction by the owner, 2026-11-26; ABI01–ABI06 migrations and technical reviews merged; ABI07b composition simplification merged; ABI07c evaluation recorded; ABI08 technical acceptance recorded; required acceptance PR checks and manual merge govern completion.
 - **Scope:** [Epic #909](https://github.com/sauron9521/gym-platform/issues/909), E14 [#354](https://github.com/sauron9521/gym-platform/issues/354).
 - **Baseline:** [main 61401e69](https://github.com/sauron9521/gym-platform/commit/61401e69e2ef4b21e4ffc63adecf66c105402427); initial composition and file inventory, not a complete route/security audit.
 - **Related:** [ADR-005](adr-005-product-ownership-trainer-migration.md), [ADR-007](adr-007-pragmatic-clean-architecture.md), [master roadmap #353](https://github.com/sauron9521/gym-platform/issues/353), [architecture roadmap #380](https://github.com/sauron9521/gym-platform/issues/380).
@@ -15,25 +15,27 @@ Use ADR-007 for internal operation boundaries. This decision incrementally chang
 
 ## Target layout
 
+After ABI08, the owner approved the semantic directory rename from `src/modules/` to `src/core/`. Feature modules retain their identity, boundaries and providers; no aggregate CoreModule or new workspace package is introduced. Historical reviews retain their pinned paths.
+
 Illustrative structure, not a requirement to create empty directories:
 
 ```text
 apps/api/src/
-  api/
+  interfaces/
     public/          # unauthenticated product endpoints
     shared/          # common authenticated contracts
     athlete/         # athlete-specific HTTP adapters
     trainer/         # trainer-specific HTTP adapters
     admin/           # privileged HTTP adapters and composition
-      users/
-      auth/
+      accounts/
+      authentication/
       admin-api.module.ts
-  modules/
-    users/           # business module, exported application contracts
-    auth/
+  core/
+    accounts/           # business module, exported application contracts
+    authentication/
     workouts/
     training-programs/
-    trainer-athletes/
+    trainer-athlete-relationships/
   common/            # cross-cutting technical policies and helpers
   infra/             # database, OpenAPI, health, external adapters
   app.module.ts
@@ -45,9 +47,9 @@ Only create an audience module when it owns actual routes. Health and metrics re
 ### Incremental controller ownership convention
 
 For a feature moving HTTP adapters, declare the participating audiences in
-`modules/<feature>/api-interfaces.json`, for example
+`core/<feature>/api-interfaces.json`, for example
 `{"audiences":["admin","shared"]}`. Add the declaration only with real migrated controllers.
-Use `api/<audience>/<feature>/controllers/`, a local
+Use `interfaces/<audience>/<feature>/controllers/`, a local
 `<audience>-<feature>-api.module.ts`, and matching
 `test/controllers/` unit and registry specs. During partial migration, the
 legacy feature retains all its existing registration and test obligations.
@@ -89,8 +91,8 @@ Reassess a separate Admin API only with measured operational or release coupling
 3. ABI03 — add minimal composition and enforce boundaries through existing architecture checks.
 4. ABI04 — pilot Users/Admin Users separation without route or behavior changes; verify DI, OpenAPI parity, authorization and regression suites; [pilot review](adr-010-users-pilot-review.md) before expansion.
 5. ABI05 — [Auth boundary inventory](adr-010-auth-boundary-inventory.md); Auth/Admin Auth only after session/MFA and dependency review, with dedicated security regression coverage; [ABI05e review](adr-010-auth-migration-review.md) before expansion.
-6. ABI06 — remaining interfaces by small feature slice; keep shared routes single-owned. Start with [Trainer Onboarding boundary inventory](adr-010-trainer-onboarding-boundary-inventory.md) and [ABI06a4 review](adr-010-trainer-onboarding-migration-review.md); continue with the refreshed ABI06b slices and [ABI06b cumulative review](adr-010-abi06b-migration-review.md) before TrainerAthletes; [ABI06c cumulative review](adr-010-abi06c-migration-review.md) records the completed relationship/dashboard transport migration and proposed Exercises sequence.
-7. ABI07 — simplify composition and evaluate audience OpenAPI views without changing canonical contracts.
-8. ABI08 — reconcile docs and evidence, verify architecture guardrails and document future extraction gates.
+6. ABI06 — remaining interfaces by small feature slice; keep shared routes single-owned. Start with [Trainer Onboarding boundary inventory](adr-010-trainer-onboarding-boundary-inventory.md) and [ABI06a4 review](adr-010-trainer-onboarding-migration-review.md); continue with the refreshed ABI06b slices and [ABI06b cumulative review](adr-010-abi06b-migration-review.md) before TrainerAthletes; [ABI06c cumulative review](adr-010-abi06c-migration-review.md) records the completed relationship/dashboard transport migration and proposed Exercises sequence. [ABI06d cumulative review](adr-010-abi06d-migration-review.md) records Exercises acceptance and proposed Training Programs preparation. [ABI06e cumulative review](adr-010-abi06e-migration-review.md) records Training Programs acceptance. The [ABI06f1 Workouts inventory](adr-010-workouts-boundary-inventory.md) records the ten routes and their proposed Athlete ownership. The [ABI06f cumulative review](adr-010-abi06f-migration-review.md) records Workouts acceptance.
+7. ABI07 — [composition inventory](adr-010-abi07a-composition-inventory.md), composition simplification merged in #1077–#1081; [audience OpenAPI evaluation](adr-010-abi07c-audience-openapi-evaluation.md) records feasibility and preserves the canonical contract. Implementation of derived views remains separately scoped.
+8. ABI08 — [final technical acceptance](adr-010-abi08-final-acceptance.md): reconcile merged evidence, enforce exact route registration, verify guardrails and retain future extraction criteria. Core organization remains a separate owner decision.
 
 Every PR is based on current main, independently reviewable and manually merged after checks. No stage is complete without merged evidence; no production or Beta authorization is implied. Changes to public contracts or security behavior require separate review.

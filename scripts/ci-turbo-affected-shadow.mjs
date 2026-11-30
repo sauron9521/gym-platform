@@ -9,13 +9,13 @@ const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
 const commitSha = /^[a-f0-9]{40}$/i;
 const tasksToCompare = new Set(['lint', 'typecheck', 'build']);
 const applicationPackages = Object.freeze({
-  api: '@gym/api',
-  web: '@gym/web',
-  landing: '@gym/landing',
-  admin: '@gym/admin',
-  trainer: '@gym/trainer',
-  mobile: '@gym/mobile',
-  client: '@gym/api-client',
+  api: '@ovranto/api',
+  web: '@ovranto/athlete',
+  landing: '@ovranto/website',
+  admin: '@ovranto/admin',
+  trainer: '@ovranto/trainer',
+  mobile: '@ovranto/mobile',
+  client: '@ovranto/api-client',
 });
 
 /**
@@ -121,8 +121,8 @@ const historyCategoryMatchers = [
   ['i18n', /^packages\/i18n\//],
   ['design-tokens', /^packages\/design-tokens\//],
   ['api', /^apps\/api\//],
-  ['web', /^apps\/web\//],
-  ['landing', /^apps\/landing\//],
+  ['web', /^apps\/(?:athlete|web)\//],
+  ['landing', /^apps\/(?:website|landing)\//],
   ['admin', /^apps\/admin\//],
   ['trainer', /^apps\/trainer\//],
   ['mobile', /^apps\/mobile\//],

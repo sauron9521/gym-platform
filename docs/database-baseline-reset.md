@@ -17,8 +17,8 @@ The initial generated SQL retains three partial unique indexes and one manually 
 From the repository root:
 
 ```sh
-pnpm --filter @gym/api db:baseline:check
-pnpm --filter @gym/api test:contracts
+pnpm --filter @ovranto/api db:baseline:check
+pnpm --filter @ovranto/api test:contracts
 ```
 
 The baseline verifier checks the frozen Git blob hash, manual constraint marker and subsequent migration directory names/non-empty SQL. With incremental migrations present, it deliberately does not compare the frozen baseline alone against today's schema. The API PostgreSQL CI suite applies the complete active chain to an empty disposable database and uses Prisma migrate diff to verify the migrated schema. The baseline hash check alone is not evidence of schema parity.
@@ -28,12 +28,12 @@ The baseline verifier checks the frozen Git blob hash, manual constraint marker 
 Verify the actual `DATABASE_URL` before running any migration or seed. For tests, `DATABASE_URL` and `TEST_DATABASE_URL` must both identify the same disposable local `*_test` database. Prisma migrate/seed do not automatically load `.env.test`. See the [API setup](../apps/api/README.md) and [local Docker guide](../infra/docker/README.md).
 
 ```sh
-pnpm --filter @gym/api db:generate
-pnpm --filter @gym/api db:validate
-pnpm --filter @gym/api db:baseline:check
-pnpm --filter @gym/api db:migrate:deploy
-pnpm --filter @gym/api db:migrate:status
-pnpm --filter @gym/api db:seed
+pnpm --filter @ovranto/api db:generate
+pnpm --filter @ovranto/api db:validate
+pnpm --filter @ovranto/api db:baseline:check
+pnpm --filter @ovranto/api db:migrate:deploy
+pnpm --filter @ovranto/api db:migrate:status
+pnpm --filter @ovranto/api db:seed
 ```
 
 A database already initialized with the frozen baseline can receive pending forward migrations. A database that recorded the old standalone migration chain or the previous pre-reset squash cannot be upgraded merely by applying this baseline. Stop and inspect its migration history. Recreate only an explicitly identified disposable database after approval; preserve any non-disposable data and use a separately reviewed migration/recovery plan. Do not reset production or shared staging databases.

@@ -1,0 +1,10 @@
+import { Module } from '@nestjs/common';
+import { AuthenticationModule } from '#core/authentication/authentication.module';
+import { AdminAuthController } from './controllers/admin-auth.controller.js';
+import { AdminSessionsController } from './controllers/admin-sessions.controller.js';
+
+@Module({
+  imports: [AuthenticationModule],
+  controllers: [AdminAuthController, AdminSessionsController],
+})
+export class AdminAuthenticationApiModule {}

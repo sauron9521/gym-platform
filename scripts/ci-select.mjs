@@ -95,9 +95,11 @@ export function classifyChangedPaths(paths, { forceFull = false } = {}) {
       [
         'apps/api/README.md',
         'apps/api/test/README.md',
+        'apps/athlete/README.md',
         'apps/web/README.md',
         'apps/admin/README.md',
         'apps/trainer/README.md',
+        'apps/website/README.md',
         'apps/landing/README.md',
         'apps/mobile/README.md',
         'packages/api-client/README.md',
@@ -127,7 +129,10 @@ export function classifyChangedPaths(paths, { forceFull = false } = {}) {
       selected.api = true;
       // The Admin browser smoke exercises the API's cookie and session boundary.
       selected.adminBrowser ||=
-        path.startsWith('apps/api/src/modules/auth/') ||
+        /^apps\/api\/src\/core\/(?:auth|authentication)\//.test(path) ||
+        /^apps\/api\/src\/interfaces\/(?:admin|public|shared)\/(?:auth|authentication)\//.test(
+          path,
+        ) ||
         path.startsWith('apps/api/src/common/auth/') ||
         [
           'apps/api/src/app.module.ts',
@@ -142,15 +147,17 @@ export function classifyChangedPaths(paths, { forceFull = false } = {}) {
       continue;
     }
 
-    if (path.startsWith('apps/web/')) {
+    if (path.startsWith('apps/athlete/') || path.startsWith('apps/web/')) {
       selected.web = true;
-      if (path === 'apps/web/package.json') selected.deps = true;
+      if (['apps/athlete/package.json', 'apps/web/package.json'].includes(path))
+        selected.deps = true;
       continue;
     }
 
-    if (path.startsWith('apps/landing/')) {
+    if (path.startsWith('apps/website/') || path.startsWith('apps/landing/')) {
       selected.landing = true;
-      if (path === 'apps/landing/package.json') selected.deps = true;
+      if (['apps/website/package.json', 'apps/landing/package.json'].includes(path))
+        selected.deps = true;
       continue;
     }
 

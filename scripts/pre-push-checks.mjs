@@ -21,20 +21,20 @@ const trustedPnpmCommands = new Set(
     ['pnpm', 'format:check'],
     ['pnpm', 'lint'],
     ['pnpm', 'typecheck'],
-    ['pnpm', '--filter', '@gym/api', 'db:generate'],
-    ['pnpm', '--filter', '@gym/api', 'lint'],
-    ['pnpm', '--filter', '@gym/api', 'typecheck'],
-    ['pnpm', '--filter', '@gym/api-client', 'typecheck'],
-    ['pnpm', '--filter', '@gym/web', 'lint'],
-    ['pnpm', '--filter', '@gym/web', 'typecheck'],
-    ['pnpm', '--filter', '@gym/landing', 'lint'],
-    ['pnpm', '--filter', '@gym/landing', 'typecheck'],
-    ['pnpm', '--filter', '@gym/admin', 'lint'],
-    ['pnpm', '--filter', '@gym/admin', 'typecheck'],
-    ['pnpm', '--filter', '@gym/trainer', 'lint'],
-    ['pnpm', '--filter', '@gym/trainer', 'typecheck'],
-    ['pnpm', '--filter', '@gym/mobile', 'lint'],
-    ['pnpm', '--filter', '@gym/mobile', 'typecheck'],
+    ['pnpm', '--filter', '@ovranto/api', 'db:generate'],
+    ['pnpm', '--filter', '@ovranto/api', 'lint'],
+    ['pnpm', '--filter', '@ovranto/api', 'typecheck'],
+    ['pnpm', '--filter', '@ovranto/api-client', 'typecheck'],
+    ['pnpm', '--filter', '@ovranto/athlete', 'lint'],
+    ['pnpm', '--filter', '@ovranto/athlete', 'typecheck'],
+    ['pnpm', '--filter', '@ovranto/website', 'lint'],
+    ['pnpm', '--filter', '@ovranto/website', 'typecheck'],
+    ['pnpm', '--filter', '@ovranto/admin', 'lint'],
+    ['pnpm', '--filter', '@ovranto/admin', 'typecheck'],
+    ['pnpm', '--filter', '@ovranto/trainer', 'lint'],
+    ['pnpm', '--filter', '@ovranto/trainer', 'typecheck'],
+    ['pnpm', '--filter', '@ovranto/mobile', 'lint'],
+    ['pnpm', '--filter', '@ovranto/mobile', 'typecheck'],
   ].map((args) => JSON.stringify(args)),
 );
 
@@ -156,7 +156,7 @@ export function createPrePushPlan({ full, files, deletedFiles = [] }) {
       scopes,
       commands: [
         ['pnpm', 'format:check'],
-        ['pnpm', '--filter', '@gym/api', 'db:generate'],
+        ['pnpm', '--filter', '@ovranto/api', 'db:generate'],
         ['pnpm', 'lint'],
         ['pnpm', 'typecheck'],
       ],
@@ -183,30 +183,30 @@ export function createPrePushPlan({ full, files, deletedFiles = [] }) {
   }
 
   if (scopes.api) {
-    commands.push(['pnpm', '--filter', '@gym/api', 'db:generate']);
-    commands.push(['pnpm', '--filter', '@gym/api', 'lint']);
-    commands.push(['pnpm', '--filter', '@gym/api', 'typecheck']);
+    commands.push(['pnpm', '--filter', '@ovranto/api', 'db:generate']);
+    commands.push(['pnpm', '--filter', '@ovranto/api', 'lint']);
+    commands.push(['pnpm', '--filter', '@ovranto/api', 'typecheck']);
   }
-  if (scopes.client) commands.push(['pnpm', '--filter', '@gym/api-client', 'typecheck']);
+  if (scopes.client) commands.push(['pnpm', '--filter', '@ovranto/api-client', 'typecheck']);
   if (scopes.web) {
-    commands.push(['pnpm', '--filter', '@gym/web', 'lint']);
-    commands.push(['pnpm', '--filter', '@gym/web', 'typecheck']);
+    commands.push(['pnpm', '--filter', '@ovranto/athlete', 'lint']);
+    commands.push(['pnpm', '--filter', '@ovranto/athlete', 'typecheck']);
   }
   if (scopes.landing) {
-    commands.push(['pnpm', '--filter', '@gym/landing', 'lint']);
-    commands.push(['pnpm', '--filter', '@gym/landing', 'typecheck']);
+    commands.push(['pnpm', '--filter', '@ovranto/website', 'lint']);
+    commands.push(['pnpm', '--filter', '@ovranto/website', 'typecheck']);
   }
   if (scopes.admin) {
-    commands.push(['pnpm', '--filter', '@gym/admin', 'lint']);
-    commands.push(['pnpm', '--filter', '@gym/admin', 'typecheck']);
+    commands.push(['pnpm', '--filter', '@ovranto/admin', 'lint']);
+    commands.push(['pnpm', '--filter', '@ovranto/admin', 'typecheck']);
   }
   if (scopes.trainer) {
-    commands.push(['pnpm', '--filter', '@gym/trainer', 'lint']);
-    commands.push(['pnpm', '--filter', '@gym/trainer', 'typecheck']);
+    commands.push(['pnpm', '--filter', '@ovranto/trainer', 'lint']);
+    commands.push(['pnpm', '--filter', '@ovranto/trainer', 'typecheck']);
   }
   if (scopes.mobile) {
-    commands.push(['pnpm', '--filter', '@gym/mobile', 'lint']);
-    commands.push(['pnpm', '--filter', '@gym/mobile', 'typecheck']);
+    commands.push(['pnpm', '--filter', '@ovranto/mobile', 'lint']);
+    commands.push(['pnpm', '--filter', '@ovranto/mobile', 'typecheck']);
   }
   return { scopes, commands };
 }

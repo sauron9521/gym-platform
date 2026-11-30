@@ -219,11 +219,25 @@ test('manual workflows enforce exact source, all scans before push, signatures a
 });
 
 test('all application Dockerfiles use the same reviewed Debian base by default', async () => {
-  for (const app of ['api', 'landing', 'web', 'trainer', 'admin']) {
+  for (const app of ['api', 'website', 'athlete', 'trainer', 'admin']) {
     const dockerfile = await readFile(
       new URL('../apps/' + app + '/Dockerfile', import.meta.url),
       'utf8',
     );
     assert.ok(dockerfile.includes('ARG NODE_BASE_IMAGE=' + baseImage + '\n'), app);
   }
+});
+
+test('release builder maps the stable web component to the Athlete Dockerfile', async () => {
+  const workflow = await readFile(
+    new URL('../.github/workflows/release-full-stack.yml', import.meta.url),
+    'utf8',
+  );
+  assert.match(workflow, /for component in runtime migrate landing web trainer admin; do/);
+  assert.ok(workflow.includes('elif [[ "$component" = web ]]; then'));
+  assert.match(workflow, /app=athlete/);
+  assert.ok(workflow.includes('elif [[ "$component" = landing ]]; then'));
+  assert.match(workflow, /app=website/);
+  assert.ok(workflow.includes('gym-full-stack-$component:$GITHUB_SHA'));
+  assert.ok(workflow.includes('org.ovranto.release.component=$component'));
 });

@@ -256,13 +256,13 @@ jobs:
       # Catch compile/lint regressions before starting a browser or dev server.
       - name: Fast Web lint and typecheck gate
         run: |
-          pnpm --filter @gym/web lint
-          pnpm --filter @gym/web typecheck
+          pnpm --filter @ovranto/athlete lint
+          pnpm --filter @ovranto/athlete typecheck
 
       # The official pinned container already includes Chromium and OS libraries.
 
       - name: Browser tests against a loopback fixture HTTP API
-        run: pnpm --filter @gym/web exec playwright test --shard=${{ matrix.shard }}/2
+        run: pnpm --filter @ovranto/athlete exec playwright test --shard=${{ matrix.shard }}/2
         env:
           CI: 'true'
 
@@ -272,8 +272,8 @@ jobs:
         with:
           name: web-playwright-failures-${{ matrix.shard }}
           path: |
-            apps/web/test-results/
-            apps/web/playwright-report/
+            apps/athlete/test-results/
+            apps/athlete/playwright-report/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -318,7 +318,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Admin browser cookie and Next proxy smoke
-        run: pnpm --filter @gym/admin test:e2e
+        run: pnpm --filter @ovranto/admin test:e2e
         env:
           CI: 'true'
       - name: Guard disposable browser database before any migration
@@ -329,13 +329,13 @@ jobs:
             const url = new URL(value);
             if (url.hostname !== "postgres" || url.port !== "5432" || url.pathname !== "/gym_admin_browser_test") throw new Error("Disposable PostgreSQL service required");
           '
-      - run: pnpm --filter @gym/api db:generate
-      - run: pnpm --filter @gym/api db:migrate:deploy
+      - run: pnpm --filter @ovranto/api db:generate
+      - run: pnpm --filter @ovranto/api db:migrate:deploy
       - name: Seed disposable Admin operator without touching hosted data
-        run: pnpm --filter @gym/api exec tsx test/support/seed-admin-browser.ts
-      - run: pnpm --filter @gym/api build
+        run: pnpm --filter @ovranto/api exec tsx test/support/seed-admin-browser.ts
+      - run: pnpm --filter @ovranto/api build
       - name: Real NestJS PostgreSQL and Admin Next browser E2E
-        run: pnpm --filter @gym/admin test:e2e:real-api
+        run: pnpm --filter @ovranto/admin test:e2e:real-api
       - name: Retain Admin browser traces on failure
         if: failure()
         uses: actions/upload-artifact@v7
@@ -367,7 +367,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Browser and OS dependencies are supplied by the pinned container.
       - name: Browser checks against the real public Next.js app
-        run: pnpm --filter @gym/landing test:e2e
+        run: pnpm --filter @ovranto/website test:e2e
         env:
           CI: 'true'
       - name: Upload traces if Landing smoke fails
@@ -375,7 +375,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: landing-playwright-failures
-          path: apps/landing/test-results/
+          path: apps/website/test-results/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -393,9 +393,9 @@ jobs:
         with:
           node-version: '24'
       - name: Build isolated Landing pilot
-        run: docker build -f apps/landing/Dockerfile -t gym-platform-landing:pilot .
+        run: docker build -f apps/website/Dockerfile -t gym-platform-landing:pilot .
       - name: Smoke isolated Landing container
-        run: node apps/landing/scripts/docker-smoke.mjs gym-platform-landing:pilot
+        run: node apps/website/scripts/docker-smoke.mjs gym-platform-landing:pilot
 
   web-docker:
     name: Athlete Web Docker / Node 24
@@ -411,9 +411,9 @@ jobs:
         with:
           node-version: '24'
       - name: Build isolated Athlete Web pilot
-        run: docker build -f apps/web/Dockerfile -t gym-platform-web:pilot .
+        run: docker build -f apps/athlete/Dockerfile -t gym-platform-web:pilot .
       - name: Smoke fixed upstream and session forwarding
-        run: node apps/web/scripts/docker-smoke.mjs gym-platform-web:pilot
+        run: node apps/athlete/scripts/docker-smoke.mjs gym-platform-web:pilot
 
   trainer-docker:
     name: Trainer Web Docker / Node 24
@@ -488,8 +488,8 @@ jobs:
         with:
           path: |
             .turbo/cache
-            apps/web/.next/cache
-            apps/landing/.next/cache
+            apps/athlete/.next/cache
+            apps/website/.next/cache
             apps/admin/.next/cache
             apps/trainer/.next/cache
           key: ${{ runner.os }}-node24-build-${{ hashFiles('pnpm-lock.yaml', 'turbo.json', 'apps/**/package.json', 'packages/**/package.json') }}-${{ github.sha }}
@@ -508,8 +508,8 @@ jobs:
             *) echo "No compatible incremental build cache found" ;;
           esac
           for dir in .turbo/cache \
-            apps/web/.next/cache \
-            apps/landing/.next/cache \
+            apps/athlete/.next/cache \
+            apps/website/.next/cache \
             apps/admin/.next/cache \
             apps/trainer/.next/cache; do
             if [ -d "$dir" ]; then du -sh "$dir"; fi
@@ -526,29 +526,29 @@ jobs:
 
       - name: Generate Prisma client
         if: needs.changes.outputs.api == 'true'
-        run: pnpm --filter @gym/api db:generate
+        run: pnpm --filter @ovranto/api db:generate
 
       - name: Validate Prisma schema
         if: needs.changes.outputs.api == 'true'
-        run: pnpm --filter @gym/api db:validate
+        run: pnpm --filter @ovranto/api db:validate
 
       - name: Verify Prisma initial baseline against schema
         if: needs.changes.outputs.api == 'true'
-        run: pnpm --filter @gym/api db:baseline:check
+        run: pnpm --filter @ovranto/api db:baseline:check
 
       - name: Enforce feature architecture and runtime dependency graph
         if: needs.changes.outputs.api == 'true'
         run: |
-          pnpm --filter @gym/api architecture:check
-          pnpm --filter @gym/api architecture:deps
-          pnpm --filter @gym/api test:architecture
-          pnpm --filter @gym/api test:coverage-tools
+          pnpm --filter @ovranto/api architecture:check
+          pnpm --filter @ovranto/api architecture:deps
+          pnpm --filter @ovranto/api test:architecture
+          pnpm --filter @ovranto/api test:coverage-tools
 
       - name: Check formatting
         run: pnpm format:check
 
       - name: Verify shared i18n catalogs and ICU contracts
-        run: pnpm --filter @gym/i18n test
+        run: pnpm --filter @ovranto/i18n test
 
       # Only Redis-related pull requests exercise the extra Docker image upgrade.
       - name: Rehearse isolated Redis 7 to Redis 8 AOF and backup recovery
@@ -561,7 +561,7 @@ jobs:
           pnpm lint
           pnpm typecheck
           # API unit tests with coverage are enforced by the protected E2E gate.
-          pnpm exec turbo run test --filter=@gym/web --filter=@gym/mobile --filter=@gym/api-client --filter=@gym/landing --filter=@gym/admin --filter=@gym/trainer --filter=@gym/domain --filter=@gym/datetime
+          pnpm exec turbo run test --filter=@ovranto/athlete --filter=@ovranto/mobile --filter=@ovranto/api-client --filter=@ovranto/website --filter=@ovranto/admin --filter=@ovranto/trainer --filter=@ovranto/domain --filter=@ovranto/datetime
           pnpm build
 
       - name: Lint, typecheck, test and build affected workspaces
@@ -577,28 +577,28 @@ jobs:
         run: |
           set -euo pipefail
           filters=()
-          if [ "$CI_API" = true ]; then filters+=(--filter=@gym/api); fi
-          if [ "$CI_WEB" = true ]; then filters+=(--filter=@gym/web); fi
+          if [ "$CI_API" = true ]; then filters+=(--filter=@ovranto/api); fi
+          if [ "$CI_WEB" = true ]; then filters+=(--filter=@ovranto/athlete); fi
           # Include the UI package typecheck when its Web consumer is selected.
-          if [ "$CI_WEB" = true ]; then filters+=(--filter=@gym/ui-web); fi
-          if [ "$CI_LANDING" = true ]; then filters+=(--filter=@gym/landing); fi
-          if [ "$CI_ADMIN" = true ]; then filters+=(--filter=@gym/admin); fi
-          if [ "$CI_TRAINER" = true ]; then filters+=(--filter=@gym/trainer); fi
-          if [ "$CI_MOBILE" = true ]; then filters+=(--filter=@gym/mobile); fi
-          if [ "$CI_CLIENT" = true ]; then filters+=(--filter=@gym/api-client); fi
+          if [ "$CI_WEB" = true ]; then filters+=(--filter=@ovranto/ui-web); fi
+          if [ "$CI_LANDING" = true ]; then filters+=(--filter=@ovranto/website); fi
+          if [ "$CI_ADMIN" = true ]; then filters+=(--filter=@ovranto/admin); fi
+          if [ "$CI_TRAINER" = true ]; then filters+=(--filter=@ovranto/trainer); fi
+          if [ "$CI_MOBILE" = true ]; then filters+=(--filter=@ovranto/mobile); fi
+          if [ "$CI_CLIENT" = true ]; then filters+=(--filter=@ovranto/api-client); fi
           # Verify the shared locale package whenever one of its consumers is selected.
-          if [ "$CI_WEB" = true ] || [ "$CI_LANDING" = true ] || [ "$CI_ADMIN" = true ] || [ "$CI_TRAINER" = true ] || [ "$CI_MOBILE" = true ]; then filters+=(--filter=@gym/i18n); fi
+          if [ "$CI_WEB" = true ] || [ "$CI_LANDING" = true ] || [ "$CI_ADMIN" = true ] || [ "$CI_TRAINER" = true ] || [ "$CI_MOBILE" = true ]; then filters+=(--filter=@ovranto/i18n); fi
           test "${#filters[@]}" -gt 0
           pnpm exec turbo run lint "${filters[@]}"
           pnpm exec turbo run typecheck "${filters[@]}"
           # API unit tests run in the dedicated coverage job.
           test_filters=()
-          if [ "$CI_WEB" = true ]; then test_filters+=(--filter=@gym/web); fi
-          if [ "$CI_MOBILE" = true ]; then test_filters+=(--filter=@gym/mobile); fi
-          if [ "$CI_CLIENT" = true ]; then test_filters+=(--filter=@gym/api-client); fi
-          if [ "$CI_LANDING" = true ]; then test_filters+=(--filter=@gym/landing); fi
-          if [ "$CI_ADMIN" = true ]; then test_filters+=(--filter=@gym/admin); fi
-          if [ "$CI_TRAINER" = true ]; then test_filters+=(--filter=@gym/trainer); fi
+          if [ "$CI_WEB" = true ]; then test_filters+=(--filter=@ovranto/athlete); fi
+          if [ "$CI_MOBILE" = true ]; then test_filters+=(--filter=@ovranto/mobile); fi
+          if [ "$CI_CLIENT" = true ]; then test_filters+=(--filter=@ovranto/api-client); fi
+          if [ "$CI_LANDING" = true ]; then test_filters+=(--filter=@ovranto/website); fi
+          if [ "$CI_ADMIN" = true ]; then test_filters+=(--filter=@ovranto/admin); fi
+          if [ "$CI_TRAINER" = true ]; then test_filters+=(--filter=@ovranto/trainer); fi
           if [ "${#test_filters[@]}" -gt 0 ]; then
             pnpm exec turbo run test "${test_filters[@]}"
           fi
@@ -801,16 +801,16 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Generate Prisma Client
-        run: pnpm --filter @gym/api db:generate
+        run: pnpm --filter @ovranto/api db:generate
 
       - name: Enforce existing Vitest coverage thresholds
-        run: pnpm --filter @gym/api test:cov
+        run: pnpm --filter @ovranto/api test:cov
 
       - name: Summarize measured coverage by critical module
         if: always()
         run: |
           if [ -s apps/api/coverage/coverage-summary.json ]; then
-            pnpm --filter @gym/api coverage:summary
+            pnpm --filter @ovranto/api coverage:summary
           else
             echo "Coverage summary unavailable; inspect Vitest logs." >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -819,7 +819,7 @@ jobs:
         if: always()
         run: |
           if [ -s apps/api/coverage/coverage-summary.json ]; then
-            pnpm --filter @gym/api coverage:inventory
+            pnpm --filter @ovranto/api coverage:inventory
           else
             echo "Coverage inventory unavailable; inspect Vitest logs." >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -1004,7 +1004,7 @@ jobs:
 
       - name: Verify imported source and immutable Prisma history
         run: |
-          pnpm --filter @gym/api exec vitest run --config vitest.config.tools.ts test/migration-baseline.test.mjs
+          pnpm --filter @ovranto/api exec vitest run --config vitest.config.tools.ts test/migration-baseline.test.mjs
 
       - name: Publish read-only migration inventory and missing-gates report
         run: node scripts/api-migration-readiness.mjs --report >> "$GITHUB_STEP_SUMMARY"
@@ -1081,7 +1081,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Verify production Docker policy
-        run: pnpm --filter @gym/api exec vitest run --config vitest.config.tools.ts test/production-docker.test.mjs
+        run: pnpm --filter @ovranto/api exec vitest run --config vitest.config.tools.ts test/production-docker.test.mjs
 
       - name: Validate production Compose (dummy values, no deployment)
         env:
@@ -1114,7 +1114,7 @@ jobs:
 
       - name: Verify deployed domain package on Node 24
         run: |
-          docker run --rm --entrypoint node gym-platform-api:runtime-ci --input-type=module -e 'import assert from "node:assert/strict"; import { canTransitionWorkout, canCompleteWorkout, workoutCalendarDayKey } from "@gym/domain"; assert.equal(workoutCalendarDayKey("2026-11-27T23:30:00Z", "Europe/Kyiv"), "2026-11-28"); assert.equal(canTransitionWorkout("PLANNED", "IN_PROGRESS"), true); assert.equal(canTransitionWorkout("COMPLETED", "IN_PROGRESS"), false); assert.equal(canCompleteWorkout([{status:"COMPLETED"}]), true);'
+          docker run --rm --entrypoint node gym-platform-api:runtime-ci --input-type=module -e 'import assert from "node:assert/strict"; import { canTransitionWorkout, canCompleteWorkout, workoutCalendarDayKey } from "@ovranto/domain"; assert.equal(workoutCalendarDayKey("2026-11-27T23:30:00Z", "Europe/Kyiv"), "2026-11-28"); assert.equal(canTransitionWorkout("PLANNED", "IN_PROGRESS"), true); assert.equal(canTransitionWorkout("COMPLETED", "IN_PROGRESS"), false); assert.equal(canCompleteWorkout([{status:"COMPLETED"}]), true);'
       - name: Check image contents and non-root runtime
         run: |
           docker run --rm --entrypoint sh gym-platform-api:runtime-ci -ec '
@@ -1223,24 +1223,24 @@ jobs:
           NODE
 
       - name: Generate Prisma Client
-        run: pnpm --filter @gym/api db:generate
+        run: pnpm --filter @ovranto/api db:generate
 
       - name: Typecheck integration and HTTP e2e tests
         if: matrix.shard == 1
-        run: pnpm --filter @gym/api typecheck:e2e
+        run: pnpm --filter @ovranto/api typecheck:e2e
 
       - name: Apply test database migrations
-        run: pnpm --filter @gym/api db:migrate:deploy
+        run: pnpm --filter @ovranto/api db:migrate:deploy
 
       - name: Verify migrated test database matches Prisma schema
         if: matrix.shard == 1
         run: >-
-          pnpm --filter @gym/api exec prisma migrate diff
+          pnpm --filter @ovranto/api exec prisma migrate diff
           --config prisma7.config.ts
           --from-config-datasource --to-schema prisma/schemas --exit-code
 
       - name: Seed test exercise library
-        run: pnpm --filter @gym/api db:seed
+        run: pnpm --filter @ovranto/api db:seed
 
       # Build NestJS with decorator metadata; fail if generated client types drift.
       - name: Verify generated OpenAPI contract is committed and current
@@ -1255,7 +1255,7 @@ jobs:
           API_PERF_EXERCISE_PLANS_REPORT: '1'
           # The fixture-based E2E suite emits only numeric HTTP/Prisma summaries.
           API_PERF_PROFILE_REPORT: '1'
-        run: pnpm --filter @gym/api exec vitest run --config ./vitest.config.e2e.ts --shard=${{ matrix.shard }}/2
+        run: pnpm --filter @ovranto/api exec vitest run --config ./vitest.config.e2e.ts --shard=${{ matrix.shard }}/2
 
       - name: Rehearse isolated PostgreSQL 17 and avatar restore (disposable CI only)
         if: matrix.shard == 1

@@ -1,4 +1,4 @@
-import { defaultWorkoutPreferences, restDurationPresets, type RestDuration } from '@gym/domain';
+import { defaultWorkoutPreferences, restDurationPresets, type RestDuration } from '@ovranto/domain';
 
 export { restDurationPresets, type RestDuration };
 export const defaultRestDuration = defaultWorkoutPreferences.restDurationSeconds;

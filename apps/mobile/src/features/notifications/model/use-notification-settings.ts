@@ -25,7 +25,7 @@ import {
   readNativeDevicePermission,
   requestNativeDevicePermission,
 } from '../lib/native-notification-permission';
-import { parseInstant } from '@gym/datetime';
+import { parseInstant } from '@ovranto/datetime';
 import { notificationSettingsSchema } from '../lib/settings-contract';
 
 const subscribeOnline = (callback: () => void) => onlineManager.subscribe(callback);

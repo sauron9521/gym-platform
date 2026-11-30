@@ -3,8 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { AppEnv } from '../../../src/common/config/env.schema.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { NotificationDeliveryRepository } from '../../../src/modules/notifications/repositories/notification-delivery.repository.js';
-import { DELIVERY_MAX_ATTEMPTS } from '../../../src/modules/notifications/domain/notification-delivery.policy.js';
+import { NotificationDeliveryRepository } from '../../../src/core/notifications/repositories/notification-delivery.repository.js';
+import { DELIVERY_MAX_ATTEMPTS } from '../../../src/core/notifications/domain/notification-delivery.policy.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Optional email delivery state machine (PostgreSQL; no provider)', () => {

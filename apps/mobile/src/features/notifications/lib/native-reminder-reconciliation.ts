@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { parseInstant } from '@gym/datetime';
-import { getFlatMessages, isLocale, type Locale } from '@gym/i18n';
+import { parseInstant } from '@ovranto/datetime';
+import { getFlatMessages, isLocale, type Locale } from '@ovranto/i18n';
 import { LOCAL_REMINDER_PLAN_LIMIT, type ReminderPlan } from './local-reminder-plan';
 import { WORKOUT_REMINDER_CHANNEL } from './native-notification-permission';
 

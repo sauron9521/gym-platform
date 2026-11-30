@@ -9,7 +9,7 @@ session storage, 8h/15m expiry, origin enforcement and scoped revocation.
 
 Run from the repository root:
 
-    pnpm --filter @gym/admin test:e2e
+    pnpm --filter @ovranto/admin test:e2e
 
 The suite launches a deterministic loopback API at 127.0.0.1:3311 and the
 **real** Next.js Admin app at localhost:3310. It verifies:
@@ -66,11 +66,11 @@ For local verification, provision your OWN disposable PostgreSQL instance
 called gym_admin_browser_test, export matching DATABASE_URL and
 TEST_DATABASE_URL for that database and set NODE_ENV=test. Then:
 
-    pnpm --filter @gym/api db:generate
-    pnpm --filter @gym/api db:migrate:deploy
-    pnpm --filter @gym/api exec tsx test/support/seed-admin-browser.ts
-    pnpm --filter @gym/api build
-    ADMIN_E2E_CHROME_PATH=/usr/bin/google-chrome pnpm --filter @gym/admin test:e2e:real-api
+    pnpm --filter @ovranto/api db:generate
+    pnpm --filter @ovranto/api db:migrate:deploy
+    pnpm --filter @ovranto/api exec tsx test/support/seed-admin-browser.ts
+    pnpm --filter @ovranto/api build
+    ADMIN_E2E_CHROME_PATH=/usr/bin/google-chrome pnpm --filter @ovranto/admin test:e2e:real-api
 
 The Playwright config starts real API port 3321 and Next Admin port 3320.
 Tests cover the protected Admin directory, cookie flags/host isolation,

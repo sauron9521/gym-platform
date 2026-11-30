@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react-native';
-import type { Locale } from '@gym/i18n';
+import type { Locale } from '@ovranto/i18n';
 import { getMobileMessages } from '@/shared/i18n/mobile-messages';
 import { IntlProvider } from 'react-intl';
 

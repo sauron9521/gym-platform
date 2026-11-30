@@ -14,10 +14,10 @@ function fixture(run) {
     writeFileSync(target, source);
   };
   const module = (name, source = 'export class FeatureModule {}') => {
-    write('src/modules/' + name + '/' + name + '.module.ts', source);
+    write('src/core/' + name + '/' + name + '.module.ts', source);
   };
   const source = (moduleName, path, content) => {
-    write('src/modules/' + moduleName + '/' + path, content);
+    write('src/core/' + moduleName + '/' + path, content);
   };
 
   try {
@@ -38,13 +38,13 @@ test('allows a Nest dependency and its runtime service contract', () => {
   fixture(({ module, source, check }) => {
     module(
       'first',
-      "import { SecondModule } from '#src/modules/second/second.module';\nexport class FirstModule {}",
+      "import { SecondModule } from '#core/second/second.module';\nexport class FirstModule {}",
     );
     module('second', '@Module({ exports: [SecondService] }) export class SecondModule {}');
     source(
       'first',
       'services/first.service.ts',
-      "import { SecondService } from '#src/modules/second/services/second.service';",
+      "import { SecondService } from '#core/second/services/second.service';",
     );
     assert.deepEqual(check(), []);
   });
@@ -57,12 +57,12 @@ test('type-only cycles are not runtime cycles, including inline type imports', (
     source(
       'first',
       'types/first.types.ts',
-      "import type { Second } from '#src/modules/second/types/second.types';",
+      "import type { Second } from '#core/second/types/second.types';",
     );
     source(
       'second',
       'types/second.types.ts',
-      "import { type First } from '#src/modules/first/types/first.types';",
+      "import { type First } from '#core/first/types/first.types';",
     );
     assert.deepEqual(check(), []);
   });
@@ -70,17 +70,17 @@ test('type-only cycles are not runtime cycles, including inline type imports', (
 
 test('a runtime service edge and reverse type-only import are allowed', () => {
   fixture(({ module, source, check }) => {
-    module('first', "import { SecondModule } from '#src/modules/second/second.module';");
+    module('first', "import { SecondModule } from '#core/second/second.module';");
     module('second', '@Module({ exports: [SecondService] }) export class SecondModule {}');
     source(
       'first',
       'services/first.service.ts',
-      "import { SecondService } from '#src/modules/second/services/second.service';",
+      "import { SecondService } from '#core/second/services/second.service';",
     );
     source(
       'second',
       'types/second.types.ts',
-      "import type { FirstDto } from '#src/modules/first/types/first.types';",
+      "import type { FirstDto } from '#core/first/types/first.types';",
     );
     assert.deepEqual(check(), []);
   });
@@ -88,8 +88,8 @@ test('a runtime service edge and reverse type-only import are allowed', () => {
 
 test('rejects a Nest module circular dependency', () => {
   fixture(({ module, check }) => {
-    module('first', "import { SecondModule } from '#src/modules/second/second.module';");
-    module('second', "import { FirstModule } from '#src/modules/first/first.module';");
+    module('first', "import { SecondModule } from '#core/second/second.module';");
+    module('second', "import { FirstModule } from '#core/first/first.module';");
     const problems = check().join('\n');
     assert.match(problems, /Nest module dependency cycle: first -> second -> first/);
     assert.match(problems, /Runtime feature dependency cycle: first -> second -> first/);
@@ -98,23 +98,23 @@ test('rejects a Nest module circular dependency', () => {
 
 test('detects a runtime cycle through domain services', () => {
   fixture(({ module, source, check }) => {
-    module('first', "import { SecondModule } from '#src/modules/second/second.module';");
-    module('second', "import { ThirdModule } from '#src/modules/third/third.module';");
-    module('third', "import { FirstModule } from '#src/modules/first/first.module';");
+    module('first', "import { SecondModule } from '#core/second/second.module';");
+    module('second', "import { ThirdModule } from '#core/third/third.module';");
+    module('third', "import { FirstModule } from '#core/first/first.module';");
     source(
       'first',
       'services/first.service.ts',
-      "import { SecondService } from '#src/modules/second/services/second.service';",
+      "import { SecondService } from '#core/second/services/second.service';",
     );
     source(
       'second',
       'services/second.service.ts',
-      "import { ThirdService } from '#src/modules/third/services/third.service';",
+      "import { ThirdService } from '#core/third/services/third.service';",
     );
     source(
       'third',
       'services/third.service.ts',
-      "import { FirstService } from '#src/modules/first/services/first.service';",
+      "import { FirstService } from '#core/first/services/first.service';",
     );
     assert.match(
       check().join('\n'),
@@ -125,13 +125,13 @@ test('detects a runtime cycle through domain services', () => {
 
 test('forbids imports of another feature controller and private repository', () => {
   fixture(({ module, source, check }) => {
-    module('first', "import { SecondModule } from '#src/modules/second/second.module';");
+    module('first', "import { SecondModule } from '#core/second/second.module';");
     module('second');
     source(
       'first',
       'services/first.service.ts',
-      "import { SecondController } from '#src/modules/second/controllers/second.controller';\n" +
-        "import { SecondRepository } from '#src/modules/second/repositories/second.repository';",
+      "import { SecondController } from '#core/second/controllers/second.controller';\n" +
+        "import { SecondRepository } from '#core/second/repositories/second.repository';",
     );
     const issues = check().join('\n');
     assert.match(issues, /private cross-feature import.*controllers\/second.controller/);
@@ -142,14 +142,11 @@ test('forbids imports of another feature controller and private repository', () 
 test('Workouts imports public Exercises read contracts, never private policy or select', () => {
   fixture(({ module, source, check }) => {
     module('exercises');
-    module(
-      'workouts',
-      "import { ExercisesModule } from '#src/modules/exercises/exercises.module';",
-    );
+    module('workouts', "import { ExercisesModule } from '#core/exercises/exercises.module';");
     source(
       'workouts',
       'repositories/workout-creation.repository.ts',
-      "import { buildExerciseVisibilityWhere, workoutExerciseReferenceSelect } from '#src/modules/exercises/public-api';",
+      "import { buildExerciseVisibilityWhere, workoutExerciseReferenceSelect } from '#core/exercises/public-api';",
     );
     assert.deepEqual(check(), []);
 
@@ -157,7 +154,7 @@ test('Workouts imports public Exercises read contracts, never private policy or 
       source(
         'workouts',
         'repositories/workout-creation.repository.ts',
-        "import { internalContract } from '#src/modules/exercises/" + internal + "';",
+        "import { internalContract } from '#core/exercises/" + internal + "';",
       );
       assert.match(check().join('\\n'), /private cross-feature import/);
     }
@@ -165,7 +162,7 @@ test('Workouts imports public Exercises read contracts, never private policy or 
     source(
       'workouts',
       'repositories/workout-creation.repository.ts',
-      "import { buildExerciseVisibilityWhere, workoutExerciseReferenceSelect } from '#src/modules/exercises/public-api';",
+      "import { buildExerciseVisibilityWhere, workoutExerciseReferenceSelect } from '#core/exercises/public-api';",
     );
     assert.deepEqual(check(), []);
   });
@@ -178,21 +175,21 @@ test('Workout Analytics uses the public Workouts athlete policy, not private int
     source(
       'workout-analytics',
       'services/workout-analytics.service.ts',
-      "import { assertWorkoutAthlete } from '#src/modules/workouts/public-api';",
+      "import { assertWorkoutAthlete } from '#core/workouts/public-api';",
     );
     assert.deepEqual(check(), []);
 
     source(
       'workout-analytics',
       'services/workout-analytics.service.ts',
-      "import { assertWorkoutAthlete } from '#src/modules/workouts/policies/workout-access.policy';",
+      "import { assertWorkoutAthlete } from '#core/workouts/policies/workout-access.policy';",
     );
     assert.match(check().join(' '), /private cross-feature import/);
 
     source(
       'workout-analytics',
       'services/workout-analytics.service.ts',
-      "import type { WorkoutActor } from '#src/modules/workouts/types/workout.types';",
+      "import type { WorkoutActor } from '#core/workouts/types/workout.types';",
     );
     assert.deepEqual(check(), []);
   });
@@ -200,54 +197,57 @@ test('Workout Analytics uses the public Workouts athlete policy, not private int
 
 test('UsersRepository is private to Users, including Trainer–Athletes and Auth imports', () => {
   fixture(({ module, source, check }) => {
-    module('auth', "import { UsersModule } from '#src/modules/users/users.module';");
-    module('trainer-athletes', "import { UsersModule } from '#src/modules/users/users.module';");
+    module('authentication', "import { AccountsModule } from '#core/accounts/accounts.module';");
     module(
-      'users',
-      '@Module({ exports: [UsersService, UsersAuthFacade] }) export class UsersModule {}',
+      'trainer-athlete-relationships',
+      "import { AccountsModule } from '#core/accounts/accounts.module';",
+    );
+    module(
+      'accounts',
+      '@Module({ exports: [UsersService, UsersAuthFacade] }) export class AccountsModule {}',
     );
     source(
-      'auth',
+      'authentication',
       'services/credentials.service.ts',
-      "import { UsersAuthFacade } from '#src/modules/users/services/users-auth.facade';",
+      "import { UsersAuthFacade } from '#core/accounts/public-api';",
     );
     source(
-      'trainer-athletes',
+      'trainer-athlete-relationships',
       'services/relationship.service.ts',
-      "import { UsersService } from '#src/modules/users/services/users.service';",
+      "import { UsersService } from '#core/accounts/services/users.service';",
     );
     assert.deepEqual(check(), []);
 
     source(
-      'auth',
+      'authentication',
       'services/credentials.service.ts',
-      "import { UsersRepository } from '#src/modules/users/repositories/users.repository';",
+      "import { UsersRepository } from '#core/accounts/repositories/users.repository';",
     );
     assert.match(check().join('\n'), /private cross-feature import/);
     source(
-      'auth',
+      'authentication',
       'services/credentials.service.ts',
-      "import { UsersAuthFacade } from '#src/modules/users/services/users-auth.facade';",
+      "import { UsersAuthFacade } from '#core/accounts/public-api';",
     );
 
     source(
-      'trainer-athletes',
+      'trainer-athlete-relationships',
       'services/relationship.service.ts',
-      "import { UsersRepository } from '#src/modules/users/repositories/users.repository';",
-    );
-    assert.match(check().join('\n'), /private cross-feature import/);
-
-    source(
-      'trainer-athletes',
-      'services/relationship.service.ts',
-      "import type { UsersRepository } from '#src/modules/users/repositories/users.repository';",
+      "import { UsersRepository } from '#core/accounts/repositories/users.repository';",
     );
     assert.match(check().join('\n'), /private cross-feature import/);
 
     source(
-      'trainer-athletes',
+      'trainer-athlete-relationships',
       'services/relationship.service.ts',
-      "import { UsersService } from '#src/modules/users/services/users.service';",
+      "import type { UsersRepository } from '#core/accounts/repositories/users.repository';",
+    );
+    assert.match(check().join('\n'), /private cross-feature import/);
+
+    source(
+      'trainer-athlete-relationships',
+      'services/relationship.service.ts',
+      "import { UsersService } from '#core/accounts/services/users.service';",
     );
     assert.deepEqual(check(), []);
   });
@@ -255,30 +255,30 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
 
 test('Users public-api is stable but direct cross-feature capability policy imports are private', () => {
   fixture(({ module, source, check }) => {
-    module('users');
-    for (const consumer of ['trainer-athletes', 'training-programs']) {
-      module(consumer, "import { UsersModule } from '#src/modules/users/users.module';");
+    module('accounts');
+    for (const consumer of ['trainer-athlete-relationships', 'training-programs']) {
+      module(consumer, "import { AccountsModule } from '#core/accounts/accounts.module';");
       source(
         consumer,
         'repositories/example.repository.ts',
-        "import { deriveAccountCapabilities } from '#src/modules/users/public-api';",
+        "import { deriveAccountCapabilities } from '#core/accounts/public-api';",
       );
     }
 
     assert.deepEqual(check(), []);
 
-    for (const consumer of ['trainer-athletes', 'training-programs']) {
+    for (const consumer of ['trainer-athlete-relationships', 'training-programs']) {
       source(
         consumer,
         'repositories/example.repository.ts',
-        "import { deriveAccountCapabilities } from '#src/modules/users/policies/account-capabilities.policy';",
+        "import { deriveAccountCapabilities } from '#core/accounts/policies/account-capabilities.policy';",
       );
       const diagnostics = check().join('\n');
       assert.match(diagnostics, /private cross-feature import/);
       source(
         consumer,
         'repositories/example.repository.ts',
-        "import { deriveAccountCapabilities } from '#src/modules/users/public-api';",
+        "import { deriveAccountCapabilities } from '#core/accounts/public-api';",
       );
     }
 
@@ -288,12 +288,12 @@ test('Users public-api is stable but direct cross-feature capability policy impo
 
 test('cross-feature service imports require an explicit Nest module export', () => {
   fixture(({ module, source, check }) => {
-    module('first', "import { SecondModule } from '#src/modules/second/second.module';");
+    module('first', "import { SecondModule } from '#core/second/second.module';");
     module('second', '@Module({ providers: [SecondService] }) export class SecondModule {}');
     source(
       'first',
       'services/first.service.ts',
-      "import { SecondService } from '#src/modules/second/services/second.service';",
+      "import { SecondService } from '#core/second/services/second.service';",
     );
     assert.match(check().join(' '), /provider 'SecondService' is not exported by second.module.ts/);
 
@@ -307,19 +307,19 @@ test('cross-feature service imports require an explicit Nest module export', () 
 
 test('provider export checks recognize import aliases but ignore type-only imports', () => {
   fixture(({ module, source, check }) => {
-    module('first', "import { SecondModule } from '#src/modules/second/second.module';");
+    module('first', "import { SecondModule } from '#core/second/second.module';");
     module('second', '@Module({ exports: [OtherService] }) export class SecondModule {}');
     source(
       'first',
       'services/first.service.ts',
-      "import { SecondService as Alias } from '#src/modules/second/services/second.service';",
+      "import { SecondService as Alias } from '#core/second/services/second.service';",
     );
     assert.match(check().join(' '), /provider 'SecondService' is not exported by second.module.ts/);
 
     source(
       'first',
       'services/first.service.ts',
-      "import { type SecondService } from '#src/modules/second/services/second.service';",
+      "import { type SecondService } from '#core/second/services/second.service';",
     );
     assert.deepEqual(check(), []);
   });
@@ -474,7 +474,7 @@ test('rejects runtime provider injection if Nest module dependency is absent', (
     source(
       'first',
       'services/first.service.ts',
-      "import { SecondService } from '#src/modules/second/services/second.service';",
+      "import { SecondService } from '#core/second/services/second.service';",
     );
     assert.match(check().join('\n'), /requires its Nest module in first.module.ts/);
   });
@@ -488,7 +488,7 @@ test('rejects cross-feature relative imports and unknown features', () => {
       'first',
       'services/first.service.ts',
       "import { SecondService } from '../../second/services/second.service.js';\n" +
-        "import { Ghost } from '#src/modules/ghost/types/ghost.types';",
+        "import { Ghost } from '#core/ghost/types/ghost.types';",
     );
     const problems = check().join('\n');
     assert.match(problems, /cross-feature relative import/);
@@ -503,7 +503,7 @@ test('test files can import cross-feature internals for integration testing', ()
     source(
       'first',
       'test/example.spec.ts',
-      "import { OtherController } from '#src/modules/second/controllers/other.controller';",
+      "import { OtherController } from '#core/second/controllers/other.controller';",
     );
     assert.deepEqual(check(), []);
   });
@@ -525,12 +525,12 @@ test('a type-only re-export cycle is not a runtime feature cycle', () => {
     source(
       'first',
       'types/first.types.ts',
-      "export type { Second } from '#src/modules/second/types/second.types';",
+      "export type { Second } from '#core/second/types/second.types';",
     );
     source(
       'second',
       'types/second.types.ts',
-      "export { type First } from '#src/modules/first/types/first.types';",
+      "export { type First } from '#core/first/types/first.types';",
     );
     assert.deepEqual(check(), []);
   });
@@ -540,8 +540,8 @@ test('runtime re-exports contribute to a feature dependency cycle', () => {
   fixture(({ module, source, check }) => {
     module('first');
     module('second');
-    source('first', 'types/index.ts', "export * from '#src/modules/second/types/index';");
-    source('second', 'types/index.ts', "export { Runtime } from '#src/modules/first/types/index';");
+    source('first', 'types/index.ts', "export * from '#core/second/types/index';");
+    source('second', 'types/index.ts', "export { Runtime } from '#core/first/types/index';");
     assert.match(check().join('\n'), /Runtime feature dependency cycle: first -> second -> first/);
   });
 });
@@ -553,12 +553,12 @@ test('an import type query does not add a runtime cycle', () => {
     source(
       'first',
       'types/first.types.ts',
-      "export type Second = import('#src/modules/second/types/second.types').Second;",
+      "export type Second = import('#core/second/types/second.types').Second;",
     );
     source(
       'second',
       'types/second.types.ts',
-      "export type First = typeof import('#src/modules/first/types/first.types').First;",
+      "export type First = typeof import('#core/first/types/first.types').First;",
     );
     assert.deepEqual(check(), []);
   });
@@ -571,7 +571,7 @@ test('literal dynamic imports cannot bypass private feature boundaries', () => {
     source(
       'first',
       'services/first.service.ts',
-      "export async function load() { return import('#src/modules/second/controllers/secret.controller'); }",
+      "export async function load() { return import('#core/second/controllers/secret.controller'); }",
     );
     assert.match(check().join('\n'), /private cross-feature import/);
   });
@@ -596,7 +596,7 @@ test('fake imports inside comments and strings do not add dependencies', () => {
   fixture(({ module, source, check }) => {
     module('first');
     module('second');
-    const other = '#src/modules/second/controllers/secret.controller';
+    const other = '#core/second/controllers/secret.controller';
     source(
       'first',
       'services/first.service.ts',
@@ -619,7 +619,7 @@ test('allows pilot inner dependencies through aliases and NodeNext relative impo
     source(
       'training-programs',
       'application/ports/publication.ts',
-      "export type { Model } from '#src/modules/training-programs/domain/model';",
+      "export type { Model } from '#core/training-programs/domain/model';",
     );
     source(
       'training-programs',
@@ -665,7 +665,7 @@ test.each([
       `import type { Port } from '../application/port.${outputExtension}';`,
     );
     assert.deepEqual(check(), [
-      `src/modules/training-programs/domain/policy.${sourceExtension}: clean architecture domain import '../application/port.${outputExtension}' must resolve within its allowed inner layers`,
+      `src/core/training-programs/domain/policy.${sourceExtension}: clean architecture domain import '../application/port.${outputExtension}' must resolve within its allowed inner layers`,
     ]);
   });
 });
@@ -684,14 +684,14 @@ test.each([
   ['domain', "import { Injectable } from '@nestjs/common';"],
   ['domain', "import type { Prisma } from '#prisma/client';"],
   ['domain', "import type { Port } from '../application/port.js';"],
-  ['domain', "import type { Port } from '#src/modules/training-programs/application/port';"],
+  ['domain', "import type { Port } from '#core/training-programs/application/port';"],
   ['domain', "export * from '../repositories/adapter.js';"],
   ['domain', "import { Dto } from '../dto/input.js';"],
-  ['domain', "import { Adapter } from '#src/infra/database/index';"],
+  ['domain', "import { Adapter } from '#infra/database/index';"],
   ['domain', "import { readFile } from 'node:fs';"],
-  ['domain', "import { x } from '@gym/domain';"],
+  ['domain', "import { x } from '@ovranto/domain';"],
   ['domain', "import { x } from './missing.js';"],
-  ['domain', "import type { X } from '#src/modules/training-programs/domain/../dto/input';"],
+  ['domain', "import type { X } from '#core/training-programs/domain/../dto/input';"],
   ['application', "import { Injectable } from '@nestjs/common';"],
   ['application', "type Client = import('#prisma/client').PrismaClient;"],
   ['application', "import type { X } from '../types/payload.js';"],
@@ -700,7 +700,7 @@ test.each([
   ['application', "import { Controller } from '../controllers/controller.js';"],
   ['application', "import { Adapter } from '../infrastructure/adapter.js';"],
   ['application', "import { Dto } from '../presentation/dto.js';"],
-  ['application', "import { x } from '#src/modules/workouts/public-api';"],
+  ['application', "import { x } from '#core/workouts/public-api';"],
 ])('rejects outward or unresolved %s imports: %s', (layer, statement) => {
   fixture(({ module, source, check }) => {
     module('training-programs');
@@ -744,7 +744,7 @@ test('rejects cycles across type-only, alias and barrel edges in migrated code',
     source(
       'training-programs',
       'domain/index.ts',
-      "export type { T } from '#src/modules/training-programs/domain/model';",
+      "export type { T } from '#core/training-programs/domain/model';",
     );
     assert.match(
       check().join('\n'),
@@ -785,7 +785,7 @@ test('rejects cycles through .ts, .mts and .cts files', () => {
   });
 });
 
-test('keeps legacy and non-opted-in feature paths outside the new inward rules', () => {
+test('keeps legacy outer folders outside the inward rules without exempting new inner folders', () => {
   fixture(({ module, source, check }) => {
     module('training-programs');
     module('workouts');
@@ -800,7 +800,7 @@ test('keeps legacy and non-opted-in feature paths outside the new inward rules',
       "import type { Prisma } from '#prisma/client';",
     );
     module('other');
-    source('other', 'domain/legacy.ts', "import { Injectable } from '@nestjs/common';");
+    source('other', 'services/legacy.ts', "import { Injectable } from '@nestjs/common';");
     source(
       'workouts',
       'services/legacy.service.ts',
@@ -823,7 +823,7 @@ test('allows inward Workouts imports without migrating legacy services', () => {
     source(
       'workouts',
       'application/complete.ts',
-      "import type { Model } from '#src/modules/workouts/domain/model';",
+      "import type { Model } from '#core/workouts/domain/model';",
     );
     source(
       'workouts',
@@ -836,7 +836,7 @@ test('allows inward Workouts imports without migrating legacy services', () => {
 
 test.each([
   ['domain', "import type { Prisma } from '#prisma/client';"],
-  ['domain', "import { x } from '@gym/domain';"],
+  ['domain', "import { x } from '@ovranto/domain';"],
   ['domain', "import type { X } from '../application/port.js';"],
   ['application', "import { Injectable } from '@nestjs/common';"],
   ['application', "export * from '../repositories/adapter.js';"],
@@ -861,15 +861,15 @@ test('rejects type-only cycles inside Workouts application', () => {
 
 test('allows inward Trainer–Athletes dependencies without migrating legacy services', () => {
   fixture(({ module, source, check }) => {
-    module('trainer-athletes');
-    source('trainer-athletes', 'domain/lifecycle.ts', 'export type Status = string;');
+    module('trainer-athlete-relationships');
+    source('trainer-athlete-relationships', 'domain/lifecycle.ts', 'export type Status = string;');
     source(
-      'trainer-athletes',
+      'trainer-athlete-relationships',
       'application/terminate.ts',
-      "import type { Status } from '#src/modules/trainer-athletes/domain/lifecycle';",
+      "import type { Status } from '#core/trainer-athlete-relationships/domain/lifecycle';",
     );
     source(
-      'trainer-athletes',
+      'trainer-athlete-relationships',
       'services/termination.service.ts',
       "import { Injectable } from '@nestjs/common';",
     );
@@ -882,47 +882,50 @@ test.each([
   ['domain', "import type { X } from '../application/port.js';"],
   ['application', "import { Injectable } from '@nestjs/common';"],
   ['application', "export * from '../repositories/adapter.js';"],
-  ['application', "import type { X } from '#src/modules/users/public-api';"],
+  ['application', "import type { X } from '#core/accounts/public-api';"],
 ])('rejects outward Trainer–Athletes %s imports: %s', (layer, statement) => {
   fixture(({ module, source, check }) => {
-    module('trainer-athletes');
-    module('users');
-    source('users', 'public-api.ts', 'export type X = string;');
-    source('trainer-athletes', 'application/port.ts', 'export type X = string;');
-    source('trainer-athletes', 'repositories/adapter.ts', 'export {};');
-    source('trainer-athletes', layer + '/example.ts', statement);
+    module('trainer-athlete-relationships');
+    module('accounts');
+    source('accounts', 'public-api.ts', 'export type X = string;');
+    source('trainer-athlete-relationships', 'application/port.ts', 'export type X = string;');
+    source('trainer-athlete-relationships', 'repositories/adapter.ts', 'export {};');
+    source('trainer-athlete-relationships', layer + '/example.ts', statement);
     assert.match(check().join('\n'), new RegExp('clean architecture ' + layer + ' import'));
   });
 });
 
 test('rejects type-only cycles inside Trainer–Athletes application', () => {
   fixture(({ module, source, check }) => {
-    module('trainer-athletes');
-    source('trainer-athletes', 'application/a.ts', "import type { B } from './b.js';");
-    source('trainer-athletes', 'application/b.ts', "import type { A } from './a.js';");
-    assert.match(check().join('\n'), /trainer-athletes: clean architecture file dependency cycle/);
+    module('trainer-athlete-relationships');
+    source('trainer-athlete-relationships', 'application/a.ts', "import type { B } from './b.js';");
+    source('trainer-athlete-relationships', 'application/b.ts', "import type { A } from './a.js';");
+    assert.match(
+      check().join('\n'),
+      /trainer-athlete-relationships: clean architecture file dependency cycle/,
+    );
   });
 });
 
 test('ADR-010 allows root composition and independent audience adapters using explicit feature contracts', () => {
   fixture(({ module, write, check }) => {
-    module('users');
-    write('src/modules/users/public-api.ts', 'export class UsersRead {}');
+    module('accounts');
+    write('src/core/accounts/public-api.ts', 'export class UsersRead {}');
     write(
-      'src/api/admin/admin-api.module.ts',
-      "import { UsersModule } from '#src/modules/users/users.module';",
+      'src/interfaces/admin/admin-api.module.ts',
+      "import { AccountsModule } from '#core/accounts/accounts.module';",
     );
     write(
-      'src/api/admin/users/users.controller.ts',
-      "import { UsersRead } from '#src/modules/users/public-api';",
+      'src/interfaces/admin/accounts/users.controller.ts',
+      "import { UsersRead } from '#core/accounts/public-api'; import { Limit } from '#common/limit';",
     );
     write(
-      'src/api/shared/users/users.controller.ts',
-      "import type { UsersRead } from '../../../modules/users/public-api.js';",
+      'src/interfaces/shared/accounts/users.controller.ts',
+      "import type { UsersRead } from '../../../core/accounts/public-api.js';",
     );
     write(
-      'src/api/api.module.ts',
-      "import './admin/admin-api.module.js'; import './shared/users/users.controller.js';",
+      'src/interfaces/api.module.ts',
+      "import './admin/admin-api.module.js'; import './shared/accounts/users.controller.js';",
     );
     assert.deepEqual(check(), []);
   });
@@ -930,18 +933,21 @@ test('ADR-010 allows root composition and independent audience adapters using ex
 
 test('ADR-010 rejects reverse dependencies from modules, common and infrastructure, including type-only imports', () => {
   fixture(({ module, source, write, check }) => {
-    module('users');
-    write('src/api/admin/admin-api.module.ts', 'export class AdminApiModule {}');
+    module('accounts');
+    write('src/interfaces/admin/admin-api.module.ts', 'export class AdminApiModule {}');
     source(
-      'users',
+      'accounts',
       'services/users.service.ts',
-      "import type { AdminApiModule } from '#src/api/admin/admin-api.module';",
+      "import type { AdminApiModule } from '#interfaces/admin/admin-api.module';",
     );
     write(
       'src/common/auth/policy.ts',
-      "export type Policy = import('../../api/admin/admin-api.module.js').AdminApiModule;",
+      "export type Policy = import('../../interfaces/admin/admin-api.module.js').AdminApiModule;",
     );
-    write('src/infra/health/health.service.ts', "import '../../api/admin/admin-api.module.js';");
+    write(
+      'src/infra/health/health.service.ts',
+      "import '../../interfaces/admin/admin-api.module.js';",
+    );
     assert.equal(
       check().filter((error) => error.includes('inward layer cannot import API interface')).length,
       3,
@@ -951,28 +957,28 @@ test('ADR-010 rejects reverse dependencies from modules, common and infrastructu
 
 test('ADR-010 rejects cross-audience imports and root composition imports from an audience', () => {
   fixture(({ module, write, check }) => {
-    module('users');
+    module('accounts');
     write(
-      'src/api/admin/admin-api.module.ts',
-      "import '../shared/shared-api.module.js'; import type { ApiModule } from '#src/api/api.module';",
+      'src/interfaces/admin/admin-api.module.ts',
+      "import '../shared/shared-api.module.js'; import type { ApiModule } from '#interfaces/api.module';",
     );
-    write('src/api/shared/shared-api.module.ts', 'export class SharedApiModule {}');
-    write('src/api/api.module.ts', 'export class ApiModule {}');
+    write('src/interfaces/shared/shared-api.module.ts', 'export class SharedApiModule {}');
+    write('src/interfaces/api.module.ts', 'export class ApiModule {}');
     assert.equal(check().filter((error) => error.includes('audience cannot import')).length, 2);
   });
 });
 
 test('ADR-010 rejects private feature files through aliases, relative imports, re-exports and type queries', () => {
   fixture(({ module, write, check }) => {
-    module('users');
+    module('accounts');
     write(
-      'src/api/admin/users/users.controller.ts',
+      'src/interfaces/admin/accounts/users.controller.ts',
       [
-        "import { Repository } from '#src/modules/users/repositories/users.repository';",
-        "import type { Row } from '../../../modules/users/selects/users.select.js';",
-        "export { Service } from '#src/modules/users/services/users.service';",
-        "type Policy = import('#src/modules/users/policies/users.policy').Policy;",
-        "import '#src/modules/unknown/public-api';",
+        "import { Repository } from '#core/accounts/repositories/users.repository';",
+        "import type { Row } from '../../../core/accounts/selects/users.select.js';",
+        "export { Service } from '#core/accounts/services/users.service';",
+        "type Policy = import('#core/accounts/policies/users.policy').Policy;",
+        "import '#core/unknown/public-api';",
       ].join('\n'),
     );
     assert.equal(
@@ -984,14 +990,14 @@ test('ADR-010 rejects private feature files through aliases, relative imports, r
 
 test('ADR-010 blocks persistence and computed imports from audience adapters', () => {
   fixture(({ module, write, check }) => {
-    module('users');
+    module('accounts');
     write(
-      'src/api/admin/users/users.controller.ts',
+      'src/interfaces/admin/accounts/users.controller.ts',
       [
         "import type { Role } from '#prisma/client';",
         "import { PrismaClient } from '@prisma/client';",
         "import { PrismaService } from '../../../infra/database/prisma.service.js';",
-        "import('#src/infra/database/index');",
+        "import('#infra/database/index');",
         'import(path); require(path);',
       ].join('\n'),
     );
@@ -1006,8 +1012,220 @@ test('ADR-010 blocks persistence and computed imports from audience adapters', (
 
 test('ADR-010 does not allow an unclassified API source directory', () => {
   fixture(({ module, write, check }) => {
-    module('users');
-    write('src/api/misc/users.controller.ts', 'export class UsersController {}');
+    module('accounts');
+    write('src/interfaces/misc/users.controller.ts', 'export class UsersController {}');
     assert.match(check().join('\n'), /API interface must belong to an audience/);
+  });
+});
+
+test('SA02a Workouts-to-Accounts accepts the narrow token and type, rejects deep imports and broad runtime service', () => {
+  fixture(({ module, source, check }) => {
+    module(
+      'accounts',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER, UsersService] }) export class AccountsModule {}',
+    );
+    module('workouts', "import { AccountsModule } from '#core/accounts/accounts.module';");
+    const file = 'services/workouts.service.ts';
+    source(
+      'workouts',
+      file,
+      "import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '#core/accounts/public-api';",
+    );
+    assert.deepEqual(check(), []);
+    source(
+      'workouts',
+      file,
+      "import type { AccountCapabilitiesReader } from '#core/accounts/public-api';",
+    );
+    assert.deepEqual(check(), []);
+    source(
+      'workouts',
+      file,
+      "import type { AccountCapabilitiesReader } from '#core/accounts/types/account-capabilities.contract';",
+    );
+    assert.match(check().join(' '), /Workouts-to-Accounts must use public-api/);
+    source(
+      'workouts',
+      file,
+      "import { UsersService } from '#core/accounts/services/users.service';",
+    );
+    assert.match(check().join(' '), /Workouts-to-Accounts must use public-api/);
+    source(
+      'workouts',
+      file,
+      "import { UsersService as BroadService } from '#core/accounts/public-api';",
+    );
+    assert.match(check().join(' '), /must inject ACCOUNT_CAPABILITIES_READER/);
+  });
+});
+
+test('SA02a injected capability token requires owning module import and export', () => {
+  fixture(({ module, source, check }) => {
+    module('accounts');
+    module('workouts');
+    source(
+      'workouts',
+      'services/workouts.service.ts',
+      "import { ACCOUNT_CAPABILITIES_READER } from '#core/accounts/public-api';",
+    );
+    assert.match(check().join(' '), /requires AccountsModule/);
+    assert.match(check().join(' '), /must be exported by accounts.module.ts/);
+    module(
+      'accounts',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER] }) export class AccountsModule {}',
+    );
+    module('workouts', "import { AccountsModule } from '#core/accounts/accounts.module';");
+    assert.deepEqual(check(), []);
+  });
+});
+
+test('SA02b Authentication-to-Accounts accepts canonical facade and type contracts but rejects deep paths and broad service', () => {
+  fixture(({ module, source, check }) => {
+    module(
+      'accounts',
+      '@Module({ exports: [UsersAuthFacade, UsersService] }) export class AccountsModule {}',
+    );
+    module('authentication', "import { AccountsModule } from '#core/accounts/accounts.module';");
+    const file = 'services/credentials.service.ts';
+    source(
+      'authentication',
+      file,
+      "import { UsersAuthFacade } from '#core/accounts/public-api'; import type { UserResponse, UserWithCredentialsPayload } from '#core/accounts/public-api';",
+    );
+    assert.deepEqual(check(), []);
+    source(
+      'authentication',
+      file,
+      "import { UsersAuthFacade } from '#core/accounts/services/users-auth.facade';",
+    );
+    assert.match(check().join(' '), /Authentication-to-Accounts must use public-api/);
+    source(
+      'authentication',
+      file,
+      "import type { UserResponse } from '#core/accounts/types/user-payload.types';",
+    );
+    assert.match(check().join(' '), /Authentication-to-Accounts must use public-api/);
+    source(
+      'authentication',
+      file,
+      "import { UsersService as BroadService } from '#core/accounts/public-api';",
+    );
+    assert.match(check().join(' '), /must use UsersAuthFacade/);
+  });
+});
+
+test('SA02b preserves module and export checks for the injected facade without requiring DI for types', () => {
+  fixture(({ module, source, check }) => {
+    module('accounts');
+    module('authentication');
+    const file = 'services/credentials.service.ts';
+    source(
+      'authentication',
+      file,
+      "import type { UserResponse, UsersAuthFacade } from '#core/accounts/public-api';",
+    );
+    assert.deepEqual(check(), []);
+    source(
+      'authentication',
+      file,
+      "import { UsersAuthFacade as Facade } from '#core/accounts/public-api';",
+    );
+    assert.match(check().join(' '), /UsersAuthFacade requires AccountsModule/);
+    assert.match(check().join(' '), /UsersAuthFacade must be exported/);
+    module('accounts', '@Module({ exports: [UsersAuthFacade] }) export class AccountsModule {}');
+    module('authentication', "import { AccountsModule } from '#core/accounts/accounts.module';");
+    assert.deepEqual(check(), []);
+  });
+});
+
+test.each(['notifications', 'trainer-onboarding', 'new-feature'])(
+  'SA03a automatically protects inner directories of %s',
+  (name) => {
+    fixture(({ module, source, check }) => {
+      module(name);
+      source(name, 'domain/model.ts', 'export type Model = string;');
+      source(name, 'application/run.ts', "import type { Model } from '../domain/model.js';");
+      source(name, 'services/legacy.service.ts', "import { Injectable } from '@nestjs/common';");
+      assert.deepEqual(check(), []);
+      for (const statement of [
+        "import type { Prisma } from '#prisma/client';",
+        "import { Injectable } from '@nestjs/common';",
+        "import type { X } from '../application/run.js';",
+        "import { x } from '@ovranto/domain';",
+        "import { z } from 'zod';",
+        "import { x } from '#common/rbac/admin-permissions';",
+        'const x = require(name);',
+      ]) {
+        source(name, 'domain/new.ts', statement);
+        assert.match(check().join(' '), /clean architecture domain import|computed require/);
+      }
+      source(name, 'domain/new.ts', "import type { Model } from './model.js';");
+      assert.deepEqual(check(), []);
+      source(name, 'domain/model.ts', "import type { Model } from './new.js';");
+      assert.match(check().join(' '), /clean architecture file dependency cycle/);
+    });
+  },
+);
+
+test('SA03a legacy allowance is exact, single-use and cannot be moved, widened or converted to value imports', () => {
+  fixture(({ module, source, check }) => {
+    module('trainer-onboarding');
+    const file = 'domain/trainer-application.lifecycle.ts';
+    const allowed = "import type { TrainerApplicationStatus } from '#prisma/client';";
+    source('trainer-onboarding', file, allowed);
+    assert.deepEqual(check(), []);
+    for (const statement of [
+      allowed + '\n' + allowed,
+      "import type { TrainerApplicationStatus, Prisma } from '#prisma/client';",
+      "import { TrainerApplicationStatus } from '#prisma/client';",
+      "type Status = import('#prisma/client').TrainerApplicationStatus;",
+    ]) {
+      source('trainer-onboarding', file, statement);
+      assert.match(check().join(' '), /clean architecture domain import/);
+    }
+    source('trainer-onboarding', file, allowed);
+    source('trainer-onboarding', 'domain/new.ts', allowed);
+    assert.match(check().join(' '), /clean architecture domain import/);
+  });
+});
+
+test('NM06.5 migrates only the two exact admin notification RBAC allowances', () => {
+  fixture(({ module, source, check }) => {
+    module('notifications');
+    const file = 'domain/admin-notification.policy.ts';
+    const permissions = "import { hasAdminPermission } from '#common/rbac/admin-permissions';";
+    const allowlist =
+      "import { parseOperatorSuperAdminIds } from '#common/rbac/operator-superadmin-allowlist';";
+    source('notifications', file, permissions + '\n' + allowlist);
+    assert.deepEqual(check(), []);
+    for (const statement of [
+      permissions + '\n' + permissions,
+      allowlist + '\n' + allowlist,
+      permissions.replace('#common/', '#src/common/'),
+      allowlist.replace('#common/', '#src/common/'),
+      permissions.replace('hasAdminPermission }', 'hasAdminPermission, other }'),
+      allowlist.replace('parseOperatorSuperAdminIds }', 'parseOperatorSuperAdminIds, other }'),
+      "export { hasAdminPermission } from '#common/rbac/admin-permissions';",
+      "const permissions = import('#common/rbac/admin-permissions');",
+    ]) {
+      source('notifications', file, statement);
+      assert.match(check().join(' '), /clean architecture domain import/);
+    }
+    source('notifications', file, permissions + '\n' + allowlist);
+    source('notifications', 'domain/new.ts', permissions);
+    assert.match(check().join(' '), /clean architecture domain import/);
+    source('notifications', 'domain/new.ts', allowlist);
+    assert.match(check().join(' '), /clean architecture domain import/);
+  });
+});
+
+test('SA03a preserves existing shared imports but rejects broader imports in the same file', () => {
+  fixture(({ module, source, check }) => {
+    module('notifications');
+    const file = 'domain/notification-inbox.policy.ts';
+    source('notifications', file, "import { z } from 'zod';");
+    assert.deepEqual(check(), []);
+    source('notifications', file, "import { z, ZodError } from 'zod';");
+    assert.match(check().join(' '), /clean architecture domain import/);
   });
 });

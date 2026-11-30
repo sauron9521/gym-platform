@@ -54,10 +54,10 @@ test('required Quality gate fails closed for API errors and checks expected skip
   assert.ok(script, 'Required Quality shell script missing');
 
   const ordinaryApi = classifyChangedPaths([
-    'apps/api/src/modules/exercises/services/exercises.service.ts',
+    'apps/api/src/core/exercises/services/exercises.service.ts',
   ]);
   const authApi = classifyChangedPaths([
-    'apps/api/src/modules/auth/controllers/sessions.controller.ts',
+    'apps/api/src/core/authentication/services/admin-mfa-recovery.service.ts',
   ]);
   assert.equal(ordinaryApi.adminBrowser, false);
   assert.equal(authApi.adminBrowser, true);

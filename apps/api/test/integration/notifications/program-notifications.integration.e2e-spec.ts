@@ -3,11 +3,11 @@ import { ConfigService } from '@nestjs/config';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { AppEnv } from '../../../src/common/config/env.schema.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { TrainingProgramAssignmentRepository } from '../../../src/modules/training-programs/repositories/training-program-assignment.repository.js';
-import { TrainerAthleteTerminationService } from '../../../src/modules/trainer-athletes/services/trainer-athlete-termination.service.js';
-import { TrainerAthleteExerciseCopyService } from '../../../src/modules/trainer-athletes/services/trainer-athlete-exercise-copy.service.js';
-import { OutboxDispatchRepository } from '../../../src/modules/notifications/repositories/outbox-dispatch.repository.js';
-import { NotificationInboxRepository } from '../../../src/modules/notifications/repositories/notification-inbox.repository.js';
+import { TrainingProgramAssignmentRepository } from '../../../src/core/training-programs/repositories/training-program-assignment.repository.js';
+import { TrainerAthleteTerminationService } from '../../../src/core/trainer-athlete-relationships/services/trainer-athlete-termination.service.js';
+import { TrainerAthleteExerciseCopyService } from '../../../src/core/trainer-athlete-relationships/services/trainer-athlete-exercise-copy.service.js';
+import { OutboxDispatchRepository } from '../../../src/core/notifications/repositories/outbox-dispatch.repository.js';
+import { NotificationInboxRepository } from '../../../src/core/notifications/repositories/notification-inbox.repository.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Program assignment notification transitions (PostgreSQL)', () => {

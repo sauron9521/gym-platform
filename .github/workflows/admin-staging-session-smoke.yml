@@ -77,7 +77,7 @@ jobs:
         env:
           ADMIN_STAGING_EMAIL: ${{ secrets.ADMIN_STAGING_EMAIL }}
           ADMIN_STAGING_PASSWORD: ${{ secrets.ADMIN_STAGING_PASSWORD }}
-        run: pnpm --filter @gym/admin test:e2e:staging
+        run: pnpm --filter @ovranto/admin test:e2e:staging
       # No traces, screenshots, browser storage state, cookies or response
       # bodies are uploaded: all can contain privileged session credentials.
       - name: Record status only, never secrets or session identifiers

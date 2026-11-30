@@ -25,30 +25,28 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
-import { AdminAuthController } from '../../../src/api/admin/auth/controllers/admin-auth.controller.js';
-import { AdminSessionsController } from '../../../src/api/admin/auth/controllers/admin-sessions.controller.js';
-import { SessionsController } from '../../../src/api/shared/auth/controllers/sessions.controller.js';
-import { SharedAuthApiModule } from '../../../src/api/shared/auth/shared-auth-api.module.js';
-import { SignOutController } from '../../../src/api/public/auth/controllers/sign-out.controller.js';
+import { AdminAuthController } from '../../../src/interfaces/admin/authentication/controllers/admin-auth.controller.js';
+import { AdminSessionsController } from '../../../src/interfaces/admin/authentication/controllers/admin-sessions.controller.js';
+import { SessionsController } from '../../../src/interfaces/shared/authentication/controllers/sessions.controller.js';
+import { SharedAuthenticationApiModule } from '../../../src/interfaces/shared/authentication/shared-authentication-api.module.js';
+import { SignOutController } from '../../../src/interfaces/public/authentication/controllers/sign-out.controller.js';
 import { AdminSessionPurposeGuard } from '../../../src/common/auth/admin-session-purpose.guard.js';
-import { AdminAuthApiModule } from '../../../src/api/admin/auth/admin-auth-api.module.js';
-import { AuthController } from '../../../src/api/public/auth/controllers/auth.controller.js';
-import { PublicAuthApiModule } from '../../../src/api/public/auth/public-auth-api.module.js';
+import { AdminAuthenticationApiModule } from '../../../src/interfaces/admin/authentication/admin-authentication-api.module.js';
+import { AuthController } from '../../../src/interfaces/public/authentication/controllers/auth.controller.js';
+import { PublicAuthenticationApiModule } from '../../../src/interfaces/public/authentication/public-authentication-api.module.js';
 import { AdminOriginGuard } from '../../../src/common/auth/admin-origin.guard.js';
-import { AdminUsersApiModule } from '../../../src/api/admin/users/admin-users-api.module.js';
-import { AdminUsersController } from '../../../src/api/admin/users/controllers/admin-users.controller.js';
-import { UsersModule } from '../../../src/modules/users/users.module.js';
-import { AdminUsersReadService } from '../../../src/modules/users/public-api.js';
+import { AdminAccountsApiModule } from '../../../src/interfaces/admin/accounts/admin-accounts-api.module.js';
+import { AdminUsersController } from '../../../src/interfaces/admin/accounts/controllers/admin-users.controller.js';
+import { AccountsModule } from '../../../src/core/accounts/accounts.module.js';
+import { AdminUsersReadService } from '../../../src/core/accounts/public-api.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { AdminMfaChallengeService } from '../../../src/modules/auth/services/admin-mfa-challenge.service.js';
-import { AdminMfaEnrollmentService } from '../../../src/modules/auth/services/admin-mfa-enrollment.service.js';
-import { AdminCookieAuthService } from '../../../src/modules/auth/services/admin-cookie-auth.service.js';
-import {
-  PrismaMfaStore,
-  PrismaSessionStore,
-  PrismaTokenStore,
-} from '../../../src/modules/auth/stores/index.js';
-import { AuthModule } from '../../../src/modules/auth/auth.module.js';
+import { AdminMfaChallengeService } from '../../../src/core/authentication/services/admin-mfa-challenge.service.js';
+import { AdminMfaEnrollmentService } from '../../../src/core/authentication/services/admin-mfa-enrollment.service.js';
+import { AdminCookieAuthService } from '../../../src/core/authentication/services/admin-cookie-auth.service.js';
+import { PrismaMfaStore } from '../../../src/core/authentication/stores/prisma-mfa.store.js';
+import { PrismaSessionStore } from '../../../src/core/authentication/stores/prisma-session.store.js';
+import { PrismaTokenStore } from '../../../src/core/authentication/stores/prisma-token.store.js';
+import { AuthenticationModule } from '../../../src/core/authentication/authentication.module.js';
 import {
   AdminSessionFacade,
   AdminSignInService,
@@ -56,25 +54,24 @@ import {
   AuthHttpQuotaFacade,
   AccountRecoveryRateLimitGuard,
   VerificationResendRateLimitGuard,
-} from '../../../src/modules/auth/public-api.js';
-import { TokenCleanupService } from '../../../src/modules/auth/services/token-cleanup.service.js';
-import { SessionAuth, JwtAuth } from '../../../src/modules/auth/providers/index.js';
-import { AdminSessionAuth } from '../../../src/modules/auth/providers/admin-session-auth.provider.js';
-import {
-  EmailVerificationMailer,
-  PasswordResetMailer,
-} from '../../../src/modules/auth/mailers/index.js';
-import { PasswordResetController } from '../../../src/api/public/auth/controllers/password-reset.controller.js';
-import { TokensController } from '../../../src/api/public/auth/controllers/tokens.controller.js';
-import { EmailVerificationController } from '../../../src/api/public/auth/controllers/email-verification.controller.js';
-import { EmailVerificationResendController } from '../../../src/api/shared/auth/controllers/email-verification-resend.controller.js';
+} from '../../../src/core/authentication/public-api.js';
+import { TokenCleanupService } from '../../../src/core/authentication/services/token-cleanup.service.js';
+import { SessionAuth } from '../../../src/core/authentication/providers/session-auth.provider.js';
+import { JwtAuth } from '../../../src/core/authentication/providers/jwt-auth.provider.js';
+import { AdminSessionAuth } from '../../../src/core/authentication/providers/admin-session-auth.provider.js';
+import { EmailVerificationMailer } from '../../../src/core/authentication/mailers/email-verification.mailer.js';
+import { PasswordResetMailer } from '../../../src/core/authentication/mailers/password-reset.mailer.js';
+import { PasswordResetController } from '../../../src/interfaces/public/authentication/controllers/password-reset.controller.js';
+import { TokensController } from '../../../src/interfaces/public/authentication/controllers/tokens.controller.js';
+import { EmailVerificationController } from '../../../src/interfaces/public/authentication/controllers/email-verification.controller.js';
+import { EmailVerificationResendController } from '../../../src/interfaces/shared/authentication/controllers/email-verification-resend.controller.js';
 
 import { createMfaEncryptionOptions } from '../../../src/common/config/mfa-keyring.config.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 import { codeAt } from '../../utility/totp-code.js';
 
 // Test-only consumer: prove route-scoped guards resolve the exported facade
-// from AuthModule without re-registering Auth stores or throttle internals.
+// from AuthenticationModule without re-registering Auth stores or throttle internals.
 @Controller('auth/boundary-probe')
 class AuthBoundaryProbeController {
   constructor(
@@ -96,7 +93,7 @@ class AuthBoundaryProbeController {
   resend() {}
 }
 
-@Module({ imports: [AuthModule], controllers: [AuthBoundaryProbeController] })
+@Module({ imports: [AuthenticationModule], controllers: [AuthBoundaryProbeController] })
 class AuthBoundaryProbeModule {}
 
 describe('GET /admin/users (HTTP + PostgreSQL)', () => {
@@ -189,15 +186,15 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
     const owners = [...modules.values()].filter((module) =>
       module.controllers.has(AdminUsersController),
     );
-    expect(owners.map((module) => module.metatype)).toEqual([AdminUsersApiModule]);
-    const featureProvider = app.select(UsersModule).get(AdminUsersReadService, { strict: true });
+    expect(owners.map((module) => module.metatype)).toEqual([AdminAccountsApiModule]);
+    const featureProvider = app.select(AccountsModule).get(AdminUsersReadService, { strict: true });
     expect(featureProvider).toBeInstanceOf(AdminUsersReadService);
     expect(
-      app.select(AdminUsersApiModule).get(AdminUsersController, { strict: true }),
+      app.select(AdminAccountsApiModule).get(AdminUsersController, { strict: true }),
     ).toBeInstanceOf(AdminUsersController);
-    expect([...modules.values()].filter((module) => module.metatype === UsersModule)).toHaveLength(
-      1,
-    );
+    expect(
+      [...modules.values()].filter((module) => module.metatype === AccountsModule),
+    ).toHaveLength(1);
   });
 
   it('owns ordinary and Admin login in distinct audience modules with one Admin sign-in provider', () => {
@@ -206,26 +203,26 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
       modules
         .filter((module) => module.controllers.has(AuthController))
         .map((module) => module.metatype),
-    ).toEqual([PublicAuthApiModule]);
+    ).toEqual([PublicAuthenticationApiModule]);
     expect(
       modules
         .filter((module) => module.controllers.has(AdminAuthController))
         .map((module) => module.metatype),
-    ).toEqual([AdminAuthApiModule]);
+    ).toEqual([AdminAuthenticationApiModule]);
     expect(
       modules
         .filter((module) => module.providers.has(AdminSignInService))
         .map((module) => module.metatype),
-    ).toEqual([AuthModule]);
+    ).toEqual([AuthenticationModule]);
     expect(
-      app.select(AdminAuthApiModule).get(AdminAuthController, { strict: true }),
+      app.select(AdminAuthenticationApiModule).get(AdminAuthController, { strict: true }),
     ).toBeInstanceOf(AdminAuthController);
-    expect(app.select(PublicAuthApiModule).get(AuthController, { strict: true })).toBeInstanceOf(
-      AuthController,
-    );
+    expect(
+      app.select(PublicAuthenticationApiModule).get(AuthController, { strict: true }),
+    ).toBeInstanceOf(AuthController);
     expect(
       modules
-        .find((module) => module.metatype === AdminAuthApiModule)
+        .find((module) => module.metatype === AdminAuthenticationApiModule)
         ?.injectables.has(AdminOriginGuard),
     ).toBe(true);
   });
@@ -236,29 +233,29 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
       modules
         .filter((module) => module.controllers.has(AdminSessionsController))
         .map((module) => module.metatype),
-    ).toEqual([AdminAuthApiModule]);
+    ).toEqual([AdminAuthenticationApiModule]);
     expect(
       modules
         .filter((module) => module.controllers.has(SessionsController))
         .map((module) => module.metatype),
-    ).toEqual([SharedAuthApiModule]);
+    ).toEqual([SharedAuthenticationApiModule]);
     expect(
-      app.select(AdminAuthApiModule).get(AdminSessionsController, { strict: true }),
+      app.select(AdminAuthenticationApiModule).get(AdminSessionsController, { strict: true }),
     ).toBeInstanceOf(AdminSessionsController);
     expect(
       modules
         .filter((module) => module.controllers.has(SignOutController))
         .map((module) => module.metatype),
-    ).toEqual([PublicAuthApiModule]);
-    expect(app.select(PublicAuthApiModule).get(SignOutController, { strict: true })).toBeInstanceOf(
-      SignOutController,
-    );
+    ).toEqual([PublicAuthenticationApiModule]);
     expect(
-      app.select(SharedAuthApiModule).get(SessionsController, { strict: true }),
+      app.select(PublicAuthenticationApiModule).get(SignOutController, { strict: true }),
+    ).toBeInstanceOf(SignOutController);
+    expect(
+      app.select(SharedAuthenticationApiModule).get(SessionsController, { strict: true }),
     ).toBeInstanceOf(SessionsController);
-    const core = modules.find((module) => module.metatype === AuthModule);
+    const core = modules.find((module) => module.metatype === AuthenticationModule);
     expect(core?.controllers.size).toBe(0);
-    const admin = modules.find((module) => module.metatype === AdminAuthApiModule);
+    const admin = modules.find((module) => module.metatype === AdminAuthenticationApiModule);
     for (const guard of [AdminOriginGuard, AdminSessionPurposeGuard]) {
       expect(core?.providers.has(guard)).toBe(false);
       expect(core?.injectables.has(guard)).toBe(false);
@@ -280,10 +277,10 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
 
   it('preserves all Auth audience owners and the actual ordered authentication registry', () => {
     const modules = [...app.get(ModulesContainer).values()];
-    const core = app.select(AuthModule);
+    const core = app.select(AuthenticationModule);
     const owners = [
       [
-        PublicAuthApiModule,
+        PublicAuthenticationApiModule,
         [
           AuthController,
           PasswordResetController,
@@ -292,11 +289,13 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
           SignOutController,
         ],
       ],
-      [SharedAuthApiModule, [EmailVerificationResendController, SessionsController]],
-      [AdminAuthApiModule, [AdminAuthController, AdminSessionsController]],
+      [SharedAuthenticationApiModule, [EmailVerificationResendController, SessionsController]],
+      [AdminAuthenticationApiModule, [AdminAuthController, AdminSessionsController]],
     ] as const;
-    expect(modules.filter((module) => module.metatype === AuthModule)).toHaveLength(1);
-    expect(modules.find((module) => module.metatype === AuthModule)?.controllers.size).toBe(0);
+    expect(modules.filter((module) => module.metatype === AuthenticationModule)).toHaveLength(1);
+    expect(
+      modules.find((module) => module.metatype === AuthenticationModule)?.controllers.size,
+    ).toBe(0);
     for (const [owner, controllers] of owners) {
       const instances = modules.filter((module) => module.metatype === owner);
       expect(instances).toHaveLength(1);
@@ -317,7 +316,7 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
       expect(registry.providers[index]).toBe(core.get(provider, { strict: true }));
       expect(
         modules.filter((module) => module.providers.has(provider)).map((module) => module.metatype),
-      ).toEqual([AuthModule]);
+      ).toEqual([AuthenticationModule]);
     }
     expect(registry.handler('emailVerification')).toBe(
       core.get(EmailVerificationMailer, { strict: true }),
@@ -334,13 +333,13 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
     for (const provider of [EmailVerificationMailer, PasswordResetMailer, TokenCleanupService]) {
       expect(
         modules.filter((module) => module.providers.has(provider)).map((module) => module.metatype),
-      ).toEqual([AuthModule]);
+      ).toEqual([AuthenticationModule]);
     }
   });
 
   it('owns the Admin session facade and private Auth lifecycle providers exactly once', () => {
     const modules = [...app.get(ModulesContainer).values()];
-    expect(modules.filter((module) => module.metatype === AuthModule)).toHaveLength(1);
+    expect(modules.filter((module) => module.metatype === AuthenticationModule)).toHaveLength(1);
     for (const provider of [
       AdminSessionFacade,
       PrismaSessionStore,
@@ -351,18 +350,18 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
     ]) {
       expect(
         modules.filter((module) => module.providers.has(provider)).map((module) => module.metatype),
-      ).toEqual([AuthModule]);
+      ).toEqual([AuthenticationModule]);
     }
-    expect(app.select(AuthModule).get(AdminSessionFacade, { strict: true })).toBeInstanceOf(
-      AdminSessionFacade,
-    );
+    expect(
+      app.select(AuthenticationModule).get(AdminSessionFacade, { strict: true }),
+    ).toBeInstanceOf(AdminSessionFacade);
   });
 
   it('resolves exported credential and Admin commands and route guards in a separate consumer module', async () => {
     const probe = app
       .select(AuthBoundaryProbeModule)
       .get(AuthBoundaryProbeController, { strict: true });
-    const auth = app.select(AuthModule);
+    const auth = app.select(AuthenticationModule);
     expect(probe.credentials).toBe(auth.get(CredentialsService, { strict: true }));
     expect(probe.adminSignIn).toBe(auth.get(AdminSignInService, { strict: true }));
     expect(probe.sessions).toBe(auth.get(AdminSessionFacade, { strict: true }));
@@ -370,7 +369,7 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
     for (const provider of [CredentialsService, AdminSignInService, AuthHttpQuotaFacade]) {
       expect(
         modules.filter((module) => module.providers.has(provider)).map((module) => module.metatype),
-      ).toEqual([AuthModule]);
+      ).toEqual([AuthenticationModule]);
     }
     const email = `boundary-probe-${randomUUID()}@example.test`;
     for (let i = 0; i < 5; i++) {

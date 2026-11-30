@@ -11,10 +11,10 @@ function withFixture(files, check) {
   const root = mkdtempSync(join(tmpdir(), 'gym-import-syntax-parity-'));
   try {
     for (const [directory, name] of [
-      ['apps/alpha', '@gym/alpha'],
-      ['apps/beta', '@gym/beta'],
-      ['packages/shared', '@gym/shared'],
-      ['tooling/checks', '@gym/checks'],
+      ['apps/alpha', '@ovranto/alpha'],
+      ['apps/beta', '@ovranto/beta'],
+      ['packages/shared', '@ovranto/shared'],
+      ['tooling/checks', '@ovranto/checks'],
     ]) {
       mkdirSync(join(root, directory, 'src'), { recursive: true });
       writeFileSync(join(root, directory, 'package.json'), JSON.stringify({ name }));
@@ -63,14 +63,14 @@ test('required parsed graph catches unresolved imports across supported syntax f
 
 test('named app imports remain detectable across JavaScript, TypeScript and CommonJS', () => {
   const cases = [
-    ['static.js', "import { value } from '@gym/beta';\n"],
-    ['side-effect.js', "import '@gym/beta';\n"],
-    ['reexport.js', "export { value } from '@gym/beta';\n"],
-    ['reexport-all.js', "export * from '@gym/beta';\n"],
-    ['dynamic.js', "const dependency = import('@gym/beta');\n"],
-    ['commonjs.cjs', "const dependency = require('@gym/beta');\n"],
-    ['type-only.ts', "import type { Value } from '@gym/beta';\n"],
-    ['type-reexport.ts', "export type { Value } from '@gym/beta';\n"],
+    ['static.js', "import { value } from '@ovranto/beta';\n"],
+    ['side-effect.js', "import '@ovranto/beta';\n"],
+    ['reexport.js', "export { value } from '@ovranto/beta';\n"],
+    ['reexport-all.js', "export * from '@ovranto/beta';\n"],
+    ['dynamic.js', "const dependency = import('@ovranto/beta');\n"],
+    ['commonjs.cjs', "const dependency = require('@ovranto/beta');\n"],
+    ['type-only.ts', "import type { Value } from '@ovranto/beta';\n"],
+    ['type-reexport.ts', "export type { Value } from '@ovranto/beta';\n"],
   ];
   const files = Object.fromEntries(
     cases.map(([name, source]) => ['apps/alpha/src/' + name, source]),
@@ -78,7 +78,7 @@ test('named app imports remain detectable across JavaScript, TypeScript and Comm
   withFixture(files, (root) => {
     const { named } = inspectWorkspaceImports(root);
     for (const [name] of cases) {
-      const expected = 'apps/alpha/src/' + name + ': import of application @gym/beta';
+      const expected = 'apps/alpha/src/' + name + ': import of application @ovranto/beta';
       assert.ok(named.includes(expected), name + ': named app graph');
     }
   });

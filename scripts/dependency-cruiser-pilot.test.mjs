@@ -69,39 +69,40 @@ test.each([
   [
     'relative imports between API features',
     {
-      'apps/api/src/modules/users/index.js': "import '../workouts/index.js';",
-      'apps/api/src/modules/workouts/index.js': 'export const value = 1;',
+      'apps/api/src/core/accounts/index.js': "import '../workouts/index.js';",
+      'apps/api/src/core/workouts/index.js': 'export const value = 1;',
     },
     'no-relative-cross-feature-api-imports',
   ],
   [
     'business modules importing API interfaces',
     {
-      'apps/api/src/modules/users/users.module.js': "import '../../api/admin/users.js';",
-      'apps/api/src/api/admin/users.js': 'export const value = 1;',
+      'apps/api/src/core/accounts/accounts.module.js': "import '../../interfaces/admin/users.js';",
+      'apps/api/src/interfaces/admin/users.js': 'export const value = 1;',
     },
     'no-inward-to-api-interface-imports',
   ],
   [
     'cross-audience API imports',
     {
-      'apps/api/src/api/admin/users.js': "import '../shared/users.js';",
-      'apps/api/src/api/shared/users.js': 'export const value = 1;',
+      'apps/api/src/interfaces/admin/users.js': "import '../shared/users.js';",
+      'apps/api/src/interfaces/shared/users.js': 'export const value = 1;',
     },
     'no-cross-audience-api-imports',
   ],
   [
     'API interfaces importing private repositories',
     {
-      'apps/api/src/api/admin/users.js': "import '../../modules/users/repositories/users.js';",
-      'apps/api/src/modules/users/repositories/users.js': 'export const value = 1;',
+      'apps/api/src/interfaces/admin/users.js':
+        "import '../../core/accounts/repositories/users.js';",
+      'apps/api/src/core/accounts/repositories/users.js': 'export const value = 1;',
     },
     'no-api-interface-private-feature-imports',
   ],
   [
     'API interfaces importing database infrastructure',
     {
-      'apps/api/src/api/admin/users.js': "import '../../infra/database/prisma.js';",
+      'apps/api/src/interfaces/admin/users.js': "import '../../infra/database/prisma.js';",
       'apps/api/src/infra/database/prisma.js': 'export const value = 1;',
     },
     'no-api-interface-database-imports',
@@ -133,13 +134,13 @@ test('dependency-cruiser pilot does not bypass existing API guards', () => {
 
 test('dependency-cruiser accepts root composition and public feature contracts', () => {
   const result = cruise({
-    'apps/api/src/api/api.module.js': "import './admin/users.js';",
-    'apps/api/src/api/admin/users.js': [
-      "import '../../modules/users/users.module.js';",
-      "import '../../modules/users/public-api.js';",
+    'apps/api/src/interfaces/api.module.js': "import './admin/users.js';",
+    'apps/api/src/interfaces/admin/users.js': [
+      "import '../../core/accounts/accounts.module.js';",
+      "import '../../core/accounts/public-api.js';",
     ].join('\n'),
-    'apps/api/src/modules/users/users.module.js': 'export const value = 1;',
-    'apps/api/src/modules/users/public-api.js': 'export const value = 2;',
+    'apps/api/src/core/accounts/accounts.module.js': 'export const value = 1;',
+    'apps/api/src/core/accounts/public-api.js': 'export const value = 2;',
   });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
@@ -149,8 +150,8 @@ test('datetime owner may import date-fns and other workspaces may use its public
   const result = cruise({
     'packages/datetime/src/index.js':
       "import { addDays } from 'date-fns/addDays'; export { addDays };",
-    'apps/web/src/index.js': "import { addDays } from '@gym/datetime';",
-    'apps/web/src/native.js': 'export const now = new Date();',
+    'apps/athlete/src/index.js': "import { addDays } from '@ovranto/datetime';",
+    'apps/athlete/src/native.js': 'export const now = new Date();',
   });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
@@ -158,7 +159,7 @@ test('datetime owner may import date-fns and other workspaces may use its public
 
 test('datetime ownership rejects direct literal imports, reexports and dynamic imports of date libraries', () => {
   const result = cruise({
-    'apps/web/src/index.js': "import { addDays } from 'date-fns/addDays';",
+    'apps/athlete/src/index.js': "import { addDays } from 'date-fns/addDays';",
     'apps/mobile/app/index.js': "import { TZDate } from '@date-fns/tz';",
     'apps/api/src/test.ts': "export type { DateTime } from 'luxon';",
     'apps/trainer/test/date.test.js': "const lib = import('dayjs');",
@@ -169,7 +170,7 @@ test('datetime ownership rejects direct literal imports, reexports and dynamic i
   assert.ifError(result.error);
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
   for (const source of [
-    'apps/web/src/index.js',
+    'apps/athlete/src/index.js',
     'apps/mobile/app/index.js',
     'apps/api/src/test.ts',
     'apps/trainer/test/date.test.js',
@@ -184,19 +185,19 @@ test('datetime ownership rejects direct literal imports, reexports and dynamic i
 
 test('datetime ownership also rejects installed direct library imports', () => {
   const result = cruise({
-    'apps/web/src/index.js': "import { addDays } from 'date-fns/addDays';",
-    'apps/web/package.json': JSON.stringify({
-      name: '@gym/web',
+    'apps/athlete/src/index.js': "import { addDays } from 'date-fns/addDays';",
+    'apps/athlete/package.json': JSON.stringify({
+      name: '@ovranto/athlete',
       type: 'module',
       dependencies: { 'date-fns': '4.4.0' },
     }),
-    'apps/web/node_modules/date-fns/package.json': JSON.stringify({
+    'apps/athlete/node_modules/date-fns/package.json': JSON.stringify({
       name: 'date-fns',
       type: 'module',
       version: '4.4.0',
       exports: { './addDays': './addDays.js' },
     }),
-    'apps/web/node_modules/date-fns/addDays.js': 'export const addDays = () => {};',
+    'apps/athlete/node_modules/date-fns/addDays.js': 'export const addDays = () => {};',
   });
   assert.ifError(result.error);
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
@@ -216,8 +217,8 @@ test('datetime is a leaf and cannot import another shared workspace', () => {
 
 test('datetime ownership rejects imports resolved from hoisted root node_modules', () => {
   const result = cruise({
-    'apps/web/src/index.js': "import { addDays } from 'date-fns/addDays';",
-    'apps/web/package.json': JSON.stringify({ name: '@gym/web', type: 'module' }),
+    'apps/athlete/src/index.js': "import { addDays } from 'date-fns/addDays';",
+    'apps/athlete/package.json': JSON.stringify({ name: '@ovranto/athlete', type: 'module' }),
     'node_modules/date-fns/package.json': JSON.stringify({
       name: 'date-fns',
       type: 'module',

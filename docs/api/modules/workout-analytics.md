@@ -3,7 +3,7 @@
 ## Workouts policy boundary (E14 / #652)
 
 `WorkoutAnalyticsService` imports `assertWorkoutAthlete` from
-`#src/modules/workouts/public-api`, not the internal
+`#core/workouts/public-api`, not the internal
 `workouts/policies/workout-access.policy` path. The exported function is
 the **same** canonical Workouts authorization assertion. Each summary,
 personal-records and exercise-history request still loads current persisted
@@ -17,7 +17,7 @@ Summary, personal records, and exercise analytics now authorize the **persisted 
 
 Cross-product HTTP regression: `apps/api/test/e2e/users/users.e2e-spec.ts`. Remaining cross-product/browser checks are tracked by #361.
 
-**Source:** [`apps/api/src/modules/workout-analytics/`](../../../apps/api/src/modules/workout-analytics/)
+**Source:** [`apps/api/src/core/workout-analytics/`](../../../apps/api/src/core/workout-analytics/)
 
 Authenticated summary statistics and exercise-specific history/progress views.
 

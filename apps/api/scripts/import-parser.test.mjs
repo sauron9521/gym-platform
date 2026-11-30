@@ -87,7 +87,7 @@ test('detects literal dynamic imports and distinguishes type queries', () => {
 });
 
 test('ignores comments, plain strings, regexes and unrelated from clauses', () => {
-  const fakePath = '#src/modules/other/controllers/private.controller';
+  const fakePath = '#core/other/controllers/private.controller';
   const imports = scan(
     [
       '// import { X } from "' + fakePath + '";',
@@ -105,7 +105,7 @@ test('computed dynamic imports emit an actionable unresolved marker', () => {
   const statement =
     'const value = import(' +
     String.fromCharCode(96) +
-    './modules/$' +
+    './core/$' +
     '{name}.js' +
     String.fromCharCode(96) +
     ');';
@@ -193,4 +193,20 @@ test('reads class constructor types while ignoring tokens, optional and external
     { name: 'OwnerService', dependencies: ['HelperService', 'Promise'] },
     { name: 'HelperService', dependencies: [] },
   ]);
+});
+
+test('optionally records the exact static import clause without changing default parser records', () => {
+  const source =
+    "import type { A, B as C } from 'lib'; import { x, type Y } from 'lib'; export type { X } from 'lib';";
+  const normal = scan(source);
+  assert.ok(normal.every((entry) => !Object.hasOwn(entry, 'clause')));
+  const detailed = parseModuleImports(source, 'fixture.ts', { includeImportClause: true });
+  assert.deepEqual(
+    detailed.map(({ clause }) => clause),
+    ['type { A, B as C }', '{ x, type Y }', undefined],
+  );
+  assert.deepEqual(
+    detailed.map(({ clause: _clause, ...record }) => record),
+    normal,
+  );
 });

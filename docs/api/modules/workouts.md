@@ -2,7 +2,7 @@
 
 ## Public Athlete authorization policy (E14 / #652)
 
-`apps/api/src/modules/workouts/public-api.ts` re-exports the **canonical**
+`apps/api/src/core/workouts/public-api.ts` re-exports the **canonical**
 `assertWorkoutAthlete` policy for Workout Analytics. This public read
 contract does not make authorization decisions from JWT roles: consumers must
 first obtain the current persisted capabilities from
@@ -11,13 +11,24 @@ deny accounts without Athlete capability and current Admins using the
 existing `ForbiddenException`. Internal Workouts policy paths stay private
 to the module; the feature architecture guard has no cross-feature exceptions.
 
+## Narrow injected Users capability contract (SA02a / #919)
+
+Workouts consumes `ACCOUNT_CAPABILITIES_READER` and the `AccountCapabilitiesReader`
+type from the Users public API. AccountsModule exports the token using `useExisting`
+with UsersService, so no second instance or duplicated policy is introduced.
+Reads remain fresh database reads; write checkpoints pass the original caller-owned
+Prisma transaction to `findMyCapabilitiesForWrite`, preserving User/Profile locks.
+Pure public policy exports are not injected providers. The pair-specific AST guard
+rejects deep imports and named runtime imports of the broad UsersService, and checks
+the token's module import/export. Other consumers retain their existing contracts.
+
 ## Live athlete capability (M05 / #291)
 
-Personal workout read, creation and lifecycle operations authorize the **current database-derived** athlete capability via `UsersService.findMyCapabilities`, not the actor's cached `role`. Existing `TRAINER`-role accounts and approved `ATHLETE`-role trainers retain their own athlete workouts; revoked trainer approval removes trainer privileges **without** removing personal athlete history. An account currently promoted to `ADMIN`, or deleted, cannot use athlete workout routes even with a stale non-admin session. Existing `athleteId`-scoped queries still prevent cross-account IDOR. No API shape or Prisma migrations changed.
+Personal workout read, creation and lifecycle operations authorize the **current database-derived** athlete capability via the injected `AccountCapabilitiesReader.findMyCapabilities`, not the actor's cached `role`. Existing `TRAINER`-role accounts and approved `ATHLETE`-role trainers retain their own athlete workouts; revoked trainer approval removes trainer privileges **without** removing personal athlete history. An account currently promoted to `ADMIN`, or deleted, cannot use athlete workout routes even with a stale non-admin session. Existing `athleteId`-scoped queries still prevent cross-account IDOR. No API shape or Prisma migrations changed.
 
 Cross-product HTTP regression: `apps/api/test/e2e/users/users.e2e-spec.ts`. More complete security browser/mobile coverage follows in #361.
 
-**Source:** [`apps/api/src/modules/workouts/`](../../../apps/api/src/modules/workouts/)
+**Source:** [`apps/api/src/core/workouts/`](../../../apps/api/src/core/workouts/)
 
 Authenticated workout creation, retrieval, editing, set updates, lifecycle transitions and creation from a training program.
 
@@ -53,7 +64,7 @@ targets, skipped sets, private notes or account and program identifiers.
 
 `WorkoutCreationRepository` imports `buildExerciseVisibilityWhere` and
 `workoutExerciseReferenceSelect` exclusively through
-`#src/modules/exercises/public-api`. They are the **same** canonical
+`#core/exercises/public-api`. They are the **same** canonical
 Exercises policy function and minimal Prisma projection used previously;
 no new visibility logic or broader data selection has been introduced.
 

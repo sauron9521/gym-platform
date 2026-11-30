@@ -1,4 +1,4 @@
-# Gym Platform API
+# OVRANTO API
 
 NestJS 12 / Prisma 7 API, migrated from the existing standalone repository.
 
@@ -17,9 +17,9 @@ From the monorepo root:
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter @gym/api db:generate
-pnpm --filter @gym/api build
-pnpm --filter @gym/api test
+pnpm --filter @ovranto/api db:generate
+pnpm --filter @ovranto/api build
+pnpm --filter @ovranto/api test
 ```
 
 For a local PostgreSQL/Redis stack, follow [infra/docker/README.md](../../infra/docker/README.md).
@@ -44,11 +44,11 @@ read `.env.test`. Verify the URL before applying migrations. Never run
 `db:migrate:deploy` or `db:seed` against production during migration.
 
 ```sh
-pnpm --filter @gym/api db:generate
-pnpm --filter @gym/api db:migrate:deploy
-pnpm --filter @gym/api db:seed
-pnpm --filter @gym/api typecheck:e2e
-pnpm --filter @gym/api test:e2e
+pnpm --filter @ovranto/api db:generate
+pnpm --filter @ovranto/api db:migrate:deploy
+pnpm --filter @ovranto/api db:seed
+pnpm --filter @ovranto/api typecheck:e2e
+pnpm --filter @ovranto/api test:e2e
 ```
 
 ## Safety
@@ -84,6 +84,18 @@ Prisma migration image digests, exercises health/auth/profile HTTP flows
 against disposable PostgreSQL 17 and Redis 7, and tests migration replay
 and same-digest restart. It does **not** deploy or approve production.
 See [staging operator guide](../../docs/operations/staging-ghcr-monorepo.md).
+
+## Source layout and aliases
+
+HTTP adapters live under `src/interfaces/`, grouped by audience. Business
+modules, cross-cutting policies, and infrastructure live under `src/core/`,
+`src/common/`, and `src/infra/`.
+
+Use `#interfaces/*`, `#core/*`, `#common/*`, and `#infra/*` for cross-boundary
+imports. Alias specifiers omit the extension. Relative ESM imports within a
+module use `.js`. Keep business imports at the provider's public contract or
+explicit Nest module entrypoint. Root AppModule imports use relative ESM paths.
+The retired `#src/*` alias is forbidden. Generated Prisma imports use `#prisma/*`.
 
 ## Module documentation
 

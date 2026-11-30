@@ -12,45 +12,71 @@ import {
 } from './ci-turbo-affected-shadow.mjs';
 
 const apps = [
-  '@gym/admin',
-  '@gym/api',
-  '@gym/api-client',
-  '@gym/landing',
-  '@gym/mobile',
-  '@gym/trainer',
-  '@gym/web',
+  '@ovranto/admin',
+  '@ovranto/api',
+  '@ovranto/api-client',
+  '@ovranto/athlete',
+  '@ovranto/mobile',
+  '@ovranto/trainer',
+  '@ovranto/website',
 ];
 const changedCases = [
-  ['API', ['apps/api/src/modules/users/users.service.ts'], ['@gym/api']],
-  ['Web', ['apps/web/src/app/page.tsx'], ['@gym/web']],
-  ['Landing', ['apps/landing/src/app/page.tsx'], ['@gym/landing']],
-  ['Admin', ['apps/admin/src/app/page.tsx'], ['@gym/admin']],
-  ['Trainer', ['apps/trainer/src/app/page.tsx'], ['@gym/trainer']],
-  ['Mobile', ['apps/mobile/app/index.tsx'], ['@gym/mobile']],
+  ['API', ['apps/api/src/core/accounts/services/users.service.ts'], ['@ovranto/api']],
+  ['Web', ['apps/athlete/src/app/page.tsx'], ['@ovranto/athlete']],
+  ['Landing', ['apps/website/src/app/page.tsx'], ['@ovranto/website']],
+  ['Admin', ['apps/admin/src/app/page.tsx'], ['@ovranto/admin']],
+  ['Trainer', ['apps/trainer/src/app/page.tsx'], ['@ovranto/trainer']],
+  ['Mobile', ['apps/mobile/app/index.tsx'], ['@ovranto/mobile']],
   [
     'API client',
     ['packages/api-client/src/generated/schema.d.ts'],
-    ['@gym/admin', '@gym/api-client', '@gym/mobile', '@gym/trainer', '@gym/web'],
+    [
+      '@ovranto/admin',
+      '@ovranto/api-client',
+      '@ovranto/athlete',
+      '@ovranto/mobile',
+      '@ovranto/trainer',
+    ],
   ],
   [
     'shared UI',
     ['packages/ui-web/src/button.tsx'],
-    ['@gym/admin', '@gym/landing', '@gym/trainer', '@gym/web'],
+    ['@ovranto/admin', '@ovranto/athlete', '@ovranto/trainer', '@ovranto/website'],
   ],
   [
     'i18n',
     ['packages/i18n/src/messages/uk.json'],
-    ['@gym/admin', '@gym/api', '@gym/landing', '@gym/mobile', '@gym/trainer', '@gym/web'],
+    [
+      '@ovranto/admin',
+      '@ovranto/api',
+      '@ovranto/athlete',
+      '@ovranto/mobile',
+      '@ovranto/trainer',
+      '@ovranto/website',
+    ],
   ],
   [
     'design tokens',
     ['packages/design-tokens/src/dark.css'],
-    ['@gym/admin', '@gym/landing', '@gym/mobile', '@gym/trainer', '@gym/web'],
+    [
+      '@ovranto/admin',
+      '@ovranto/athlete',
+      '@ovranto/mobile',
+      '@ovranto/trainer',
+      '@ovranto/website',
+    ],
   ],
   [
     'OpenAPI',
     ['apps/api/openapi/openapi.json'],
-    ['@gym/admin', '@gym/api', '@gym/api-client', '@gym/mobile', '@gym/trainer', '@gym/web'],
+    [
+      '@ovranto/admin',
+      '@ovranto/api',
+      '@ovranto/api-client',
+      '@ovranto/athlete',
+      '@ovranto/mobile',
+      '@ovranto/trainer',
+    ],
   ],
   ['docs-only', ['docs/ci-affected-workspaces.md'], []],
   ['root lockfile', ['pnpm-lock.yaml'], apps],
@@ -58,7 +84,13 @@ const changedCases = [
   [
     'mixed shared and mobile',
     ['packages/ui-web/src/button.tsx', 'apps/mobile/app/index.tsx'],
-    ['@gym/admin', '@gym/landing', '@gym/mobile', '@gym/trainer', '@gym/web'],
+    [
+      '@ovranto/admin',
+      '@ovranto/athlete',
+      '@ovranto/mobile',
+      '@ovranto/trainer',
+      '@ovranto/website',
+    ],
   ],
 ];
 
@@ -86,9 +118,13 @@ test.each(changedCases)(
 test('detects potential false negatives without suppressing or re-routing CI', () => {
   const result = compareAffectedPlans(
     ['packages/api-client/src/index.ts'],
-    plan(['@gym/web', '@gym/ui-web', '@gym/api-client']),
+    plan(['@ovranto/api-client', '@ovranto/athlete', '@ovranto/ui-web']),
   );
-  assert.deepEqual(result.missingFromTurbo, ['@gym/admin', '@gym/mobile', '@gym/trainer']);
+  assert.deepEqual(result.missingFromTurbo, [
+    '@ovranto/admin',
+    '@ovranto/mobile',
+    '@ovranto/trainer',
+  ]);
   assert.equal(result.status, 'review-required');
   assert.equal(result.ciSelection.api, false);
   assert.equal(result.ciSelection.web, true);
@@ -110,17 +146,17 @@ test('workflow-only changes cannot rely on an empty Turbo graph to skip required
 
 test('keeps additional Turbo-selected applications visible rather than treating them as errors', () => {
   const result = compareAffectedPlans(
-    ['apps/web/src/app/page.tsx'],
-    plan(['@gym/web', '@gym/admin']),
+    ['apps/athlete/src/app/page.tsx'],
+    plan(['@ovranto/admin', '@ovranto/athlete']),
   );
   assert.deepEqual(result.missingFromTurbo, []);
-  assert.deepEqual(result.extraAppPackages, ['@gym/admin']);
+  assert.deepEqual(result.extraAppPackages, ['@ovranto/admin']);
   assert.equal(result.status, 'no-missing-workspaces');
 });
 
 test('rejects invalid dry-run shapes instead of accidentally accepting an empty plan', () => {
   for (const bad of [null, {}, { tasks: {} }, { tasks: [null] }, { tasks: [{}] }]) {
-    assert.throws(() => compareAffectedPlans(['apps/web/src/index.ts'], bad), /Invalid/);
+    assert.throws(() => compareAffectedPlans(['apps/athlete/src/index.ts'], bad), /Invalid/);
   }
   assert.throws(() => compareAffectedPlans([42], plan([])), /Invalid/);
   assert.throws(() => compareAffectedPlans([''], plan([])), /Invalid/);
@@ -132,11 +168,11 @@ test('uses explicit SHA ancestry and NUL-separated filenames to compare the same
   const calls = [];
   const git = (command, args, options) => {
     calls.push({ command, args, options });
-    if (args[0] === 'diff') return 'apps/web/src/a weird file.tsx\0docs/README.md\0';
+    if (args[0] === 'diff') return 'apps/athlete/src/a weird file.tsx\0docs/README.md\0';
     return '';
   };
   assert.deepEqual(changedPathsBetween(base, head, git), [
-    'apps/web/src/a weird file.tsx',
+    'apps/athlete/src/a weird file.tsx',
     'docs/README.md',
   ]);
   assert.deepEqual(
@@ -273,8 +309,8 @@ test('historical samples represent distinct concrete change categories', () => {
   const selected = chooseHistorySamples(
     [
       candidate(10, ['scripts/check-workspace-boundaries.mjs']),
-      candidate(9, ['apps/web/src/index.tsx']),
-      candidate(8, ['apps/web/src/second.tsx']),
+      candidate(9, ['apps/athlete/src/index.tsx']),
+      candidate(8, ['apps/athlete/src/second.tsx']),
       candidate(7, ['docs/README.md']),
       candidate(6, ['apps/api/openapi/openapi.json']),
       candidate(5, ['packages/ui-web/src/index.ts', 'apps/mobile/src/index.ts']),
@@ -320,7 +356,7 @@ test('historical shadow analysis runs only bounded Turbo dry plans on main', () 
         '--affected',
         '--dry=json',
       ]);
-      const name = options.env.TURBO_SCM_HEAD === current ? '@gym/web' : '@gym/api';
+      const name = options.env.TURBO_SCM_HEAD === current ? '@ovranto/athlete' : '@ovranto/api';
       return JSON.stringify(plan([name]));
     }
     if (args[0] === 'rev-parse') return current + '\n';
@@ -328,7 +364,7 @@ test('historical shadow analysis runs only bounded Turbo dry plans on main', () 
     if (args[0] === 'merge-base') return '';
     if (args[0] === 'diff') {
       return args[args.length - 1] === middle + '...' + current
-        ? 'apps/web/src/page.tsx\0'
+        ? 'apps/athlete/src/page.tsx\0'
         : 'apps/api/src/main.ts\0';
     }
     throw new Error('unexpected command');

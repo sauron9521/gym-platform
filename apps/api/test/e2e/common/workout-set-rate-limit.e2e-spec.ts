@@ -7,8 +7,8 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { WorkoutsController } from '../../../src/modules/workouts/controllers/workouts.controller.js';
-import { WorkoutsService } from '../../../src/modules/workouts/services/workouts.service.js';
+import { WorkoutsController } from '../../../src/interfaces/athlete/workouts/controllers/workouts.controller.js';
+import { WorkoutsService } from '../../../src/core/workouts/services/workouts.service.js';
 
 describe('workout set updates (HTTP rate limit)', () => {
   let app: INestApplication;

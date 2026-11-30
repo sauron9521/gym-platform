@@ -14,9 +14,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { PrismaSessionStore } from '../../../src/modules/auth/stores/prisma-session.store.js';
-import { PrismaTokenStore } from '../../../src/modules/auth/stores/prisma-token.store.js';
-import { AdminAccountStatusService } from '../../../src/modules/users/services/admin-account-status.service.js';
+import { PrismaSessionStore } from '../../../src/core/authentication/stores/prisma-session.store.js';
+import { PrismaTokenStore } from '../../../src/core/authentication/stores/prisma-token.store.js';
+import { AdminAccountStatusService } from '../../../src/core/accounts/services/admin-account-status.service.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('internal atomic account status + revocation (real PostgreSQL)', () => {

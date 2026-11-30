@@ -8,7 +8,7 @@ const workspaceSource = /^(?:apps|packages|tooling)\/[^/]+\/src\//;
 
 /**
  * Discover application package names from the same workspace manifests used
- * by the legacy guard. Never hard-code the list or match the @gym prefix alone.
+ * by the legacy guard. Never hard-code the list or match the @ovranto prefix alone.
  */
 export function applicationPackageNames(root) {
   const apps = join(root, 'apps');

@@ -1,0 +1,224 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@ovranto/design-tokens/ovranto.css';
+
+@custom-variant dark (&:is(.dark *));
+@source "../../../../packages/ui-web/src";
+
+@theme inline {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+}
+
+/* Marketing-only soft surfaces use semantic palette values in both themes. */
+.landing-hero-surface {
+  background:
+    radial-gradient(
+      ellipse at 90% 12%,
+      color-mix(in srgb, var(--primary) 12%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 12% 95%,
+      color-mix(in srgb, var(--brand-terracotta) 12%, transparent),
+      transparent 52%
+    );
+}
+
+.landing-preview-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--border) 40%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--border) 40%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 26px 26px;
+}
+
+/* One real UI capture is exposed for each active theme. Respect explicit
+   manual overrides over the OS preference, mirroring @ovranto/design-tokens. */
+.landing-product-preview--light {
+  display: block;
+}
+
+.landing-product-preview--dark {
+  display: none;
+}
+
+:root.dark .landing-product-preview--light,
+:root[data-theme='dark'] .landing-product-preview--light {
+  display: none;
+}
+
+:root.dark .landing-product-preview--dark,
+:root[data-theme='dark'] .landing-product-preview--dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark):not([data-theme]) .landing-product-preview--light {
+    display: none;
+  }
+
+  :root:not(.light):not(.dark):not([data-theme]) .landing-product-preview--dark {
+    display: block;
+  }
+}
+
+/* OVRANTO motion: short, transform-only feedback on public marketing surfaces.
+   No scroll listeners, animation framework or content hidden before hydration. */
+@keyframes landing-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* A restrained second highlight gives the final CTA a more editorial surface. */
+.landing-cta-surface {
+  background-image: radial-gradient(
+    ellipse at 88% 90%,
+    color-mix(in srgb, var(--brand-terracotta) 22%, transparent),
+    transparent 48%
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-hero-copy {
+    animation: landing-rise-in 220ms ease-out both;
+  }
+
+  .landing-hero-visual {
+    animation: landing-rise-in 240ms 70ms ease-out both;
+  }
+
+  .landing-product-card,
+  .landing-milestone-card,
+  .landing-cta-action {
+    transition-property: transform, border-color, box-shadow;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+  }
+
+  .landing-product-image {
+    transition: transform 200ms ease-out;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .landing-product-card:hover,
+  .landing-milestone-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .landing-product-card:hover .landing-product-image {
+    transform: scale(1.015);
+  }
+
+  .landing-cta-action:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Home section rhythm: semantic tint, a restrained editorial divider and
+   no extra imagery or downloads. Both themes use the OVRANTO token palette. */
+.landing-audience-surface {
+  background-image: radial-gradient(
+    ellipse at 3% 12%,
+    color-mix(in srgb, var(--primary) 7%, transparent),
+    transparent 60%
+  );
+}
+
+.landing-workflow-surface {
+  background-image: radial-gradient(
+    ellipse at 92% 85%,
+    color-mix(in srgb, var(--brand-terracotta) 9%, transparent),
+    transparent 55%
+  );
+}
+
+.landing-section-heading::before {
+  content: '';
+  display: block;
+  width: 3.25rem;
+  height: 0.25rem;
+  margin-bottom: 1.5rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand-terracotta), var(--primary));
+}
+
+.landing-section-heading h2 {
+  max-width: 20ch;
+  letter-spacing: -0.045em;
+}
+
+/* Progressive enhancement: never hide content if view timelines are unavailable.
+   The animation starts at 92% opacity so offscreen/focused text is still legible.
+   It is disabled completely for users preferring reduced motion. */
+@keyframes landing-scroll-entrance {
+  from {
+    opacity: 0.92;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .landing-scroll-reveal {
+      animation: landing-scroll-entrance linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+      animation-duration: auto;
+    }
+  }
+}

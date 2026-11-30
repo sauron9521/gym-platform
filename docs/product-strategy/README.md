@@ -23,6 +23,16 @@ This directory is the **canonical home for owner-approved product strategy decis
 
 ## Cross-cutting strategy supplements
 
+- [Architecture Governance Strategy v1.0](architecture-governance-strategy-v1.md) — owner-approved AG01–AG10; canonical governance, migration roadmap and acceptance; implementation and release gates remain separate.
+
+- [Application Security Engineering Strategy v1.0](application-security-engineering-strategy-v1.md) — owner approved SEC01–SEC10 on 2026-11-29; threat models, secure SDLC, OWASP, supply chain, secrets, testing, infrastructure, cryptography, monitoring and governance. Publication requires manual owner merge; implementation and release gates remain separate.
+
+- [Data Governance & Data Lifecycle Standard v1.0](data-governance-standard-v1.md) — owner-approved DG01–DG12 coordination standard; preserves DB08, SEC08 and S03; implementation and release gates remain separate.
+- [Design System & UX Architecture Strategy v1.0](design-system-ux-architecture-strategy-v1.md) — owner-approved UX01–UX10; DI01–DI40, eight-stage roadmap and DAR01–DAR15; implementation and release gates remain separate.
+- [Mobile Architecture Strategy v1.0](mobile-architecture-strategy-v1.md) — owner-approved MA01–MA10 on 2026-11-30; MI01–MI40, eight-stage roadmap and MAR01–MAR15; implementation and release gates remain separate.
+
+- [Testing & Quality Assurance Strategy v1.0](testing-quality-assurance-strategy-v1.md) — owner approved QA01–QA10 on 2026-11-29; risk-based testing, isolation, contracts, device and recovery evidence, coverage and CI governance. Publication requires manual owner merge; implementation and release gates remain separate.
+
 - [API Design & Contract Management Strategy v1.0](api-design-contract-management-strategy-v1.md) — owner approved API01–API10 on 2026-11-28; REST/OpenAPI, versioning, security, errors, queries, offline synchronization, real-time communication, performance and governance. Publication requires manual owner merge; implementation and release gates remain separate.
 
 - [Data Management & Database Architecture Strategy v1.0](database-architecture-strategy-v1.md) — owner approved DB01–DB10 on 2026-11-28; PostgreSQL-first, migration and transaction safety, recovery, evidence-gated optimization and scaling. Publication requires manual owner merge; implementation and release gates remain separate.

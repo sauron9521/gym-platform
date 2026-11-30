@@ -3,8 +3,8 @@ import { Controller, Get, ServiceUnavailableException, type OnModuleDestroy } fr
 import { SkipThrottle } from '@nestjs/throttler';
 import { ApiTags } from '@nestjs/swagger';
 
-import { PrismaService } from '#src/infra/database/index';
-import { DistributedThrottlerStorage } from '#src/common/rate-limit/distributed-throttler.storage';
+import { PrismaService } from '#infra/database/index';
+import { DistributedThrottlerStorage } from '#common/rate-limit/distributed-throttler.storage';
 
 /** Liveness is dependency-free; readiness checks PostgreSQL and throttling. */
 @Public()

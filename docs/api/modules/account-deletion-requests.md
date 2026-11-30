@@ -1,6 +1,6 @@
 # Account deletion requests module (#297)
 
-**Source:** [`apps/api/src/modules/account-deletion-requests/`](../../../apps/api/src/modules/account-deletion-requests/)
+**Source:** [`apps/api/src/core/account-deletion-requests/`](../../../apps/api/src/core/account-deletion-requests/)
 
 **Implemented:** authenticated request intake and receipt retrieval. This module does not delete an account, revoke its sessions, erase data, or authorize production rollout. Review, execution, retention/legal decisions and verification remain separate S03 data-lifecycle work.
 
@@ -21,7 +21,7 @@ During the staged MFA rollout, intake is password-only and available only to act
 
 ## Verification
 
-- Module unit/controller tests: `apps/api/src/modules/account-deletion-requests/test/`.
+- Module unit/controller tests: `apps/api/src/core/account-deletion-requests/test/`.
 - Staged MFA regression: `apps/api/test/e2e/users/account-deletion-mfa.e2e-spec.ts` (real AppModule, no MFA override; HTTP IP guard disabled to isolate the account quota).
 - Distributed confirmation quota: `apps/api/test/e2e/users/account-deletion-redis.e2e-spec.ts` (two real AppModule instances with PostgreSQL and shared Redis, enabled by `TEST_REDIS_URL`; the outer HTTP IP guard is disabled to isolate the account budget). Verifies three attempts across cookie/bearer authentication, cross-instance blocking, owner isolation and read availability.
 - HTTP regressions: `apps/api/test/e2e/users/users.e2e-spec.ts`.

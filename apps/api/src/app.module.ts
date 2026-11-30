@@ -9,42 +9,31 @@ import { MailModule } from '@nestjs/mail';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
-import { ApiExceptionFilter } from '#src/common/filters/api-exception.filter';
-import { AdminAuditModule } from '#src/common/audit/admin-audit.module';
-import { AthleteApiModule } from '#src/api/athlete/athlete-api.module';
-import { AdminApiModule } from '#src/api/admin/admin-api.module';
-import { TrainerApiModule } from '#src/api/trainer/trainer-api.module';
-import { SharedApiModule } from '#src/api/shared/shared-api.module';
-import { PublicApiModule } from '#src/api/public/public-api.module';
-import { RolesGuard } from '#src/common/guards/roles.guard';
-import { PermissionsGuard } from '#src/common/rbac/permissions.guard';
-import { RequestContextMiddleware } from '#src/common/request-context/request-context.middleware';
-import { NotificationWorkerMetricsModule } from '#src/common/http-metrics/notification-worker-metrics.module';
-import { NotificationQueueMetricsService } from '#src/common/http-metrics/notification-queue-metrics.service';
-import { HttpMetricsRegistry } from '#src/common/http-metrics/http-metrics.registry';
-import { HttpMetricsController } from '#src/common/http-metrics/http-metrics.controller';
-import { DistributedThrottlerStorage } from '#src/common/rate-limit/distributed-throttler.storage';
-import { RateLimitStorageModule } from '#src/common/rate-limit/rate-limit-storage.module';
-import { RATE_LIMIT_POLICIES } from '#src/common/rate-limit/rate-limit.policies';
-import { AuthNoStoreMiddleware } from '#src/modules/auth/public-api';
-import { PrivateApiNoStoreMiddleware } from '#src/common/http/private-api-no-store.middleware';
-import type { AppConfigService } from '#src/common/config/app-config.types';
-import { validateEnv } from '#src/common/config/env.validation';
-import { createMailOptions } from '#src/common/config/mail.config';
-import { getSessionTrustedOrigins } from '#src/common/config/http.config';
-import { PrismaModule } from '#src/infra/database/index';
-import { HealthModule } from '#src/infra/health/health.module';
-import { AuthModule } from '#src/modules/auth/auth.module';
-import { BodyMeasurementsModule } from '#src/modules/body-measurements/body-measurements.module';
-import { ExercisesModule } from '#src/modules/exercises/exercises.module';
-import { TrainerAthletesModule } from '#src/modules/trainer-athletes/trainer-athletes.module';
-import { TrainerOnboardingModule } from '#src/modules/trainer-onboarding/trainer-onboarding.module';
-import { TrainingProgramsModule } from '#src/modules/training-programs/training-programs.module';
-import { NotificationsModule } from '#src/modules/notifications/notifications.module';
-import { UsersModule } from '#src/modules/users/users.module';
-import { AccountDeletionRequestsModule } from '#src/modules/account-deletion-requests/account-deletion-requests.module';
-import { WorkoutsModule } from '#src/modules/workouts/workouts.module';
-import { WorkoutAnalyticsModule } from '#src/modules/workout-analytics/workout-analytics.module';
+import { ApiExceptionFilter } from '#common/filters/api-exception.filter';
+import { AdminAuditModule } from '#common/audit/admin-audit.module';
+import { AthleteApiModule } from '#interfaces/athlete/athlete-api.module';
+import { AdminApiModule } from '#interfaces/admin/admin-api.module';
+import { TrainerApiModule } from '#interfaces/trainer/trainer-api.module';
+import { SharedApiModule } from '#interfaces/shared/shared-api.module';
+import { PublicApiModule } from '#interfaces/public/public-api.module';
+import { RolesGuard } from '#common/guards/roles.guard';
+import { PermissionsGuard } from '#common/rbac/permissions.guard';
+import { RequestContextMiddleware } from '#common/request-context/request-context.middleware';
+import { NotificationWorkerMetricsModule } from '#common/http-metrics/notification-worker-metrics.module';
+import { NotificationQueueMetricsService } from '#common/http-metrics/notification-queue-metrics.service';
+import { HttpMetricsRegistry } from '#common/http-metrics/http-metrics.registry';
+import { HttpMetricsController } from '#common/http-metrics/http-metrics.controller';
+import { DistributedThrottlerStorage } from '#common/rate-limit/distributed-throttler.storage';
+import { RateLimitStorageModule } from '#common/rate-limit/rate-limit-storage.module';
+import { RATE_LIMIT_POLICIES } from '#common/rate-limit/rate-limit.policies';
+import { AuthNoStoreMiddleware } from '#core/authentication/public-api';
+import { PrivateApiNoStoreMiddleware } from '#common/http/private-api-no-store.middleware';
+import type { AppConfigService } from '#common/config/app-config.types';
+import { validateEnv } from '#common/config/env.validation';
+import { createMailOptions } from '#common/config/mail.config';
+import { getSessionTrustedOrigins } from '#common/config/http.config';
+import { PrismaModule } from '#infra/database/index';
+import { HealthModule } from '#infra/health/health.module';
 
 @Module({
   imports: [
@@ -75,7 +64,6 @@ import { WorkoutAnalyticsModule } from '#src/modules/workout-analytics/workout-a
         },
       }),
     }),
-    AuthModule,
     ConfigModule.forRoot({
       isGlobal: true,
       validate: validateEnv,
@@ -105,21 +93,11 @@ import { WorkoutAnalyticsModule } from '#src/modules/workout-analytics/workout-a
       }),
     }),
     ScheduleModule.forRoot(),
-    UsersModule,
     AdminApiModule,
     SharedApiModule,
     PublicApiModule,
     AthleteApiModule,
     TrainerApiModule,
-    NotificationsModule,
-    AccountDeletionRequestsModule,
-    ExercisesModule,
-    WorkoutsModule,
-    WorkoutAnalyticsModule,
-    BodyMeasurementsModule,
-    TrainerAthletesModule,
-    TrainerOnboardingModule,
-    TrainingProgramsModule,
   ],
   controllers: [HttpMetricsController],
   providers: [

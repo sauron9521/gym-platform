@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import { RATE_LIMIT_POLICIES } from './rate-limit.policies.js';
 
-import { ExercisesController } from '#src/modules/exercises/controllers/exercises.controller';
-import { WorkoutsController } from '#src/modules/workouts/controllers/workouts.controller';
-import { WorkoutAnalyticsController } from '#src/api/athlete/workout-analytics/controllers/workout-analytics.controller';
-import { AuthController } from '#src/api/public/auth/controllers/auth.controller';
-import { UsersController } from '#src/api/shared/users/controllers/users.controller';
-import { TrainerApplicationsController } from '#src/api/shared/trainer-onboarding/controllers/trainer-applications.controller';
-import { TrainerReviewController } from '#src/api/admin/trainer-onboarding/controllers/trainer-review.controller';
-import { TrainerAthletesController } from '#src/api/shared/trainer-athletes/controllers/trainer-athletes.controller';
-import { TrainingProgramsController } from '#src/modules/training-programs/controllers/training-programs.controller';
-import { TrainingProgramVersionsController } from '#src/modules/training-programs/controllers/training-program-versions.controller';
+import { PublicExercisesController } from '#interfaces/public/exercises/controllers/public-exercises.controller';
+import { WorkoutsController } from '#interfaces/athlete/workouts/controllers/workouts.controller';
+import { WorkoutAnalyticsController } from '#interfaces/athlete/workout-analytics/controllers/workout-analytics.controller';
+import { AuthController } from '#interfaces/public/authentication/controllers/auth.controller';
+import { UsersController } from '#interfaces/shared/accounts/controllers/users.controller';
+import { TrainerApplicationsController } from '#interfaces/shared/trainer-onboarding/controllers/trainer-applications.controller';
+import { TrainerReviewController } from '#interfaces/admin/trainer-onboarding/controllers/trainer-review.controller';
+import { TrainerAthletesController } from '#interfaces/shared/trainer-athlete-relationships/controllers/trainer-athletes.controller';
+import { TrainingProgramsController } from '#interfaces/trainer/training-programs/controllers/training-programs.controller';
+import { TrainingProgramVersionsController } from '#interfaces/trainer/training-programs/controllers/training-program-versions.controller';
 
 describe('Endpoint-aware throttling policies', () => {
   it('centralizes the global default and every semantic endpoint budget', () => {
@@ -32,8 +32,8 @@ describe('Endpoint-aware throttling policies', () => {
   // Read the method's descriptor; these handlers are metadata targets, not
   // callbacks, and must never be invoked without their controller instance.
   it.each([
-    [ExercisesController, 'findMany', 60],
-    [ExercisesController, 'findOne', 60],
+    [PublicExercisesController, 'findMany', 60],
+    [PublicExercisesController, 'findOne', 60],
     [WorkoutsController, 'findMany', 60],
     [WorkoutsController, 'findOne', 60],
     [WorkoutsController, 'updateSet', 120],

@@ -1,4 +1,4 @@
-import type { paths } from '@gym/api-client';
+import type { paths } from '@ovranto/api-client';
 import { z } from 'zod';
 
 import type { WorkoutDetails } from '../model/workout-details-query';

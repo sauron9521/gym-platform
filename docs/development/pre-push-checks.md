@@ -59,7 +59,7 @@ on the local installation.
 
 A Linux dry-run using Turbo 2.11.11 against main
 `10741fcb9e1a8439292d28387c821bbd3844989a` found that a conventional
-`turbo run lint typecheck --filter=@gym/web` includes two additional
+`turbo run lint typecheck --filter=@gym/athlete` includes two additional
 executable dependency typechecks (API client and shared UI). The full
 dependency graph also includes non-executable task placeholders.
 Replacing the existing scope classifier with this filter is not equivalent.
@@ -68,7 +68,7 @@ Explicit package task IDs with `--only` preserve the selected executable
 task set. The following commands are illustrative dry-runs, not hook changes:
 
 ```sh
-pnpm exec turbo run '@gym/web#lint' '@gym/web#typecheck' --only --env-mode=loose --cache=local:,remote: --concurrency=1 --dry=json
+pnpm exec turbo run '@gym/athlete#lint' '@gym/athlete#typecheck' --only --env-mode=loose --cache=local:,remote: --concurrency=1 --dry=json
 ```
 
 | Scope      | Current lint/typecheck commands | Explicit Turbo executable tasks |
@@ -105,8 +105,8 @@ Compared two sequential pnpm commands with a single explicit Turbo
 invocation:
 
 ```sh
-pnpm --filter @gym/landing lint && pnpm --filter @gym/landing typecheck
-pnpm exec turbo run '@gym/landing#lint' '@gym/landing#typecheck' --only --env-mode=loose --cache=local:,remote: --concurrency=1
+pnpm --filter @gym/website lint && pnpm --filter @gym/website typecheck
+pnpm exec turbo run '@gym/website#lint' '@gym/website#typecheck' --only --env-mode=loose --cache=local:,remote: --concurrency=1
 ```
 
 The execution order was pnpm, Turbo, Turbo, pnpm. Before each sample,

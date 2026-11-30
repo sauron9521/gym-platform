@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { IntlProvider } from 'react-intl';
-import { getFlatMessages, type Locale } from '@gym/i18n';
+import { getFlatMessages, type Locale } from '@ovranto/i18n';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useExerciseProgress } from '@/features/progress/model/exercise-progress-query';

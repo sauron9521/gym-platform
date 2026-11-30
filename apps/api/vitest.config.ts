@@ -10,7 +10,10 @@ export default defineConfig({
     // the aliases to source to preserve Nest provider/class identity.
     tsconfigPaths: true,
     alias: {
-      '#src': fileURLToPath(new URL('./src', import.meta.url)),
+      '#interfaces': fileURLToPath(new URL('./src/interfaces', import.meta.url)),
+      '#core': fileURLToPath(new URL('./src/core', import.meta.url)),
+      '#common': fileURLToPath(new URL('./src/common', import.meta.url)),
+      '#infra': fileURLToPath(new URL('./src/infra', import.meta.url)),
       '#prisma': fileURLToPath(new URL('./src/infra/database/generated/prisma', import.meta.url)),
     },
   },
@@ -35,7 +38,7 @@ export default defineConfig({
         branches: 68,
         functions: 75,
         lines: 77,
-        'src/{modules/auth,api/*/auth}/**/*.ts': {
+        'src/{core/authentication,interfaces/*/authentication}/**/*.ts': {
           // PR #73: 77.54% statements, 66.67% branches, 64.47% functions,
           // 77.45% lines. Keep a small buffer while guarding regressions.
           statements: 75,
@@ -43,7 +46,7 @@ export default defineConfig({
           functions: 62,
           lines: 75,
         },
-        'src/{modules/workouts,api/*/workouts}/**/*.ts': {
+        'src/{core/workouts,interfaces/*/workouts}/**/*.ts': {
           // PR #73: 88.86% statements, 83.14% branches, 86.02% functions,
           // 89.32% lines after concurrency and idempotency regression tests.
           statements: 85,
@@ -51,7 +54,7 @@ export default defineConfig({
           functions: 82,
           lines: 85,
         },
-        'src/{modules/training-programs,api/*/training-programs}/**/*.ts': {
+        'src/{core/training-programs,interfaces/*/training-programs}/**/*.ts': {
           // Verified by successful PR #167 CI (run 43289865381):
           // statements 97.53%, branches 92.45%, functions 97.92%, lines 97.48%.
           // Leave a small buffer for routine, test-covered refactoring.

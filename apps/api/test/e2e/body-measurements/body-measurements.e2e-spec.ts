@@ -11,7 +11,7 @@ import request from 'supertest';
 import { AppModule } from '../../../src/app.module.js';
 import type { AppEnv } from '../../../src/common/config/env.schema.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { BodyMeasurementStatisticsRepository } from '../../../src/modules/body-measurements/repositories/body-measurement-statistics.repository.js';
+import { BodyMeasurementStatisticsRepository } from '../../../src/core/body-measurements/repositories/body-measurement-statistics.repository.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Body Measurements (HTTP + PostgreSQL)', () => {

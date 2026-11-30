@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Prisma, PrismaClient } from '#prisma/client';
 
-import { exerciseSelect } from '../../../src/modules/exercises/selects/exercise.select.js';
+import { exerciseSelect } from '../../../src/core/exercises/selects/exercise.select.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {

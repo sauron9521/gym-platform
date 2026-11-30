@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { PrismaModule } from '#src/infra/database/index';
-import { RateLimitStorageModule } from '#src/common/rate-limit/rate-limit-storage.module';
+import { PrismaModule } from '#infra/database/index';
+import { RateLimitStorageModule } from '#common/rate-limit/rate-limit-storage.module';
 import { HealthController } from './health.controller.js';
 
 @Module({

@@ -54,6 +54,11 @@ jobs:
             if [[ "$component" = runtime || "$component" = migrate ]]; then
               app=api
               target=(--target "$component")
+            elif [[ "$component" = web ]]; then
+              # Keep the signed release component identity stable during the source move.
+              app=athlete
+            elif [[ "$component" = landing ]]; then
+              app=website
             fi
             tag="gym-full-stack-$component:$GITHUB_SHA"
             docker build --platform linux/amd64 -f "apps/$app/Dockerfile" "${target[@]}" \

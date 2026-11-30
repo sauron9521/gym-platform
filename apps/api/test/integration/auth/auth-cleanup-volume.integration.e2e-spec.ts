@@ -4,7 +4,8 @@ import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { AuthenticationStorage } from '@nestjs/authentication';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { PrismaSessionStore, PrismaTokenStore } from '../../../src/modules/auth/stores/index.js';
+import { PrismaSessionStore } from '../../../src/core/authentication/stores/prisma-session.store.js';
+import { PrismaTokenStore } from '../../../src/core/authentication/stores/prisma-token.store.js';
 import { PrismaModule, PrismaService } from '../../../src/infra/database/index.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 

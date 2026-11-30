@@ -9,12 +9,12 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { NotificationSettingsService } from '../../../src/modules/notifications/public-api.js';
-import { NotificationsModule } from '../../../src/modules/notifications/notifications.module.js';
+import { NotificationSettingsService } from '../../../src/core/notifications/public-api.js';
+import { NotificationsModule } from '../../../src/core/notifications/notifications.module.js';
 import {
   defaultNotificationSettings,
   defaultNotificationPreferences,
-} from '../../../src/modules/notifications/domain/notification-settings.policy.js';
+} from '../../../src/core/notifications/domain/notification-settings.policy.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('account notification settings HTTP + PostgreSQL', () => {

@@ -1,6 +1,6 @@
 'use client';
 
-import type { Locale } from '@gym/i18n';
+import type { Locale } from '@ovranto/i18n';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

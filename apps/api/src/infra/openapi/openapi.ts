@@ -8,7 +8,7 @@ import { z } from 'zod';
  */
 export function createOpenApiDocument(app: INestApplication) {
   const config = new DocumentBuilder()
-    .setTitle('Gym API')
+    .setTitle('OVRANTO API')
     .setDescription(
       'Gym training, trainer–athlete relationships, workout logging and progress measurements.',
     )
@@ -57,6 +57,6 @@ export function enableOpenApi(app: INestApplication): void {
     jsonDocumentUrl: '/api/openapi.json',
     raw: ['json'],
     ui: true,
-    customSiteTitle: 'Gym API | OpenAPI',
+    customSiteTitle: 'OVRANTO API | OpenAPI',
   });
 }

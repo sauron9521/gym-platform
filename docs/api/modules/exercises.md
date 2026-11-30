@@ -1,6 +1,6 @@
 # Exercises module
 
-**Source:** [`apps/api/src/modules/exercises/`](../../../apps/api/src/modules/exercises/)
+**Source:** [`apps/api/src/core/exercises/`](../../../apps/api/src/core/exercises/)
 
 Maintains the exercise library, user-owned exercises and trainer access. Lists/details may be available to guests subject to visibility rules; writes and trainer-access management require authorization.
 
@@ -17,7 +17,7 @@ Maintains the exercise library, user-owned exercises and trainer access. Lists/d
 
 ## Transactional workout read contract (E14 / #650)
 
-`apps/api/src/modules/exercises/public-api.ts` explicitly exports
+`apps/api/src/core/exercises/public-api.ts` explicitly exports
 `buildExerciseVisibilityWhere` and `workoutExerciseReferenceSelect` for
 `Workouts` consumers. These names **re-export** the canonical Exercises
 policy and the minimal `{ id, name, exerciseType }` projection; do not
@@ -29,7 +29,7 @@ locks, and visibility recheck inside the same PostgreSQL transaction as the
 workout INSERT. Internal `exercises/policies` and `exercises/selects` paths
 remain private to this feature, enforced by the architecture guard.
 
-Treat public/global, private/owned and trainer-visible exercises differently; a guest must never gain private exercise access. Preserve archive visibility and trainer-relationship termination rules. Review `src/modules/exercises/` source for the authoritative ownership implementation.
+Treat public/global, private/owned and trainer-visible exercises differently; a guest must never gain private exercise access. Preserve archive visibility and trainer-relationship termination rules. Review `src/core/exercises/` source for the authoritative ownership implementation.
 
 **POST creation scope (legacy-compatible):** The optional `creationScope`
 request field accepts only `ATHLETE` or `TRAINER`; the persisted `source`

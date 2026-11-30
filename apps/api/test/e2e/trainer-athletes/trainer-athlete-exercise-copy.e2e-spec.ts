@@ -14,8 +14,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 
 import { AppModule } from '../../../src/app.module.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { ExercisesService } from '../../../src/modules/exercises/services/exercises.service.js';
-import { TrainerAthleteExerciseCopyService } from '../../../src/modules/trainer-athletes/services/trainer-athlete-exercise-copy.service.js';
+import { ExercisesService } from '../../../src/core/exercises/services/exercises.service.js';
+import { TrainerAthleteExerciseCopyService } from '../../../src/core/trainer-athlete-relationships/services/trainer-athlete-exercise-copy.service.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Trainer-athlete exercise copies (HTTP + PostgreSQL)', () => {

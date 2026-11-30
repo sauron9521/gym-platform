@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
       }
     : {}),
   reactStrictMode: true,
-  transpilePackages: ['@gym/api-client', '@gym/i18n', '@gym/ui-web'],
+  transpilePackages: ['@ovranto/api-client', '@ovranto/i18n', '@ovranto/ui-web'],
   async headers() {
     return ['/users', '/users/:id', '/notifications'].map((source) => ({
       source,

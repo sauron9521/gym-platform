@@ -18,13 +18,13 @@ describe('coverage source inventory', () => {
   it('normalizes POSIX, Windows and relative source paths without double counting', () => {
     const inventory = buildCoverageInventory(
       [
-        'src/modules/auth/services/auth.service.ts',
-        'src/modules/auth/services/auth.service.ts',
-        'src/modules/training-programs/services/program.service.ts',
+        'src/core/auth/services/auth.service.ts',
+        'src/core/auth/services/auth.service.ts',
+        'src/core/training-programs/services/program.service.ts',
         'src/main.ts',
       ],
       summary([
-        '/home/runner/work/app/src/modules/auth/services/auth.service.ts',
+        '/home/runner/work/app/src/core/auth/services/auth.service.ts',
         'C:\\dev\\app\\src\\main.ts',
       ]),
     );
@@ -32,13 +32,13 @@ describe('coverage source inventory', () => {
     assert.equal(inventory.eligible, 3);
     assert.equal(inventory.measured, 2);
     assert.deepEqual(inventory.unmeasuredPaths, [
-      'src/modules/training-programs/services/program.service.ts',
+      'src/core/training-programs/services/program.service.ts',
     ]);
     assert.deepEqual(
       inventory.scopes,
       [
-        { scope: 'modules/auth', eligible: 1, measured: 1, unmeasured: 0 },
-        { scope: 'modules/training-programs', eligible: 1, measured: 0, unmeasured: 1 },
+        { scope: 'core/auth', eligible: 1, measured: 1, unmeasured: 0 },
+        { scope: 'core/training-programs', eligible: 1, measured: 0, unmeasured: 1 },
         { scope: 'main.ts', eligible: 1, measured: 1, unmeasured: 0 },
       ].sort((a, b) => a.scope.localeCompare(b.scope)),
     );
@@ -46,33 +46,33 @@ describe('coverage source inventory', () => {
 
   it('excludes specs, declarations, generated files, barrels and type-only folders', () => {
     for (const path of [
-      'src/modules/auth/test/auth.spec.ts',
+      'src/core/auth/test/auth.spec.ts',
       'src/common/config/env.spec.ts',
-      'src/modules/auth/auth.test.ts',
-      'src/modules/auth/auth.e2e-spec.ts',
+      'src/core/auth/auth.test.ts',
+      'src/core/auth/auth.e2e-spec.ts',
       'src/infra/database/generated/prisma/client.ts',
-      'src/modules/auth/index.ts',
+      'src/core/auth/index.ts',
       'src/common/declarations.d.ts',
-      'src/modules/auth/types/auth-store.types.ts',
-      'src/modules/auth/example.types.ts',
+      'src/core/auth/types/auth-store.types.ts',
+      'src/core/auth/example.types.ts',
       'test/fixtures/example.ts',
       'docs/example.ts',
     ]) {
       assert.equal(isProductionSourcePath(path), false, path);
     }
-    assert.equal(isProductionSourcePath('src/modules/auth/services/auth.service.ts'), true);
+    assert.equal(isProductionSourcePath('src/core/auth/services/auth.service.ts'), true);
     assert.equal(isProductionSourcePath('src/infra/openapi/openapi.ts'), true);
-    assert.equal(isProductionSourcePath('src/modules/auth/components/widget.tsx'), true);
+    assert.equal(isProductionSourcePath('src/core/auth/components/widget.tsx'), true);
   });
 
   it('recursively enumerates eligible source files and ignores test/helper directories', () => {
     const root = mkdtempSync(join(tmpdir(), 'gym-inventory-'));
     try {
       for (const path of [
+        'src/core/workouts/services/workouts.service.ts',
         'src/main.ts',
-        'src/modules/workouts/services/workouts.service.ts',
-        'src/modules/workouts/test/workouts.spec.ts',
-        'src/modules/workouts/types/workout.types.ts',
+        'src/core/workouts/test/workouts.spec.ts',
+        'src/core/workouts/types/workout.types.ts',
         'src/infra/database/generated/prisma/client.ts',
         'src/common/index.ts',
       ]) {
@@ -81,8 +81,8 @@ describe('coverage source inventory', () => {
         writeFileSync(target, 'export {};');
       }
       assert.deepEqual(listProductionSourcePaths(root), [
+        'src/core/workouts/services/workouts.service.ts',
         'src/main.ts',
-        'src/modules/workouts/services/workouts.service.ts',
       ]);
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -91,12 +91,12 @@ describe('coverage source inventory', () => {
 
   it('groups migrated audience adapters separately without counting their test files', () => {
     const paths = [
-      'src/modules/users/users.module.ts',
-      'src/api/admin/users/controllers/admin-users.controller.ts',
-      'src/api/admin/users/test/controllers/admin-users.controller.spec.ts',
-      'src/api/shared/users/controllers/users.controller.ts',
-      'src/api/admin/admin-api.module.ts',
-      'src/api/api.module.ts',
+      'src/core/accounts/accounts.module.ts',
+      'src/interfaces/admin/accounts/controllers/admin-users.controller.ts',
+      'src/interfaces/admin/accounts/test/controllers/admin-users.controller.spec.ts',
+      'src/interfaces/shared/accounts/controllers/users.controller.ts',
+      'src/interfaces/admin/admin-api.module.ts',
+      'src/interfaces/api.module.ts',
     ];
     const inventory = buildCoverageInventory(paths, summary([paths[1], paths[4]]));
 
@@ -107,9 +107,9 @@ describe('coverage source inventory', () => {
       [
         ['api', 1, 0],
         ['api/admin', 1, 1],
-        ['api/admin/users', 1, 1],
-        ['api/shared/users', 1, 0],
-        ['modules/users', 1, 0],
+        ['api/admin/accounts', 1, 1],
+        ['api/shared/accounts', 1, 0],
+        ['core/accounts', 1, 0],
       ],
     );
   });
@@ -131,8 +131,8 @@ describe('coverage source inventory', () => {
 
   it('does not mistake a covered test file for a measured production file', () => {
     const inventory = buildCoverageInventory(
-      ['src/modules/auth/auth.service.ts', 'src/modules/auth/test/auth.spec.ts'],
-      summary(['src/modules/auth/auth.service.ts', 'src/modules/auth/test/auth.spec.ts']),
+      ['src/core/auth/auth.service.ts', 'src/core/auth/test/auth.spec.ts'],
+      summary(['src/core/auth/auth.service.ts', 'src/core/auth/test/auth.spec.ts']),
     );
     assert.equal(inventory.measured, 1);
     assert.equal(inventory.eligible, 1);
@@ -142,18 +142,18 @@ describe('coverage source inventory', () => {
   it('renders a capped, deterministic Markdown inventory without inventing coverage percentages', () => {
     const inventory = buildCoverageInventory(
       [
-        'src/modules/auth/services/auth.service.ts',
-        'src/modules/auth/services/session.service.ts',
-        'src/modules/auth/services/token.service.ts',
-        'src/modules/workouts/workouts.service.ts',
+        'src/core/auth/services/auth.service.ts',
+        'src/core/auth/services/session.service.ts',
+        'src/core/auth/services/token.service.ts',
+        'src/core/workouts/workouts.service.ts',
       ],
-      summary(['src/modules/workouts/workouts.service.ts']),
+      summary(['src/core/workouts/workouts.service.ts']),
     );
     const markdown = renderCoverageInventory(inventory, 2);
 
     assert.match(markdown, /1 of 4/);
     assert.match(markdown, /3\*\* do not/);
-    assert.match(markdown, /\| modules\/auth \| 3 \| 0 \| 3 \|/);
+    assert.match(markdown, /\| core\/auth \| 3 \| 0 \| 3 \|/);
     assert.match(markdown, /additional paths are in/);
     assert.match(markdown, /auth\.service\.ts/);
     assert.match(markdown, /session\.service\.ts/);

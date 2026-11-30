@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { VerifyEmailMail } from '../../../src/modules/auth/mailers/email-verification.mailer.js';
+import { VerifyEmailMail } from '../../../src/core/authentication/mailers/email-verification.mailer.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Registration email submission recovery (HTTP + PostgreSQL)', () => {

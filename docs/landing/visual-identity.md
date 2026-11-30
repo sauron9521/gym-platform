@@ -3,7 +3,7 @@
 ## Source of truth
 
 Landing uses the approved OVRANTO design system and **exactly the same semantic CSS palette** as
-Athlete Web, Trainer Web and Admin: `@gym/design-tokens/ovranto.css`. The legacy Dark Performance stylesheet must not
+Athlete Web, Trainer Web and Admin: `@ovranto/design-tokens/ovranto.css`. The legacy Dark Performance stylesheet must not
 be imported in Landing. Tailwind v4 utilities map to the CSS semantic variables, rather than
 independently hard-coding brand colors or light/dark surfaces.
 
@@ -11,10 +11,10 @@ independently hard-coding brand colors or light/dark surfaces.
 - Dark: the same semantic variables honor operating-system dark preference and
   explicit .dark / data-theme=dark overrides. Semantic primary, foreground,
   card, secondary, border and muted variables carry the contrast.
-- Logo: shared BrandLogo from @gym/ui-web, using the approved **fixed** teal and
+- Logo: shared BrandLogo from @ovranto/ui-web, using the approved **fixed** teal and
   terracotta SVG strokes and live selectable OVRANTO wordmark; don't fork the SVG
   artwork into Landing-specific React components.
-- Favicon: compact two-stroke brand mark in apps/landing/src/app/icon.svg, matching
+- Favicon: compact two-stroke brand mark in apps/website/src/app/icon.svg, matching
   approved geometry/colors without the old placeholder dumbbell.
 - Type: **Manrope** via Next.js next/font/google (Latin/Cyrillic/Cyrillic-ext),
   served from the app at runtime. It falls back to system fonts; no hosted font stylesheets.
@@ -33,8 +33,8 @@ lead only to existing local `/for-athletes` and `/for-trainers` overview pages;
 links to `app.ovranto.com` and `coach.ovranto.com` remain gated by the verified
 host, TLS and product deployment requirements in #393.
 
-The product-specific layout lives in `apps/landing/src/widgets/home/ui/`
-rather than generic `@gym/ui-web`. The final `/apps` catalogue CTA remains
+The product-specific layout lives in `apps/website/src/widgets/home/ui/`
+rather than generic `@ovranto/ui-web`. The final `/apps` catalogue CTA remains
 available below the workflow section. The initial slice did not introduce imagery. Later slices added genuine fixture-backed screenshots as documented below; keep availability claims gated.
 
 ## Product preview asset provenance (#388)
@@ -138,11 +138,11 @@ not silently renamed by this visual-only PR.
 
 ## QA
 
-- pnpm --filter @gym/landing test
-- pnpm --filter @gym/landing typecheck
-- pnpm --filter @gym/landing lint
-- pnpm --filter @gym/landing build
-- pnpm --filter @gym/landing test:e2e
+- pnpm --filter @ovranto/website test
+- pnpm --filter @ovranto/website typecheck
+- pnpm --filter @ovranto/website lint
+- pnpm --filter @ovranto/website build
+- pnpm --filter @ovranto/website test:e2e
 
 On Linux development machines with system Chrome but no downloaded Playwright
 Chromium, set LANDING_E2E_CHROME_PATH=/usr/bin/google-chrome before the E2E
@@ -171,7 +171,7 @@ both Light and Dark semantic colors, and confirm the same public navigation
 and development-status claims in visual reviews.
 
 Run the existing Landing Chromium suite plus
-`apps/landing/e2e/marketing-motion.spec.ts` at 320/1280px, with and without
+`apps/website/e2e/marketing-motion.spec.ts` at 320/1280px, with and without
 reduced motion, and manually inspect Safari/Firefox, high zoom and both
 OS theme modes before public release. Automated motion checks are not a
 complete perceptual, vestibular or screen-reader acceptance signoff.
@@ -192,7 +192,7 @@ even before it is fully in view. Unsupported browsers and reduced-motion
 visitors receive ordinary static sections; there is no IntersectionObserver,
 hydration gate, observer polyfill or new JavaScript package.
 
-The Chromium tests in `apps/landing/e2e/scroll-entrance.spec.ts` cover
+The Chromium tests in `apps/website/e2e/scroll-entrance.spec.ts` cover
 mobile Light (320px), desktop Dark (1280px), feature support and reduced
 motion. Manually inspect Safari/Firefox, high zoom and keyboard focus
 traversal before release. This is visual polish, **not final UX/a11y signoff**.

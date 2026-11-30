@@ -1,15 +1,17 @@
-# Gym Platform
+# OVRANTO
 
-OVRANTO (Gym Platform) is a fitness platform monorepo powered by pnpm Workspaces and Turborepo. Athlete and Trainer products share one account identity and NestJS API; Admin access is independently protected. Product implementation and production approval are separate milestones.
+OVRANTO is a fitness platform monorepo powered by pnpm Workspaces and Turborepo. Athlete and Trainer products share one account identity and NestJS API; Admin access is independently protected. Product implementation and production approval are separate milestones.
 
 ## Repository layout
 
-- `apps/` — NestJS API, Athlete Web, Trainer Web, Admin, Landing and Expo Mobile.
+- `apps/` — NestJS API, Athlete Web, Trainer Web, Admin, Website and Expo Mobile.
 - `packages/` — shared libraries, types, and generated API clients.
 - `tooling/` — shared development configuration.
 - `infra/` and `ops/` — Docker, deployment and operator infrastructure.
 - `scripts/` — repository tooling and operational contracts.
 - `docs/` — [technical documentation, decisions and runbooks](docs/README.md).
+
+Athlete and Website now live in `apps/athlete` and `apps/website`. Workspace packages use `@ovranto/*`. The `pnpm dev:web` and `pnpm dev:landing` compatibility commands are still available. See the [approved naming strategy](docs/architecture/naming/README.md).
 
 ## Local setup
 
@@ -29,8 +31,8 @@ pnpm build
 | Workspace                             | Purpose                                           | Start command      | Default local address     |
 | ------------------------------------- | ------------------------------------------------- | ------------------ | ------------------------- |
 | [API](apps/api/README.md)             | NestJS backend                                    | `pnpm dev:api`     | http://localhost:3001     |
-| [Athlete Web](apps/web/README.md)     | Athlete experience                                | `pnpm dev:web`     | http://localhost:3000     |
-| [Landing](apps/landing/README.md)     | Public product site                               | `pnpm dev:landing` | http://localhost:3002     |
+| [Athlete Web](apps/athlete/README.md) | Athlete experience                                | `pnpm dev:athlete` | http://localhost:3000     |
+| [Website](apps/website/README.md)     | Public product site                               | `pnpm dev:website` | http://localhost:3002     |
 | [Admin](apps/admin/README.md)         | Protected operator console with dedicated sign-in | `pnpm dev:admin`   | http://localhost:3003     |
 | [Trainer Web](apps/trainer/README.md) | Protected trainer workspace                       | `pnpm dev:trainer` | http://localhost:3004     |
 | [Mobile](apps/mobile/README.md)       | Expo iOS/Android and web development              | `pnpm dev:mobile`  | Metro (usually port 8081) |
@@ -45,17 +47,17 @@ On 14 November 2026, the pre-production Prisma history was consolidated into a f
 
 ## Test runner and CI
 
-Unit and contract tests use **Vitest 5** across API, Web, Landing, Admin,
-Trainer, Mobile, shared packages and root tooling. Web, Admin and Landing browser E2E remain
+Unit and contract tests use **Vitest 5** across API, Athlete, Website, Admin,
+Trainer, Mobile, shared packages and root tooling. Web, Admin and Website browser E2E remain
 on Playwright; Mobile uses Vitest Native + React Native Testing Library for
 component tests, with Maestro reserved for device-level E2E.
 
 ```bash
 pnpm test:tooling                         # Repository CI, release and ops contracts
-pnpm --filter @gym/api test              # Nest unit tests
-pnpm --filter @gym/api test:architecture # Architecture contracts
-pnpm --filter @gym/mobile test           # Mobile Node contracts + native components
-pnpm --filter @gym/web test              # Web contracts
+pnpm --filter @ovranto/api test              # Nest unit tests
+pnpm --filter @ovranto/api test:architecture # Architecture contracts
+pnpm --filter @ovranto/mobile test           # Mobile Node contracts + native components
+pnpm --filter @ovranto/athlete test              # Web contracts
 pnpm test                                # Turborepo workspace tests
 ```
 
@@ -72,7 +74,7 @@ Only the repository owner merges approved changes.
 
 ## Typed API contract
 
-Athlete Web, Trainer Web, Admin and Mobile depend on `@gym/api-client` in `packages/api-client`. Landing does not consume the generated client.
+Athlete Web, Trainer Web, Admin and Mobile depend on `@ovranto/api-client` in `packages/api-client`. Website does not consume the generated client.
 Types are generated from the NestJS OpenAPI schema and checked in CI.
 
 After changing API routes or DTOs, run `pnpm api:contract:generate` and commit
@@ -141,4 +143,4 @@ approval remain required.
 
 ## API developer handbook
 
-See [module-by-module API documentation](docs/api/README.md), the [API testing guide](docs/api/testing.md), the [Web app guide](apps/web/README.md) and the [documentation index](docs/README.md).
+See [module-by-module API documentation](docs/api/README.md), the [API testing guide](docs/api/testing.md), the [Web app guide](apps/athlete/README.md) and the [documentation index](docs/README.md).

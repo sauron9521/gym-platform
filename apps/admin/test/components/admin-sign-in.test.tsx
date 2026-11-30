@@ -7,7 +7,7 @@ const { post, get, router } = vi.hoisted(() => ({
   router: { replace: vi.fn(), refresh: vi.fn() },
 }));
 
-vi.mock('@gym/api-client', () => ({
+vi.mock('@ovranto/api-client', () => ({
   createBrowserSessionClient: () => ({ POST: post, GET: get }),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));

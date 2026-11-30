@@ -7,11 +7,11 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { WorkoutsRepository } from '../../../src/modules/workouts/repositories/workouts.repository.js';
-import { WorkoutsService } from '../../../src/modules/workouts/services/workouts.service.js';
-import { UsersRepository } from '../../../src/modules/users/repositories/users.repository.js';
-import { UsersService } from '../../../src/modules/users/services/users.service.js';
-import { assertWorkoutAthlete } from '../../../src/modules/workouts/policies/workout-access.policy.js';
+import { WorkoutsRepository } from '../../../src/core/workouts/repositories/workouts.repository.js';
+import { WorkoutsService } from '../../../src/core/workouts/services/workouts.service.js';
+import { UsersRepository } from '../../../src/core/accounts/repositories/users.repository.js';
+import { UsersService } from '../../../src/core/accounts/services/users.service.js';
+import { assertWorkoutAthlete } from '../../../src/core/workouts/policies/workout-access.policy.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Workout set write authorization races (PostgreSQL)', () => {

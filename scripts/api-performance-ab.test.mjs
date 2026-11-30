@@ -252,7 +252,7 @@ describe('API A/B comparison runner', () => {
     assert.match(workflow, /'\.github\/workflows\/api-performance-ab\.yml'/);
     assert.match(
       workflow,
-      /'apps\/api\/src\/modules\/exercises\/repositories\/exercises\.repository\.ts'/,
+      /'apps\/api\/src\/core\/exercises\/repositories\/exercises\.repository\.ts'/,
     );
     assert.match(
       workflow,
@@ -275,6 +275,14 @@ describe('API A/B comparison runner', () => {
     assert.match(workflow, /gym_perf_after_test/);
     assert.match(workflow, /API_PERF_AB_MODE: '1'/);
     assert.match(workflow, /--frozen-lockfile/);
+    assert.equal(
+      (
+        workflow.match(
+          /pnpm --filter \.\/apps\/api (?:db:generate|db:migrate:deploy|exec vitest)/g,
+        ) ?? []
+      ).length,
+      6,
+    );
     assert.match(workflow, /api-performance-ab\.mjs preflight/);
     assert.match(workflow, /api-performance-ab\.mjs compare/);
     assert.match(workflow, /comparison\.json/);
@@ -296,7 +304,7 @@ describe('API A/B comparison runner', () => {
       'scripts/api-performance-ab.mjs',
       'scripts/api-performance-ab.test.mjs',
       'apps/api/test/e2e/infra/performance-query-count.e2e-spec.ts',
-      'apps/api/src/modules/exercises/repositories/exercises.repository.ts',
+      'apps/api/src/core/exercises/repositories/exercises.repository.ts',
     ]);
   });
 

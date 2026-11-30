@@ -1,4 +1,4 @@
-# Gym Platform testing conventions
+# OVRANTO testing conventions
 
 ## Test runner
 
@@ -17,19 +17,19 @@
 ```bash
 pnpm install --frozen-lockfile
 pnpm test:tooling
-pnpm --filter @gym/api test
-pnpm --filter @gym/api test:architecture
-pnpm --filter @gym/api test:coverage-tools
-pnpm --filter @gym/api test:contracts
-pnpm --filter @gym/api-client test
-pnpm --filter @gym/design-tokens test
-pnpm --filter @gym/domain test
-pnpm --filter @gym/web test
-pnpm --filter @gym/landing test
-pnpm --filter @gym/admin test
-pnpm --filter @gym/trainer test
-pnpm --filter @gym/i18n test
-pnpm --filter @gym/mobile test
+pnpm --filter @ovranto/api test
+pnpm --filter @ovranto/api test:architecture
+pnpm --filter @ovranto/api test:coverage-tools
+pnpm --filter @ovranto/api test:contracts
+pnpm --filter @ovranto/api-client test
+pnpm --filter @ovranto/design-tokens test
+pnpm --filter @ovranto/domain test
+pnpm --filter @ovranto/athlete test
+pnpm --filter @ovranto/website test
+pnpm --filter @ovranto/admin test
+pnpm --filter @ovranto/trainer test
+pnpm --filter @ovranto/i18n test
+pnpm --filter @ovranto/mobile test
 pnpm test
 ```
 

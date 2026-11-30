@@ -14,10 +14,10 @@ function withFixture(sources, run) {
   const root = mkdtempSync(join(tmpdir(), 'gym-named-app-import-'));
   try {
     for (const [path, name] of [
-      ['apps/alpha', '@gym/alpha'],
-      ['apps/beta', '@gym/beta'],
-      ['packages/shared', '@gym/shared'],
-      ['tooling/checks', '@gym/checks'],
+      ['apps/alpha', '@ovranto/alpha'],
+      ['apps/beta', '@ovranto/beta'],
+      ['packages/shared', '@ovranto/shared'],
+      ['tooling/checks', '@ovranto/checks'],
     ]) {
       mkdirSync(join(root, path, 'src'), { recursive: true });
       writeFileSync(join(root, path, 'package.json'), JSON.stringify({ name }));
@@ -36,7 +36,10 @@ function withFixture(sources, run) {
 
 test('manifest discovery only considers application workspace package names', () => {
   withFixture({}, (root) => {
-    assert.deepEqual([...applicationPackageNames(root)].sort(), ['@gym/alpha', '@gym/beta']);
+    assert.deepEqual([...applicationPackageNames(root)].sort(), [
+      '@ovranto/alpha',
+      '@ovranto/beta',
+    ]);
   });
 });
 
@@ -46,25 +49,28 @@ test('JSON graph rejects exact named application imports including type-only imp
       {
         source: 'apps/alpha/src/index.ts',
         dependencies: [
-          { module: '@gym/beta', dependencyTypes: ['type-only', 'import'] },
-          { module: '@gym/shared', dependencyTypes: ['npm', 'import'] },
-          { module: '@gym/beta/private', dependencyTypes: ['unknown'] },
+          { module: '@ovranto/beta', dependencyTypes: ['type-only', 'import'] },
+          { module: '@ovranto/shared', dependencyTypes: ['npm', 'import'] },
+          { module: '@ovranto/beta/private', dependencyTypes: ['unknown'] },
         ],
       },
       {
         source: 'packages/shared/src/index.ts',
-        dependencies: [{ module: '@gym/alpha' }],
+        dependencies: [{ module: '@ovranto/alpha' }],
       },
       {
         source: 'scripts/not-source.mjs',
-        dependencies: [{ module: '@gym/beta' }],
+        dependencies: [{ module: '@ovranto/beta' }],
       },
     ],
   };
-  assert.deepEqual(findNamedApplicationImports(graph, new Set(['@gym/alpha', '@gym/beta'])), [
-    'apps/alpha/src/index.ts: import of application @gym/beta',
-    'packages/shared/src/index.ts: import of application @gym/alpha',
-  ]);
+  assert.deepEqual(
+    findNamedApplicationImports(graph, new Set(['@ovranto/alpha', '@ovranto/beta'])),
+    [
+      'apps/alpha/src/index.ts: import of application @ovranto/beta',
+      'packages/shared/src/index.ts: import of application @ovranto/alpha',
+    ],
+  );
 });
 
 test('malformed graph fails closed instead of silently accepting imports', () => {
@@ -78,14 +84,14 @@ test('malformed graph fails closed instead of silently accepting imports', () =>
 test('real dependency-cruiser graph retains unresolved named app imports', () => {
   withFixture(
     {
-      'apps/alpha/src/index.js': "import '@gym/beta';\n",
-      'packages/shared/src/index.js': "export * from '@gym/alpha';\n",
+      'apps/alpha/src/index.js': "import '@ovranto/beta';\n",
+      'packages/shared/src/index.js': "export * from '@ovranto/alpha';\n",
     },
     (root) => {
       const result = inspectNamedApplicationImports(root);
       assert.deepEqual(result.violations, [
-        'apps/alpha/src/index.js: import of application @gym/beta',
-        'packages/shared/src/index.js: import of application @gym/alpha',
+        'apps/alpha/src/index.js: import of application @ovranto/beta',
+        'packages/shared/src/index.js: import of application @ovranto/alpha',
       ]);
     },
   );
@@ -94,7 +100,8 @@ test('real dependency-cruiser graph retains unresolved named app imports', () =>
 test('dependency-cruiser ignores import-like text and allows named shared packages', () => {
   withFixture(
     {
-      'apps/alpha/src/index.js': 'const example = "import \'@gym/beta\'";\nimport "@gym/shared";\n',
+      'apps/alpha/src/index.js':
+        'const example = "import \'@ovranto/beta\'";\nimport "@ovranto/shared";\n',
     },
     (root) => {
       const result = inspectNamedApplicationImports(root);
@@ -113,12 +120,12 @@ test('required CI tooling gate enforces named and relative imports from parsed g
 
 test('type-only TypeScript imports are present in the parsed graph', () => {
   withFixture(
-    { 'apps/alpha/src/types.ts': "import type { Example } from '@gym/beta';\n" },
+    { 'apps/alpha/src/types.ts': "import type { Example } from '@ovranto/beta';\n" },
     (root) => {
       const result = inspectNamedApplicationImports(root);
       assert.ok(
         result.violations.some((message) =>
-          message.includes('apps/alpha/src/types.ts: import of application @gym/beta'),
+          message.includes('apps/alpha/src/types.ts: import of application @ovranto/beta'),
         ),
       );
     },
@@ -132,10 +139,10 @@ test.each([
   ['tests directory', 'apps/alpha/src/tests/feature.ts'],
   ['e2e directory', 'apps/alpha/src/e2e/feature.ts'],
 ])('named application import in %s is checked', (_name, path) => {
-  withFixture({ [path]: "import type { Example } from '@gym/beta';\n" }, (root) => {
+  withFixture({ [path]: "import type { Example } from '@ovranto/beta';\n" }, (root) => {
     const result = inspectNamedApplicationImports(root);
     assert.ok(
-      result.violations.includes(path + ': import of application @gym/beta'),
+      result.violations.includes(path + ': import of application @ovranto/beta'),
       result.violations.join('\n'),
     );
   });

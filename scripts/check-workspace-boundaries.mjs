@@ -30,7 +30,7 @@ function checkDateLibraryDependencies(manifest, isOwner, errors) {
           manifest.name +
             ': date library ' +
             dependency +
-            ' must be owned by @gym/datetime (dependencies)',
+            ' must be owned by @ovranto/datetime (dependencies)',
         );
       }
     }
@@ -81,14 +81,14 @@ export function checkWorkspaceBoundaries(repositoryRoot) {
     const isDatetime =
       workspace.kind === 'packages' &&
       relative(root, workspace.directory).replaceAll('\\', '/') === 'packages/datetime' &&
-      workspace.name === '@gym/datetime';
+      workspace.name === '@ovranto/datetime';
     checkDateLibraryDependencies(workspace.manifest, isDatetime, errors);
     for (const field of dependencyFields) {
       for (const dependency of Object.keys(workspace.manifest[field] ?? {})) {
         const target = byName.get(dependency);
         if (!target) continue;
         if (isDatetime) {
-          errors.push('@gym/datetime: must not depend on workspace ' + dependency);
+          errors.push('@ovranto/datetime: must not depend on workspace ' + dependency);
         }
         if (target.kind === 'apps') {
           errors.push(

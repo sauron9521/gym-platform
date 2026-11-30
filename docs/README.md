@@ -1,4 +1,4 @@
-# OVRANTO / Gym Platform documentation
+# OVRANTO documentation
 
 Start here for repository documentation. Current code, generated contracts, test evidence and approved decisions have different purposes. Production and Beta require independent explicit approval; this index does not authorize rollout.
 
@@ -14,11 +14,11 @@ Start here for repository documentation. Current code, generated contracts, test
 | ------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | Architecture | [Decision register and implementation evidence](architecture/README.md)                                                     |
 | API          | [Handbook](api/README.md) · [Local setup](../apps/api/README.md) · [Generated API client](../packages/api-client/README.md) |
-| Athlete Web  | [Application guide](../apps/web/README.md)                                                                                  |
+| Athlete Web  | [Application guide](../apps/athlete/README.md)                                                                              |
 | Trainer Web  | [Application guide](../apps/trainer/README.md)                                                                              |
 | Admin        | [Application guide](../apps/admin/README.md) · [Technical documentation](admin/README.md)                                   |
 | Mobile       | [Application guide](../apps/mobile/README.md) · [Native documentation](mobile/README.md)                                    |
-| Landing      | [Application guide](../apps/landing/README.md) · [Technical documentation](landing/README.md)                               |
+| Website      | [Application guide](../apps/website/README.md) · [Technical documentation](landing/README.md)                               |
 | Design       | [OVRANTO design and visual evidence](design/README.md) · [Shared tokens](../packages/design-tokens/README.md)               |
 
 ## Operations and readiness
@@ -33,7 +33,13 @@ Start here for repository documentation. Current code, generated contracts, test
 
 ## Product and business decisions
 
+- [Architecture Governance Strategy v1.0](product-strategy/architecture-governance-strategy-v1.md) — owner-approved AG01–AG10; implementation, acceptance and release gates remain separate.
+- [Application Security Engineering Strategy v1.0](product-strategy/application-security-engineering-strategy-v1.md) — approved security engineering direction; implementation and release gates remain separate.
+- [Data Governance & Data Lifecycle Standard v1.0](product-strategy/data-governance-standard-v1.md) — approved DG01–DG12 coordination standard; preserves DB08, SEC08 and S03.
+- [Design System & UX Architecture Strategy v1.0](product-strategy/design-system-ux-architecture-strategy-v1.md) — owner-approved UX01–UX10; design architecture, interaction, accessibility, visualization and acceptance.
+- [Mobile Architecture Strategy v1.0](product-strategy/mobile-architecture-strategy-v1.md) — owner-approved MA01–MA10; mobile foundation, offline reliability, native capabilities, security, performance and release governance; acceptance remains separate.
 - [Product strategy S01–S12](product-strategy/README.md) — approved and recorded, not feature implementation or release GO.
+- [Testing & Quality Assurance Strategy v1.0](product-strategy/testing-quality-assurance-strategy-v1.md) — approved testing and quality direction; implementation and release gates remain separate.
 - [API Design & Contract Management Strategy v1.0](product-strategy/api-design-contract-management-strategy-v1.md) — approved direction; implementation and release gates remain separate.
 - [Business governance](business-governance/README.md) — staff responsibilities and approval policy.
 

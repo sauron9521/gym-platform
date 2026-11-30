@@ -1,4 +1,4 @@
-import { getMessages, resolveRequestLocale } from '@gym/i18n';
+import { getMessages, resolveRequestLocale } from '@ovranto/i18n';
 import { cookies, headers } from 'next/headers';
 import { getRequestConfig } from 'next-intl/server';
 

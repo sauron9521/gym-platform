@@ -17,7 +17,13 @@ export default defineConfig({
     clearMocks: true,
     server: {
       deps: {
-        inline: [/use-intl/, /next-intl/, /@tanstack\/react-query/, /@radix-ui/, /@gym\/ui-web/],
+        inline: [
+          /use-intl/,
+          /next-intl/,
+          /@tanstack\/react-query/,
+          /@radix-ui/,
+          /@ovranto\/ui-web/,
+        ],
       },
     },
     env: { GYM_VITEST_DOM_RENDERER: rendererPath },

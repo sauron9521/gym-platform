@@ -1,4 +1,4 @@
-# Local services for Gym Platform
+# Local services for OVRANTO
 
 This Docker Compose stack starts only **PostgreSQL 17**, **Redis 8**, and **Mailpit**.
 All six applications (API, Athlete Web, Trainer Web, Admin, Landing and Mobile) run on your host using pnpm.
@@ -41,9 +41,9 @@ Run the shared setup commands in either shell. Before migrating or seeding, conf
 ```sh
 pnpm install --frozen-lockfile
 pnpm db:up
-pnpm --filter @gym/api db:generate
-pnpm --filter @gym/api db:migrate:deploy
-pnpm --filter @gym/api db:seed
+pnpm --filter @ovranto/api db:generate
+pnpm --filter @ovranto/api db:migrate:deploy
+pnpm --filter @ovranto/api db:seed
 pnpm dev
 ```
 
@@ -60,7 +60,7 @@ It does **not** apply test migrations or run test seeds automatically.
 - `pnpm db:logs` — follow service logs
 - `pnpm db:down` — stop containers while retaining data volumes
 - `pnpm dev` — start all six application dev tasks using Turborepo
-- `pnpm dev:api`, `pnpm dev:web`, `pnpm dev:landing`, `pnpm dev:admin`, `pnpm dev:trainer`, `pnpm dev:mobile` — start separately
+- `pnpm dev:api`, `pnpm dev:athlete`, `pnpm dev:website`, `pnpm dev:admin`, `pnpm dev:trainer`, `pnpm dev:mobile` — start separately
 
 ## Safety
 

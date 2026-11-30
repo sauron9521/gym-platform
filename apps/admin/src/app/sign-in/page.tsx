@@ -1,6 +1,6 @@
 'use client';
 
-import { createBrowserSessionClient } from '@gym/api-client';
+import { createBrowserSessionClient } from '@ovranto/api-client';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';

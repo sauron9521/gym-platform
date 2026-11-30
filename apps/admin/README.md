@@ -29,7 +29,7 @@ Backend moderation APIs and internal account-status primitives do not imply corr
 The authenticated home uses the approved OVRANTO Light/Dark semantic tokens and
 Manrope with a compact desktop sidebar, accessible mobile navigation and a
 manual System/Light/Dark preference stored in the existing `ovranto-theme` cookie.
-Ukrainian and English copy is sourced from `@gym/i18n`.
+Ukrainian and English copy is sourced from `@ovranto/i18n`.
 
 **Overview** and **Users** link to real routes; the latter is a server-rendered,
 read-only account directory restricted to explicitly allowlisted Super Admin

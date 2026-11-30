@@ -17,8 +17,8 @@ test('Knip is report-only, with unsafe dynamic staging config loading disabled',
 
 test('Knip preserves both Web Playwright suites as static entrypoints', () => {
   const config = JSON.parse(read('knip.json'));
-  const web = config.workspaces['apps/web'];
-  const pkg = JSON.parse(read('apps/web/package.json'));
+  const web = config.workspaces['apps/athlete'];
+  const pkg = JSON.parse(read('apps/athlete/package.json'));
   assert.equal(web.playwright, false);
   assert.deepEqual(web.entry, [
     'playwright.config.ts',
@@ -29,7 +29,7 @@ test('Knip preserves both Web Playwright suites as static entrypoints', () => {
   ]);
   assert.equal(pkg.scripts['test:e2e'], 'playwright test');
   assert.equal(pkg.scripts['test:e2e:integration'], 'node scripts/run-real-api-e2e.mjs');
-  const realConfig = read('apps/web/playwright.integration.config.ts');
+  const realConfig = read('apps/athlete/playwright.integration.config.ts');
   assert.match(realConfig, /TEST_DATABASE_URL/);
   assert.match(realConfig, /database !== process.env.DATABASE_URL/);
   assert.match(realConfig, /testDir: '\.\/e2e\/integration'/);
@@ -48,7 +48,7 @@ test('Knip recognizes explicitly invoked CLI and compile-time entrypoints', () =
     'test/support/seed-admin-browser.ts',
   ]);
   assert.match(read('.github/workflows/ci.yml'), /exec tsx test\/support\/seed-admin-browser\.ts/);
-  for (const app of ['admin', 'web']) {
+  for (const app of ['admin', 'athlete']) {
     assert.ok(workspaces['apps/' + app].entry.includes('e2e/support/mock-api.mjs'));
     assert.match(read('apps/' + app + '/playwright.config.ts'), /node e2e\/support\/mock-api\.mjs/);
   }
@@ -77,14 +77,14 @@ test('Knip recognizes the API bootstrap and retains the Vitest declaration compa
   assert.deepEqual(config.ignoreFiles, ['tooling/vitest/node.d.mts']);
   assert.match(read('tooling/vitest/node.d.mts'), /export function nodeTestConfig/);
   assert.match(read('tooling/vitest/node.mjs'), /export function nodeTestConfig/);
-  assert.match(read('apps/web/vitest.config.mts'), /tooling\/vitest\/node\.mjs/);
+  assert.match(read('apps/athlete/vitest.config.mts'), /tooling\/vitest\/node\.mjs/);
 });
 
 test('Vitest discovers real design-token spec.mts and Web mutation .test.ts suites', () => {
   const tokens = read('packages/design-tokens/vitest.config.mts');
   assert.match(tokens, /test\/\*\*\/\*\.test\.mjs/);
   assert.match(tokens, /test\/\*\*\/\*\.spec\.mts/);
-  const web = read('apps/web/vitest.components.config.mts');
+  const web = read('apps/athlete/vitest.components.config.mts');
   assert.match(web, /test\/components\/\*\*\/\*\.test\.tsx/);
   assert.match(web, /test\/components\/\*\*\/\*\.test\.ts/);
   assert.match(read('packages/design-tokens/test/ovranto-theme.spec.mts'), /WCAG AA/);
@@ -93,7 +93,7 @@ test('Vitest discovers real design-token spec.mts and Web mutation .test.ts suit
     /generates the checked-in/,
   );
   assert.match(
-    read('apps/web/test/components/workout-set-mutation-feedback.test.ts'),
+    read('apps/athlete/test/components/workout-set-mutation-feedback.test.ts'),
     /persisted matching set response/,
   );
 });
@@ -105,7 +105,7 @@ test('manual hygiene workflow never replaces required CI gates or performs write
   assert.match(audit, /permissions:\n  contents: read/);
   assert.match(audit, /persist-credentials: false/);
   assert.match(audit, /pnpm install --frozen-lockfile/);
-  assert.match(audit, /pnpm --filter @gym\/api db:generate/);
+  assert.match(audit, /pnpm --filter @ovranto\/api db:generate/);
   assert.match(audit, /pnpm knip:report --reporter json --output-file/);
   assert.match(audit, /json=\$RUNNER_TEMP\/knip\.json/);
   assert.match(audit, /\$\{\{ runner\.temp \}\}\/knip\.json/);
@@ -132,7 +132,7 @@ test('root owns shared Next ESLint preset while apps retain local lint CLI', () 
   assert.ok(root.devDependencies.eslint);
   assert.ok(root.devDependencies['eslint-config-next']);
   assert.ok(root.devDependencies.typescript);
-  for (const app of ['admin', 'landing', 'trainer', 'web']) {
+  for (const app of ['admin', 'website', 'trainer', 'athlete']) {
     const manifest = JSON.parse(read('apps/' + app + '/package.json'));
     assert.equal(manifest.devDependencies.eslint, root.devDependencies.eslint);
     assert.equal(manifest.devDependencies.typescript, root.devDependencies.typescript);
@@ -143,7 +143,7 @@ test('root owns shared Next ESLint preset while apps retain local lint CLI', () 
 });
 
 test('DOM Vitest aliases and setup resolve the same app-owned renderer', () => {
-  for (const app of ['admin', 'landing', 'trainer', 'web']) {
+  for (const app of ['admin', 'website', 'trainer', 'athlete']) {
     const manifest = JSON.parse(read('apps/' + app + '/package.json'));
     const suffix = app === 'trainer' ? '' : '.components';
     const config = read('apps/' + app + '/vitest' + suffix + '.config.mts');
