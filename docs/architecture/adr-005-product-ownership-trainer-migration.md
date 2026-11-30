@@ -16,7 +16,7 @@ The monorepo already has a single NestJS API, shared identity, Athlete Web, Athl
 - **Athlete Mobile** — owner: `apps/mobile`; responsibility: Native athlete sessions, history, programs, profile and progress; trainer-only legacy screen is an audit/cutover item.
 - **Trainer Web** — owner: `apps/trainer`; responsibility: Trainer clients, programs, templates, builder, assignments, feedback and trainer dashboard.
 - **Admin Web** — owner: `apps/admin`; responsibility: Privileged admin review, roles, audit and operations.
-- **Marketing** — owner: `apps/landing`; responsibility: Public OVRANTO product pages and links; no authenticated data.
+- **Marketing** — owner: `apps/website`; responsibility: Public OVRANTO product pages and links; no authenticated data.
 - **Backend** — owner: `apps/api`; responsibility: Auth, ownership, policies, domain services, data persistence and public API contracts.
 
 Trainer capability is additive to an athlete account; a trainer keeps the ability to track their own workouts. The server, never client navigation or a UI role check alone, determines authorization. Admin privileged session policy is separate. No second `User`, auth database, trainer API service, microservice, or automatic role self-grant.
@@ -34,7 +34,7 @@ These were file-backed routes at the original decision date; consult the current
 - **`/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`** — current: `apps/athlete/src/app/`; target: Athlete Web; cutover: Retain; future Trainer sign-in reuses same identity, not necessarily these URLs.
 - **`/sign-in`, `/`** — current: `apps/admin/src/app/`; target: Admin Web; cutover: Retain privileged admin boundary.
 - **`/trainer/athletes` (Expo route)** — current: `apps/mobile/src/app/trainer/athletes.tsx`; target: Athlete Mobile scope review; cutover: Audit in #368; do not silently remove deep links or athlete functionality.
-- **`/for-trainers`, `/apps/*`** — current: `apps/landing/src/app/`; target: Landing; cutover: Add Trainer product links only after usable destination/host exists.
+- **`/for-trainers`, `/apps/*`** — current: `apps/website/src/app/`; target: Landing; cutover: Add Trainer product links only after usable destination/host exists.
 
 Other verified Expo routes under `apps/mobile/src/app/` include `(tabs)`, `exercises/index`, `profile/edit`, `programs/[id]`, `progress/index`, `progress/exercises/[id]`, `sign-in`, `workouts/new` and `workouts/[id]`. They remain Athlete Mobile surfaces. Expo `Stack.Protected` currently branches on `account.role`; this is **not** evidence of complete multi-capability support or a security boundary.
 

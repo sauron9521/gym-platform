@@ -38,7 +38,7 @@ test('Web-only change skips API E2E, Docker and Mobile', () => {
 });
 
 test('Landing-only changes check landing without requiring API or Web browser suites', () => {
-  assert.deepEqual(classifyChangedPaths(['apps/landing/src/app/page.tsx']), {
+  assert.deepEqual(classifyChangedPaths(['apps/website/src/app/page.tsx']), {
     full: false,
     api: false,
     web: false,
@@ -54,7 +54,7 @@ test('Landing-only changes check landing without requiring API or Web browser su
     redis: false,
   });
 
-  const manifest = classifyChangedPaths(['apps/landing/package.json']);
+  const manifest = classifyChangedPaths(['apps/website/package.json']);
   assert.equal(manifest.landing, true);
   assert.equal(manifest.deps, true);
   assert.equal(manifest.web, false);
@@ -319,7 +319,7 @@ test('application handbooks and nested infrastructure Markdown skip expensive PR
     'apps/athlete/README.md',
     'apps/admin/README.md',
     'apps/trainer/README.md',
-    'apps/landing/README.md',
+    'apps/website/README.md',
     'apps/mobile/README.md',
     'apps/mobile/docs/development-roadmap.md',
     'apps/mobile/docs/guides/installation.md',
@@ -650,7 +650,7 @@ test('real API browser suite runs only for API, Web, shared client, or cross-cut
     { paths: ['pnpm-lock.yaml'], run: true },
     { paths: ['.github/workflows/web-integration.yml'], run: true },
     { paths: ['apps/mobile/app/index.tsx'], run: false },
-    { paths: ['apps/landing/src/app/page.tsx'], run: false },
+    { paths: ['apps/website/src/app/page.tsx'], run: false },
     { paths: ['README.md', 'docs/api/testing.md'], run: false },
     {
       paths: ['apps/api/README.md', 'apps/athlete/README.md', 'infra/docker/README.md'],
@@ -745,7 +745,7 @@ test('dependency audit runs for changed manifests and lockfile, not unrelated so
   for (const path of [
     'apps/api/package.json',
     'apps/athlete/package.json',
-    'apps/landing/package.json',
+    'apps/website/package.json',
     'apps/mobile/package.json',
     'packages/api-client/package.json',
     'package.json',
@@ -823,4 +823,12 @@ test('Athlete directory and historical Web deletions select the same required sc
     classifyChangedPaths(['apps/web/package.json']),
   );
   assert.equal(classifyChangedPaths(['apps/athlete/src/app/page.tsx']).web, true);
+});
+
+test('Website directory and historical Landing deletions select the same required scopes', () => {
+  assert.deepEqual(
+    classifyChangedPaths(['apps/website/package.json']),
+    classifyChangedPaths(['apps/landing/package.json']),
+  );
+  assert.equal(classifyChangedPaths(['apps/website/src/app/page.tsx']).landing, true);
 });

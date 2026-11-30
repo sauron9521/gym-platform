@@ -6,7 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const workflow = read('../.github/workflows/ci.yml');
 const integration = read('../.github/workflows/web-integration.yml');
 const web = JSON.parse(read('../apps/athlete/package.json'));
-const landing = JSON.parse(read('../apps/landing/package.json'));
+const landing = JSON.parse(read('../apps/website/package.json'));
 
 const sections = workflow.split('  landing-browser-e2e:\n');
 const webSuite = sections[0].split('  web-browser-e2e:\n')[1];
@@ -42,7 +42,7 @@ test('affected checks retain browsers, traces and required gate', () => {
   assert.match(webSuite, /if: needs\.changes\.outputs\.web == 'true'/);
   assert.match(landingSuite, /if: needs\.changes\.outputs\.landing == 'true'/);
   assert.ok(webSuite.includes('pnpm --filter @gym/athlete exec playwright test'));
-  assert.ok(landingSuite.includes('pnpm --filter @gym/landing test:e2e'));
+  assert.ok(landingSuite.includes('pnpm --filter @gym/website test:e2e'));
   assert.ok(webSuite.includes('web-playwright-failures'));
   assert.ok(landingSuite.includes('landing-playwright-failures'));
   assert.ok(workflow.includes('name: Quality / Node 24'));

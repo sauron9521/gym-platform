@@ -11,7 +11,7 @@ OVRANTO is a fitness platform monorepo powered by pnpm Workspaces and Turborepo.
 - `scripts/` — repository tooling and operational contracts.
 - `docs/` — [technical documentation, decisions and runbooks](docs/README.md).
 
-Athlete now lives in `apps/athlete`; `apps/landing` and the `@gym/*` namespace remain until their dedicated migrations. `pnpm dev:web` is a temporary compatibility command for `pnpm dev:athlete`. See the [approved naming strategy](docs/architecture/naming/README.md).
+Athlete and Website now live in `apps/athlete` and `apps/website`. The `@gym/*` namespace remains until NM04; `pnpm dev:web` and `pnpm dev:landing` are temporary compatibility commands. See the [approved naming strategy](docs/architecture/naming/README.md).
 
 ## Local setup
 
@@ -32,7 +32,7 @@ pnpm build
 | ------------------------------------- | ------------------------------------------------- | ------------------ | ------------------------- |
 | [API](apps/api/README.md)             | NestJS backend                                    | `pnpm dev:api`     | http://localhost:3001     |
 | [Athlete Web](apps/athlete/README.md) | Athlete experience                                | `pnpm dev:athlete` | http://localhost:3000     |
-| [Website](apps/landing/README.md)     | Public product site                               | `pnpm dev:landing` | http://localhost:3002     |
+| [Website](apps/website/README.md)     | Public product site                               | `pnpm dev:website` | http://localhost:3002     |
 | [Admin](apps/admin/README.md)         | Protected operator console with dedicated sign-in | `pnpm dev:admin`   | http://localhost:3003     |
 | [Trainer Web](apps/trainer/README.md) | Protected trainer workspace                       | `pnpm dev:trainer` | http://localhost:3004     |
 | [Mobile](apps/mobile/README.md)       | Expo iOS/Android and web development              | `pnpm dev:mobile`  | Metro (usually port 8081) |

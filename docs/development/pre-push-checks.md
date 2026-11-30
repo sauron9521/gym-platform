@@ -105,8 +105,8 @@ Compared two sequential pnpm commands with a single explicit Turbo
 invocation:
 
 ```sh
-pnpm --filter @gym/landing lint && pnpm --filter @gym/landing typecheck
-pnpm exec turbo run '@gym/landing#lint' '@gym/landing#typecheck' --only --env-mode=loose --cache=local:,remote: --concurrency=1
+pnpm --filter @gym/website lint && pnpm --filter @gym/website typecheck
+pnpm exec turbo run '@gym/website#lint' '@gym/website#typecheck' --only --env-mode=loose --cache=local:,remote: --concurrency=1
 ```
 
 The execution order was pnpm, Turbo, Turbo, pnpm. Before each sample,

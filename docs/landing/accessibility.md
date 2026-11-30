@@ -9,7 +9,7 @@
 
 ## Keyboard focus and touch target smoke (Issue #389)
 
-`apps/landing/e2e/landing-cta-accessibility.spec.ts` verifies the public
+`apps/website/e2e/landing-cta-accessibility.spec.ts` verifies the public
 Athlete/Coach hero CTA and footer navigation in Chromium at 320px (Light)
 and 1280px (Dark): semantic link names, internal destinations, a minimum
 44px action height, keyboard Tab/Enter navigation, and the footer's

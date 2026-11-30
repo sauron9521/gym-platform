@@ -11,7 +11,7 @@ const tasksToCompare = new Set(['lint', 'typecheck', 'build']);
 const applicationPackages = Object.freeze({
   api: '@gym/api',
   web: '@gym/athlete',
-  landing: '@gym/landing',
+  landing: '@gym/website',
   admin: '@gym/admin',
   trainer: '@gym/trainer',
   mobile: '@gym/mobile',
@@ -122,7 +122,7 @@ const historyCategoryMatchers = [
   ['design-tokens', /^packages\/design-tokens\//],
   ['api', /^apps\/api\//],
   ['web', /^apps\/(?:athlete|web)\//],
-  ['landing', /^apps\/landing\//],
+  ['landing', /^apps\/(?:website|landing)\//],
   ['admin', /^apps\/admin\//],
   ['trainer', /^apps\/trainer\//],
   ['mobile', /^apps\/mobile\//],

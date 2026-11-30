@@ -132,7 +132,7 @@ test('root owns shared Next ESLint preset while apps retain local lint CLI', () 
   assert.ok(root.devDependencies.eslint);
   assert.ok(root.devDependencies['eslint-config-next']);
   assert.ok(root.devDependencies.typescript);
-  for (const app of ['admin', 'landing', 'trainer', 'athlete']) {
+  for (const app of ['admin', 'website', 'trainer', 'athlete']) {
     const manifest = JSON.parse(read('apps/' + app + '/package.json'));
     assert.equal(manifest.devDependencies.eslint, root.devDependencies.eslint);
     assert.equal(manifest.devDependencies.typescript, root.devDependencies.typescript);
@@ -143,7 +143,7 @@ test('root owns shared Next ESLint preset while apps retain local lint CLI', () 
 });
 
 test('DOM Vitest aliases and setup resolve the same app-owned renderer', () => {
-  for (const app of ['admin', 'landing', 'trainer', 'athlete']) {
+  for (const app of ['admin', 'website', 'trainer', 'athlete']) {
     const manifest = JSON.parse(read('apps/' + app + '/package.json'));
     const suffix = app === 'trainer' ? '' : '.components';
     const config = read('apps/' + app + '/vitest' + suffix + '.config.mts');

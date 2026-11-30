@@ -37,7 +37,7 @@ services:
     image: gym-platform-landing:pilot
     build:
       context: ../..
-      dockerfile: apps/landing/Dockerfile
+      dockerfile: apps/website/Dockerfile
     ports:
       - '127.0.0.1:${LANDING_PORT:-3002}:3000'
 

@@ -8,7 +8,7 @@ already exist in that package and must not be duplicated.
 ## Current scope
 
 - Existing public URLs remain Ukrainian only (no `/en` routes).
-- `apps/landing/src/i18n/request.ts` continues to provide `uk` to `next-intl`.
+- `apps/website/src/i18n/request.ts` continues to provide `uk` to `next-intl`.
 - This PR does not enable an English UI, change SEO canonicals, or touch API preferences.
 - `packages/i18n/test/catalog.test.mjs` checks bilingual key parity and nonempty values.
 
