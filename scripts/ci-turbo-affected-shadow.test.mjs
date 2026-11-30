@@ -12,45 +12,71 @@ import {
 } from './ci-turbo-affected-shadow.mjs';
 
 const apps = [
-  '@gym/admin',
-  '@gym/api',
-  '@gym/api-client',
-  '@gym/athlete',
-  '@gym/mobile',
-  '@gym/trainer',
-  '@gym/website',
+  '@ovranto/admin',
+  '@ovranto/api',
+  '@ovranto/api-client',
+  '@ovranto/athlete',
+  '@ovranto/mobile',
+  '@ovranto/trainer',
+  '@ovranto/website',
 ];
 const changedCases = [
-  ['API', ['apps/api/src/core/users/users.service.ts'], ['@gym/api']],
-  ['Web', ['apps/athlete/src/app/page.tsx'], ['@gym/athlete']],
-  ['Landing', ['apps/website/src/app/page.tsx'], ['@gym/website']],
-  ['Admin', ['apps/admin/src/app/page.tsx'], ['@gym/admin']],
-  ['Trainer', ['apps/trainer/src/app/page.tsx'], ['@gym/trainer']],
-  ['Mobile', ['apps/mobile/app/index.tsx'], ['@gym/mobile']],
+  ['API', ['apps/api/src/core/users/users.service.ts'], ['@ovranto/api']],
+  ['Web', ['apps/athlete/src/app/page.tsx'], ['@ovranto/athlete']],
+  ['Landing', ['apps/website/src/app/page.tsx'], ['@ovranto/website']],
+  ['Admin', ['apps/admin/src/app/page.tsx'], ['@ovranto/admin']],
+  ['Trainer', ['apps/trainer/src/app/page.tsx'], ['@ovranto/trainer']],
+  ['Mobile', ['apps/mobile/app/index.tsx'], ['@ovranto/mobile']],
   [
     'API client',
     ['packages/api-client/src/generated/schema.d.ts'],
-    ['@gym/admin', '@gym/api-client', '@gym/athlete', '@gym/mobile', '@gym/trainer'],
+    [
+      '@ovranto/admin',
+      '@ovranto/api-client',
+      '@ovranto/athlete',
+      '@ovranto/mobile',
+      '@ovranto/trainer',
+    ],
   ],
   [
     'shared UI',
     ['packages/ui-web/src/button.tsx'],
-    ['@gym/admin', '@gym/athlete', '@gym/trainer', '@gym/website'],
+    ['@ovranto/admin', '@ovranto/athlete', '@ovranto/trainer', '@ovranto/website'],
   ],
   [
     'i18n',
     ['packages/i18n/src/messages/uk.json'],
-    ['@gym/admin', '@gym/api', '@gym/athlete', '@gym/mobile', '@gym/trainer', '@gym/website'],
+    [
+      '@ovranto/admin',
+      '@ovranto/api',
+      '@ovranto/athlete',
+      '@ovranto/mobile',
+      '@ovranto/trainer',
+      '@ovranto/website',
+    ],
   ],
   [
     'design tokens',
     ['packages/design-tokens/src/dark.css'],
-    ['@gym/admin', '@gym/athlete', '@gym/mobile', '@gym/trainer', '@gym/website'],
+    [
+      '@ovranto/admin',
+      '@ovranto/athlete',
+      '@ovranto/mobile',
+      '@ovranto/trainer',
+      '@ovranto/website',
+    ],
   ],
   [
     'OpenAPI',
     ['apps/api/openapi/openapi.json'],
-    ['@gym/admin', '@gym/api', '@gym/api-client', '@gym/athlete', '@gym/mobile', '@gym/trainer'],
+    [
+      '@ovranto/admin',
+      '@ovranto/api',
+      '@ovranto/api-client',
+      '@ovranto/athlete',
+      '@ovranto/mobile',
+      '@ovranto/trainer',
+    ],
   ],
   ['docs-only', ['docs/ci-affected-workspaces.md'], []],
   ['root lockfile', ['pnpm-lock.yaml'], apps],
@@ -58,7 +84,13 @@ const changedCases = [
   [
     'mixed shared and mobile',
     ['packages/ui-web/src/button.tsx', 'apps/mobile/app/index.tsx'],
-    ['@gym/admin', '@gym/athlete', '@gym/mobile', '@gym/trainer', '@gym/website'],
+    [
+      '@ovranto/admin',
+      '@ovranto/athlete',
+      '@ovranto/mobile',
+      '@ovranto/trainer',
+      '@ovranto/website',
+    ],
   ],
 ];
 
@@ -86,9 +118,13 @@ test.each(changedCases)(
 test('detects potential false negatives without suppressing or re-routing CI', () => {
   const result = compareAffectedPlans(
     ['packages/api-client/src/index.ts'],
-    plan(['@gym/api-client', '@gym/athlete', '@gym/ui-web']),
+    plan(['@ovranto/api-client', '@ovranto/athlete', '@ovranto/ui-web']),
   );
-  assert.deepEqual(result.missingFromTurbo, ['@gym/admin', '@gym/mobile', '@gym/trainer']);
+  assert.deepEqual(result.missingFromTurbo, [
+    '@ovranto/admin',
+    '@ovranto/mobile',
+    '@ovranto/trainer',
+  ]);
   assert.equal(result.status, 'review-required');
   assert.equal(result.ciSelection.api, false);
   assert.equal(result.ciSelection.web, true);
@@ -111,10 +147,10 @@ test('workflow-only changes cannot rely on an empty Turbo graph to skip required
 test('keeps additional Turbo-selected applications visible rather than treating them as errors', () => {
   const result = compareAffectedPlans(
     ['apps/athlete/src/app/page.tsx'],
-    plan(['@gym/admin', '@gym/athlete']),
+    plan(['@ovranto/admin', '@ovranto/athlete']),
   );
   assert.deepEqual(result.missingFromTurbo, []);
-  assert.deepEqual(result.extraAppPackages, ['@gym/admin']);
+  assert.deepEqual(result.extraAppPackages, ['@ovranto/admin']);
   assert.equal(result.status, 'no-missing-workspaces');
 });
 
@@ -320,7 +356,7 @@ test('historical shadow analysis runs only bounded Turbo dry plans on main', () 
         '--affected',
         '--dry=json',
       ]);
-      const name = options.env.TURBO_SCM_HEAD === current ? '@gym/athlete' : '@gym/api';
+      const name = options.env.TURBO_SCM_HEAD === current ? '@ovranto/athlete' : '@ovranto/api';
       return JSON.stringify(plan([name]));
     }
     if (args[0] === 'rev-parse') return current + '\n';

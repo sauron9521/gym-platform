@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { workoutCalendarStatus, workoutCalendarDayKey, workoutStatuses } from '@gym/domain';
+import { workoutCalendarStatus, workoutCalendarDayKey, workoutStatuses } from '@ovranto/domain';
 
 const scheduledAt = '2026-10-25T08:00:00.000Z';
 const planned = { status: 'PLANNED', scheduledAt };

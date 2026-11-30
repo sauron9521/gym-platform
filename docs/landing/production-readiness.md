@@ -14,7 +14,7 @@ evidence in this PR.
 5. Decide separately whether search indexing is approved. Only then set `LANDING_ALLOW_INDEXING=true`. A valid noindex launch must not be blocked.
 6. Keep Umami public settings unset by default. Before opting in, check provider trust, page-view tracking, retention, privacy notices, consent requirements and content security policy.
 7. Run `node apps/website/scripts/release-preflight.mjs` with actual release environment values. It checks **configuration shape only**, not domain ownership, privacy compliance or deployment health.
-8. Run `pnpm --filter @gym/website lint`, `typecheck`, `test`, `build` and `test:e2e`; test the actual production build, not only a development server.
+8. Run `pnpm --filter @ovranto/website lint`, `typecheck`, `test`, `build` and `test:e2e`; test the actual production build, not only a development server.
 9. Verify deployed canonical tags, robots/sitemap versus approved indexing, Open Graph previews, `404`, internal navigation and HTTP headers at the edge/CDN.
 10. Measure Lighthouse mobile/desktop and Core Web Vitals. Performance targets are not automatically enforced by this PR.
 11. Record release artifact SHA, deploy ID, operator approval and rollback method before switching traffic.

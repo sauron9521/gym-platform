@@ -9,13 +9,13 @@ const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
 const commitSha = /^[a-f0-9]{40}$/i;
 const tasksToCompare = new Set(['lint', 'typecheck', 'build']);
 const applicationPackages = Object.freeze({
-  api: '@gym/api',
-  web: '@gym/athlete',
-  landing: '@gym/website',
-  admin: '@gym/admin',
-  trainer: '@gym/trainer',
-  mobile: '@gym/mobile',
-  client: '@gym/api-client',
+  api: '@ovranto/api',
+  web: '@ovranto/athlete',
+  landing: '@ovranto/website',
+  admin: '@ovranto/admin',
+  trainer: '@ovranto/trainer',
+  mobile: '@ovranto/mobile',
+  client: '@ovranto/api-client',
 });
 
 /**

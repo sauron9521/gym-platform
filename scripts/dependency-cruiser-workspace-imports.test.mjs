@@ -13,10 +13,10 @@ function withFixture(files, check) {
   const root = mkdtempSync(join(tmpdir(), 'gym-combined-cruiser-'));
   try {
     for (const [directory, name] of [
-      ['apps/alpha', '@gym/alpha'],
-      ['apps/beta', '@gym/beta'],
-      ['packages/shared', '@gym/shared'],
-      ['tooling/checks', '@gym/checks'],
+      ['apps/alpha', '@ovranto/alpha'],
+      ['apps/beta', '@ovranto/beta'],
+      ['packages/shared', '@ovranto/shared'],
+      ['tooling/checks', '@ovranto/checks'],
     ]) {
       mkdirSync(join(root, directory, 'src'), { recursive: true });
       writeFileSync(join(root, directory, 'package.json'), JSON.stringify({ name }));
@@ -37,12 +37,12 @@ test('one graph catches named app imports and unresolved cross-workspace relativ
   withFixture(
     {
       'apps/alpha/src/index.ts':
-        "import type { Example } from '@gym/beta';\n" +
+        "import type { Example } from '@ovranto/beta';\n" +
         "export * from '../../beta/src/missing.ts';\n",
     },
     (root) => {
       const { named, relative } = inspectWorkspaceImports(root);
-      assert.deepEqual(named, ['apps/alpha/src/index.ts: import of application @gym/beta']);
+      assert.deepEqual(named, ['apps/alpha/src/index.ts: import of application @ovranto/beta']);
       assert.deepEqual(relative, [
         'apps/alpha/src/index.ts: cross-workspace relative import ../../beta/src/missing.ts (use public package exports)',
       ]);
@@ -54,13 +54,13 @@ test('test-source imports are included in both required graph checks', () => {
   withFixture(
     {
       'apps/alpha/src/tests/workspace.spec.ts':
-        "import type { Example } from '@gym/beta';\n" +
+        "import type { Example } from '@ovranto/beta';\n" +
         "export * from '../../../beta/src/missing.ts';\n",
     },
     (root) => {
       const { named, relative } = inspectWorkspaceImports(root);
       assert.deepEqual(named, [
-        'apps/alpha/src/tests/workspace.spec.ts: import of application @gym/beta',
+        'apps/alpha/src/tests/workspace.spec.ts: import of application @ovranto/beta',
       ]);
       assert.deepEqual(relative, [
         'apps/alpha/src/tests/workspace.spec.ts: cross-workspace relative import ../../../beta/src/missing.ts (use public package exports)',
@@ -74,7 +74,7 @@ test('one parsed graph ignores import-like text and permits public shared-packag
     {
       'apps/alpha/src/index.js':
         'const text = "import \'../../beta/src/hidden.js\'";\n' +
-        "import './local.js';\nimport '@gym/shared';\n",
+        "import './local.js';\nimport '@ovranto/shared';\n",
       'apps/alpha/src/local.js': 'export const local = true;\n',
     },
     (root) => {

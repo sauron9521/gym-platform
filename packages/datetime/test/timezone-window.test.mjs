@@ -4,7 +4,7 @@ import {
   minuteOfDayInTimezone,
   isMinuteInDailyWindow,
   subtractElapsedMinutes,
-} from '@gym/datetime';
+} from '@ovranto/datetime';
 
 test('projects real instants to civil minutes without implicit local zone', () => {
   for (const [iso, zone, expected] of [

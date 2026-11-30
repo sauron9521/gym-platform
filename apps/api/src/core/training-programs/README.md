@@ -38,7 +38,7 @@ GET /training-programs/assignments?trainerAthleteId=<relationship-uuid>&view=sum
   read and redaction model stays unchanged for other callers.
 - This is **backend-only** for a small, independently reviewable PR. A
   follow-on Trainer Web PR will render bounded client assignments using the
-  regenerated `@gym/api-client` path/query types. There is no new client
+  regenerated `@ovranto/api-client` path/query types. There is no new client
   history/feedback service.
 
 ## Published program versions (#366)
@@ -66,5 +66,5 @@ of version summaries.
   program version and status, foreign and nonexistent relation 404s, athlete
   denial, invalid UUID, unbounded request failure, current grant revocation,
   and active relationship termination.
-- The committed OpenAPI and `@gym/api-client` generated contract are updated
+- The committed OpenAPI and `@ovranto/api-client` generated contract are updated
   together, and validated in the standard GitHub CI contract gate.

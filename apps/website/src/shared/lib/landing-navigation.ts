@@ -1,4 +1,4 @@
-import { defaultLocale, getMessages, type Locale } from '@gym/i18n';
+import { defaultLocale, getMessages, type Locale } from '@ovranto/i18n';
 import { applicationNavigation, mainNavigation } from '@shared/config/navigation';
 
 /** Stable public route paths, localized labels only. Prefix routes in I18N-19. */

@@ -1,5 +1,9 @@
-import { defaultWorkoutPreferences, isRestDuration, type WorkoutPreferences } from '@gym/domain';
-import type { paths } from '@gym/api-client';
+import {
+  defaultWorkoutPreferences,
+  isRestDuration,
+  type WorkoutPreferences,
+} from '@ovranto/domain';
+import type { paths } from '@ovranto/api-client';
 
 type Resource = paths['/users/me/preferences/workouts'];
 export type StoredWorkoutPreferences =

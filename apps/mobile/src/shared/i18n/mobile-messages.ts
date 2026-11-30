@@ -1,4 +1,4 @@
-import { getFlatMessages, type Locale } from '@gym/i18n';
+import { getFlatMessages, type Locale } from '@ovranto/i18n';
 
 // Mobile-specific messages extend the shared catalog without modifying other apps.
 const authErrors = {

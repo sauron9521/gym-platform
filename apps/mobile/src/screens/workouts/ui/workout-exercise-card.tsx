@@ -2,7 +2,7 @@ import { useState, type PropsWithChildren } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useIntl } from 'react-intl';
 import { createThemedStyles } from '@/shared/config/theme-provider';
-import { workoutSetProgress } from '@gym/domain';
+import { workoutSetProgress } from '@ovranto/domain';
 import type { WorkoutDetails } from '@/features/workouts/model/workout-details-query';
 
 type Props = PropsWithChildren<{

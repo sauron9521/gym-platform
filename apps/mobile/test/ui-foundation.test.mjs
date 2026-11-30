@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'vitest';
-import { ovrantoNativePalette } from '@gym/design-tokens/ovranto-native';
+import { ovrantoNativePalette } from '@ovranto/design-tokens/ovranto-native';
 
 const read = (relativePath) => readFileSync(new URL(relativePath, import.meta.url), 'utf8');
 
@@ -67,8 +67,8 @@ test('Expo uses its default Babel setup and TypeScript resolves aliases to src',
 test('Mobile uses OVRANTO v2 native semantic tokens through one shared adapter', () => {
   const theme = read('../src/shared/config/theme.ts');
   const packageJson = JSON.parse(read('../package.json'));
-  assert.ok(theme.includes('@gym/design-tokens/ovranto-native'));
-  assert.equal(packageJson.dependencies['@gym/design-tokens'], 'workspace:*');
+  assert.ok(theme.includes('@ovranto/design-tokens/ovranto-native'));
+  assert.equal(packageJson.dependencies['@ovranto/design-tokens'], 'workspace:*');
   for (const mapping of [
     'background: tokens.background',
     'surface: tokens.card',

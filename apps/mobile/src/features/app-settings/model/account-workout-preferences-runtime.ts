@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { onlineManager, QueryObserver, type QueryClient } from '@tanstack/react-query';
-import { defaultWorkoutPreferences, type WorkoutPreferences } from '@gym/domain';
+import { defaultWorkoutPreferences, type WorkoutPreferences } from '@ovranto/domain';
 
 import { accountQueryKeys } from '@/shared/api/query-client';
 import { MobileSessionExpiredError } from '@/shared/api/api-error-policy';

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 
-import { defaultLocale, type Locale } from '@gym/i18n';
+import { defaultLocale, type Locale } from '@ovranto/i18n';
 import { getLandingNavigation } from '@shared/lib/landing-navigation';
 
 export function MobileNavigation({ locale = defaultLocale }: { locale?: Locale } = {}) {

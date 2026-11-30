@@ -1,4 +1,4 @@
-import { getMessagesAsync } from '@gym/i18n/async';
+import { getMessagesAsync } from '@ovranto/i18n/async';
 import { cookies, headers } from 'next/headers';
 import { getRequestConfig } from 'next-intl/server';
 

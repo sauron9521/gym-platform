@@ -14,7 +14,7 @@ From the monorepo root:
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm --filter @gym/athlete dev
+pnpm --filter @ovranto/athlete dev
 ```
 
 Open http://localhost:3000.
@@ -22,10 +22,10 @@ Open http://localhost:3000.
 ## Quality checks
 
 ```bash
-pnpm --filter @gym/athlete lint
-pnpm --filter @gym/athlete typecheck
-pnpm --filter @gym/athlete test
-pnpm --filter @gym/athlete build
+pnpm --filter @ovranto/athlete lint
+pnpm --filter @ovranto/athlete typecheck
+pnpm --filter @ovranto/athlete test
+pnpm --filter @ovranto/athlete build
 ```
 
 ## Architecture
@@ -40,7 +40,7 @@ Keep code in the appropriate FSD slice; do not add a Next.js `src/pages` directo
 
 ## Browser authentication foundation
 
-`src/shared/api/client.ts` wraps `@gym/api-client` with browser-session
+`src/shared/api/client.ts` wraps `@ovranto/api-client` with browser-session
 cookies (`credentials: 'include'`). A 401 means unauthenticated; a 403
 means insufficient permissions. The `onAuthFailure` callback can update
 client-side UI state without consuming the response.
@@ -48,7 +48,7 @@ client-side UI state without consuming the response.
 This is a browser-only adapter. **Next.js Server Components must not reuse
 its singleton** for authenticated requests: pass cookies explicitly through
 a server-side boundary, with appropriate authorization and CSRF checks.
-`/login` provides browser sign-in using the generated `@gym/api-client` contract.
+`/login` provides browser sign-in using the generated `@ovranto/api-client` contract.
 It confirms the HttpOnly session through `GET /users/me` before redirecting to
 `/dashboard`. The dashboard renders no private information until that check
 succeeds. HTTP 401 redirects to `/login`; HTTP 403 shows an access error; network
@@ -204,7 +204,7 @@ authoritative for password strength, account creation and rate limiting.
 
 The private `/workouts` route checks the HttpOnly session on every server page
 request before rendering the browser list. It uses `GET /workouts` through the
-same-origin typed `@gym/api-client` adapter with `view=summary`, a page size of
+same-origin typed `@ovranto/api-client` adapter with `view=summary`, a page size of
 10, optional status filtering and server-provided pagination metadata. The API
 remains authoritative for access controls. HTTP 401 returns to sign-in; HTTP
 403, API errors and network outages never display private workout data.
@@ -352,8 +352,8 @@ From the repository root:
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm --filter @gym/athlete exec playwright install chromium
-pnpm --filter @gym/athlete test:e2e
+pnpm --filter @ovranto/athlete exec playwright install chromium
+pnpm --filter @ovranto/athlete test:e2e
 ```
 
 Playwright starts and stops the fixture API on `127.0.0.1:3101` and Next.js on
@@ -379,17 +379,17 @@ Web-to-real-Nest integration suite is available separately as described below.
 
 ## Browser integration with the real API
 
-`pnpm --filter @gym/athlete test:e2e:integration` runs Chromium against real NestJS,
+`pnpm --filter @ovranto/athlete test:e2e:integration` runs Chromium against real NestJS,
 Next.js and PostgreSQL. Set identical `DATABASE_URL` and `TEST_DATABASE_URL` values
 pointing to a disposable loopback PostgreSQL database whose name ends in `_test`.
 Generate Prisma, apply migrations and build the API before running the suite:
 
 ```bash
-pnpm --filter @gym/api db:generate
-pnpm --filter @gym/api db:migrate:deploy
-pnpm --filter @gym/api db:seed
-pnpm --filter @gym/api build
-pnpm --filter @gym/athlete test:e2e:integration
+pnpm --filter @ovranto/api db:generate
+pnpm --filter @ovranto/api db:migrate:deploy
+pnpm --filter @ovranto/api db:seed
+pnpm --filter @ovranto/api build
+pnpm --filter @ovranto/athlete test:e2e:integration
 ```
 
 Provide the API's required test JWT/environment settings. The suite reserves
@@ -418,11 +418,11 @@ Local runs are unsharded by default. To run just one CI shard for debugging, set
 both environment variables before the same command, for example:
 
 ```bash
-WEB_E2E_SHARD_INDEX=1 WEB_E2E_SHARD_COUNT=4 pnpm --filter @gym/athlete test:e2e:integration
+WEB_E2E_SHARD_INDEX=1 WEB_E2E_SHARD_COUNT=4 pnpm --filter @ovranto/athlete test:e2e:integration
 ```
 
 Invalid shard values and empty shard assignments fail rather than silently
-skipping tests. Run `pnpm --filter @gym/athlete test` to verify the shard contract.
+skipping tests. Run `pnpm --filter @ovranto/athlete test` to verify the shard contract.
 
 ## Browser server-state queries (TanStack Query)
 
@@ -484,7 +484,7 @@ On successful login or sign-out, the browser query cache is cleared to avoid
 cross-account data exposure. When moving workout write actions to mutations,
 invalidate the workout list query keys on successful server responses.
 
-Run `pnpm --filter @gym/athlete test` and `pnpm --filter @gym/athlete test:e2e`.
+Run `pnpm --filter @ovranto/athlete test` and `pnpm --filter @ovranto/athlete test:e2e`.
 
 ## Production API origin guard
 
@@ -495,7 +495,7 @@ Development without the variable retains the `http://localhost:3001` default.
 
 ## Shared OVRANTO theme
 
-Athlete Web imports `@gym/design-tokens/ovranto.css`, the same canonical palette as Trainer, Admin and Landing. Use semantic utilities instead of duplicating surface, text or primary values in `globals.css`. System follows the OS preference; explicit Light/Dark choices are persisted in the host-only `ovranto-theme` cookie. The server root layout applies the initial class before hydration. See the [shared design tokens guide](../../packages/design-tokens/README.md).
+Athlete Web imports `@ovranto/design-tokens/ovranto.css`, the same canonical palette as Trainer, Admin and Landing. Use semantic utilities instead of duplicating surface, text or primary values in `globals.css`. System follows the OS preference; explicit Light/Dark choices are persisted in the host-only `ovranto-theme` cookie. The server root layout applies the initial class before hydration. See the [shared design tokens guide](../../packages/design-tokens/README.md).
 
 ## DEP03 — Docker pilot
 

@@ -1,23 +1,23 @@
 # Naming registry, glossary and exceptions
 
-This registry records approved targets, not evidence of migration. Initial inventory is pinned in the [roadmap](migration-roadmap.md). Update each entry with issue, risk, dependency, implementation SHA and acceptance evidence as work proceeds.
+The identifier table records the names at inventory time and their approved targets. The status column tracks implementation progress. Initial inventory is pinned in the [roadmap](migration-roadmap.md). Update each entry with issue, risk, dependency, implementation SHA and acceptance evidence as work proceeds.
 
 ## Approved identifiers
 
-| ID    | Current               | Target                                      | Stage     | Status          |
-| ----- | --------------------- | ------------------------------------------- | --------- | --------------- |
-| NR001 | gym-platform          | ovranto (repository/root workspace)         | NM04/NM10 | Approved        |
-| NR002 | @gym/*                | @ovranto/*                                  | NM04      | Approved        |
-| NR003 | apps/web              | apps/athlete                                | NM03      | Migrating       |
-| NR004 | apps/landing          | apps/website                                | NM03      | Migrating       |
-| NR005 | core/auth             | core/authentication                         | NM05.1    | Approved        |
-| NR006 | core/users            | core/accounts                               | NM05.2    | Approved        |
-| NR007 | core/trainer-athletes | core/trainer-athlete-relationships          | NM05.3    | Approved        |
-| NR008 | Gym API               | OVRANTO API                                 | NM02      | Approved        |
-| NR009 | GYM_API_INTERNAL_URL  | OVRANTO_API_INTERNAL_URL                    | NM09      | Approved target |
-| NR010 | apps/api/src/api      | apps/api/src/interfaces                     | NM05.0    | Approved        |
-| NR011 | #src/*                | #core/_, #interfaces/_, #common/_, #infra/_ | NM05/NM06 | Approved target |
-| NR012 | @/*                   | FSD layer aliases                           | NM03/NM07 | Approved target |
+| ID    | Inventory name        | Target                                      | Stage     | Status                             |
+| ----- | --------------------- | ------------------------------------------- | --------- | ---------------------------------- |
+| NR001 | gym-platform          | ovranto (repository/root workspace)         | NM04/NM10 | Root migrated; repository approved |
+| NR002 | @gym/*                | @ovranto/*                                  | NM04      | Migrated                           |
+| NR003 | apps/web              | apps/athlete                                | NM03      | Migrated                           |
+| NR004 | apps/landing          | apps/website                                | NM03      | Migrated                           |
+| NR005 | core/auth             | core/authentication                         | NM05.1    | Approved                           |
+| NR006 | core/users            | core/accounts                               | NM05.2    | Approved                           |
+| NR007 | core/trainer-athletes | core/trainer-athlete-relationships          | NM05.3    | Approved                           |
+| NR008 | Gym API               | OVRANTO API                                 | NM02      | Approved                           |
+| NR009 | GYM_API_INTERNAL_URL  | OVRANTO_API_INTERNAL_URL                    | NM09      | Approved target                    |
+| NR010 | apps/api/src/api      | apps/api/src/interfaces                     | NM05.0    | Approved                           |
+| NR011 | #src/*                | #core/_, #interfaces/_, #common/_, #infra/_ | NM05/NM06 | Approved target                    |
+| NR012 | @/*                   | FSD layer aliases                           | NM03/NM07 | Approved target                    |
 
 ## Business glossary
 

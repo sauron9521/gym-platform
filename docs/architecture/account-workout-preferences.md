@@ -28,7 +28,7 @@ Do not modify the locale-only PATCH response or public profile/admin selectors.
 The server derives identity from the authenticated actor; no client-supplied user
 identifier. Reject unknown fields and unsupported durations. Use independent
 nullable typed database fields initially; null means uninitialized, not false.
-Effective defaults come from `@gym/domain`; the server returns stored values
+Effective defaults come from `@ovranto/domain`; the server returns stored values
 and clients distinguish uninitialized fields from explicit choices.
 
 A normal PATCH changes only explicitly supplied, validated fields; no empty

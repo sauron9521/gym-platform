@@ -1,6 +1,6 @@
 'use client';
 
-import { isLocale, type Locale } from '@gym/i18n';
+import { isLocale, type Locale } from '@ovranto/i18n';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 

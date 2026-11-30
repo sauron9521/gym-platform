@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@gym/ui-web';
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@ovranto/ui-web';
 
 import { cn } from '@shared/lib/utils';
 import { TrackedLink } from '@shared/ui/tracked-link';

@@ -1,4 +1,4 @@
-import { getMessages } from '@gym/i18n';
+import { getMessages } from '@ovranto/i18n';
 import type { Metadata } from 'next';
 
 import FeaturesPage from '@app/features/page';

@@ -15,9 +15,9 @@ feature-layer structure and explicit cross-feature dependencies.
 
 From the monorepo root:
 
-    pnpm --filter @gym/api architecture:check
-    pnpm --filter @gym/api architecture:deps
-    pnpm --filter @gym/api test:architecture
+    pnpm --filter @ovranto/api architecture:check
+    pnpm --filter @ovranto/api architecture:deps
+    pnpm --filter @ovranto/api test:architecture
 
 ## Coverage
 
@@ -27,9 +27,9 @@ test:cov; failure to meet the minimum fails the job. It also summarizes
 all measured source and auth, workouts and training-programs coverage,
 and inventories production files not instrumented by the unit suite.
 
-    pnpm --filter @gym/api test:cov
-    pnpm --filter @gym/api coverage:summary
-    pnpm --filter @gym/api coverage:inventory
+    pnpm --filter @ovranto/api test:cov
+    pnpm --filter @ovranto/api coverage:summary
+    pnpm --filter @ovranto/api coverage:inventory
 
 The summary and inventory are distinct: absence from unit instrumentation
 does not mean 0% line coverage. Integration/E2E checks remain separate.

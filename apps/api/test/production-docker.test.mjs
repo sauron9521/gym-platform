@@ -9,15 +9,15 @@ test('Dockerfile uses Node 24/pnpm and isolates the production runtime', async (
   assert.ok(docker.includes('ARG NODE_BASE_IMAGE=node:24-trixie-slim'));
   assert.ok(docker.includes('FROM ${NODE_BASE_IMAGE} AS base'));
   assert.ok(docker.includes('FROM build AS migration-deps'));
-  assert.ok(docker.includes('pnpm --filter @gym/api deploy /app/migrate'));
+  assert.ok(docker.includes('pnpm --filter @ovranto/api deploy /app/migrate'));
   assert.ok(docker.includes('FROM ${NODE_BASE_IMAGE} AS migrate'));
   assert.ok(docker.includes('COPY --from=migration-deps /app/migrate/ ./'));
   assert.ok(docker.includes('CMD ["./node_modules/.bin/prisma", "migrate", "deploy"'));
   assert.ok(docker.includes('FROM ${NODE_BASE_IMAGE} AS runtime'));
-  assert.ok(docker.includes('pnpm --filter @gym/api... install --frozen-lockfile'));
+  assert.ok(docker.includes('pnpm --filter @ovranto/api... install --frozen-lockfile'));
   assert.doesNotMatch(docker, /^RUN pnpm install --frozen-lockfile$/m);
-  assert.ok(docker.includes('pnpm --filter @gym/api db:generate'));
-  assert.ok(docker.includes('pnpm --filter @gym/api --prod deploy'));
+  assert.ok(docker.includes('pnpm --filter @ovranto/api db:generate'));
+  assert.ok(docker.includes('pnpm --filter @ovranto/api --prod deploy'));
   assert.ok(docker.includes('COPY --from=build /workspace/apps/api/dist/ ./dist/'));
   assert.ok(docker.includes('USER node'));
   assert.ok(docker.includes('CMD ["node", "dist/main.js"]'));
@@ -54,9 +54,9 @@ test('Docker dependency install remains cached when only API source changes', as
   const workspaces = build.indexOf(
     'COPY --parents apps/*/package.json packages/*/package.json tooling/*/package.json ./',
   );
-  const install = build.indexOf('RUN pnpm --filter @gym/api... install --frozen-lockfile');
+  const install = build.indexOf('RUN pnpm --filter @ovranto/api... install --frozen-lockfile');
   const source = build.indexOf('COPY . .');
-  const compile = build.indexOf('RUN pnpm --filter @gym/api db:generate');
+  const compile = build.indexOf('RUN pnpm --filter @ovranto/api db:generate');
   assert.ok(manifest >= 0 && manifest < workspaces, 'Root lockfile must be copied first');
   assert.ok(workspaces < install, 'Workspace manifests must precede install');
   assert.ok(install < source, 'All sources must be copied only after install');

@@ -1,4 +1,4 @@
-import type { operations } from '@gym/api-client';
+import type { operations } from '@ovranto/api-client';
 
 type ExerciseTaxonomyItem =
   operations['ExercisesController_listMuscleGroups']['responses'][200]['content']['application/json'][number];

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useLocale } from 'next-intl';
 import { useRef, useState } from 'react';
 
-import type { Locale } from '@gym/i18n';
+import type { Locale } from '@ovranto/i18n';
 
 import { getTrainerCopy } from '@/shared/i18n/copy';
 import {

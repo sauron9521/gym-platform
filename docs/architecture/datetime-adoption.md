@@ -37,7 +37,7 @@ do not infer physical-device success from JS tests or export alone.
 
 ## DT02 — shared device-local calendar
 
-Web and Mobile consume the public `@gym/datetime` calendar helpers
+Web and Mobile consume the public `@ovranto/datetime` calendar helpers
 directly, without duplicate app-local modules. Both use Monday-start
 weeks, zero-based months, local calendar keys, stable chronological
 grouping and inclusive UTC query bounds ending one millisecond before
@@ -100,7 +100,7 @@ The approved date library family is date-fns and @date-fns/tz in
 of the named competing libraries (date-fns-tz, other @date-fns
 packages, Luxon, Day.js, Moment and the Temporal polyfill) are not
 permitted without a reviewed architecture decision. Use the public
-`@gym/datetime` exports instead. Keep this package a technical leaf;
+`@ovranto/datetime` exports instead. Keep this package a technical leaf;
 it cannot depend on other workspaces. Transitive dependencies of
 third-party packages may still occur in the lockfile.
 

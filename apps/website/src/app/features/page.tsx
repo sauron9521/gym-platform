@@ -1,4 +1,4 @@
-import { defaultLocale, getMessages, type Locale } from '@gym/i18n';
+import { defaultLocale, getMessages, type Locale } from '@ovranto/i18n';
 import Link from 'next/link';
 
 import { pageMetadata } from '@shared/lib/seo';

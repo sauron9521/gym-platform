@@ -1,4 +1,4 @@
-import type { operations } from '@gym/api-client';
+import type { operations } from '@ovranto/api-client';
 
 type ProgramListResponse =
   operations['TrainingProgramsController_findMany']['responses'][200]['content']['application/json'];

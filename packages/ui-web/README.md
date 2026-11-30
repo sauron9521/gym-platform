@@ -1,4 +1,4 @@
-# @gym/ui-web
+# @ovranto/ui-web
 
 Shared browser-side React components for Web and Landing.
 
@@ -6,13 +6,13 @@ This first migration consolidates the identical `Button` implementation.
 Both apps keep their existing `@/shared/ui/button` compatibility re-export
 and local semantic CSS themes. The shared package must not import app code.
 
-Both Next.js apps list `@gym/ui-web` in `transpilePackages` and declare
+Both Next.js apps list `@ovranto/ui-web` in `transpilePackages` and declare
 a Tailwind CSS 4 `@source` entry so variant utility classes from the
 workspace are retained. Native Expo UI remains separate.
 
 ## Shared primitives
 
-Use `cn` from `@gym/ui-web/utils` for class composition and Tailwind conflict
+Use `cn` from `@ovranto/ui-web/utils` for class composition and Tailwind conflict
 resolution. This subpath has no client directive and is safe for server-side
 class composition. The Web app retains its local `@/shared/lib/utils` alias
 for shadcn generation as a re-export, not a second implementation.
@@ -31,7 +31,7 @@ accessible home link; keep the page's `h1` descriptive of the page content.
 
 ```tsx
 import Link from 'next/link';
-import { BrandLogo } from '@gym/ui-web';
+import { BrandLogo } from '@ovranto/ui-web';
 
 <Link href="/" aria-label="OVRANTO — головна">
   <BrandLogo />
@@ -44,7 +44,7 @@ The wordmark and tagline inherit semantic `text-foreground` and
 are intentionally fixed; a DOM test checks its path geometry against
 `assets/brand/mark.svg` to prevent divergence. Manrope is the approved
 font; load it once in each app in a future typography PR, not as a binary
-asset here. Mobile Expo uses native UI and must not import `@gym/ui-web`.
+asset here. Mobile Expo uses native UI and must not import `@ovranto/ui-web`.
 
 This PR adopts the brand only in the Athlete Web protected header. Landing
 header/footer changes are deferred because open localization PR #258 touches
@@ -54,7 +54,7 @@ both files; PR #270 separately modifies the UI package export barrel.
 
 `Button`, `Input` and `Card` retain their public names, props and existing
 variants, with token-based 12–16px radii, visible keyboard focus, reduced-motion
-support and restrained card elevation. The existing `@gym/ui-web` is the single
+support and restrained card elevation. The existing `@ovranto/ui-web` is the single
 shared React Web UI package: no new component library or palette constants.
 
 - Use `<Button size="touch">...</Button>` or `size="iconTouch"` on web
@@ -74,6 +74,6 @@ shared React Web UI package: no new component library or palette constants.
   the legacy palette during staged migration.
 
 All controls remain shared by the Next.js apps and may inherit current app theme
-variables. No native Expo use of `@gym/ui-web`, no migration of marketing visuals,
+variables. No native Expo use of `@ovranto/ui-web`, no migration of marketing visuals,
 and no new runtime dependencies. Verify Light/Dark, uk/en long text, zoom,
 keyboard focus, screen readers and actual mobile touch targets during app rollout.

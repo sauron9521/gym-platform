@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getFlatMessages } from '@gym/i18n';
-import { getMessagesAsync } from '@gym/i18n/async';
+import { getFlatMessages } from '@ovranto/i18n';
+import { getMessagesAsync } from '@ovranto/i18n/async';
 
 describe('Lazy localized catalogs', () => {
   it('loads exactly the requested locale and keeps the key structure', async () => {

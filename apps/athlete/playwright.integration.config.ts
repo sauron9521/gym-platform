@@ -41,7 +41,7 @@ export default defineConfig({
   webServer: [
     {
       name: 'real-api',
-      command: 'pnpm --filter @gym/api start:prod',
+      command: 'pnpm --filter @ovranto/api start:prod',
       cwd: '../..',
       url: `${apiOrigin}/health/live`,
       reuseExistingServer: false,
@@ -67,7 +67,8 @@ export default defineConfig({
       ? [
           {
             name: 'next-trainer',
-            command: 'pnpm --filter @gym/trainer exec next dev --hostname localhost --port 3202',
+            command:
+              'pnpm --filter @ovranto/trainer exec next dev --hostname localhost --port 3202',
             cwd: '../..',
             url: `${trainerOrigin}/login`,
             reuseExistingServer: false,

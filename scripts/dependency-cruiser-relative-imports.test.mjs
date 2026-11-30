@@ -15,10 +15,10 @@ function withFixture(files, check) {
   const root = mkdtempSync(join(tmpdir(), 'gym-relative-parity-'));
   try {
     for (const [directory, name] of [
-      ['apps/alpha', '@gym/alpha'],
-      ['apps/beta', '@gym/beta'],
-      ['packages/shared', '@gym/shared'],
-      ['tooling/checks', '@gym/checks'],
+      ['apps/alpha', '@ovranto/alpha'],
+      ['apps/beta', '@ovranto/beta'],
+      ['packages/shared', '@ovranto/shared'],
+      ['tooling/checks', '@ovranto/checks'],
     ]) {
       mkdirSync(join(root, directory, 'src'), { recursive: true });
       writeFileSync(join(root, directory, 'package.json'), JSON.stringify({ name }));
@@ -56,7 +56,7 @@ test('relative graph classifier detects missing targets using import specifiers'
           { module: '../../../packages/shared/src/missing.ts', couldNotResolve: true },
           { module: '../../../tooling/checks/src/missing.ts' },
           { module: './same.ts' },
-          { module: '@gym/shared' },
+          { module: '@ovranto/shared' },
         ],
       },
       {
@@ -123,7 +123,7 @@ test.each([
 test('valid local and public-package imports are accepted by both checkers', () => {
   withFixture(
     {
-      'apps/alpha/src/index.js': "import './local.js';\nimport '@gym/shared';\n",
+      'apps/alpha/src/index.js': "import './local.js';\nimport '@ovranto/shared';\n",
       'apps/alpha/src/local.js': 'export const ok = true;\n',
     },
     (root) => {

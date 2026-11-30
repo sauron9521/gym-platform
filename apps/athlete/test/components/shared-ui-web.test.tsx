@@ -9,8 +9,8 @@ import {
   CardHeader,
   CardTitle,
   Input,
-} from '@gym/ui-web';
-import { cn as sharedCn } from '@gym/ui-web/utils';
+} from '@ovranto/ui-web';
+import { cn as sharedCn } from '@ovranto/ui-web/utils';
 import { cn } from '@shared/lib/utils';
 
 afterEach(cleanup);

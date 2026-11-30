@@ -4,7 +4,7 @@ import {
   notificationQuietHoursAt,
   workoutReminderDueAt,
   workoutReminderLeadMinutes,
-} from '@gym/domain';
+} from '@ovranto/domain';
 const settings = {
   quietHoursEnabled: true,
   quietStartMinute: 1320,

@@ -1,2 +1,2 @@
-// Preserve the imported API migration inventory path. Arithmetic is owned by @gym/datetime.
-export { utcCalendarDaysStart as workoutAnalyticsWindow } from '@gym/datetime';
+// Preserve the imported API migration inventory path. Arithmetic is owned by @ovranto/datetime.
+export { utcCalendarDaysStart as workoutAnalyticsWindow } from '@ovranto/datetime';

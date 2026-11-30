@@ -20,16 +20,16 @@ Follow-up [#920](https://github.com/sauron9521/gym-platform/issues/920), reviewe
 
 Notifications (10 domain files) and Trainer Onboarding (one domain file) already contain eleven outward/external static import records. To avoid runtime changes, SA03a pins the exact existing path and import clause for each record in the existing feature guard. Each allowance can be consumed once per file. It does not authorize new files, additional bindings, runtime conversion, dynamic imports, re-exports or wider imports. Whitespace normalization is limited; review any formatting-sensitive clause change rather than expanding the allowance mechanically.
 
-| Existing file under src/core                               | Retained imports                           | Owner and exit condition                                                                   |
-| ---------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| notifications/domain/admin-notification.policy.ts          | Prisma type; two common RBAC helpers       | #563 / #920: separate query projection and authorization/config boundary when reviewed     |
-| notifications/domain/notification-inbox.policy.ts          | Zod                                        | #563 / #920: review the schema boundary                                                    |
-| notifications/domain/notification-settings.policy.ts       | Zod and three existing @gym/domain exports | #563 / #920: review explicit pure shared dependency policy and validation placement        |
-| notifications/domain/outbox-event.policy.ts                | Zod                                        | #568 / #920: preserve event validation; review the schema boundary                         |
-| notifications/domain/program-notification.policy.ts        | Prisma types                               | #563 / #920: move ORM projections to the owning outer boundary                             |
-| notifications/domain/review-notification.policy.ts         | Prisma type                                | #563 / #920: move ORM projections to the owning outer boundary                             |
-| notifications/domain/trainer-notification.policy.ts        | Prisma types                               | #563 / #920: move ORM projections to the owning outer boundary                             |
-| trainer-onboarding/domain/trainer-application.lifecycle.ts | Prisma status type                         | #920 and feature owner: introduce a domain-owned status contract only with parity evidence |
+| Existing file under src/core                               | Retained imports                               | Owner and exit condition                                                                   |
+| ---------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| notifications/domain/admin-notification.policy.ts          | Prisma type; two common RBAC helpers           | #563 / #920: separate query projection and authorization/config boundary when reviewed     |
+| notifications/domain/notification-inbox.policy.ts          | Zod                                            | #563 / #920: review the schema boundary                                                    |
+| notifications/domain/notification-settings.policy.ts       | Zod and three existing @ovranto/domain exports | #563 / #920: review explicit pure shared dependency policy and validation placement        |
+| notifications/domain/outbox-event.policy.ts                | Zod                                            | #568 / #920: preserve event validation; review the schema boundary                         |
+| notifications/domain/program-notification.policy.ts        | Prisma types                                   | #563 / #920: move ORM projections to the owning outer boundary                             |
+| notifications/domain/review-notification.policy.ts         | Prisma type                                    | #563 / #920: move ORM projections to the owning outer boundary                             |
+| notifications/domain/trainer-notification.policy.ts        | Prisma types                                   | #563 / #920: move ORM projections to the owning outer boundary                             |
+| trainer-onboarding/domain/trainer-application.lifecycle.ts | Prisma status type                             | #920 and feature owner: introduce a domain-owned status contract only with parity evidence |
 
 These are a bounded migration baseline pending owner review, not new approved library dependencies or general exceptions. Review on the next owning feature/architecture change and in the next monthly architecture review; remove the corresponding allowance in the same PR when its import is removed. Do not grow the list without separate owner approval. The guard prevents additional matching import records, but it is not a semantic use-site or transitive purity proof and does not automatically remove unused allowance entries. Existing pure shared contracts may be proposed for explicit approval; no blanket package permission is granted here.
 

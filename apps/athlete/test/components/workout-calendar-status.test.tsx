@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from '@gym/i18n';
+import { getMessages } from '@ovranto/i18n';
 import { WorkoutCalendar } from '@features/workouts/ui/workout-calendar';
 import { workoutCalendarQueryOptions } from '@features/workouts/api/workout-calendar-query';
 

@@ -1,3 +1,3 @@
 'use client';
 
-export { Input } from '@gym/ui-web';
+export { Input } from '@ovranto/ui-web';

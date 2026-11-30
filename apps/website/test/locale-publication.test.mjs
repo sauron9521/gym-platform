@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import { requirePublishedLocale } from '../src/i18n/route-guard.ts';
 import { routing } from '../src/i18n/routing.ts';
-import { getMessages } from '@gym/i18n';
+import { getMessages } from '@ovranto/i18n';
 
 const originalFlag = process.env.LANDING_ENABLE_I18N_ROUTES;
 

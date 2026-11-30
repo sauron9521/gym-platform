@@ -1,4 +1,4 @@
-import { parseInstant, rollingDaysStart } from '@gym/datetime';
+import { parseInstant, rollingDaysStart } from '@ovranto/datetime';
 import { createTrainerServerApiClient } from './trainer-server-api';
 
 export type TrainerOverviewResult =

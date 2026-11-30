@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@gym/ui-web';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ovranto/ui-web';
 
 import type { AuthenticatedUser } from '@shared/api/server-session';
 

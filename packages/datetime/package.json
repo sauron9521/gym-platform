@@ -1,5 +1,5 @@
 {
-  "name": "@gym/datetime",
+  "name": "@ovranto/datetime",
   "version": "0.1.0",
   "private": true,
   "type": "module",

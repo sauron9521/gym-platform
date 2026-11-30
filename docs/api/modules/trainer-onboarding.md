@@ -13,10 +13,10 @@
 
 ## Test and rollout gates
 
-- Generated Prisma Client and schema validation: `pnpm --filter @gym/api db:generate` and `pnpm --filter @gym/api db:validate`.
-- Pure transition tests: `pnpm --filter @gym/api test`.
+- Generated Prisma Client and schema validation: `pnpm --filter @ovranto/api db:generate` and `pnpm --filter @ovranto/api db:validate`.
+- Pure transition tests: `pnpm --filter @ovranto/api test`.
 - PostgreSQL integration uses the disposable `*_test` database and verifies unique pending rows, failed malformed approval, review history, no athlete role mutation, and fail-closed profile activation. Never run this migration on production without staging review.
-- Use standard `pnpm --filter @gym/api db:migrate:deploy` **only** on a verified disposable test database or separately approved staging environment. Frozen initial baseline is unchanged.
+- Use standard `pnpm --filter @ovranto/api db:migrate:deploy` **only** on a verified disposable test database or separately approved staging environment. Frozen initial baseline is unchanged.
 - Related delivered slices include #310 submission/status, #311 operator moderation, #312 dashboard read models and #363 Trainer Web authentication. Use the current roadmap for remaining migration and rollout gates.
 
 ## Application HTTP API — #310

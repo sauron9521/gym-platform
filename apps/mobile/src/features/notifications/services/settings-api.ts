@@ -1,4 +1,4 @@
-import type { paths } from '@gym/api-client';
+import type { paths } from '@ovranto/api-client';
 import { onlineManager, queryOptions } from '@tanstack/react-query';
 import { parseNotificationSettings } from '../lib/settings-contract';
 import { accountQueryKeys } from '@/shared/api/query-client';

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AsyncFeedback } from '@gym/ui-web';
+import { AsyncFeedback } from '@ovranto/ui-web';
 
 describe('AsyncFeedback', () => {
   afterEach(() => cleanup());

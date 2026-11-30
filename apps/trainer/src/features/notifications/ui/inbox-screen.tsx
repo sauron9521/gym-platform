@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useTranslations, useFormatter } from 'next-intl';
-import { Button, Card } from '@gym/ui-web';
+import { Button, Card } from '@ovranto/ui-web';
 import { useTrainerInbox } from '../model/inbox-query';
 import { sessionKey, useTrainerInboxSession } from '../model/inbox-session';
 import { canOpenClient, resolveClient, type InboxItem, type InboxFilters } from '../api/inbox';

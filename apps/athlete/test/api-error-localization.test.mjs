@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { apiErrorMessage, getMessages, validationIssueMessage } from '@gym/i18n';
+import { apiErrorMessage, getMessages, validationIssueMessage } from '@ovranto/i18n';
 
 describe('Localized API error codes', () => {
   const cases = [

@@ -40,7 +40,7 @@ export default defineConfig({
   webServer: [
     {
       name: 'real-nest-api',
-      command: 'pnpm --filter @gym/api start:prod',
+      command: 'pnpm --filter @ovranto/api start:prod',
       cwd: '../..',
       url: apiOrigin + '/health/live',
       reuseExistingServer: false,

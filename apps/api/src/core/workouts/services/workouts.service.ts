@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '#prisma/client';
-import { canTransitionWorkout, workoutCompletionFailure } from '@gym/domain';
+import { canTransitionWorkout, workoutCompletionFailure } from '@ovranto/domain';
 import { ExercisesService } from '#src/core/exercises/public-api';
 import {
   ACCOUNT_CAPABILITIES_READER,

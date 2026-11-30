@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
     : {}),
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ['@gym/api-client', '@gym/i18n', '@gym/ui-web'],
+  transpilePackages: ['@ovranto/api-client', '@ovranto/i18n', '@ovranto/ui-web'],
   async rewrites() {
     return [
       {

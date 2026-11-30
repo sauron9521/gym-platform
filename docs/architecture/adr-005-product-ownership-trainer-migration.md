@@ -72,7 +72,7 @@ The precise order inside dependent groups can be refined when testable contracts
 4. Cross-product navigation may require a fresh login on the Trainer host. Any future single sign-on must be explicitly designed and security-reviewed; it is not a side effect of redirects.
 5. Maintain `/users/me` compatibility for existing Web/Mobile clients while capability-aware contracts are added. Role-only guards in current Web and Expo are migration debt, **not** justification for client-side authorization.
 6. On disabled/revoked Trainer capability, block Trainer access at the API and refresh/revoke relevant session permissions per #291/#311/#361. A trainer must still access their athlete data.
-7. Keep shared `@gym/api-client`, `@gym/i18n`, `@gym/design-tokens`, `@gym/ui-web` and `@gym/domain` as appropriate. App-specific navigation, cookies and route shells stay within their owning apps.
+7. Keep shared `@ovranto/api-client`, `@ovranto/i18n`, `@ovranto/design-tokens`, `@ovranto/ui-web` and `@ovranto/domain` as appropriate. App-specific navigation, cookies and route shells stay within their owning apps.
 
 ## Historical PR overlap — preserve requirements, do not duplicate
 

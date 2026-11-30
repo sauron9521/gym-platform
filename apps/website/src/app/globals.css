@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import '@gym/design-tokens/ovranto.css';
+@import '@ovranto/design-tokens/ovranto.css';
 
 @custom-variant dark (&:is(.dark *));
 @source "../../../../packages/ui-web/src";
@@ -75,7 +75,7 @@
 }
 
 /* One real UI capture is exposed for each active theme. Respect explicit
-   manual overrides over the OS preference, mirroring @gym/design-tokens. */
+   manual overrides over the OS preference, mirroring @ovranto/design-tokens. */
 .landing-product-preview--light {
   display: block;
 }

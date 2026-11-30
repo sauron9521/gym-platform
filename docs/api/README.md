@@ -80,8 +80,8 @@ The dependency check intentionally handles **direct named static imports**
 and explicit, literal Nest metadata export arrays. It is not a replacement
 for API bootstrap/integration tests or an exhaustive DI graph verifier;
 advanced dynamic provider/export patterns require separate review.
-Run `pnpm --filter @gym/api architecture:deps` and
-`pnpm --filter @gym/api test:architecture` before review.
+Run `pnpm --filter @ovranto/api architecture:deps` and
+`pnpm --filter @ovranto/api test:architecture` before review.
 
 ## Quality and operations
 

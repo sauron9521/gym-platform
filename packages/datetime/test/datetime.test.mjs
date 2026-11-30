@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarDayKey, isIanaTimezone, parseInstant } from '@gym/datetime';
+import { calendarDayKey, isIanaTimezone, parseInstant } from '@ovranto/datetime';
 
 test('parses only explicit absolute ISO timestamp evidence', () => {
   for (const [input, expected] of [

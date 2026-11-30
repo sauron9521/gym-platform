@@ -1,5 +1,5 @@
-import { isRestDuration } from '@gym/domain';
-import type { paths } from '@gym/api-client';
+import { isRestDuration } from '@ovranto/domain';
+import type { paths } from '@ovranto/api-client';
 import { onlineManager, queryOptions } from '@tanstack/react-query';
 
 import { webApi } from '@shared/api/client';

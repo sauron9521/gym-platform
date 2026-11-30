@@ -3,7 +3,7 @@
 Scheduled and completed timestamps remain absolute UTC/offset instants
 on the wire and PostgreSQL timestamptz in storage. A calendar displays
 them using the existing device-local civil calendar; Web and Mobile
-use the same pure `@gym/domain` classification, never a fixed 24-hour
+use the same pure `@ovranto/domain` classification, never a fixed 24-hour
 window. Calendar day bounds remain inclusive up to the final millisecond
 before the next local day/month. No persisted status is added.
 

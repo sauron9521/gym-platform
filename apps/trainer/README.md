@@ -26,17 +26,17 @@ pnpm dev:trainer
 Open http://localhost:3004. Other local ports remain API 3001, Landing 3002, Admin 3003 and Athlete Web as configured. Set `GYM_API_INTERNAL_URL` using `.env.example` only to a trusted server origin; never use `NEXT_PUBLIC_*` for an internal API URL.
 
 ```bash
-pnpm --filter @gym/trainer lint
-pnpm --filter @gym/trainer typecheck
-pnpm --filter @gym/trainer test
-pnpm --filter @gym/trainer build
+pnpm --filter @ovranto/trainer lint
+pnpm --filter @ovranto/trainer typecheck
+pnpm --filter @ovranto/trainer test
+pnpm --filter @ovranto/trainer build
 ```
 
 ## Trainer Dashboard — live client list and KPIs (#364)
 
 The protected dynamic `/workspace` performs a fresh persisted Trainer capability
 check before requesting private data. It then runs two independent, uncached
-read models via the shared typed `@gym/api-client` transport:
+read models via the shared typed `@ovranto/api-client` transport:
 
 - `GET /trainer-athletes?scope=trainer&status=ACTIVE&limit=8&page=N`:
   bounded client list and pagination, where API SQL scopes active relationships
@@ -135,7 +135,7 @@ _before_ pagination; no client-side filter of participant-wide history.
   or pagination metadata; no historical assignment email/workout arrays
   are passed to the browser.
 - Links are no-prefetch, dynamic SSR, noindex. Uses the existing trusted
-  host-only cookie transport, `@gym/api-client`, Next/i18n/layout and
+  host-only cookie transport, `@ovranto/api-client`, Next/i18n/layout and
   database. No write endpoints, dependency or schema changes.
 - Unit tests cover real request shape, eight-item bounds and page selection,
   401/403/404 and redaction, malformed data, origins and timeout; the
@@ -236,7 +236,7 @@ in the browser-regression trigger.
 
 - One existing `User` identity and one NestJS API. No second Trainer users/passwords/service.
 - `src/app` owns routes, `src/widgets` owns presentation shell and `src/shared` holds local utilities following FSD boundaries.
-- Use `@gym/design-tokens/ovranto.css`, `@gym/ui-web`, `@gym/i18n` and `@gym/api-client`. No copied Athlete Web component tree.
+- Use `@ovranto/design-tokens/ovranto.css`, `@ovranto/ui-web`, `@ovranto/i18n` and `@ovranto/api-client`. No copied Athlete Web component tree.
 - Root displays **only public bootstrap information**, never mock athlete data, private API responses or role-based content. Sidebar links to unimplemented features are disabled and do not imply access.
 - `/workspace` is a protected, dynamic, uncached server dashboard. It first verifies `/users/me/capabilities` (requires `trainer: true`, `admin: false`), then loads real client data **only** from the trusted Nest API with the request's host-only Cookie header. Missing/expired/revoked grants, invalid responses, redirects and network outages fail closed and never expose stale client data.
 - `/login` uses browser credentials against same-origin `/backend/auth/login` (the existing NestJS login), validates `/backend/users/me/capabilities` before entering `/workspace`, and best-effort signs out newly issued unapproved/MFA sessions. Only the API issues the host-only session cookie; the client never reads session tokens. Set API `TRAINER_APP_URL` to the exact Trainer origin (and add it to `CORS_ORIGINS`); Nest already checks CSRF Origin for cookie-auth writes.

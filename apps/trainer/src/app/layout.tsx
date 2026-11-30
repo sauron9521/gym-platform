@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { cookies } from 'next/headers';
 import { getLocale, getMessages } from 'next-intl/server';
 
-import type { Locale } from '@gym/i18n';
+import type { Locale } from '@ovranto/i18n';
 
 import { getTrainerCopy } from '@/shared/i18n/copy';
 import { parseThemePreference, THEME_COOKIE_NAME } from '@/shared/lib/theme-preference';

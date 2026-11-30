@@ -13,7 +13,7 @@ FROM base AS build
 # pnpm can resolve the entire workspace graph when API dependencies change.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --parents apps/*/package.json packages/*/package.json tooling/*/package.json ./
-RUN pnpm --filter @gym/api... install --frozen-lockfile
+RUN pnpm --filter @ovranto/api... install --frozen-lockfile
 # Source edits now invalidate compilation, not the dependency install layer.
 COPY . .
 # Verify the API-only context before producing either deployable image.
@@ -38,12 +38,12 @@ RUN echo 'Docker context: API Prisma config' \
     && test ! -e apps/mobile/src \
     && echo 'Docker context: i18n src excluded' \
     && test ! -e packages/i18n/src
-RUN pnpm --filter @gym/api db:generate && pnpm --filter @gym/api build
+RUN pnpm --filter @ovranto/api db:generate && pnpm --filter @ovranto/api build
 
 # Deploy only the API workspace with its migration tooling. Unlike the full
 # build stage, the migration image must not contain unrelated web/mobile deps.
 FROM build AS migration-deps
-RUN pnpm --filter @gym/api deploy /app/migrate
+RUN pnpm --filter @ovranto/api deploy /app/migrate
 
 FROM ${NODE_BASE_IMAGE} AS migrate
 ENV NODE_ENV=production
@@ -55,7 +55,7 @@ CMD ["./node_modules/.bin/prisma", "migrate", "deploy", "--config", "prisma7.con
 # pnpm 12 deploy creates a self-contained isolated production dependency tree.
 # Built dist/ is copied explicitly: the repository gitignore excludes it.
 FROM build AS production-deps
-RUN pnpm --filter @gym/api --prod deploy /app/pruned
+RUN pnpm --filter @ovranto/api --prod deploy /app/pruned
 
 FROM ${NODE_BASE_IMAGE} AS runtime
 ENV NODE_ENV=production \

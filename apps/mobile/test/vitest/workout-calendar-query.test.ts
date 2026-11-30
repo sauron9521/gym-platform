@@ -11,7 +11,7 @@ import {
   groupByCalendarDay,
   localCalendarDayKey,
   shiftCalendarMonth,
-} from '@gym/datetime';
+} from '@ovranto/datetime';
 import {
   calendarQueryKey,
   readWorkoutCalendar,
