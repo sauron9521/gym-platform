@@ -14,7 +14,9 @@ export default defineConfig({
   plugins: [reactNative({ engine: 'native' })],
   resolve: { alias: { react } },
   test: {
-    server: { deps: { inline: [/@tanstack\/react-query/, /react-hook-form/, /@hookform\/resolvers/] } },
+    server: {
+      deps: { inline: [/@tanstack\/react-query/, /react-hook-form/, /@hookform\/resolvers/] },
+    },
     environment: 'node',
     include: ['test/vitest/**/*.test.{ts,tsx}'],
     clearMocks: true,
