@@ -28,11 +28,11 @@ apps/api/src/
     trainer/         # trainer-specific HTTP adapters
     admin/           # privileged HTTP adapters and composition
       users/
-      auth/
+      authentication/
       admin-api.module.ts
   core/
     users/           # business module, exported application contracts
-    auth/
+    authentication/
     workouts/
     training-programs/
     trainer-athletes/

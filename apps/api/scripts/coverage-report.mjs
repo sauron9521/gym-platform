@@ -6,7 +6,8 @@ const metrics = ['statements', 'branches', 'functions', 'lines'];
 const criticalModules = ['auth', 'workouts', 'training-programs'];
 
 function aggregate(summary, moduleName) {
-  const marker = `src/core/${moduleName}/`;
+  const featureNames = moduleName === 'auth' ? ['auth', 'authentication'] : [moduleName];
+  const coreMarkers = featureNames.map((name) => `src/core/${name}/`);
   const files = Object.entries(summary).filter(([path]) => {
     const normalized = path.replaceAll('\\', '/');
     const parts = normalized.split('/');
@@ -17,8 +18,13 @@ function aggregate(summary, moduleName) {
       src >= 0 &&
       ['api', 'interfaces'].includes(parts[src + 1]) &&
       ['public', 'shared', 'athlete', 'trainer', 'admin'].includes(audience) &&
-      feature === moduleName;
-    return adapter || normalized.startsWith(marker) || normalized.includes(`/${marker}`);
+      featureNames.includes(feature);
+    return (
+      adapter ||
+      coreMarkers.some(
+        (marker) => normalized.startsWith(marker) || normalized.includes(`/${marker}`),
+      )
+    );
   });
 
   if (files.length === 0) {

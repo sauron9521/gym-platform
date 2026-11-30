@@ -39,7 +39,7 @@ export default defineConfig({
         branches: 68,
         functions: 75,
         lines: 77,
-        'src/{core/auth,interfaces/*/auth}/**/*.ts': {
+        'src/{core/authentication,interfaces/*/authentication}/**/*.ts': {
           // PR #73: 77.54% statements, 66.67% branches, 64.47% functions,
           // 77.45% lines. Keep a small buffer while guarding regressions.
           statements: 75,

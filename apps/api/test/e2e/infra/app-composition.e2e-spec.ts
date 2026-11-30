@@ -11,26 +11,29 @@ import { AuthenticationRegistry, AuthenticationStorage } from '@nestjs/authentic
 import {
   EmailVerificationMailer,
   PasswordResetMailer,
-} from '../../../src/core/auth/mailers/index.js';
-import { JwtAuth, SessionAuth } from '../../../src/core/auth/providers/index.js';
-import { AdminSessionAuth } from '../../../src/core/auth/providers/admin-session-auth.provider.js';
-import { AdminMfaSessionReader } from '../../../src/core/auth/stores/admin-mfa-session-reader.js';
-import { AdminMfaChallengeService } from '../../../src/core/auth/services/admin-mfa-challenge.service.js';
-import { AdminMfaReplacementService } from '../../../src/core/auth/services/admin-mfa-replacement.service.js';
-import { AdminMfaRecoveryService } from '../../../src/core/auth/services/admin-mfa-recovery.service.js';
-import { AdminMfaEnrollmentService } from '../../../src/core/auth/services/admin-mfa-enrollment.service.js';
-import { AdminCookieAuthService } from '../../../src/core/auth/services/admin-cookie-auth.service.js';
-import { AdminSessionFacade } from '../../../src/core/auth/services/admin-session.facade.js';
-import { AdminSignInService } from '../../../src/core/auth/services/admin-sign-in.service.js';
-import { AuthHttpQuotaFacade } from '../../../src/core/auth/services/auth-http-quota.facade.js';
-import { CredentialsService, TokenCleanupService } from '../../../src/core/auth/services/index.js';
-import { AuthAccountThrottleService } from '../../../src/core/auth/services/auth-account-throttle.service.js';
-import { AuthCleanupLockService } from '../../../src/core/auth/services/auth-cleanup-lock.service.js';
+} from '../../../src/core/authentication/mailers/index.js';
+import { JwtAuth, SessionAuth } from '../../../src/core/authentication/providers/index.js';
+import { AdminSessionAuth } from '../../../src/core/authentication/providers/admin-session-auth.provider.js';
+import { AdminMfaSessionReader } from '../../../src/core/authentication/stores/admin-mfa-session-reader.js';
+import { AdminMfaChallengeService } from '../../../src/core/authentication/services/admin-mfa-challenge.service.js';
+import { AdminMfaReplacementService } from '../../../src/core/authentication/services/admin-mfa-replacement.service.js';
+import { AdminMfaRecoveryService } from '../../../src/core/authentication/services/admin-mfa-recovery.service.js';
+import { AdminMfaEnrollmentService } from '../../../src/core/authentication/services/admin-mfa-enrollment.service.js';
+import { AdminCookieAuthService } from '../../../src/core/authentication/services/admin-cookie-auth.service.js';
+import { AdminSessionFacade } from '../../../src/core/authentication/services/admin-session.facade.js';
+import { AdminSignInService } from '../../../src/core/authentication/services/admin-sign-in.service.js';
+import { AuthHttpQuotaFacade } from '../../../src/core/authentication/services/auth-http-quota.facade.js';
+import {
+  CredentialsService,
+  TokenCleanupService,
+} from '../../../src/core/authentication/services/index.js';
+import { AuthAccountThrottleService } from '../../../src/core/authentication/services/auth-account-throttle.service.js';
+import { AuthCleanupLockService } from '../../../src/core/authentication/services/auth-cleanup-lock.service.js';
 import {
   PrismaMfaStore,
   PrismaSessionStore,
   PrismaTokenStore,
-} from '../../../src/core/auth/stores/index.js';
+} from '../../../src/core/authentication/stores/index.js';
 import { UsersRepository } from '../../../src/core/users/repositories/users.repository.js';
 import { AdminUsersReadService } from '../../../src/core/users/services/admin-users-read.service.js';
 import { UsersService } from '../../../src/core/users/services/users.service.js';
@@ -42,18 +45,18 @@ import { AvatarSelfFacade } from '../../../src/core/users/avatar/avatar-self.fac
 import { AvatarImageProcessor } from '../../../src/core/users/avatar/avatar-image.processor.js';
 import { AvatarOrphanCleanupService } from '../../../src/core/users/avatar/avatar-orphan-cleanup.service.js';
 import { AvatarPublicReadFacade } from '../../../src/core/users/avatar/avatar-public-read.facade.js';
-import { PublicAuthApiModule } from '../../../src/interfaces/public/auth/public-auth-api.module.js';
-import { AuthController } from '../../../src/interfaces/public/auth/controllers/auth.controller.js';
-import { EmailVerificationController } from '../../../src/interfaces/public/auth/controllers/email-verification.controller.js';
-import { PasswordResetController } from '../../../src/interfaces/public/auth/controllers/password-reset.controller.js';
-import { SignOutController } from '../../../src/interfaces/public/auth/controllers/sign-out.controller.js';
-import { TokensController } from '../../../src/interfaces/public/auth/controllers/tokens.controller.js';
-import { SharedAuthApiModule } from '../../../src/interfaces/shared/auth/shared-auth-api.module.js';
-import { EmailVerificationResendController } from '../../../src/interfaces/shared/auth/controllers/email-verification-resend.controller.js';
-import { SessionsController } from '../../../src/interfaces/shared/auth/controllers/sessions.controller.js';
-import { AdminAuthApiModule } from '../../../src/interfaces/admin/auth/admin-auth-api.module.js';
-import { AdminAuthController } from '../../../src/interfaces/admin/auth/controllers/admin-auth.controller.js';
-import { AdminSessionsController } from '../../../src/interfaces/admin/auth/controllers/admin-sessions.controller.js';
+import { PublicAuthenticationApiModule } from '../../../src/interfaces/public/authentication/public-authentication-api.module.js';
+import { AuthController } from '../../../src/interfaces/public/authentication/controllers/auth.controller.js';
+import { EmailVerificationController } from '../../../src/interfaces/public/authentication/controllers/email-verification.controller.js';
+import { PasswordResetController } from '../../../src/interfaces/public/authentication/controllers/password-reset.controller.js';
+import { SignOutController } from '../../../src/interfaces/public/authentication/controllers/sign-out.controller.js';
+import { TokensController } from '../../../src/interfaces/public/authentication/controllers/tokens.controller.js';
+import { SharedAuthenticationApiModule } from '../../../src/interfaces/shared/authentication/shared-authentication-api.module.js';
+import { EmailVerificationResendController } from '../../../src/interfaces/shared/authentication/controllers/email-verification-resend.controller.js';
+import { SessionsController } from '../../../src/interfaces/shared/authentication/controllers/sessions.controller.js';
+import { AdminAuthenticationApiModule } from '../../../src/interfaces/admin/authentication/admin-authentication-api.module.js';
+import { AdminAuthController } from '../../../src/interfaces/admin/authentication/controllers/admin-auth.controller.js';
+import { AdminSessionsController } from '../../../src/interfaces/admin/authentication/controllers/admin-sessions.controller.js';
 import { PublicUsersApiModule } from '../../../src/interfaces/public/users/public-users-api.module.js';
 import { AvatarPublicController } from '../../../src/interfaces/public/users/controllers/avatar-public.controller.js';
 import { SharedUsersApiModule } from '../../../src/interfaces/shared/users/shared-users-api.module.js';
@@ -146,7 +149,7 @@ import { WorkoutAnalyticsController } from '../../../src/interfaces/athlete/work
 import { WorkoutsController } from '../../../src/interfaces/athlete/workouts/controllers/workouts.controller.js';
 import { createOpenApiDocument } from '../../../src/infra/openapi/openapi.js';
 import { AccountDeletionRequestsModule } from '../../../src/core/account-deletion-requests/account-deletion-requests.module.js';
-import { AuthModule } from '../../../src/core/auth/auth.module.js';
+import { AuthenticationModule } from '../../../src/core/authentication/authentication.module.js';
 import { BodyMeasurementsModule } from '../../../src/core/body-measurements/body-measurements.module.js';
 import { BodyMeasurementsService } from '../../../src/core/body-measurements/public-api.js';
 import { ExercisesModule } from '../../../src/core/exercises/exercises.module.js';
@@ -193,7 +196,7 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
     const modules = [...app.get(ModulesContainer).values()];
     for (const owner of [
       AccountDeletionRequestsModule,
-      AuthModule,
+      AuthenticationModule,
       BodyMeasurementsModule,
       ExercisesModule,
       NotificationsModule,
@@ -338,9 +341,9 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
       [AdminNotificationInboxController],
     ],
     [
-      AuthModule,
+      AuthenticationModule,
       PublicApiModule,
-      PublicAuthApiModule,
+      PublicAuthenticationApiModule,
       CredentialsService,
       [
         AuthController,
@@ -351,14 +354,26 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
       ],
     ],
     [
-      AuthModule,
+      AuthenticationModule,
       SharedApiModule,
-      SharedAuthApiModule,
+      SharedAuthenticationApiModule,
       AuthHttpQuotaFacade,
       [EmailVerificationResendController, SessionsController],
     ],
-    [AuthModule, AdminApiModule, AdminAuthApiModule, AdminSignInService, [AdminAuthController]],
-    [AuthModule, AdminApiModule, AdminAuthApiModule, AdminSessionFacade, [AdminSessionsController]],
+    [
+      AuthenticationModule,
+      AdminApiModule,
+      AdminAuthenticationApiModule,
+      AdminSignInService,
+      [AdminAuthController],
+    ],
+    [
+      AuthenticationModule,
+      AdminApiModule,
+      AdminAuthenticationApiModule,
+      AdminSessionFacade,
+      [AdminSessionsController],
+    ],
     [
       UsersModule,
       PublicApiModule,
@@ -421,23 +436,23 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
     [NotificationsModule, NotificationEmailDispatchService],
     [NotificationWorkerMetricsModule, NotificationWorkerMetricsRegistry],
     [AppModule, NotificationQueueMetricsService],
-    [AuthModule, AuthAccountThrottleService],
-    [AuthModule, SessionAuth],
-    [AuthModule, AdminCookieAuthService],
-    [AuthModule, AdminMfaEnrollmentService],
-    [AuthModule, AdminMfaChallengeService],
-    [AuthModule, AdminMfaRecoveryService],
-    [AuthModule, AdminMfaReplacementService],
-    [AuthModule, AdminMfaSessionReader],
-    [AuthModule, AdminSessionAuth],
-    [AuthModule, EmailVerificationMailer],
-    [AuthModule, JwtAuth],
-    [AuthModule, PasswordResetMailer],
-    [AuthModule, PrismaMfaStore],
-    [AuthModule, PrismaSessionStore],
-    [AuthModule, PrismaTokenStore],
-    [AuthModule, TokenCleanupService],
-    [AuthModule, AuthCleanupLockService],
+    [AuthenticationModule, AuthAccountThrottleService],
+    [AuthenticationModule, SessionAuth],
+    [AuthenticationModule, AdminCookieAuthService],
+    [AuthenticationModule, AdminMfaEnrollmentService],
+    [AuthenticationModule, AdminMfaChallengeService],
+    [AuthenticationModule, AdminMfaRecoveryService],
+    [AuthenticationModule, AdminMfaReplacementService],
+    [AuthenticationModule, AdminMfaSessionReader],
+    [AuthenticationModule, AdminSessionAuth],
+    [AuthenticationModule, EmailVerificationMailer],
+    [AuthenticationModule, JwtAuth],
+    [AuthenticationModule, PasswordResetMailer],
+    [AuthenticationModule, PrismaMfaStore],
+    [AuthenticationModule, PrismaSessionStore],
+    [AuthenticationModule, PrismaTokenStore],
+    [AuthenticationModule, TokenCleanupService],
+    [AuthenticationModule, AuthCleanupLockService],
     [UsersModule, UsersRepository],
     [UsersModule, UsersAuthFacade],
     [UsersModule, AdminAccountStatusService],
@@ -457,7 +472,7 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
     const rootImports: unknown = Reflect.getMetadata(MODULE_METADATA.IMPORTS, AppModule);
     for (const owner of [
       AccountDeletionRequestsModule,
-      AuthModule,
+      AuthenticationModule,
       BodyMeasurementsModule,
       ExercisesModule,
       NotificationsModule,
@@ -483,7 +498,7 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
 
   it('registers the existing ordered authentication providers, handlers and database stores exactly once', () => {
     const modules = [...app.get(ModulesContainer).values()];
-    const auth = app.select(AuthModule);
+    const auth = app.select(AuthenticationModule);
     const registry = app.get(AuthenticationRegistry);
     const storage = app.get(AuthenticationStorage);
     const chain = [SessionAuth, JwtAuth, AdminSessionAuth] as const;

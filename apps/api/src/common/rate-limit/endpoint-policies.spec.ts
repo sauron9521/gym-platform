@@ -5,7 +5,7 @@ import { RATE_LIMIT_POLICIES } from './rate-limit.policies.js';
 import { PublicExercisesController } from '#interfaces/public/exercises/controllers/public-exercises.controller';
 import { WorkoutsController } from '#interfaces/athlete/workouts/controllers/workouts.controller';
 import { WorkoutAnalyticsController } from '#interfaces/athlete/workout-analytics/controllers/workout-analytics.controller';
-import { AuthController } from '#interfaces/public/auth/controllers/auth.controller';
+import { AuthController } from '#interfaces/public/authentication/controllers/auth.controller';
 import { UsersController } from '#interfaces/shared/users/controllers/users.controller';
 import { TrainerApplicationsController } from '#interfaces/shared/trainer-onboarding/controllers/trainer-applications.controller';
 import { TrainerReviewController } from '#interfaces/admin/trainer-onboarding/controllers/trainer-review.controller';

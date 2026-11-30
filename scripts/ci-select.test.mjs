@@ -103,8 +103,9 @@ test('ordinary API changes use the existing API scope without the Admin browser 
 
 test('API auth and session changes require the Admin browser smoke without Admin workspace builds', () => {
   for (const path of [
-    'apps/api/src/core/auth/controllers/sessions.controller.ts',
     'apps/api/src/core/auth/services/admin-mfa-recovery.service.ts',
+    'apps/api/src/interfaces/admin/authentication/controllers/admin-auth.controller.ts',
+    'apps/api/src/core/authentication/services/admin-mfa-recovery.service.ts',
     'apps/api/src/common/auth/admin-origin.guard.ts',
     'apps/api/src/common/auth/admin-session-cookie.provider.ts',
     'apps/api/src/app.module.ts',
@@ -414,7 +415,7 @@ test('non-Markdown infrastructure, manifests, CI and unknown Markdown fail close
 
   const sourceMarkdown = classifyChangedPaths([
     'infra/docker/README.md',
-    'apps/api/src/core/auth/README.md',
+    'apps/api/src/core/authentication/README.md',
   ]);
   assert.equal(sourceMarkdown.full, false);
   assert.equal(sourceMarkdown.api, true);

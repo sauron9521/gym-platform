@@ -197,14 +197,14 @@ test('Workout Analytics uses the public Workouts athlete policy, not private int
 
 test('UsersRepository is private to Users, including Trainer–Athletes and Auth imports', () => {
   fixture(({ module, source, check }) => {
-    module('auth', "import { UsersModule } from '#src/core/users/users.module';");
+    module('authentication', "import { UsersModule } from '#src/core/users/users.module';");
     module('trainer-athletes', "import { UsersModule } from '#src/core/users/users.module';");
     module(
       'users',
       '@Module({ exports: [UsersService, UsersAuthFacade] }) export class UsersModule {}',
     );
     source(
-      'auth',
+      'authentication',
       'services/credentials.service.ts',
       "import { UsersAuthFacade } from '#src/core/users/public-api';",
     );
@@ -216,13 +216,13 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
     assert.deepEqual(check(), []);
 
     source(
-      'auth',
+      'authentication',
       'services/credentials.service.ts',
       "import { UsersRepository } from '#src/core/users/repositories/users.repository';",
     );
     assert.match(check().join('\n'), /private cross-feature import/);
     source(
-      'auth',
+      'authentication',
       'services/credentials.service.ts',
       "import { UsersAuthFacade } from '#src/core/users/public-api';",
     );
@@ -1079,28 +1079,28 @@ test('SA02b Auth-to-Users accepts canonical facade and type contracts but reject
       'users',
       '@Module({ exports: [UsersAuthFacade, UsersService] }) export class UsersModule {}',
     );
-    module('auth', "import { UsersModule } from '#src/core/users/users.module';");
+    module('authentication', "import { UsersModule } from '#src/core/users/users.module';");
     const file = 'services/credentials.service.ts';
     source(
-      'auth',
+      'authentication',
       file,
       "import { UsersAuthFacade } from '#src/core/users/public-api'; import type { UserResponse, UserWithCredentialsPayload } from '#src/core/users/public-api';",
     );
     assert.deepEqual(check(), []);
     source(
-      'auth',
+      'authentication',
       file,
       "import { UsersAuthFacade } from '#src/core/users/services/users-auth.facade';",
     );
     assert.match(check().join(' '), /Auth-to-Users must use public-api/);
     source(
-      'auth',
+      'authentication',
       file,
       "import type { UserResponse } from '#src/core/users/types/user-payload.types';",
     );
     assert.match(check().join(' '), /Auth-to-Users must use public-api/);
     source(
-      'auth',
+      'authentication',
       file,
       "import { UsersService as BroadService } from '#src/core/users/public-api';",
     );
@@ -1111,19 +1111,23 @@ test('SA02b Auth-to-Users accepts canonical facade and type contracts but reject
 test('SA02b preserves module and export checks for the injected facade without requiring DI for types', () => {
   fixture(({ module, source, check }) => {
     module('users');
-    module('auth');
+    module('authentication');
     const file = 'services/credentials.service.ts';
     source(
-      'auth',
+      'authentication',
       file,
       "import type { UserResponse, UsersAuthFacade } from '#src/core/users/public-api';",
     );
     assert.deepEqual(check(), []);
-    source('auth', file, "import { UsersAuthFacade as Facade } from '#src/core/users/public-api';");
+    source(
+      'authentication',
+      file,
+      "import { UsersAuthFacade as Facade } from '#src/core/users/public-api';",
+    );
     assert.match(check().join(' '), /UsersAuthFacade requires UsersModule/);
     assert.match(check().join(' '), /UsersAuthFacade must be exported/);
     module('users', '@Module({ exports: [UsersAuthFacade] }) export class UsersModule {}');
-    module('auth', "import { UsersModule } from '#src/core/users/users.module';");
+    module('authentication', "import { UsersModule } from '#src/core/users/users.module';");
     assert.deepEqual(check(), []);
   });
 });

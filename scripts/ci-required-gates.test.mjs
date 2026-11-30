@@ -57,7 +57,7 @@ test('required Quality gate fails closed for API errors and checks expected skip
     'apps/api/src/core/exercises/services/exercises.service.ts',
   ]);
   const authApi = classifyChangedPaths([
-    'apps/api/src/core/auth/controllers/sessions.controller.ts',
+    'apps/api/src/core/authentication/services/admin-mfa-recovery.service.ts',
   ]);
   assert.equal(ordinaryApi.adminBrowser, false);
   assert.equal(authApi.adminBrowser, true);

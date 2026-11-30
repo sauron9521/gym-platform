@@ -11,7 +11,7 @@ import { authenticationStoreContract } from '@nestjs/authentication/testing';
 import { afterAll, beforeAll, describe, it } from 'vitest';
 
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { PrismaTokenStore } from '../../../src/core/auth/stores/index.js';
+import { PrismaTokenStore } from '../../../src/core/authentication/stores/index.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 const contractNamespace = randomUUID();
