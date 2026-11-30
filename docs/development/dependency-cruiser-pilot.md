@@ -83,3 +83,55 @@ Tests now prove that the **required graph** rejects invalid literal imports
 instead of expecting a second regex implementation to reject them. Do not
 reintroduce a duplicate source-text parser when a graph regression or rule
 needs adjustment.
+
+## SA03b — API resolver shadow (#920)
+
+On reviewed main `1fea2364d7d0ba45ac09b74035f08ff5e02e80f9`, run the
+opt-in diagnostic from the repository root after the frozen install and
+Prisma generation:
+
+```sh
+node scripts/dependency-cruiser-api-shadow.mjs
+```
+
+The shadow compares two graph runs over the same `apps/api/src` entry root.
+The candidate extends the existing configuration only with the API tsconfig;
+the required workspace configuration and gate remain unchanged. Findings are
+reported as JSON without turning diagnostics into a blocking gate. Execution
+errors still fail the command.
+
+| Metric                         | Baseline | Candidate |
+| ------------------------------ | -------: | --------: |
+| Resolved API source modules    |      588 |       588 |
+| All graph modules              |      690 |       607 |
+| Dependency records             |     2285 |      2159 |
+| Unresolved dependency records  |      620 |        14 |
+| Core-origin Core-alias records |       71 |        71 |
+| Unresolved Core-alias records  |       71 |         0 |
+| Raw rule errors                |        0 |        77 |
+
+The resolved API source module sets match. Whole graph counts differ due to
+resolution and graph deduplication; they are not source coverage percentages.
+The remaining 14 unresolved records reference the existing @gym/domain and
+@gym/datetime workspace package names. Do not claim full resolver coverage.
+
+The diagnostic retains every raw violation except two explicitly classified
+categories: 67 alias records incorrectly matched by the relative-feature
+rule and 10 existing endpoint metadata test edges in
+`apps/api/src/common/rate-limit/endpoint-policies.spec.ts`. The latter require
+the exact source, original alias and resolved controller target; they are not
+a general test exemption. Original-specifier checking separately detects
+cross-feature relative imports, including unresolved targets. On this
+baseline there are zero retained violations and zero such relative findings.
+Alias classification does not authorize private feature imports: the
+existing API AST gate still owns that policy and provider checks.
+
+The real Dependency Cruiser fixture proves that resolved aliases, relative
+imports (including missing targets), new test edges, runtime inward imports,
+private feature imports, cross-audience imports and database imports remain
+distinguishable. The existing required workspace gate and fixtures stay
+authoritative. Do not substitute this API-only diagnostic for the monorepo
+gate. Promotion requires a separate owner review, workspace resolution parity,
+negative-fixture evidence and reconciliation with the naming migration NM05.
+No resolver promotion, runtime changes, new dependency or release approval
+in SA03b.
