@@ -17,7 +17,6 @@ import {
 import { EmailVerificationResendController } from '../../controllers/email-verification-resend.controller.js';
 import { SharedAuthenticationApiModule } from '../../shared-authentication-api.module.js';
 import { SessionsController } from '../../controllers/sessions.controller.js';
-import * as historicalBarrel from '../../controllers/index.js';
 
 describe('SharedAuthenticationApiModule controller registry', () => {
   it('owns authenticated email resend and sessions and preserves the legacy resend counter', () => {
@@ -69,7 +68,7 @@ describe('SharedAuthenticationApiModule controller registry', () => {
     );
   });
 
-  it('owns three authenticated session routes and preserves the relocated barrel without inward exports', () => {
+  it('owns three authenticated session routes without inward exports', () => {
     expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, AuthenticationModule)).toEqual([]);
     expect(Reflect.getMetadata(PATH_METADATA, SessionsController)).toBe('auth');
     expect(Reflect.getMetadata(INTERCEPTORS_METADATA, SessionsController)).toContain(
@@ -81,8 +80,9 @@ describe('SharedAuthenticationApiModule controller registry', () => {
       'revoke',
       'signOutEverywhere',
     ]);
-    expect(Object.keys(historicalBarrel)).toEqual(['SessionsController']);
-    expect(historicalBarrel.SessionsController).toBe(SessionsController);
+    expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, SharedAuthenticationApiModule)).toEqual(
+      [EmailVerificationResendController, SessionsController],
+    );
   });
 
   it.each([

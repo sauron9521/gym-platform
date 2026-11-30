@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'vitest';
 
@@ -40,10 +48,11 @@ test('all historical E2E suites are mapped to module folders with no flat legacy
   }
 });
 
-test('all original 302 source files and 48 test paths exist inside apps/api', () => {
+test('all 302 historical source entries and 48 test paths are reconciled inside apps/api', () => {
   const counts = verifySourceInventory(inventory, root);
   assert.deepEqual(counts, {
     sourceFiles: 302,
+    sourceRetired: 5,
     testFiles: 48,
     sourceUnchanged: 86,
     sourceAdapted: 216,
@@ -156,6 +165,77 @@ test('source relocation map permits exact core moves and matching audience contr
   assert.throws(() => validateSourceRelocations([], originalPaths));
 });
 
+// A disposable filesystem fixture preserves the actual frozen inventory and maps.
+// No files in the working checkout are modified by these negative tests.
+function retirementFixture(run) {
+  const scratch = mkdtempSync(join(tmpdir(), 'ovranto-nm062-'));
+  const api = join(scratch, 'apps/api');
+  const sourceMap = JSON.parse(
+    readFileSync(join(root, 'apps/api/migration-source-relocations.json'), 'utf8'),
+  );
+  const testMap = JSON.parse(readFileSync(join(root, 'apps/api/test/relocations.json'), 'utf8'));
+  const retired = ['controllers', 'mailers', 'providers', 'services', 'stores'].map(
+    (folder) => 'src/modules/auth/' + folder + '/index.ts',
+  );
+  const write = (path, content = '') => {
+    const file = join(api, path);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, content);
+  };
+  try {
+    write('migration-source-relocations.json', JSON.stringify(sourceMap));
+    write('test/relocations.json', JSON.stringify(testMap));
+    for (const { path } of inventory.files) {
+      if (!retired.includes(path)) write(sourceMap[path] ?? testMap[path] ?? path);
+    }
+    write('src/core/authentication/stores/prisma-mfa.store.ts');
+    run({
+      api,
+      retired,
+      sourceMap,
+      write,
+      verify: () => verifySourceInventory(inventory, scratch),
+    });
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+test('exact retirement retains historical accounting but rejects restored barrel paths', () => {
+  retirementFixture(({ api, retired, sourceMap, write, verify }) => {
+    assert.equal(verify().sourceRetired, 5);
+    for (const legacy of retired) {
+      for (const path of [legacy, sourceMap[legacy]]) {
+        write(path);
+        assert.throws(verify, /Retired barrel unexpectedly present/);
+        rmSync(join(api, path));
+      }
+    }
+    // A directory is also a reintroduced path, not an absent retired file.
+    mkdirSync(join(api, sourceMap[retired[0]]));
+    assert.throws(verify, /Retired barrel unexpectedly present/);
+  });
+});
+
+test('a retired barrel cannot excuse a missing replacement or another inventory file', () => {
+  retirementFixture(({ api, write, verify }) => {
+    const replacement = 'src/core/authentication/stores/prisma-mfa.store.ts';
+    rmSync(join(api, replacement));
+    assert.throws(verify, /Retired barrel replacement missing/);
+    write(replacement);
+    rmSync(join(api, 'src/app.module.ts'));
+    assert.throws(verify, /Source or test file missing/);
+  });
+});
+
+test('retirement requires the original exact relocation', () => {
+  retirementFixture(({ retired, sourceMap, write, verify }) => {
+    delete sourceMap[retired[0]];
+    write('migration-source-relocations.json', JSON.stringify(sourceMap));
+    assert.throws(verify, /Retired barrel provenance mismatch/);
+  });
+});
+
 test('required infrastructure is checked and staging omissions are explicit', () => {
   const artifacts = inspectCutoverArtifacts(root);
   assert.deepEqual(artifacts.missingRequired, []);
@@ -176,6 +256,8 @@ test('readiness report is unconditionally NO-GO without validated operator evide
   assert.match(text, /production NO-GO/);
   assert.match(text, /staging/);
   assert.match(text, /Prisma schemas: 10/);
+  assert.match(text, /Current source files: 297/);
+  assert.match(text, /Reviewed retired re-export-only source paths: 5/);
   assert.match(text, /Human-reviewed evidence/);
 });
 

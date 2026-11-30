@@ -153,6 +153,69 @@ export function validateSourceRelocations(relocations, originalPaths) {
   return relocations;
 }
 
+// NM06.2: exact retirement of re-export-only files after #1113.
+// Retain original provenance and require all concrete implementation files.
+const retiredAuthenticationBarrels = new Map([
+  [
+    'src/modules/auth/controllers/index.ts',
+    {
+      relocated: 'src/interfaces/shared/authentication/controllers/index.ts',
+      replacements: ['src/interfaces/shared/authentication/controllers/sessions.controller.ts'],
+    },
+  ],
+  [
+    'src/modules/auth/mailers/index.ts',
+    {
+      relocated: 'src/core/authentication/mailers/index.ts',
+      replacements: [
+        'src/core/authentication/mailers/email-verification.mailer.ts',
+        'src/core/authentication/mailers/password-reset.mailer.ts',
+      ],
+    },
+  ],
+  [
+    'src/modules/auth/providers/index.ts',
+    {
+      relocated: 'src/core/authentication/providers/index.ts',
+      replacements: [
+        'src/core/authentication/providers/session-auth.provider.ts',
+        'src/core/authentication/providers/jwt-auth.provider.ts',
+      ],
+    },
+  ],
+  [
+    'src/modules/auth/services/index.ts',
+    {
+      relocated: 'src/core/authentication/services/index.ts',
+      replacements: [
+        'src/core/authentication/services/credentials.service.ts',
+        'src/core/authentication/services/token-cleanup.service.ts',
+      ],
+    },
+  ],
+  [
+    'src/modules/auth/stores/index.ts',
+    {
+      relocated: 'src/core/authentication/stores/index.ts',
+      replacements: [
+        'src/core/authentication/stores/prisma-session.store.ts',
+        'src/core/authentication/stores/prisma-token.store.ts',
+        'src/core/authentication/stores/prisma-mfa.store.ts',
+      ],
+    },
+  ],
+]);
+
+function pathIsAbsent(path) {
+  try {
+    lstatSync(path);
+    return false;
+  } catch (error) {
+    if (error?.code === 'ENOENT') return true;
+    throw error;
+  }
+}
+
 export function verifySourceInventory(inventory, checkoutRoot) {
   if (
     !inventory ||
@@ -184,6 +247,7 @@ export function verifySourceInventory(inventory, checkoutRoot) {
   const encountered = new Set();
   const counters = {
     sourceFiles: 0,
+    sourceRetired: 0,
     testFiles: 0,
     sourceUnchanged: 0,
     sourceAdapted: 0,
@@ -202,11 +266,29 @@ export function verifySourceInventory(inventory, checkoutRoot) {
     }
     encountered.add(item.path);
     const currentPath = relocations[item.path] ?? item.path;
-    if (!regularFile(join(checkoutRoot, 'apps/api', currentPath))) {
-      throw new Error('Source or test file missing: ' + item.path + ' -> ' + currentPath);
-    }
-    if (currentPath !== item.path && regularFile(join(checkoutRoot, 'apps/api', item.path))) {
-      throw new Error('Legacy file unexpectedly exists at both paths: ' + item.path);
+    const retired = retiredAuthenticationBarrels.get(item.path);
+    if (retired) {
+      if (currentPath !== retired.relocated || item.at_audit !== 'unchanged') {
+        throw new Error('Retired barrel provenance mismatch: ' + item.path);
+      }
+      for (const path of [item.path, currentPath]) {
+        if (!pathIsAbsent(join(checkoutRoot, 'apps/api', path))) {
+          throw new Error('Retired barrel unexpectedly present: ' + path);
+        }
+      }
+      for (const replacement of retired.replacements) {
+        if (!regularFile(join(checkoutRoot, 'apps/api', replacement))) {
+          throw new Error('Retired barrel replacement missing: ' + replacement);
+        }
+      }
+      counters.sourceRetired++;
+    } else {
+      if (!regularFile(join(checkoutRoot, 'apps/api', currentPath))) {
+        throw new Error('Source or test file missing: ' + item.path + ' -> ' + currentPath);
+      }
+      if (currentPath !== item.path && regularFile(join(checkoutRoot, 'apps/api', item.path))) {
+        throw new Error('Legacy file unexpectedly exists at both paths: ' + item.path);
+      }
     }
 
     const isSource = item.path.startsWith('src/');
@@ -235,7 +317,11 @@ export function verifySourceInventory(inventory, checkoutRoot) {
     }
   }
 
-  if (counters.sourceFiles !== 302 || counters.testFiles !== 48) {
+  if (
+    counters.sourceFiles !== 302 ||
+    counters.testFiles !== 48 ||
+    counters.sourceRetired !== retiredAuthenticationBarrels.size
+  ) {
     throw new Error('Unexpected legacy source/test coverage');
   }
 
@@ -299,6 +385,8 @@ export function renderMarkdown(report) {
       '; adapted: ' +
       report.counts.sourceAdapted +
       ')',
+    '- Current source files: ' + (report.counts.sourceFiles - report.counts.sourceRetired),
+    '- Reviewed retired re-export-only source paths: ' + report.counts.sourceRetired,
     '- Imported test paths: ' + report.counts.testFiles,
     '  (historically unchanged: ' +
       report.counts.testUnchanged +
