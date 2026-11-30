@@ -17,6 +17,8 @@ This index separates dated observations from current operating procedures. Revie
 
 [Architecture runtime inventory — 2026-11-30 (SA01c)](architecture-runtime-inventory-2026-11-30.md) — local source inventory of process state, scheduled work, resources and policy gaps.
 
+[Architecture policy reconciliation — 2026-11-30 (SA01d)](architecture-policy-reconciliation-2026-11-30.md) — tool ownership, resolver parity experiment and diagnostic allowances.
+
 ## Living guides and evidence in owning domains
 
 - [Development tooling diagnostics and follow-up runs](../development/tooling-audit.md) — repeatable commands and subsequent Knip/Turbo evidence; kept with the development workflow rather than duplicated here.
