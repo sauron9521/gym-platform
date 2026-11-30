@@ -50,6 +50,10 @@ These refine ADR-008 and retain its implementation and security gates.
 
 - [Account workout preferences — incremental rollout](account-workout-preferences.md): proposed delivery contract for account/device ownership, shared defaults and safe synchronization.
 
+## Cross-cutting architecture governance
+
+- [Architecture Governance Strategy v1.0](../product-strategy/architecture-governance-strategy-v1.md): AG01–AG10 owner-approved; includes current Core and Naming reconciliation, implementation registry and independent acceptance gates.
+
 ## Naming and terminology
 
 - [OVRANTO Naming & Terminology Strategy v1.0](naming/README.md): owner-approved N01–N10, including interfaces, aliases and export boundaries; implementation and release acceptance remain separate.
