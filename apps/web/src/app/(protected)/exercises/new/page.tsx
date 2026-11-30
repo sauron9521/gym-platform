@@ -6,7 +6,7 @@ import { CreateExerciseForm } from '@/features/exercises/ui/create-exercise-form
 import { verifyServerSession } from '@/shared/api/server-session';
 
 export const metadata: Metadata = {
-  title: 'Нова вправа | Gym Platform',
+  title: 'Нова вправа | OVRANTO',
   robots: { index: false },
 };
 

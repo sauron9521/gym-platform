@@ -1,6 +1,6 @@
 # Native release and E2E foundation
 
-Gym Platform Mobile uses **EAS Build** for signed iOS/Android binaries.
+OVRANTO Mobile uses **EAS Build** for signed iOS/Android binaries.
 The existing `pnpm --filter @gym/mobile build` exports JavaScript bundles,
 not installable native applications.
 

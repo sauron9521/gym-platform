@@ -1,4 +1,4 @@
-# Gym Platform Landing
+# OVRANTO Website
 
 Публічний презентаційний сайт OVRANTO у Turborepo. Дизайн-напрямок: **Premium Athletic Minimal** — спільні семантичні токени OVRANTO v2, Deep Teal, Terracotta, теплі світлі та темні поверхні. Підтримуються System / Light / Dark; початкова тема читається із локального cookie на сервері. Деталі: [візуальна ідентичність](../../docs/landing/visual-identity.md) та [Design Tokens](../../packages/design-tokens/README.md).
 

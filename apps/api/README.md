@@ -1,4 +1,4 @@
-# Gym Platform API
+# OVRANTO API
 
 NestJS 12 / Prisma 7 API, migrated from the existing standalone repository.
 

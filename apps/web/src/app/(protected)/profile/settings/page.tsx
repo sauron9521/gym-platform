@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('web.appSettings');
-  return { title: `${t('title')} | Gym Platform`, robots: { index: false } };
+  return { title: `${t('title')} | OVRANTO`, robots: { index: false } };
 }
 
 export default async function AppSettingsPage() {

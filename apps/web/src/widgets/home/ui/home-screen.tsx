@@ -4,7 +4,7 @@ import { Button } from '@/shared/ui/button';
 
 const applications = [
   { name: 'API', detail: 'NestJS + OpenAPI', state: 'Integrated' },
-  { name: 'Web', detail: 'Next.js App Router', state: 'In development' },
+  { name: 'Athlete', detail: 'Next.js App Router', state: 'In development' },
   { name: 'Mobile', detail: 'Expo + React Native', state: 'Foundation ready' },
 ];
 
@@ -13,7 +13,7 @@ export function HomeScreen() {
     <main className="flex min-h-screen items-center bg-background px-6 py-16 text-foreground">
       <div className="mx-auto w-full max-w-4xl">
         <p className="mb-4 text-sm font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-          Gym Platform
+          OVRANTO
         </p>
         <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">
           One platform. Every workout.

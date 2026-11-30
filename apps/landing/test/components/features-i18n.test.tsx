@@ -22,6 +22,7 @@ describe('Landing Features page', () => {
       }),
     ).toBeTruthy();
     expect(screen.getByText('Можливості платформи')).toBeTruthy();
+    expect(screen.getByText(/OVRANTO розвиває інструменти/)).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Усе, що допомагає прогресувати' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Переглянути застосунки' }).getAttribute('href')).toBe(
       '/apps',
@@ -42,6 +43,7 @@ describe('Landing Features page', () => {
       screen.getByRole('heading', { level: 1, name: 'More control over every workout' }),
     ).toBeTruthy();
     expect(screen.getByText('Platform features')).toBeTruthy();
+    expect(screen.getByText(/OVRANTO is developing tools/)).toBeTruthy();
     expect(screen.getByText(/Some features are still in development/)).toBeTruthy();
     expect(
       screen.getByRole('heading', { name: 'Everything you need to make progress' }),

@@ -1,4 +1,4 @@
-# Gym Platform Mobile
+# OVRANTO Mobile
 
 Expo SDK 58 + React Native + Expo Router + TypeScript, as an isolated pnpm workspace.
 

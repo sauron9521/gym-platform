@@ -6,7 +6,7 @@ import { AthleteProgramsList } from '@/features/training-programs/ui/athlete-pro
 import { verifyServerCapability } from '@/shared/api/server-session';
 
 export const metadata: Metadata = {
-  title: 'Мої програми | Gym Platform',
+  title: 'Мої програми | OVRANTO',
   robots: { index: false },
 };
 

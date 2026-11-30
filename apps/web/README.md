@@ -1,4 +1,4 @@
-# Gym Platform Web
+# OVRANTO Athlete
 
 Next.js App Router + TypeScript + Tailwind CSS 4 + shadcn/ui, managed by pnpm Workspaces and Turborepo.
 

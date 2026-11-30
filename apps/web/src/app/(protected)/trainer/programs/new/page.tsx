@@ -6,7 +6,7 @@ import { CreateTrainingProgramForm } from '@/features/training-programs/ui/creat
 import { verifyServerCapability } from '@/shared/api/server-session';
 
 export const metadata: Metadata = {
-  title: 'Нова тренувальна програма | Gym Platform',
+  title: 'Нова тренувальна програма | OVRANTO',
   robots: { index: false },
 };
 

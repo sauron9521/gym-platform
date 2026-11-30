@@ -8,7 +8,7 @@ import { verifyServerSession } from '@/shared/api/server-session';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('web.profile');
-  return { title: `${t('title')} | Gym Platform`, robots: { index: false } };
+  return { title: `${t('title')} | OVRANTO`, robots: { index: false } };
 }
 export const dynamic = 'force-dynamic';
 

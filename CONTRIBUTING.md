@@ -1,4 +1,4 @@
-# Contributing to Gym Platform
+# Contributing to OVRANTO
 
 ## Local quality gates
 

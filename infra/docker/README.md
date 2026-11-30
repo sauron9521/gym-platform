@@ -1,4 +1,4 @@
-# Local services for Gym Platform
+# Local services for OVRANTO
 
 This Docker Compose stack starts only **PostgreSQL 17**, **Redis 8**, and **Mailpit**.
 All six applications (API, Athlete Web, Trainer Web, Admin, Landing and Mobile) run on your host using pnpm.

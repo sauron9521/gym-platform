@@ -12,7 +12,7 @@ export default function NotFound() {
             Цю сторінку не знайдено
           </h1>
           <p className="mt-6 max-w-2xl leading-7 text-muted-foreground">
-            Можливо, адресу змінено. Повернися до презентації Gym Platform.
+            Можливо, адресу змінено. Повернися до презентації OVRANTO.
           </p>
           <Link
             href="/"

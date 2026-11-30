@@ -6,7 +6,7 @@ import { CreateWorkoutForm } from '@/features/workouts/ui/create-workout-form';
 import { verifyServerSession } from '@/shared/api/server-session';
 
 export const metadata: Metadata = {
-  title: 'Нове тренування | Gym Platform',
+  title: 'Нове тренування | OVRANTO',
   robots: { index: false },
 };
 

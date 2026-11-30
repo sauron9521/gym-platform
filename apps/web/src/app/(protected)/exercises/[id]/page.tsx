@@ -6,7 +6,7 @@ import { ExerciseDetails } from '@/features/exercises/ui/exercise-details';
 import { verifyServerSession } from '@/shared/api/server-session';
 
 export const metadata: Metadata = {
-  title: 'Деталі вправи | Gym Platform',
+  title: 'Деталі вправи | OVRANTO',
   robots: { index: false },
 };
 

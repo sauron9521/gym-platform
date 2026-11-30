@@ -11,7 +11,7 @@ test('English profile localizes validation, save states and avatar UI', async ({
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.goto('/profile');
 
-  await expect(page).toHaveTitle('My profile | Gym Platform');
+  await expect(page).toHaveTitle('My profile | OVRANTO');
   await expect(page.getByRole('heading', { name: 'My profile' })).toBeVisible();
   await expect(page.getByText('Email: athlete@example.test')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Profile photo' })).toBeVisible();

@@ -1,6 +1,6 @@
 # @gym/i18n
 
-Shared message catalogs for Gym Platform. Current locales: `uk` (default) and `en`.
+Shared message catalogs for OVRANTO. Current locales: `uk` (default) and `en`.
 
 - Keep translation strings under `src/messages/{locale}.json` with matching nested keys.
 - Next.js apps consume `getMessages(locale)` via `next-intl`.
