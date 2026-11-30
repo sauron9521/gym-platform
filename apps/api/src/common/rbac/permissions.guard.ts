@@ -9,7 +9,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 
-import type { AppConfigService } from '#src/common/config/app-config.types';
+import type { AppConfigService } from '#common/config/app-config.types';
 
 import type { Role } from '#prisma/client';
 import { hasAdminPermission } from './admin-permissions.js';

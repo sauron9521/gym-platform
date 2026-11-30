@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { AppConfigService } from '#src/common/config/app-config.types';
+import type { AppConfigService } from '#common/config/app-config.types';
 
 import { assertAvatarKey, type AvatarExtension } from './avatar-validation.js';
 

@@ -69,8 +69,8 @@ const legacyInnerImports = new Map([
     'notifications/domain/admin-notification.policy.ts',
     [
       ['#prisma/client', 'type { Prisma }'],
-      ['#src/common/rbac/admin-permissions', '{ hasAdminPermission }'],
-      ['#src/common/rbac/operator-superadmin-allowlist', '{ parseOperatorSuperAdminIds }'],
+      ['#common/rbac/admin-permissions', '{ hasAdminPermission }'],
+      ['#common/rbac/operator-superadmin-allowlist', '{ parseOperatorSuperAdminIds }'],
     ],
   ],
   ['notifications/domain/notification-inbox.policy.ts', [['zod', '{ z }']]],

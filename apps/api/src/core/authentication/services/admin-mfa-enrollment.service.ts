@@ -9,14 +9,14 @@ import {
 import { ConfigService } from '@nestjs/config';
 
 import type { Prisma } from '#prisma/client';
-import { ADMIN_SESSION_PURPOSE } from '#src/common/auth/admin-session-purpose.guard';
+import { ADMIN_SESSION_PURPOSE } from '#common/auth/admin-session-purpose.guard';
 import {
   ADMIN_SESSION_ABSOLUTE_TTL_MS,
   ADMIN_SESSION_IDLE_TTL_MS,
   isAdminSessionExpired,
-} from '#src/common/auth/admin-session-lifetime.policy';
-import type { AppConfigService } from '#src/common/config/app-config.types';
-import { createMfaEncryptionOptions } from '#src/common/config/mfa-keyring.config';
+} from '#common/auth/admin-session-lifetime.policy';
+import type { AppConfigService } from '#common/config/app-config.types';
+import { createMfaEncryptionOptions } from '#common/config/mfa-keyring.config';
 import { PrismaService } from '#infra/database/index';
 import { toSessionRecord } from '../mappers/auth-session.mapper.js';
 import { recordMfaSecurityEvent } from './record-mfa-security-event.js';

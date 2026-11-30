@@ -6,7 +6,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { AppConfigService } from '#src/common/config/app-config.types';
+import type { AppConfigService } from '#common/config/app-config.types';
 
 type OriginHeaders = Record<string, string | string[] | undefined>;
 function header(headers: OriginHeaders, name: string): string | undefined {

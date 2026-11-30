@@ -10,9 +10,9 @@ import { toSessionRecord } from '../mappers/auth-session.mapper.js';
 import {
   capAdminSessionExpiry,
   isAdminSessionExpired,
-} from '#src/common/auth/admin-session-lifetime.policy';
+} from '#common/auth/admin-session-lifetime.policy';
 import { PrismaService } from '#infra/database/index';
-import { PASSWORD_ONLY_OWNER_FILTER } from '#src/common/auth/password-only-owner.filter';
+import { PASSWORD_ONLY_OWNER_FILTER } from '#common/auth/password-only-owner.filter';
 import {
   assertPasswordOnlyCredentialOwner,
   lockActiveCredentialOwner,

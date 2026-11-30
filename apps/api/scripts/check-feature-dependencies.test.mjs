@@ -1198,6 +1198,36 @@ test('SA03a legacy allowance is exact, single-use and cannot be moved, widened o
   });
 });
 
+test('NM06.5 migrates only the two exact admin notification RBAC allowances', () => {
+  fixture(({ module, source, check }) => {
+    module('notifications');
+    const file = 'domain/admin-notification.policy.ts';
+    const permissions = "import { hasAdminPermission } from '#common/rbac/admin-permissions';";
+    const allowlist =
+      "import { parseOperatorSuperAdminIds } from '#common/rbac/operator-superadmin-allowlist';";
+    source('notifications', file, permissions + '\n' + allowlist);
+    assert.deepEqual(check(), []);
+    for (const statement of [
+      permissions + '\n' + permissions,
+      allowlist + '\n' + allowlist,
+      permissions.replace('#common/', '#src/common/'),
+      allowlist.replace('#common/', '#src/common/'),
+      permissions.replace('hasAdminPermission }', 'hasAdminPermission, other }'),
+      allowlist.replace('parseOperatorSuperAdminIds }', 'parseOperatorSuperAdminIds, other }'),
+      "export { hasAdminPermission } from '#common/rbac/admin-permissions';",
+      "const permissions = import('#common/rbac/admin-permissions');",
+    ]) {
+      source('notifications', file, statement);
+      assert.match(check().join(' '), /clean architecture domain import/);
+    }
+    source('notifications', file, permissions + '\n' + allowlist);
+    source('notifications', 'domain/new.ts', permissions);
+    assert.match(check().join(' '), /clean architecture domain import/);
+    source('notifications', 'domain/new.ts', allowlist);
+    assert.match(check().join(' '), /clean architecture domain import/);
+  });
+});
+
 test('SA03a preserves existing shared imports but rejects broader imports in the same file', () => {
   fixture(({ module, source, check }) => {
     module('notifications');

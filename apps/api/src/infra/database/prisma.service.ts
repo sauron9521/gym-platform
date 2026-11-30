@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger, OnApplicationShutdown, OnModuleInit } from 
 import { ConfigService } from '@nestjs/config';
 import { RequestTimedPrismaPg } from './request-timed-prisma-pg.js';
 import { PrismaClient } from '#prisma/client';
-import type { AppConfigService } from '#src/common/config/app-config.types';
+import type { AppConfigService } from '#common/config/app-config.types';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnApplicationShutdown {

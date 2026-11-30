@@ -17,7 +17,7 @@ import {
 } from '../selects/auth-token.select.js';
 import { toEmailTokenRecord, toRefreshTokenRecord } from '../mappers/auth-token.mapper.js';
 import type { AuthConsumedEmailTokenRow } from '../types/auth-store.types.js';
-import { PASSWORD_ONLY_OWNER_FILTER } from '#src/common/auth/password-only-owner.filter';
+import { PASSWORD_ONLY_OWNER_FILTER } from '#common/auth/password-only-owner.filter';
 import {
   assertPasswordOnlyCredentialOwner,
   lockActiveCredentialOwner,

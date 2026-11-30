@@ -7,8 +7,8 @@ import {
 import { ConfigService } from '@nestjs/config';
 
 import { Prisma, type AccountStatus, type Role } from '#prisma/client';
-import { hasAdminPermission } from '#src/common/rbac/admin-permissions';
-import { parseOperatorSuperAdminIds } from '#src/common/rbac/operator-superadmin-allowlist';
+import { hasAdminPermission } from '#common/rbac/admin-permissions';
+import { parseOperatorSuperAdminIds } from '#common/rbac/operator-superadmin-allowlist';
 import { PrismaService } from '#infra/database/index';
 
 import {

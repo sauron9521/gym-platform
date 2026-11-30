@@ -1,8 +1,8 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import { hasAdminPermission } from '#src/common/rbac/admin-permissions';
-import { parseOperatorSuperAdminIds } from '#src/common/rbac/operator-superadmin-allowlist';
+import { hasAdminPermission } from '#common/rbac/admin-permissions';
+import { parseOperatorSuperAdminIds } from '#common/rbac/operator-superadmin-allowlist';
 
 import type { AdminUsersQuery } from '../dto/admin-users-query.dto.js';
 import { UsersRepository } from '../repositories/users.repository.js';

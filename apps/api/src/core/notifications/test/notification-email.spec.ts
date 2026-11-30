@@ -8,8 +8,8 @@ import {
   MailTimeoutError,
   type Mailer,
 } from '@nestjs/mail';
-import { NotificationWorkerMetricsRegistry } from '#src/common/http-metrics/notification-worker-metrics.registry';
-import type { AppEnv } from '#src/common/config/env.schema';
+import { NotificationWorkerMetricsRegistry } from '#common/http-metrics/notification-worker-metrics.registry';
+import type { AppEnv } from '#common/config/env.schema';
 import {
   classifyEmailFailure,
   NotificationEmailSender,

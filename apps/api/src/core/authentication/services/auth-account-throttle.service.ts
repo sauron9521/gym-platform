@@ -4,8 +4,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ThrottlerException } from '@nestjs/throttler';
 
-import type { AppConfigService } from '#src/common/config/app-config.types';
-import { DistributedThrottlerStorage } from '#src/common/rate-limit/distributed-throttler.storage';
+import type { AppConfigService } from '#common/config/app-config.types';
+import { DistributedThrottlerStorage } from '#common/rate-limit/distributed-throttler.storage';
 
 /**
  * Preserve the existing storage namespaces and thresholds. Changing any

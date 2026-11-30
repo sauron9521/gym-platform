@@ -1,11 +1,11 @@
 import type { SessionRecord, SessionStore } from '@nestjs/authentication';
 
 import type { Prisma } from '#prisma/client';
-import { ADMIN_SESSION_PURPOSE } from '#src/common/auth/admin-session-purpose.guard';
+import { ADMIN_SESSION_PURPOSE } from '#common/auth/admin-session-purpose.guard';
 import {
   capAdminSessionExpiry,
   isAdminSessionExpired,
-} from '#src/common/auth/admin-session-lifetime.policy';
+} from '#common/auth/admin-session-lifetime.policy';
 import { toSessionRecord } from '../mappers/auth-session.mapper.js';
 import { authSessionSelect } from '../selects/auth-session.select.js';
 

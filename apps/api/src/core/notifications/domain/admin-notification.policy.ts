@@ -1,6 +1,6 @@
 import type { Prisma } from '#prisma/client';
-import { hasAdminPermission } from '#src/common/rbac/admin-permissions';
-import { parseOperatorSuperAdminIds } from '#src/common/rbac/operator-superadmin-allowlist';
+import { hasAdminPermission } from '#common/rbac/admin-permissions';
+import { parseOperatorSuperAdminIds } from '#common/rbac/operator-superadmin-allowlist';
 import { adminReviewEventType } from './outbox-event.policy.js';
 
 export function reviewOperatorIds(config: unknown): string[] {

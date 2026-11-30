@@ -1,7 +1,7 @@
 import { PasswordHasher } from '@nestjs/authentication';
 import { ForbiddenException } from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
-import type { DistributedThrottlerStorage } from '#src/common/rate-limit/distributed-throttler.storage';
+import type { DistributedThrottlerStorage } from '#common/rate-limit/distributed-throttler.storage';
 import type { AccountDeletionRequestsRepository } from '../repositories/account-deletion-requests.repository.js';
 import { AccountDeletionRequestsService } from '../services/account-deletion-requests.service.js';
 

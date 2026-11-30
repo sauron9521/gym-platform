@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { envSchema } from '#src/common/config/env.schema';
+import { envSchema } from '#common/config/env.schema';
 
 const production = {
   NODE_ENV: 'production',
