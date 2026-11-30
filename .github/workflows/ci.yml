@@ -367,7 +367,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Browser and OS dependencies are supplied by the pinned container.
       - name: Browser checks against the real public Next.js app
-        run: pnpm --filter @gym/landing test:e2e
+        run: pnpm --filter @gym/website test:e2e
         env:
           CI: 'true'
       - name: Upload traces if Landing smoke fails
@@ -375,7 +375,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: landing-playwright-failures
-          path: apps/landing/test-results/
+          path: apps/website/test-results/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -393,9 +393,9 @@ jobs:
         with:
           node-version: '24'
       - name: Build isolated Landing pilot
-        run: docker build -f apps/landing/Dockerfile -t gym-platform-landing:pilot .
+        run: docker build -f apps/website/Dockerfile -t gym-platform-landing:pilot .
       - name: Smoke isolated Landing container
-        run: node apps/landing/scripts/docker-smoke.mjs gym-platform-landing:pilot
+        run: node apps/website/scripts/docker-smoke.mjs gym-platform-landing:pilot
 
   web-docker:
     name: Athlete Web Docker / Node 24
@@ -489,7 +489,7 @@ jobs:
           path: |
             .turbo/cache
             apps/athlete/.next/cache
-            apps/landing/.next/cache
+            apps/website/.next/cache
             apps/admin/.next/cache
             apps/trainer/.next/cache
           key: ${{ runner.os }}-node24-build-${{ hashFiles('pnpm-lock.yaml', 'turbo.json', 'apps/**/package.json', 'packages/**/package.json') }}-${{ github.sha }}
@@ -509,7 +509,7 @@ jobs:
           esac
           for dir in .turbo/cache \
             apps/athlete/.next/cache \
-            apps/landing/.next/cache \
+            apps/website/.next/cache \
             apps/admin/.next/cache \
             apps/trainer/.next/cache; do
             if [ -d "$dir" ]; then du -sh "$dir"; fi
@@ -561,7 +561,7 @@ jobs:
           pnpm lint
           pnpm typecheck
           # API unit tests with coverage are enforced by the protected E2E gate.
-          pnpm exec turbo run test --filter=@gym/athlete --filter=@gym/mobile --filter=@gym/api-client --filter=@gym/landing --filter=@gym/admin --filter=@gym/trainer --filter=@gym/domain --filter=@gym/datetime
+          pnpm exec turbo run test --filter=@gym/athlete --filter=@gym/mobile --filter=@gym/api-client --filter=@gym/website --filter=@gym/admin --filter=@gym/trainer --filter=@gym/domain --filter=@gym/datetime
           pnpm build
 
       - name: Lint, typecheck, test and build affected workspaces
@@ -581,7 +581,7 @@ jobs:
           if [ "$CI_WEB" = true ]; then filters+=(--filter=@gym/athlete); fi
           # Include the UI package typecheck when its Web consumer is selected.
           if [ "$CI_WEB" = true ]; then filters+=(--filter=@gym/ui-web); fi
-          if [ "$CI_LANDING" = true ]; then filters+=(--filter=@gym/landing); fi
+          if [ "$CI_LANDING" = true ]; then filters+=(--filter=@gym/website); fi
           if [ "$CI_ADMIN" = true ]; then filters+=(--filter=@gym/admin); fi
           if [ "$CI_TRAINER" = true ]; then filters+=(--filter=@gym/trainer); fi
           if [ "$CI_MOBILE" = true ]; then filters+=(--filter=@gym/mobile); fi
@@ -596,7 +596,7 @@ jobs:
           if [ "$CI_WEB" = true ]; then test_filters+=(--filter=@gym/athlete); fi
           if [ "$CI_MOBILE" = true ]; then test_filters+=(--filter=@gym/mobile); fi
           if [ "$CI_CLIENT" = true ]; then test_filters+=(--filter=@gym/api-client); fi
-          if [ "$CI_LANDING" = true ]; then test_filters+=(--filter=@gym/landing); fi
+          if [ "$CI_LANDING" = true ]; then test_filters+=(--filter=@gym/website); fi
           if [ "$CI_ADMIN" = true ]; then test_filters+=(--filter=@gym/admin); fi
           if [ "$CI_TRAINER" = true ]; then test_filters+=(--filter=@gym/trainer); fi
           if [ "${#test_filters[@]}" -gt 0 ]; then

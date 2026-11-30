@@ -9,7 +9,7 @@ This registry records approved targets, not evidence of migration. Initial inven
 | NR001 | gym-platform          | ovranto (repository/root workspace)         | NM04/NM10 | Approved        |
 | NR002 | @gym/*                | @ovranto/*                                  | NM04      | Approved        |
 | NR003 | apps/web              | apps/athlete                                | NM03      | Migrating       |
-| NR004 | apps/landing          | apps/website                                | NM03      | Approved        |
+| NR004 | apps/landing          | apps/website                                | NM03      | Migrating       |
 | NR005 | core/auth             | core/authentication                         | NM05.1    | Approved        |
 | NR006 | core/users            | core/accounts                               | NM05.2    | Approved        |
 | NR007 | core/trainer-athletes | core/trainer-athlete-relationships          | NM05.3    | Approved        |

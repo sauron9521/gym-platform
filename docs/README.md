@@ -18,7 +18,7 @@ Start here for repository documentation. Current code, generated contracts, test
 | Trainer Web  | [Application guide](../apps/trainer/README.md)                                                                              |
 | Admin        | [Application guide](../apps/admin/README.md) · [Technical documentation](admin/README.md)                                   |
 | Mobile       | [Application guide](../apps/mobile/README.md) · [Native documentation](mobile/README.md)                                    |
-| Website      | [Application guide](../apps/landing/README.md) · [Technical documentation](landing/README.md)                               |
+| Website      | [Application guide](../apps/website/README.md) · [Technical documentation](landing/README.md)                               |
 | Design       | [OVRANTO design and visual evidence](design/README.md) · [Shared tokens](../packages/design-tokens/README.md)               |
 
 ## Operations and readiness

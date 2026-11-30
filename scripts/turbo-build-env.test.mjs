@@ -21,7 +21,7 @@ test('Turborepo hashes canonical, indexing and analytics environment for Landing
   }
   assert.ok(turbo.globalEnv.includes('GYM_API_INTERNAL_URL'));
 
-  const seo = read('apps/landing/src/shared/lib/seo.ts');
+  const seo = read('apps/website/src/shared/lib/seo.ts');
   assert.match(seo, /process\.env\.LANDING_SITE_URL/);
 });
 

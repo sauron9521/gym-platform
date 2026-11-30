@@ -25,7 +25,7 @@ pnpm --filter @gym/api-client test
 pnpm --filter @gym/design-tokens test
 pnpm --filter @gym/domain test
 pnpm --filter @gym/athlete test
-pnpm --filter @gym/landing test
+pnpm --filter @gym/website test
 pnpm --filter @gym/admin test
 pnpm --filter @gym/trainer test
 pnpm --filter @gym/i18n test

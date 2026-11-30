@@ -16,14 +16,14 @@ const apps = [
   '@gym/api',
   '@gym/api-client',
   '@gym/athlete',
-  '@gym/landing',
   '@gym/mobile',
   '@gym/trainer',
+  '@gym/website',
 ];
 const changedCases = [
   ['API', ['apps/api/src/core/users/users.service.ts'], ['@gym/api']],
   ['Web', ['apps/athlete/src/app/page.tsx'], ['@gym/athlete']],
-  ['Landing', ['apps/landing/src/app/page.tsx'], ['@gym/landing']],
+  ['Landing', ['apps/website/src/app/page.tsx'], ['@gym/website']],
   ['Admin', ['apps/admin/src/app/page.tsx'], ['@gym/admin']],
   ['Trainer', ['apps/trainer/src/app/page.tsx'], ['@gym/trainer']],
   ['Mobile', ['apps/mobile/app/index.tsx'], ['@gym/mobile']],
@@ -35,17 +35,17 @@ const changedCases = [
   [
     'shared UI',
     ['packages/ui-web/src/button.tsx'],
-    ['@gym/admin', '@gym/athlete', '@gym/landing', '@gym/trainer'],
+    ['@gym/admin', '@gym/athlete', '@gym/trainer', '@gym/website'],
   ],
   [
     'i18n',
     ['packages/i18n/src/messages/uk.json'],
-    ['@gym/admin', '@gym/api', '@gym/athlete', '@gym/landing', '@gym/mobile', '@gym/trainer'],
+    ['@gym/admin', '@gym/api', '@gym/athlete', '@gym/mobile', '@gym/trainer', '@gym/website'],
   ],
   [
     'design tokens',
     ['packages/design-tokens/src/dark.css'],
-    ['@gym/admin', '@gym/athlete', '@gym/landing', '@gym/mobile', '@gym/trainer'],
+    ['@gym/admin', '@gym/athlete', '@gym/mobile', '@gym/trainer', '@gym/website'],
   ],
   [
     'OpenAPI',
@@ -58,7 +58,7 @@ const changedCases = [
   [
     'mixed shared and mobile',
     ['packages/ui-web/src/button.tsx', 'apps/mobile/app/index.tsx'],
-    ['@gym/admin', '@gym/athlete', '@gym/landing', '@gym/mobile', '@gym/trainer'],
+    ['@gym/admin', '@gym/athlete', '@gym/mobile', '@gym/trainer', '@gym/website'],
   ],
 ];
 

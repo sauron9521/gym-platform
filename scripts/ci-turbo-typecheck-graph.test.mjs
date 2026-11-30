@@ -72,7 +72,7 @@ test('CI preserves incremental Next cache for all Next applications', () => {
   assert.ok(quality);
   const cache = quality.split('      - name: Restore Turborepo')[1];
   assert.ok(cache);
-  for (const name of ['athlete', 'landing', 'admin', 'trainer']) {
+  for (const name of ['athlete', 'website', 'admin', 'trainer']) {
     assert.ok(cache.includes('apps/' + name + '/.next/cache'));
   }
 });

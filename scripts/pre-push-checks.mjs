@@ -27,8 +27,8 @@ const trustedPnpmCommands = new Set(
     ['pnpm', '--filter', '@gym/api-client', 'typecheck'],
     ['pnpm', '--filter', '@gym/athlete', 'lint'],
     ['pnpm', '--filter', '@gym/athlete', 'typecheck'],
-    ['pnpm', '--filter', '@gym/landing', 'lint'],
-    ['pnpm', '--filter', '@gym/landing', 'typecheck'],
+    ['pnpm', '--filter', '@gym/website', 'lint'],
+    ['pnpm', '--filter', '@gym/website', 'typecheck'],
     ['pnpm', '--filter', '@gym/admin', 'lint'],
     ['pnpm', '--filter', '@gym/admin', 'typecheck'],
     ['pnpm', '--filter', '@gym/trainer', 'lint'],
@@ -193,8 +193,8 @@ export function createPrePushPlan({ full, files, deletedFiles = [] }) {
     commands.push(['pnpm', '--filter', '@gym/athlete', 'typecheck']);
   }
   if (scopes.landing) {
-    commands.push(['pnpm', '--filter', '@gym/landing', 'lint']);
-    commands.push(['pnpm', '--filter', '@gym/landing', 'typecheck']);
+    commands.push(['pnpm', '--filter', '@gym/website', 'lint']);
+    commands.push(['pnpm', '--filter', '@gym/website', 'typecheck']);
   }
   if (scopes.admin) {
     commands.push(['pnpm', '--filter', '@gym/admin', 'lint']);

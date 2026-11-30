@@ -5,7 +5,7 @@ import { test } from 'vitest';
 const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
 
 test('Landing and Admin builds compile without implicitly running unit tests', () => {
-  for (const app of ['landing', 'admin']) {
+  for (const app of ['website', 'admin']) {
     const manifest = JSON.parse(
       readFileSync(new URL(`../apps/${app}/package.json`, import.meta.url), 'utf8'),
     );
@@ -28,8 +28,8 @@ test('CI explicitly runs Landing and Admin unit tests in full and affected scope
   const full = quality.slice(fullStart, affectedStart);
   const affected = quality.slice(affectedStart);
 
-  assert.match(full, /--filter=@gym\/landing --filter=@gym\/admin/);
-  assert.ok(affected.includes('test_filters+=(--filter=@gym/landing)'));
+  assert.match(full, /--filter=@gym\/website --filter=@gym\/admin/);
+  assert.ok(affected.includes('test_filters+=(--filter=@gym/website)'));
   assert.ok(affected.includes('test_filters+=(--filter=@gym/admin)'));
   assert.ok(affected.includes('pnpm exec turbo run test "${test_filters[@]}"'));
 });

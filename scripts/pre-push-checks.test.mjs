@@ -201,10 +201,10 @@ test('web-only push skips API and Mobile checks', () => {
 });
 
 test('landing-only push runs lint and typecheck', () => {
-  const plan = createPrePushPlan({ full: false, files: ['apps/landing/src/app/page.tsx'] });
+  const plan = createPrePushPlan({ full: false, files: ['apps/website/src/app/page.tsx'] });
   assert.equal(plan.scopes.landing, true);
-  assert.ok(plan.commands.some((cmd) => cmd.includes('@gym/landing') && cmd.includes('lint')));
-  assert.ok(plan.commands.some((cmd) => cmd.includes('@gym/landing') && cmd.includes('typecheck')));
+  assert.ok(plan.commands.some((cmd) => cmd.includes('@gym/website') && cmd.includes('lint')));
+  assert.ok(plan.commands.some((cmd) => cmd.includes('@gym/website') && cmd.includes('typecheck')));
 });
 
 test.each([
@@ -241,7 +241,7 @@ test('shared UI changes check every web consumer without running API checks', ()
     files: ['packages/ui-web/src/index.ts'],
   });
   assert.equal(plan.scopes.api, false);
-  for (const workspace of ['@gym/athlete', '@gym/admin', '@gym/trainer', '@gym/landing']) {
+  for (const workspace of ['@gym/athlete', '@gym/admin', '@gym/trainer', '@gym/website']) {
     for (const task of ['lint', 'typecheck']) {
       assert.ok(
         plan.commands.some((cmd) => cmd[2] === workspace && cmd[3] === task),
@@ -319,7 +319,7 @@ test('pre-push never rewrites committed source files', () => {
     ['apps/trainer/src/app/page.tsx'],
     ['apps/api/src/main.ts'],
     ['apps/mobile/app/index.tsx'],
-    ['apps/landing/src/app/page.tsx'],
+    ['apps/website/src/app/page.tsx'],
     ['docs/readme.md'],
   ];
   for (const files of scenarios) {

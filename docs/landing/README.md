@@ -1,6 +1,6 @@
 # Landing documentation
 
-Start with the [current Landing application README](../../apps/landing/README.md). These documents cover implementation slices, release conditions and evidence; the earlier slice descriptions do not supersede current routes or the explicit indexing gate.
+Start with the [current Landing application README](../../apps/website/README.md). These documents cover implementation slices, release conditions and evidence; the earlier slice descriptions do not supersede current routes or the explicit indexing gate.
 
 - [Visual identity and motion](visual-identity.md)
 - [Localization rollout](localization.md)
