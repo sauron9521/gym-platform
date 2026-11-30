@@ -28,6 +28,7 @@ This directory is the **canonical home for owner-approved product strategy decis
 - [Application Security Engineering Strategy v1.0](application-security-engineering-strategy-v1.md) — owner approved SEC01–SEC10 on 2026-11-29; threat models, secure SDLC, OWASP, supply chain, secrets, testing, infrastructure, cryptography, monitoring and governance. Publication requires manual owner merge; implementation and release gates remain separate.
 
 - [Data Governance & Data Lifecycle Standard v1.0](data-governance-standard-v1.md) — owner-approved DG01–DG12 coordination standard; preserves DB08, SEC08 and S03; implementation and release gates remain separate.
+- [Design System & UX Architecture Strategy v1.0](design-system-ux-architecture-strategy-v1.md) — owner-approved UX01–UX10; DI01–DI40, eight-stage roadmap and DAR01–DAR15; implementation and release gates remain separate.
 
 - [Testing & Quality Assurance Strategy v1.0](testing-quality-assurance-strategy-v1.md) — owner approved QA01–QA10 on 2026-11-29; risk-based testing, isolation, contracts, device and recovery evidence, coverage and CI governance. Publication requires manual owner merge; implementation and release gates remain separate.
 
