@@ -31,8 +31,11 @@ describe('renderCoverageSummary', () => {
   it('includes migrated adapters in their critical feature coverage totals', () => {
     const report = renderCoverageSummary({
       total: entry(14, 20),
-      'src/core/auth/auth.service.ts': entry(2, 4),
-      '/runner/src/interfaces/admin/auth/controllers/admin-auth.controller.ts': entry(4, 4),
+      'src/core/authentication/auth.service.ts': entry(2, 4),
+      '/runner/src/interfaces/admin/authentication/controllers/admin-auth.controller.ts': entry(
+        4,
+        4,
+      ),
       'C:\\repo\\src\\api\\shared\\auth\\controllers\\auth.controller.ts': entry(2, 4),
       'src/interfaces/admin/users/controllers/admin-users.controller.ts': entry(0, 4),
       'src/core/workouts/workouts.service.ts': entry(2, 2),

@@ -112,7 +112,7 @@ export function validateTestRelocations(relocations, originalPaths) {
 
 // Source relocations are separate from historical E2E relocations. Preserve
 // feature ownership and filenames while allowing reviewed audience adapters
-// and the exact modules/ -> core/ directory move.
+// and recorded core directory/module renames.
 export function validateSourceRelocations(relocations, originalPaths) {
   if (!relocations || typeof relocations !== 'object' || Array.isArray(relocations)) {
     throw new Error('Invalid source relocation map');
@@ -128,10 +128,16 @@ export function validateSourceRelocations(relocations, originalPaths) {
             currentPath,
           )
         : null;
-    const coreMove =
-      legacyPath.startsWith('src/modules/') &&
-      currentPath === legacyPath.replace(/^src\/modules\//, 'src/core/');
-    const audienceMove = legacy && current && legacy[1] === current[1] && legacy[2] === current[2];
+    const corePath = legacyPath
+      .replace(/^src\/modules\//, 'src/core/')
+      .replace(/^src\/core\/auth\//, 'src/core/authentication/')
+      .replace(
+        /^src\/core\/authentication\/auth\.module\.ts$/,
+        'src/core/authentication/authentication.module.ts',
+      );
+    const coreMove = legacyPath.startsWith('src/modules/') && currentPath === corePath;
+    const feature = legacy?.[1] === 'auth' ? 'authentication' : legacy?.[1];
+    const audienceMove = legacy && current && feature === current[1] && legacy[2] === current[2];
     if (
       !safeInventoryPath(legacyPath) ||
       !safeInventoryPath(currentPath) ||

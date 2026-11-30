@@ -32,8 +32,8 @@ import { DistributedThrottlerStorage } from '../../../src/common/rate-limit/dist
 import { RateLimitStorageModule } from '../../../src/common/rate-limit/rate-limit-storage.module.js';
 import { PrismaModule } from '../../../src/infra/database/prisma.module.js';
 import { PrismaService } from '../../../src/infra/database/prisma.service.js';
-import { AuthModule } from '../../../src/core/auth/auth.module.js';
-import { CredentialsService } from '../../../src/core/auth/services/credentials.service.js';
+import { AuthenticationModule } from '../../../src/core/authentication/authentication.module.js';
+import { CredentialsService } from '../../../src/core/authentication/services/credentials.service.js';
 import { BodyMeasurementsModule } from '../../../src/core/body-measurements/body-measurements.module.js';
 import {
   BodyMeasurementsService,
@@ -324,7 +324,7 @@ describe('App (e2e)', () => {
     // Select each declaring module, not the application-wide provider lookup.
     // This catches accidentally removed or moved Nest registrations.
     const scopes = [
-      [AuthModule, CredentialsService],
+      [AuthenticationModule, CredentialsService],
       [UsersModule, UsersService],
       [UsersModule, UsersAuthFacade],
       [AccountDeletionRequestsModule, AccountDeletionRequestsService],

@@ -428,7 +428,7 @@ export function checkFeatureDependencies(repositoryRoot) {
           // repositories, policies, selects and internal files stay private.
           const isPublicContract = targetPath === 'public-api';
           // SA02b: preserve DI checks when the existing Auth facade moves to public-api.
-          if (name === 'auth' && targetFeature === 'users') {
+          if (name === 'authentication' && targetFeature === 'users') {
             if (!isModule && !isPublicContract) {
               errors.push(
                 display +
@@ -456,7 +456,9 @@ export function checkFeatureDependencies(repositoryRoot) {
                     !entry.typeOnly,
                 )
               ) {
-                errors.push(display + ': UsersAuthFacade requires UsersModule in auth.module.ts');
+                errors.push(
+                  display + ': UsersAuthFacade requires UsersModule in authentication.module.ts',
+                );
               }
               if (!moduleMetadata.get(targetFeature).exports.has('UsersAuthFacade')) {
                 errors.push(display + ': UsersAuthFacade must be exported by users.module.ts');

@@ -8,9 +8,9 @@ import request from 'supertest';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { DistributedThrottlerStorage } from '../../../src/common/rate-limit/distributed-throttler.storage.js';
-import { VerificationResendRateLimitGuard } from '../../../src/core/auth/guards/verification-resend-rate-limit.guard.js';
-import { AuthAccountThrottleService } from '../../../src/core/auth/services/auth-account-throttle.service.js';
-import { AuthHttpQuotaFacade } from '../../../src/core/auth/public-api.js';
+import { VerificationResendRateLimitGuard } from '../../../src/core/authentication/guards/verification-resend-rate-limit.guard.js';
+import { AuthAccountThrottleService } from '../../../src/core/authentication/services/auth-account-throttle.service.js';
+import { AuthHttpQuotaFacade } from '../../../src/core/authentication/public-api.js';
 
 const redisUrl = process.env.TEST_REDIS_URL;
 const redisDescribe = redisUrl ? describe : describe.skip;

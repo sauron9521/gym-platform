@@ -108,17 +108,21 @@ test('source relocation map permits exact core moves and matching audience contr
   const coreSource = 'src/modules/users/users.module.ts';
   const valid = {
     [coreSource]: 'src/core/users/users.module.ts',
+    'src/modules/auth/auth.module.ts': 'src/core/authentication/authentication.module.ts',
     [controller]: 'src/interfaces/shared/users/controllers/users.controller.ts',
     [spec]: 'src/interfaces/shared/users/test/controllers/users.controller.spec.ts',
-    'src/modules/auth/controllers/index.ts': 'src/interfaces/shared/auth/controllers/index.ts',
+    'src/modules/auth/controllers/index.ts':
+      'src/interfaces/shared/authentication/controllers/index.ts',
   };
   assert.deepEqual(validateSourceRelocations(valid, originalPaths), valid);
   for (const invalid of [
-    { [coreSource]: 'src/core/auth/users.module.ts' },
+    { [coreSource]: 'src/core/authentication/users.module.ts' },
+    { 'src/modules/auth/auth.module.ts': 'src/core/authentication/auth.module.ts' },
+    { 'src/modules/auth/auth.module.ts': 'src/core/users/authentication.module.ts' },
     { [coreSource]: 'src/core/users/other.module.ts' },
     { [coreSource]: 'src/core/users/../users.module.ts' },
     { 'src/modules/users/missing.ts': 'src/core/users/missing.ts' },
-    { [controller]: 'src/interfaces/shared/auth/controllers/users.controller.ts' },
+    { [controller]: 'src/interfaces/shared/authentication/controllers/users.controller.ts' },
     { [controller]: 'src/interfaces/shared/users/controllers/other.controller.ts' },
     { [controller]: 'src/interfaces/shared/users/test/controllers/users.controller.ts' },
     { [controller]: 'src/interfaces/shared/users/controllers/../users.controller.ts' },
@@ -130,7 +134,10 @@ test('source relocation map permits exact core moves and matching audience contr
     },
     { [controller]: 'src/interfaces/unknown/users/controllers/users.controller.ts' },
     { 'src/modules/auth/controllers/index.ts': 'src/interfaces/shared/users/controllers/index.ts' },
-    { 'src/modules/auth/controllers/index.ts': 'src/interfaces/shared/auth/controllers/other.ts' },
+    {
+      'src/modules/auth/controllers/index.ts':
+        'src/interfaces/shared/authentication/controllers/other.ts',
+    },
   ]) {
     assert.throws(() => validateSourceRelocations(invalid, originalPaths));
   }
