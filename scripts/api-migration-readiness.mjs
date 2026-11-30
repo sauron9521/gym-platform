@@ -116,6 +116,7 @@ export function validateTestRelocations(relocations, originalPaths) {
 const relocatedCoreFeatures = new Map([
   ['auth', 'authentication'],
   ['users', 'accounts'],
+  ['trainer-athletes', 'trainer-athlete-relationships'],
 ]);
 
 export function validateSourceRelocations(relocations, originalPaths) {

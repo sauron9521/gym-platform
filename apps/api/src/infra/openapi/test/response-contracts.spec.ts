@@ -37,7 +37,7 @@ import {
 import {
   trainerAthleteHistoricalSelect,
   trainerAthleteSelect,
-} from '#src/core/trainer-athletes/selects/trainer-athlete.select';
+} from '#src/core/trainer-athlete-relationships/selects/trainer-athlete.select';
 import { trainingProgramSelect } from '#src/core/training-programs/selects/training-program.select';
 import { trainingProgramVersionSelect } from '#src/core/training-programs/selects/training-program-version.select';
 import {

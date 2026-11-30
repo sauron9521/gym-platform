@@ -16,7 +16,7 @@ import {
   queryExercisesSchema,
   exerciseIdSchema,
 } from '#core/exercises/public-api';
-import { TrainerAthletesService } from '#core/trainer-athletes/public-api';
+import { TrainerAthletesService } from '#core/trainer-athlete-relationships/public-api';
 
 const EMPTY_ACCESS_CONTEXT: ExerciseAccessContext = {
   activeTrainerIds: [],

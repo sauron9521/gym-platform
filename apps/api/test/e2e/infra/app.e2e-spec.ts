@@ -57,20 +57,20 @@ import { ExercisesController } from '../../../src/interfaces/shared/exercises/co
 import { SharedExercisesApiModule } from '../../../src/interfaces/shared/exercises/shared-exercises-api.module.js';
 import { ExerciseTrainerAccessController } from '../../../src/interfaces/athlete/exercises/controllers/exercise-trainer-access.controller.js';
 import { AthleteExercisesApiModule } from '../../../src/interfaces/athlete/exercises/athlete-exercises-api.module.js';
-import { TrainerAthletesModule } from '../../../src/core/trainer-athletes/trainer-athletes.module.js';
+import { TrainerAthleteRelationshipsModule } from '../../../src/core/trainer-athlete-relationships/trainer-athlete-relationships.module.js';
 import {
   TrainerAthletesService,
   TrainerDashboardService,
-} from '../../../src/core/trainer-athletes/public-api.js';
-import { TrainerAthletesRepository } from '../../../src/core/trainer-athletes/repositories/trainer-athletes.repository.js';
-import { TrainerDashboardRepository } from '../../../src/core/trainer-athletes/repositories/trainer-dashboard.repository.js';
-import { TrainerAthleteTerminationService } from '../../../src/core/trainer-athletes/services/trainer-athlete-termination.service.js';
-import { TrainerAthleteExerciseCopyService } from '../../../src/core/trainer-athletes/services/trainer-athlete-exercise-copy.service.js';
-import { TrainerAthletesController } from '../../../src/interfaces/shared/trainer-athletes/controllers/trainer-athletes.controller.js';
-import { SharedTrainerAthletesApiModule } from '../../../src/interfaces/shared/trainer-athletes/shared-trainer-athletes-api.module.js';
-import { TrainerDashboardController } from '../../../src/interfaces/trainer/trainer-athletes/controllers/trainer-dashboard.controller.js';
+} from '../../../src/core/trainer-athlete-relationships/public-api.js';
+import { TrainerAthletesRepository } from '../../../src/core/trainer-athlete-relationships/repositories/trainer-athletes.repository.js';
+import { TrainerDashboardRepository } from '../../../src/core/trainer-athlete-relationships/repositories/trainer-dashboard.repository.js';
+import { TrainerAthleteTerminationService } from '../../../src/core/trainer-athlete-relationships/services/trainer-athlete-termination.service.js';
+import { TrainerAthleteExerciseCopyService } from '../../../src/core/trainer-athlete-relationships/services/trainer-athlete-exercise-copy.service.js';
+import { TrainerAthletesController } from '../../../src/interfaces/shared/trainer-athlete-relationships/controllers/trainer-athletes.controller.js';
+import { SharedTrainerAthleteRelationshipsApiModule } from '../../../src/interfaces/shared/trainer-athlete-relationships/shared-trainer-athlete-relationships-api.module.js';
+import { TrainerDashboardController } from '../../../src/interfaces/trainer/trainer-athlete-relationships/controllers/trainer-dashboard.controller.js';
 import { TrainerApiModule } from '../../../src/interfaces/trainer/trainer-api.module.js';
-import { TrainerTrainerAthletesApiModule } from '../../../src/interfaces/trainer/trainer-athletes/trainer-trainer-athletes-api.module.js';
+import { TrainerTrainerAthleteRelationshipsApiModule } from '../../../src/interfaces/trainer/trainer-athlete-relationships/trainer-trainer-athlete-relationships-api.module.js';
 import { TrainerOnboardingModule } from '../../../src/core/trainer-onboarding/trainer-onboarding.module.js';
 import {
   TrainerApplicationsService,
@@ -177,7 +177,7 @@ class TrainerAthletesBoundaryProbe {
   ) {}
 }
 
-@Module({ imports: [TrainerAthletesModule], providers: [TrainerAthletesBoundaryProbe] })
+@Module({ imports: [TrainerAthleteRelationshipsModule], providers: [TrainerAthletesBoundaryProbe] })
 class TrainerAthletesBoundaryProbeModule {}
 
 @Injectable()
@@ -332,7 +332,7 @@ describe('App (e2e)', () => {
       [WorkoutsModule, WorkoutsService],
       [WorkoutAnalyticsModule, WorkoutAnalyticsService],
       [BodyMeasurementsModule, BodyMeasurementsService],
-      [TrainerAthletesModule, TrainerAthletesService],
+      [TrainerAthleteRelationshipsModule, TrainerAthletesService],
       [TrainerOnboardingModule, TrainerApplicationsService],
       [TrainingProgramsModule, TrainingProgramsService],
     ] as const;
@@ -598,11 +598,13 @@ describe('App (e2e)', () => {
 
   it('resolves both relationship and dashboard contracts without duplicating transactional providers or controllers', () => {
     const modules = [...app.get(ModulesContainer).values()];
-    const core = app.select(TrainerAthletesModule);
+    const core = app.select(TrainerAthleteRelationshipsModule);
     const probe = app
       .select(TrainerAthletesBoundaryProbeModule)
       .get(TrainerAthletesBoundaryProbe, { strict: true });
-    expect(modules.filter((module) => module.metatype === TrainerAthletesModule)).toHaveLength(1);
+    expect(
+      modules.filter((module) => module.metatype === TrainerAthleteRelationshipsModule),
+    ).toHaveLength(1);
     expect(probe.relationships).toBe(core.get(TrainerAthletesService, { strict: true }));
     expect(probe.dashboard).toBe(core.get(TrainerDashboardService, { strict: true }));
     for (const provider of [
@@ -615,7 +617,7 @@ describe('App (e2e)', () => {
     ]) {
       expect(
         modules.filter((module) => module.providers.has(provider)).map((module) => module.metatype),
-      ).toEqual([TrainerAthletesModule]);
+      ).toEqual([TrainerAthleteRelationshipsModule]);
     }
     expect(
       modules
@@ -623,39 +625,44 @@ describe('App (e2e)', () => {
         .map((module) => module.metatype),
     ).toEqual([AccountsModule]);
     expect(
-      modules.filter((module) => module.metatype === SharedTrainerAthletesApiModule),
+      modules.filter((module) => module.metatype === SharedTrainerAthleteRelationshipsApiModule),
     ).toHaveLength(1);
     expect(
-      modules.find((module) => module.metatype === SharedTrainerAthletesApiModule)?.controllers
-        .size,
+      modules.find((module) => module.metatype === SharedTrainerAthleteRelationshipsApiModule)
+        ?.controllers.size,
     ).toBe(1);
     expect(
-      modules.find((module) => module.metatype === TrainerAthletesModule)?.controllers.size,
+      modules.find((module) => module.metatype === TrainerAthleteRelationshipsModule)?.controllers
+        .size,
     ).toBe(0);
     expect(modules.filter((module) => module.metatype === TrainerApiModule)).toHaveLength(1);
     expect(
-      modules.filter((module) => module.metatype === TrainerTrainerAthletesApiModule),
+      modules.filter((module) => module.metatype === TrainerTrainerAthleteRelationshipsApiModule),
     ).toHaveLength(1);
     expect(
-      modules.find((module) => module.metatype === TrainerTrainerAthletesApiModule)?.controllers
-        .size,
+      modules.find((module) => module.metatype === TrainerTrainerAthleteRelationshipsApiModule)
+        ?.controllers.size,
     ).toBe(1);
     expect(
-      app.select(SharedTrainerAthletesApiModule).get(TrainerAthletesController, { strict: true }),
+      app
+        .select(SharedTrainerAthleteRelationshipsApiModule)
+        .get(TrainerAthletesController, { strict: true }),
     ).toBeInstanceOf(TrainerAthletesController);
     expect(
-      app.select(TrainerTrainerAthletesApiModule).get(TrainerDashboardController, { strict: true }),
+      app
+        .select(TrainerTrainerAthleteRelationshipsApiModule)
+        .get(TrainerDashboardController, { strict: true }),
     ).toBeInstanceOf(TrainerDashboardController);
     expect(
       modules
         .filter((module) => module.controllers.has(TrainerAthletesController))
         .map((module) => module.metatype),
-    ).toEqual([SharedTrainerAthletesApiModule]);
+    ).toEqual([SharedTrainerAthleteRelationshipsApiModule]);
     expect(
       modules
         .filter((module) => module.controllers.has(TrainerDashboardController))
         .map((module) => module.metatype),
-    ).toEqual([TrainerTrainerAthletesApiModule]);
+    ).toEqual([TrainerTrainerAthleteRelationshipsApiModule]);
   });
 
   it('resolves both exercise contracts without duplicating repositories or relationship providers', () => {
@@ -681,7 +688,7 @@ describe('App (e2e)', () => {
       modules
         .filter((module) => module.providers.has(TrainerAthletesService))
         .map((module) => module.metatype),
-    ).toEqual([TrainerAthletesModule]);
+    ).toEqual([TrainerAthleteRelationshipsModule]);
     expect(
       modules
         .filter((module) => module.providers.has(UsersService))

@@ -7,18 +7,18 @@ import {
 } from '@nestjs/common/constants';
 
 import { TrainerAthletesController } from '../../controllers/trainer-athletes.controller.js';
-import { TrainerAthletesModule } from '#core/trainer-athletes/trainer-athletes.module';
+import { TrainerAthleteRelationshipsModule } from '#core/trainer-athlete-relationships/trainer-athlete-relationships.module';
 import { ADMIN_COOKIE_ROUTE } from '#common/auth/admin-cookie-route';
-import { SharedTrainerAthletesApiModule } from '../../shared-trainer-athletes-api.module.js';
+import { SharedTrainerAthleteRelationshipsApiModule } from '../../shared-trainer-athlete-relationships-api.module.js';
 
-describe('SharedTrainerAthletesApiModule controller registry', () => {
+describe('SharedTrainerAthleteRelationshipsApiModule controller registry', () => {
   it('owns only the relationship controller and imports the existing core', () => {
     expect(
-      Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, SharedTrainerAthletesApiModule),
+      Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, SharedTrainerAthleteRelationshipsApiModule),
     ).toEqual([TrainerAthletesController]);
-    expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, SharedTrainerAthletesApiModule)).toEqual([
-      TrainerAthletesModule,
-    ]);
+    expect(
+      Reflect.getMetadata(MODULE_METADATA.IMPORTS, SharedTrainerAthleteRelationshipsApiModule),
+    ).toEqual([TrainerAthleteRelationshipsModule]);
     expect(Reflect.getMetadata(PATH_METADATA, TrainerAthletesController)).toBe('trainer-athletes');
     expect(Reflect.getMetadata('authentication:route', TrainerAthletesController)).toMatchObject({
       public: false,

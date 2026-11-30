@@ -24,7 +24,7 @@ const endpointTargets = new Set([
   'athlete/workouts/controllers/workouts.controller',
   'public/authentication/controllers/auth.controller',
   'public/exercises/controllers/public-exercises.controller',
-  'shared/trainer-athletes/controllers/trainer-athletes.controller',
+  'shared/trainer-athlete-relationships/controllers/trainer-athletes.controller',
   'shared/trainer-onboarding/controllers/trainer-applications.controller',
   'shared/accounts/controllers/users.controller',
   'trainer/training-programs/controllers/training-program-versions.controller',

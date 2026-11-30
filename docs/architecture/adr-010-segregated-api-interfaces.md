@@ -35,7 +35,7 @@ apps/api/src/
     authentication/
     workouts/
     training-programs/
-    trainer-athletes/
+    trainer-athlete-relationships/
   common/            # cross-cutting technical policies and helpers
   infra/             # database, OpenAPI, health, external adapters
   app.module.ts

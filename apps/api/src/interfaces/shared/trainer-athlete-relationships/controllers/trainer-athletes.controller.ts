@@ -25,7 +25,7 @@ import {
   queryTrainerAthletesSchema,
   type TerminateTrainerAthleteDto,
   terminateTrainerAthleteSchema,
-} from '#core/trainer-athletes/public-api';
+} from '#core/trainer-athlete-relationships/public-api';
 
 @ApiTags('Trainer & Athlete Relationships')
 @ApiCookieAuth('sessionCookie')

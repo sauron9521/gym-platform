@@ -202,7 +202,7 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
       "import { AccountsModule } from '#src/core/accounts/accounts.module';",
     );
     module(
-      'trainer-athletes',
+      'trainer-athlete-relationships',
       "import { AccountsModule } from '#src/core/accounts/accounts.module';",
     );
     module(
@@ -215,7 +215,7 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
       "import { UsersAuthFacade } from '#src/core/accounts/public-api';",
     );
     source(
-      'trainer-athletes',
+      'trainer-athlete-relationships',
       'services/relationship.service.ts',
       "import { UsersService } from '#src/core/accounts/services/users.service';",
     );
@@ -234,21 +234,21 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
     );
 
     source(
-      'trainer-athletes',
+      'trainer-athlete-relationships',
       'services/relationship.service.ts',
       "import { UsersRepository } from '#src/core/accounts/repositories/users.repository';",
     );
     assert.match(check().join('\n'), /private cross-feature import/);
 
     source(
-      'trainer-athletes',
+      'trainer-athlete-relationships',
       'services/relationship.service.ts',
       "import type { UsersRepository } from '#src/core/accounts/repositories/users.repository';",
     );
     assert.match(check().join('\n'), /private cross-feature import/);
 
     source(
-      'trainer-athletes',
+      'trainer-athlete-relationships',
       'services/relationship.service.ts',
       "import { UsersService } from '#src/core/accounts/services/users.service';",
     );
@@ -259,7 +259,7 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
 test('Users public-api is stable but direct cross-feature capability policy imports are private', () => {
   fixture(({ module, source, check }) => {
     module('accounts');
-    for (const consumer of ['trainer-athletes', 'training-programs']) {
+    for (const consumer of ['trainer-athlete-relationships', 'training-programs']) {
       module(consumer, "import { AccountsModule } from '#src/core/accounts/accounts.module';");
       source(
         consumer,
@@ -270,7 +270,7 @@ test('Users public-api is stable but direct cross-feature capability policy impo
 
     assert.deepEqual(check(), []);
 
-    for (const consumer of ['trainer-athletes', 'training-programs']) {
+    for (const consumer of ['trainer-athlete-relationships', 'training-programs']) {
       source(
         consumer,
         'repositories/example.repository.ts',
@@ -864,15 +864,15 @@ test('rejects type-only cycles inside Workouts application', () => {
 
 test('allows inward Trainer–Athletes dependencies without migrating legacy services', () => {
   fixture(({ module, source, check }) => {
-    module('trainer-athletes');
-    source('trainer-athletes', 'domain/lifecycle.ts', 'export type Status = string;');
+    module('trainer-athlete-relationships');
+    source('trainer-athlete-relationships', 'domain/lifecycle.ts', 'export type Status = string;');
     source(
-      'trainer-athletes',
+      'trainer-athlete-relationships',
       'application/terminate.ts',
-      "import type { Status } from '#src/core/trainer-athletes/domain/lifecycle';",
+      "import type { Status } from '#src/core/trainer-athlete-relationships/domain/lifecycle';",
     );
     source(
-      'trainer-athletes',
+      'trainer-athlete-relationships',
       'services/termination.service.ts',
       "import { Injectable } from '@nestjs/common';",
     );
@@ -888,22 +888,25 @@ test.each([
   ['application', "import type { X } from '#src/core/accounts/public-api';"],
 ])('rejects outward Trainer–Athletes %s imports: %s', (layer, statement) => {
   fixture(({ module, source, check }) => {
-    module('trainer-athletes');
+    module('trainer-athlete-relationships');
     module('accounts');
     source('accounts', 'public-api.ts', 'export type X = string;');
-    source('trainer-athletes', 'application/port.ts', 'export type X = string;');
-    source('trainer-athletes', 'repositories/adapter.ts', 'export {};');
-    source('trainer-athletes', layer + '/example.ts', statement);
+    source('trainer-athlete-relationships', 'application/port.ts', 'export type X = string;');
+    source('trainer-athlete-relationships', 'repositories/adapter.ts', 'export {};');
+    source('trainer-athlete-relationships', layer + '/example.ts', statement);
     assert.match(check().join('\n'), new RegExp('clean architecture ' + layer + ' import'));
   });
 });
 
 test('rejects type-only cycles inside Trainer–Athletes application', () => {
   fixture(({ module, source, check }) => {
-    module('trainer-athletes');
-    source('trainer-athletes', 'application/a.ts', "import type { B } from './b.js';");
-    source('trainer-athletes', 'application/b.ts', "import type { A } from './a.js';");
-    assert.match(check().join('\n'), /trainer-athletes: clean architecture file dependency cycle/);
+    module('trainer-athlete-relationships');
+    source('trainer-athlete-relationships', 'application/a.ts', "import type { B } from './b.js';");
+    source('trainer-athlete-relationships', 'application/b.ts', "import type { A } from './a.js';");
+    assert.match(
+      check().join('\n'),
+      /trainer-athlete-relationships: clean architecture file dependency cycle/,
+    );
   });
 });
 

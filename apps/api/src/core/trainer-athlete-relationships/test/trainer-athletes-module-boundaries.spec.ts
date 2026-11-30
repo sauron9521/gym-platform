@@ -2,7 +2,7 @@ import { MODULE_METADATA } from '@nestjs/common/constants';
 import { expectTypeOf } from 'vitest';
 import { AccountsModule } from '#src/core/accounts/accounts.module';
 import type { ExerciseAccessContext } from '#src/core/exercises/public-api';
-import { TrainerAthletesModule } from '../trainer-athletes.module.js';
+import { TrainerAthleteRelationshipsModule } from '../trainer-athlete-relationships.module.js';
 import * as publicApi from '../public-api.js';
 import { TrainerAthletesRepository } from '../repositories/trainer-athletes.repository.js';
 import { TrainerDashboardRepository } from '../repositories/trainer-dashboard.repository.js';
@@ -20,12 +20,14 @@ import {
   trainerClientProgressResponse,
 } from '../trainer-dashboard.responses.js';
 
-describe('TrainerAthletesModule public boundary', () => {
+describe('TrainerAthleteRelationshipsModule public boundary', () => {
   it('exports only the two application services and preserves private transactional providers', () => {
-    expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, TrainerAthletesModule)).toEqual([
-      AccountsModule,
-    ]);
-    expect(Reflect.getMetadata(MODULE_METADATA.PROVIDERS, TrainerAthletesModule)).toEqual([
+    expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, TrainerAthleteRelationshipsModule)).toEqual(
+      [AccountsModule],
+    );
+    expect(
+      Reflect.getMetadata(MODULE_METADATA.PROVIDERS, TrainerAthleteRelationshipsModule),
+    ).toEqual([
       TrainerAthletesRepository,
       TrainerAthletesService,
       TrainerAthleteTerminationService,
@@ -33,10 +35,9 @@ describe('TrainerAthletesModule public boundary', () => {
       TrainerDashboardRepository,
       TrainerDashboardService,
     ]);
-    expect(Reflect.getMetadata(MODULE_METADATA.EXPORTS, TrainerAthletesModule)).toEqual([
-      TrainerAthletesService,
-      TrainerDashboardService,
-    ]);
+    expect(Reflect.getMetadata(MODULE_METADATA.EXPORTS, TrainerAthleteRelationshipsModule)).toEqual(
+      [TrainerAthletesService, TrainerDashboardService],
+    );
   });
 
   it('exports exactly the existing service and schema identities', () => {

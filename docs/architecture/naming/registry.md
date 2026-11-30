@@ -12,7 +12,7 @@ The identifier table records the names at inventory time and their approved targ
 | NR004 | apps/landing          | apps/website                                        | NM03      | Migrated                           |
 | NR005 | core/auth             | core/authentication                                 | NM05.1    | Migrated                           |
 | NR006 | core/users            | core/accounts                                       | NM05.2    | Migrated                           |
-| NR007 | core/trainer-athletes | core/trainer-athlete-relationships                  | NM05.3    | Approved                           |
+| NR007 | core/trainer-athletes | core/trainer-athlete-relationships                  | NM05.3    | Migrated                           |
 | NR008 | Gym API               | OVRANTO API                                         | NM02      | Approved                           |
 | NR009 | GYM_API_INTERNAL_URL  | OVRANTO_API_INTERNAL_URL                            | NM09      | Approved target                    |
 | NR010 | apps/api/src/api      | apps/api/src/interfaces                             | NM05.0    | Migrated                           |

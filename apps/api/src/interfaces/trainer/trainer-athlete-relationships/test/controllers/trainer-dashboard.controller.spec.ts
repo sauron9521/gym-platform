@@ -3,7 +3,7 @@ import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { Test } from '@nestjs/testing';
 
 import { TrainerDashboardController } from '../../controllers/trainer-dashboard.controller.js';
-import { TrainerDashboardService } from '#core/trainer-athletes/public-api';
+import { TrainerDashboardService } from '#core/trainer-athlete-relationships/public-api';
 
 describe('TrainerDashboardController', () => {
   it('registers a read-only client-progress route with relationId', () => {

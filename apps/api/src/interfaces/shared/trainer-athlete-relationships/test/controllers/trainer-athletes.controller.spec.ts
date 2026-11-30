@@ -7,7 +7,7 @@ import {
   type CreateTrainerAthleteDto,
   type QueryTrainerAthletesDto,
   type TerminateTrainerAthleteDto,
-} from '#core/trainer-athletes/public-api';
+} from '#core/trainer-athlete-relationships/public-api';
 
 describe('TrainerAthletesController', () => {
   let controller: TrainerAthletesController;

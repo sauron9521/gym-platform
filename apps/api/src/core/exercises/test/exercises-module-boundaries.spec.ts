@@ -1,6 +1,6 @@
 import { MODULE_METADATA } from '@nestjs/common/constants';
 import { expectTypeOf } from 'vitest';
-import { TrainerAthletesModule } from '#src/core/trainer-athletes/trainer-athletes.module';
+import { TrainerAthleteRelationshipsModule } from '#src/core/trainer-athlete-relationships/trainer-athlete-relationships.module';
 import { AccountsModule } from '#src/core/accounts/accounts.module';
 import { ExercisesModule } from '../exercises.module.js';
 import { ExercisesRepository } from '../repositories/exercises.repository.js';
@@ -23,7 +23,7 @@ import * as publicApi from '../public-api.js';
 describe('ExercisesModule public boundary', () => {
   it('registers no controllers and exports only the two application services', () => {
     expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, ExercisesModule)).toEqual([
-      TrainerAthletesModule,
+      TrainerAthleteRelationshipsModule,
       AccountsModule,
     ]);
     expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, ExercisesModule)).toEqual([]);
