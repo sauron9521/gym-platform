@@ -28,22 +28,22 @@ Reuse [#380](https://github.com/sauron9521/gym-platform/issues/380) architecture
 
 ## Delivery sequence
 
-| Stage         | Work and dependency                                                                                        |
-| ------------- | ---------------------------------------------------------------------------------------------------------- |
-| NM01          | Strategy, glossary, registry, baseline, detailed audit and owner issue reconciliation; agent guidance.     |
-| NM02          | Brand text and metadata; separate OpenAPI title metadata change with generation checks.                    |
-| NM03          | web → athlete and landing → website, with necessary CI/build/doc changes; client aliases.                  |
-| NM04          | root name and @ovranto/* workspace names, lockfile and package exports; coordinate NM03 order after audit. |
-| NM05.0        | src/api → src/interfaces; backend aliases and relocation registry; preserve all five audience roots.       |
-| NM05.1–NM05.3 | auth, users and trainer-athletes renames, one module per PR; public-api.ts, DI and contract checks.        |
-| NM05.4        | [Backend naming acceptance](nm05-backend-acceptance.md); technical review complete, owner merge pending.   |
-| NM06          | Risk-based internal service/repository/DTO/policy naming and imports/barrels; no gratuitous abstraction.   |
-| NM07          | Frontend FSD, UI, hooks, state, forms, aliases and public API boundaries.                                  |
-| NM08          | REST/OpenAPI and Prisma logical/physical naming assessment; no wire or schema changes without separate GO. |
-| NM09          | Docker, config aliases, workflows, required checks, observability, backup and storage naming.              |
-| NM10          | Prepare, separately authorize and execute repository rename; verify remote, GHCR and integrations.         |
-| NM11          | Mobile, DNS, active resources and persisted identifiers assessment; separate owner GO per migration.       |
-| NM12          | Shadow checks, ratchet, full-stack acceptance, exception and issue reconciliation.                         |
+| Stage         | Work and dependency                                                                                                                |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| NM01          | Strategy, glossary, registry, baseline, detailed audit and owner issue reconciliation; agent guidance.                             |
+| NM02          | Brand text and metadata; separate OpenAPI title metadata change with generation checks.                                            |
+| NM03          | web → athlete and landing → website, with necessary CI/build/doc changes; client aliases.                                          |
+| NM04          | root name and @ovranto/* workspace names, lockfile and package exports; coordinate NM03 order after audit.                         |
+| NM05.0        | src/api → src/interfaces; backend aliases and relocation registry; preserve all five audience roots.                               |
+| NM05.1–NM05.3 | auth, users and trainer-athletes renames, one module per PR; public-api.ts, DI and contract checks.                                |
+| NM05.4        | [Backend naming acceptance](nm05-backend-acceptance.md); technical review complete, owner merge pending.                           |
+| NM06          | Risk-based internal naming and imports/barrels; [NM06.8 acceptance and residual work](nm06-backend-acceptance.md); NR011 accepted. |
+| NM07          | Frontend FSD, UI, hooks, state, forms, aliases and public API boundaries.                                                          |
+| NM08          | REST/OpenAPI and Prisma logical/physical naming assessment; no wire or schema changes without separate GO.                         |
+| NM09          | Docker, config aliases, workflows, required checks, observability, backup and storage naming.                                      |
+| NM10          | Prepare, separately authorize and execute repository rename; verify remote, GHCR and integrations.                                 |
+| NM11          | Mobile, DNS, active resources and persisted identifiers assessment; separate owner GO per migration.                               |
+| NM12          | Shadow checks, ratchet, full-stack acceptance, exception and issue reconciliation.                                                 |
 
 The earlier 41 work-package estimate is not a PR quota. N09 and N10 integrate into these stages rather than adding a parallel roadmap. Maintain green main after each merge, use an isolated worktree, verify local and required CI, and leave merge to the owner. Do not move historical evidence or change API/DB/runtime behavior as a cosmetic cleanup.
 

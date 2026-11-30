@@ -16,10 +16,10 @@ The identifier table records the names at inventory time and their approved targ
 | NR008 | Gym API               | OVRANTO API                                         | NM02      | Approved                           |
 | NR009 | GYM_API_INTERNAL_URL  | OVRANTO_API_INTERNAL_URL                            | NM09      | Approved target                    |
 | NR010 | apps/api/src/api      | apps/api/src/interfaces                             | NM05.0    | Migrated                           |
-| NR011 | #src/*                | `#core/*`, `#interfaces/*`, `#common/*`, `#infra/*` | NM05/NM06 | Migrated; CI acceptance pending    |
+| NR011 | #src/*                | `#core/*`, `#interfaces/*`, `#common/*`, `#infra/*` | NM05/NM06 | Accepted on reviewed main          |
 | NR012 | @/*                   | FSD layer aliases                                   | NM03/NM07 | Approved target                    |
 
-NR005–NR007 and NR010 are reconciled in the [NM05 backend acceptance record](nm05-backend-acceptance.md). NR011 is migrated in NM06.7, pending acceptance on main; NM06 owns risk-based internal naming and import/barrel review.
+NR005–NR007 and NR010 are reconciled in the [NM05 backend acceptance record](nm05-backend-acceptance.md). NR011 is accepted on main f073833f after NM06.7. See the [NM06.8 acceptance record](nm06-backend-acceptance.md) for verified evidence and remaining risk-based internal naming work.
 
 ## Business glossary
 
