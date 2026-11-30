@@ -437,3 +437,77 @@ use the existing workspace and AST gates. No change to runtime source,
 package dependencies, the required config, CI workflows or generated
 client ownership policy. Review the remaining parity work separately under
 #920/NM05; SA04 storage is independent of this promotion decision.
+
+## SA03f — generated boundaries and policy parity (#920)
+
+Reviewed main `94e846f7cc1d0bd0a5bd97ca75af691474675ace`; both #1102
+workflows passed at its exact PR head. Replace the exact generated-client
+directory exclusions in the API shadow only with doNotFollow boundaries.
+Retain incoming edges and resolved entrypoints without traversing generated
+implementations. Project-level artifact exclusions and node_modules
+traversal protection remain in place. The required config is unchanged.
+
+After frozen install and Prisma generation, run:
+
+```sh
+node scripts/dependency-cruiser-api-shadow.mjs
+```
+
+| Metric (apps/api/src entry root)    | Required-config baseline | SA03f shadow |
+| ----------------------------------- | -----------------------: | -----------: |
+| All graph modules                   |                      690 |          631 |
+| Dependency records                  |                     2285 |         2594 |
+| Unresolved records                  |                      620 |            0 |
+| Unresolved Core-origin Core aliases |                       71 |            0 |
+| Raw rule errors                     |                        0 |           77 |
+
+The non-generated resolved API source sets match. Original-specifier
+comparison now has zero missing pairs and 295 added pairs. The 125
+previously missing unique Prisma source/specifier pairs are restored.
+The candidate has 126 incoming generated-client dependency records
+(69 marked type-only), one generated entrypoint, and zero outgoing
+generated edges. The entrypoint is marked non-followable and matches
+doNotFollow. The difference between unique pair and record counts is
+intentional. Generated entrypoints are reported separately rather than
+counted as newly analyzed handwritten source modules.
+
+The diagnostic reuses the authoritative named application and relative
+workspace policy helpers against both graphs, rather than implementing
+a new scanner. Both policy reports are empty on this pinned API-root
+graph. The existing cross-feature relative check still uses original
+specifiers, and the raw API graph classifications remain unchanged:
+67 alias-related rule misclassifications and ten exact endpoint metadata
+test edges, zero retained violations and zero relative findings.
+These are report classifications, not changes to the required policy.
+
+The updated fixtures verify all of the following:
+
+- Exact named application imports and unresolved relative workspace
+  paths remain visible to both policy helpers.
+- The existing test-edge classification does not suppress other inward
+  imports, private feature paths, cross-audience imports or actual
+  relative feature violations.
+- Forbidden installed dist/build exports remain visible.
+- A type-only direct Prisma import from an API audience interface is
+  rejected by the resolved database-import rule, while the generated
+  implementation is not traversed and original specifier pairs are
+  preserved.
+
+The original API AST guards remain authoritative, particularly for
+unresolved persistence specifiers and inner-layer ownership. A
+doNotFollow boundary does not prove the correctness of generated
+implementation code or semantic use of a type.
+
+### Acceptance boundary
+
+The API-root shadow has reached zero observed missing source/specifier
+pairs and zero unresolved records. This is not workspace-wide policy
+parity or authorization to promote the resolver. The 77 raw rule
+findings still require an explicit policy integration decision; the
+per-runtime experiments from SA03d are not a maintained combined gate.
+Keep the current required CI unchanged and #920 open for remaining
+evidence. Recommend deferring promotion until NM05 naming reconciliation
+and a separate reviewed workspace-wide policy acceptance slice. SA04
+storage can proceed independently; it does not require resolver promotion.
+No runtime, dependency, CI workflow or generated-code ownership change
+is included in SA03f.

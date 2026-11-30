@@ -1,8 +1,18 @@
 import { spawnSync } from 'node:child_process';
 import { posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  applicationPackageNames,
+  findNamedApplicationImports,
+} from './dependency-cruiser-named-imports.mjs';
+import {
+  discoverWorkspaceRoots,
+  findRelativeWorkspaceImports,
+} from './dependency-cruiser-relative-imports.mjs';
 
 const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
+const generatedPath =
+  /^(?:apps\/api\/src\/infra\/database\/generated|packages\/api-client\/src\/generated)(?:\/|$)/;
 const relativeRule = 'no-relative-cross-feature-api-imports';
 const inwardRule = 'no-inward-to-api-interface-imports';
 const endpointTest = 'apps/api/src/common/rate-limit/endpoint-policies.spec.ts';
@@ -124,7 +134,9 @@ export function compareApiSourcePairs(baseline, candidate) {
       edges(graph)
         .filter(
           (edge) =>
-            edge.source.startsWith('apps/api/src/') && !edge.source.includes('/node_modules/'),
+            edge.source.startsWith('apps/api/src/') &&
+            !edge.source.includes('/node_modules/') &&
+            !generatedPath.test(edge.source),
         )
         .map(({ source, module }) => [JSON.stringify([source, module]), { source, module }]),
     );
@@ -144,15 +156,50 @@ export function compareApiSourcePairs(baseline, candidate) {
   };
 }
 
+export function inspectGeneratedBoundary(graph) {
+  const generated = graph.modules.filter((m) => generatedPath.test(m.source));
+  return {
+    entrypoints: generated.map(({ source, followable, matchesDoNotFollow, dependencies }) => ({
+      source,
+      followable,
+      matchesDoNotFollow,
+      outgoing: dependencies.length,
+    })),
+    incoming: edges(graph)
+      .filter((edge) => !generatedPath.test(edge.source) && generatedPath.test(edge.resolved))
+      .map(
+        ({ source, module, resolved, couldNotResolve, matchesDoNotFollow, dependencyTypes }) => ({
+          source,
+          module,
+          resolved,
+          couldNotResolve,
+          matchesDoNotFollow,
+          dependencyTypes,
+        }),
+      ),
+  };
+}
+
 export function inspectApiResolverShadow(root = repositoryRoot) {
   const baseline = cruise(root, '.dependency-cruiser.cjs');
   const candidate = cruise(root, '.dependency-cruiser.api-shadow.cjs');
   const sourceSet = (graph) =>
     new Set(
       graph.modules
-        .filter((m) => m.source.startsWith('apps/api/src/') && !m.couldNotResolve)
+        .filter(
+          (m) =>
+            m.source.startsWith('apps/api/src/') &&
+            !m.couldNotResolve &&
+            !generatedPath.test(m.source),
+        )
         .map((m) => m.source),
     );
+  const appNames = applicationPackageNames(root);
+  const workspaces = discoverWorkspaceRoots(root);
+  const workspacePolicy = (graph) => ({
+    named: findNamedApplicationImports(graph, appNames),
+    relative: findRelativeWorkspaceImports(graph, workspaces),
+  });
   const before = sourceSet(baseline);
   const after = sourceSet(candidate);
   return {
@@ -174,6 +221,11 @@ export function inspectApiResolverShadow(root = repositoryRoot) {
         dependencyTypes,
       })),
     originalSpecifierPairs: compareApiSourcePairs(baseline, candidate),
+    generatedBoundary: inspectGeneratedBoundary(candidate),
+    workspacePolicy: {
+      baseline: workspacePolicy(baseline),
+      candidate: workspacePolicy(candidate),
+    },
     ...classifyApiShadow(candidate),
   };
 }
