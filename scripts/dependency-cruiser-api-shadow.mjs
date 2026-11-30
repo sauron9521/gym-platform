@@ -133,6 +133,19 @@ export function inspectApiResolverShadow(root = repositoryRoot) {
     candidate: summarizeApiGraph(candidate),
     sourceOnlyBefore: [...before].filter((path) => !after.has(path)).sort(),
     sourceOnlyAfter: [...after].filter((path) => !before.has(path)).sort(),
+    unresolved: edges(candidate)
+      .filter((edge) => edge.couldNotResolve)
+      .map(({ source, module, resolved }) => ({ source, module, resolved })),
+    resolvedWorkspaceRecords: edges(candidate)
+      .filter(
+        (edge) => !edge.couldNotResolve && /^(?:packages|tooling)\/[^/]+\//.test(edge.resolved),
+      )
+      .map(({ source, module, resolved, dependencyTypes }) => ({
+        source,
+        module,
+        resolved,
+        dependencyTypes,
+      })),
     ...classifyApiShadow(candidate),
   };
 }
