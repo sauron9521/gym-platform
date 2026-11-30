@@ -4,6 +4,8 @@ Owner-approved N01–N10, including the N03 interfaces amendment, on 2026-11-30 
 
 See the [registry and glossary](registry.md) and [migration roadmap and acceptance](migration-roadmap.md). Existing product strategy documents remain authoritative for product behavior.
 
+See the [detailed naming and resolution inventory](inventory-2026-11-30.md) and [agent guidance](../../../AGENTS.md).
+
 ## N01 — Naming & brand identity
 
 | Rule | Standard                                           |
