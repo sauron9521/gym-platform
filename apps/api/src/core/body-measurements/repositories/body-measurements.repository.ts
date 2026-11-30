@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import { Prisma } from '#prisma/client';
 import { metricKeys } from '../dto/body-measurement.schemas.js';
 import { bodyMeasurementSelect } from '../selects/body-measurement.select.js';

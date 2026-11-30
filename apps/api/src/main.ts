@@ -7,7 +7,7 @@ import type { AppConfigService } from '#src/common/config/app-config.types';
 import { getCorsOrigins, getCsrfTrustedOrigins } from '#src/common/config/http.config';
 import { getTrustedProxies } from '#src/common/config/proxy.config';
 import { getLogLevels } from '#src/common/config/logger.config';
-import { enableOpenApi } from '#src/infra/openapi/openapi';
+import { enableOpenApi } from '#infra/openapi/openapi';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {

@@ -7,7 +7,7 @@ import {
   stringSchema,
   uuidSchema,
   type ResponseSchema,
-} from '#src/infra/openapi/response-contracts';
+} from '#infra/openapi/response-contracts';
 
 const decimalNumberSchema: ResponseSchema = { type: 'number' };
 const dateSchema: ResponseSchema = { type: 'string', format: 'date' };

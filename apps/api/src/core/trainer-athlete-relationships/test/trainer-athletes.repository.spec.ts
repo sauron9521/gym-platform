@@ -1,7 +1,7 @@
 import { publishRelationshipTransition } from '../repositories/publish-relationship-transition.js';
 import { ConflictException } from '@nestjs/common';
 
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import { Prisma } from '#prisma/client';
 
 import { InvitationAlreadyExists } from '../application/create-invitation.js';

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 
 const exerciseTrainerAccessSelect = {
   id: true,

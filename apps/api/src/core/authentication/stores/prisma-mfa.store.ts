@@ -2,7 +2,7 @@ import { AuthenticationStorage, type MfaStore, type TotpRecord } from '@nestjs/a
 import { Injectable } from '@nestjs/common';
 
 import type { Prisma } from '#prisma/client';
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import { lockActiveCredentialOwner } from './lock-active-credential-owner.js';
 
 type OwnerWrite = <T>(

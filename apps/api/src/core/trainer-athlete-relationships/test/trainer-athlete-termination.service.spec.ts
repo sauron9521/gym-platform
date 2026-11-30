@@ -1,5 +1,5 @@
 import { publishRelationshipTransition } from '../repositories/publish-relationship-transition.js';
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 
 import {
   trainerAthleteHistoricalSelect,

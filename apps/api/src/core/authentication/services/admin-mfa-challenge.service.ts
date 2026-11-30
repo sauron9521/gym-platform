@@ -16,7 +16,7 @@ import type { Prisma } from '#prisma/client';
 import { isAdminSessionExpired } from '#src/common/auth/admin-session-lifetime.policy';
 import type { AppConfigService } from '#src/common/config/app-config.types';
 import { createMfaEncryptionOptions } from '#src/common/config/mfa-keyring.config';
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import { toSessionRecord } from '../mappers/auth-session.mapper.js';
 import { recordMfaSecurityEvent } from './record-mfa-security-event.js';
 import { authSessionSelect } from '../selects/auth-session.select.js';

@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { Prisma } from '#prisma/client';
 import { isIanaTimezone } from '@ovranto/datetime';
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import {
   defaultNotificationSettings,
   defaultNotificationPreferences,
