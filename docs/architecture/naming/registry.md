@@ -19,6 +19,8 @@ The identifier table records the names at inventory time and their approved targ
 | NR011 | #src/*                | `#core/*`, `#interfaces/*`, `#common/*`, `#infra/*` | NM05/NM06 | Available, adoption in progress    |
 | NR012 | @/*                   | FSD layer aliases                                   | NM03/NM07 | Approved target                    |
 
+NR005–NR007 and NR010 are reconciled in the [NM05 backend acceptance record](nm05-backend-acceptance.md). NR011 remains in progress; NM06 owns risk-based internal naming and import/barrel review.
+
 ## Business glossary
 
 | English                      | Ukrainian                  | Meaning                                  |
