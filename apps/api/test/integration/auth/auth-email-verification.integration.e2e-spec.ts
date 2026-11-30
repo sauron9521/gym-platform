@@ -9,10 +9,10 @@ import request from 'supertest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { PublicAuthApiModule } from '../../../src/api/public/auth/public-auth-api.module.js';
-import { EmailVerificationController } from '../../../src/api/public/auth/controllers/email-verification.controller.js';
-import { SharedAuthApiModule } from '../../../src/api/shared/auth/shared-auth-api.module.js';
-import { EmailVerificationResendController } from '../../../src/api/shared/auth/controllers/email-verification-resend.controller.js';
+import { PublicAuthApiModule } from '../../../src/interfaces/public/auth/public-auth-api.module.js';
+import { EmailVerificationController } from '../../../src/interfaces/public/auth/controllers/email-verification.controller.js';
+import { SharedAuthApiModule } from '../../../src/interfaces/shared/auth/shared-auth-api.module.js';
+import { EmailVerificationResendController } from '../../../src/interfaces/shared/auth/controllers/email-verification-resend.controller.js';
 import { AuthModule } from '../../../src/core/auth/auth.module.js';
 import {
   AuthHttpQuotaFacade,

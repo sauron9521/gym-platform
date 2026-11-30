@@ -77,23 +77,23 @@ test.each([
   [
     'business modules importing API interfaces',
     {
-      'apps/api/src/core/users/users.module.js': "import '../../api/admin/users.js';",
-      'apps/api/src/api/admin/users.js': 'export const value = 1;',
+      'apps/api/src/core/users/users.module.js': "import '../../interfaces/admin/users.js';",
+      'apps/api/src/interfaces/admin/users.js': 'export const value = 1;',
     },
     'no-inward-to-api-interface-imports',
   ],
   [
     'cross-audience API imports',
     {
-      'apps/api/src/api/admin/users.js': "import '../shared/users.js';",
-      'apps/api/src/api/shared/users.js': 'export const value = 1;',
+      'apps/api/src/interfaces/admin/users.js': "import '../shared/users.js';",
+      'apps/api/src/interfaces/shared/users.js': 'export const value = 1;',
     },
     'no-cross-audience-api-imports',
   ],
   [
     'API interfaces importing private repositories',
     {
-      'apps/api/src/api/admin/users.js': "import '../../core/users/repositories/users.js';",
+      'apps/api/src/interfaces/admin/users.js': "import '../../core/users/repositories/users.js';",
       'apps/api/src/core/users/repositories/users.js': 'export const value = 1;',
     },
     'no-api-interface-private-feature-imports',
@@ -101,7 +101,7 @@ test.each([
   [
     'API interfaces importing database infrastructure',
     {
-      'apps/api/src/api/admin/users.js': "import '../../infra/database/prisma.js';",
+      'apps/api/src/interfaces/admin/users.js': "import '../../infra/database/prisma.js';",
       'apps/api/src/infra/database/prisma.js': 'export const value = 1;',
     },
     'no-api-interface-database-imports',
@@ -133,8 +133,8 @@ test('dependency-cruiser pilot does not bypass existing API guards', () => {
 
 test('dependency-cruiser accepts root composition and public feature contracts', () => {
   const result = cruise({
-    'apps/api/src/api/api.module.js': "import './admin/users.js';",
-    'apps/api/src/api/admin/users.js': [
+    'apps/api/src/interfaces/api.module.js': "import './admin/users.js';",
+    'apps/api/src/interfaces/admin/users.js': [
       "import '../../core/users/users.module.js';",
       "import '../../core/users/public-api.js';",
     ].join('\n'),

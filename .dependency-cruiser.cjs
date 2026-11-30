@@ -66,7 +66,7 @@ module.exports = {
     {
       name: 'no-relative-cross-feature-api-imports',
       severity: 'error',
-      comment: 'Use the reviewed #src/core/<feature> alias for API feature boundaries.',
+      comment: 'Use the reviewed #core/<feature> alias for API feature boundaries.',
       from: { path: '^apps/api/src/core/([^/]+)/' },
       to: {
         path: '^apps/api/src/core/[^/]+/',
@@ -78,18 +78,18 @@ module.exports = {
       name: 'no-inward-to-api-interface-imports',
       severity: 'error',
       from: { path: '^apps/api/src/(?:core|common|infra)/' },
-      to: { path: '^apps/api/src/api/' },
+      to: { path: '^apps/api/src/interfaces/' },
     },
     {
       name: 'no-cross-audience-api-imports',
       severity: 'error',
-      from: { path: '^apps/api/src/api/(public|shared|athlete|trainer|admin)/' },
-      to: { path: '^apps/api/src/api/', pathNot: '^apps/api/src/api/$1/' },
+      from: { path: '^apps/api/src/interfaces/(public|shared|athlete|trainer|admin)/' },
+      to: { path: '^apps/api/src/interfaces/', pathNot: '^apps/api/src/interfaces/$1/' },
     },
     {
       name: 'no-api-interface-private-feature-imports',
       severity: 'error',
-      from: { path: '^apps/api/src/api/' },
+      from: { path: '^apps/api/src/interfaces/' },
       to: {
         path: '^apps/api/src/core/',
         pathNot: '^apps/api/src/core/[^/]+/(?:[^/]+\\.module|public-api)\\.[cm]?[jt]s$',
@@ -98,7 +98,7 @@ module.exports = {
     {
       name: 'no-api-interface-database-imports',
       severity: 'error',
-      from: { path: '^apps/api/src/api/' },
+      from: { path: '^apps/api/src/interfaces/' },
       to: { path: '^apps/api/src/infra/database/' },
     },
   ],

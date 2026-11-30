@@ -20,6 +20,10 @@
     "strictPropertyInitialization": false,
     "types": ["vitest/globals", "node"],
     "paths": {
+      "#interfaces/*": ["./src/interfaces/*"],
+      "#core/*": ["./src/core/*"],
+      "#common/*": ["./src/common/*"],
+      "#infra/*": ["./src/infra/*"],
       "#src/*": ["./src/*"],
       "#prisma/*": ["./src/infra/database/generated/prisma/*"]
     }

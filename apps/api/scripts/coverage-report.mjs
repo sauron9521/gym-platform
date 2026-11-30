@@ -15,7 +15,7 @@ function aggregate(summary, moduleName) {
     const feature = parts[src + 3];
     const adapter =
       src >= 0 &&
-      parts[src + 1] === 'api' &&
+      ['api', 'interfaces'].includes(parts[src + 1]) &&
       ['public', 'shared', 'athlete', 'trainer', 'admin'].includes(audience) &&
       feature === moduleName;
     return adapter || normalized.startsWith(marker) || normalized.includes(`/${marker}`);

@@ -11,12 +11,12 @@ import request from 'supertest';
 import sharp from 'sharp';
 
 import { AppModule } from '../../../src/app.module.js';
-import { SharedUsersApiModule } from '../../../src/api/shared/users/shared-users-api.module.js';
-import { UsersController } from '../../../src/api/shared/users/controllers/users.controller.js';
+import { SharedUsersApiModule } from '../../../src/interfaces/shared/users/shared-users-api.module.js';
+import { UsersController } from '../../../src/interfaces/shared/users/controllers/users.controller.js';
 import { UsersModule } from '../../../src/core/users/users.module.js';
 import { AvatarSelfFacade, AvatarPublicReadFacade } from '../../../src/core/users/public-api.js';
-import { PublicUsersApiModule } from '../../../src/api/public/users/public-users-api.module.js';
-import { AvatarPublicController } from '../../../src/api/public/users/controllers/avatar-public.controller.js';
+import { PublicUsersApiModule } from '../../../src/interfaces/public/users/public-users-api.module.js';
+import { AvatarPublicController } from '../../../src/interfaces/public/users/controllers/avatar-public.controller.js';
 import { AvatarOrphanCleanupService } from '../../../src/core/users/avatar/avatar-orphan-cleanup.service.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';

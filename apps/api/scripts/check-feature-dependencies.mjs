@@ -7,6 +7,7 @@ import {
   parseModuleImports,
   parseNestModuleMetadata,
 } from './import-parser.mjs';
+import { sourceAliasPath } from './source-aliases.mjs';
 
 function walk(dir) {
   if (!existsSync(dir)) return [];
@@ -118,8 +119,9 @@ function cleanLayer(featureRoot, file) {
 
 function resolveCleanImport(sourceRoot, file, specifier, files) {
   let target;
-  if (specifier.startsWith('#src/')) {
-    target = resolve(sourceRoot, specifier.slice('#src/'.length));
+  const aliasPath = sourceAliasPath(specifier);
+  if (aliasPath !== null) {
+    target = resolve(sourceRoot, aliasPath);
   } else if (specifier.startsWith('./') || specifier.startsWith('../')) {
     target = resolve(dirname(file), specifier);
     const extension = extname(specifier);
@@ -133,7 +135,7 @@ function resolveCleanImport(sourceRoot, file, specifier, files) {
     return null;
   }
 
-  // Match NodeNext source conventions, including extensionless #src aliases.
+  // Match NodeNext source conventions, including extensionless native aliases.
   const candidates = [
     target,
     target.replace(/\.js$/, '.ts'),
@@ -175,10 +177,8 @@ function checkCleanImport(sourceRoot, featureRoot, file, imported, files, graph,
 const apiAudiences = new Set(['public', 'shared', 'athlete', 'trainer', 'admin']);
 
 function sourceImportTarget(sourceRoot, file, specifier) {
-  if (specifier.startsWith('#src/')) return resolve(sourceRoot, specifier.slice(5));
-  if (specifier.startsWith('#prisma/')) {
-    return resolve(sourceRoot, 'infra/database/generated/prisma', specifier.slice(8));
-  }
+  const aliasPath = sourceAliasPath(specifier);
+  if (aliasPath !== null) return resolve(sourceRoot, aliasPath);
   if (specifier.startsWith('./') || specifier.startsWith('../')) {
     return resolve(dirname(file), specifier);
   }
@@ -186,7 +186,7 @@ function sourceImportTarget(sourceRoot, file, specifier) {
 }
 
 function checkApiInterfaceImports(sourceRoot, known) {
-  const apiRoot = join(sourceRoot, 'api');
+  const apiRoot = join(sourceRoot, 'interfaces');
   const errors = [];
 
   for (const file of walk(sourceRoot)) {
@@ -199,7 +199,7 @@ function checkApiInterfaceImports(sourceRoot, known) {
     )
       continue;
 
-    const inApi = parts[0] === 'api';
+    const inApi = parts[0] === 'interfaces';
     const audience = inApi && apiAudiences.has(parts[1]) ? parts[1] : null;
     const inward = ['core', 'common', 'infra'].includes(parts[0]);
     if (!inApi && !inward) continue;
@@ -374,7 +374,7 @@ export function checkFeatureDependencies(repositoryRoot) {
         let targetPath;
         let relativeCrossFeature = false;
 
-        const alias = /^#src\/core\/([^/]+)\/(.+)$/.exec(imported.path);
+        const alias = /^core\/([^/]+)\/(.+)$/.exec(sourceAliasPath(imported.path) ?? '');
         if (alias) {
           targetFeature = alias[1];
           targetPath = alias[2];
@@ -396,7 +396,7 @@ export function checkFeatureDependencies(repositoryRoot) {
             display +
               ": cross-feature relative import '" +
               imported.path +
-              "'; use #src/core/<feature>/...",
+              "'; use #core/<feature>/...",
           );
         }
 
@@ -451,7 +451,9 @@ export function checkFeatureDependencies(repositoryRoot) {
               );
               if (
                 !moduleImports.some(
-                  (entry) => entry.path === '#src/core/users/users.module' && !entry.typeOnly,
+                  (entry) =>
+                    sourceAliasPath(entry.path ?? '') === 'core/users/users.module' &&
+                    !entry.typeOnly,
                 )
               ) {
                 errors.push(display + ': UsersAuthFacade requires UsersModule in auth.module.ts');
@@ -481,7 +483,9 @@ export function checkFeatureDependencies(repositoryRoot) {
               const moduleImports = parseModuleImports(moduleSources.get(name));
               if (
                 !moduleImports.some(
-                  (entry) => entry.path === '#src/core/users/users.module' && !entry.typeOnly,
+                  (entry) =>
+                    sourceAliasPath(entry.path ?? '') === 'core/users/users.module' &&
+                    !entry.typeOnly,
                 )
               ) {
                 errors.push(
@@ -513,8 +517,8 @@ export function checkFeatureDependencies(repositoryRoot) {
             if (
               !moduleImports.some(
                 (entry) =>
-                  entry.path === '#src/core/' + targetFeature + '/' + targetFeature + '.module' &&
-                  !entry.typeOnly,
+                  sourceAliasPath(entry.path ?? '') ===
+                    'core/' + targetFeature + '/' + targetFeature + '.module' && !entry.typeOnly,
               )
             ) {
               errors.push(

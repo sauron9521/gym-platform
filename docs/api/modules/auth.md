@@ -2,7 +2,7 @@
 
 **Source:** [`apps/api/src/core/auth/`](../../../apps/api/src/core/auth/)
 
-**Controller directories:** `src/api/{public,shared,admin}/auth/controllers/`
+**Controller directories:** `src/interfaces/{public,shared,admin}/auth/controllers/`
 
 ## Responsibilities
 
