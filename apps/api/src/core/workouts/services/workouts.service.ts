@@ -1,13 +1,17 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '#prisma/client';
 import { canTransitionWorkout, workoutCompletionFailure } from '@gym/domain';
 import { ExercisesService } from '#src/core/exercises/public-api';
-import { UsersService } from '#src/core/users/services/users.service';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
+} from '#src/core/users/public-api';
 import { WorkoutCreationUniqueConflict } from '../application/workout-creation.js';
 import { WorkoutCompletionStateChanged } from '../application/workout-completion.js';
 import {
@@ -42,12 +46,13 @@ export class WorkoutsService {
     private readonly workoutsRepository: WorkoutsRepository,
     private readonly exercisesService: ExercisesService,
     private readonly trainerAthletesService: TrainerAthletesService,
-    private readonly usersService: UsersService,
+    @Inject(ACCOUNT_CAPABILITIES_READER)
+    private readonly accountCapabilities: AccountCapabilitiesReader,
   ) {}
 
   // CREATE
   async create(actor: WorkoutActor, input: CreateWorkoutInput, idempotencyKey?: string) {
-    assertWorkoutAthlete(await this.usersService.findMyCapabilities(actor.id));
+    assertWorkoutAthlete(await this.accountCapabilities.findMyCapabilities(actor.id));
     const idempotency = workoutIdempotency(idempotencyKey, 'manual', input);
 
     return this.createIdempotently(actor.id, idempotency, async () => {
@@ -138,7 +143,9 @@ export class WorkoutsService {
         actor.id,
         exerciseIds,
         async (tx) => {
-          assertWorkoutAthlete(await this.usersService.findMyCapabilitiesForWrite(tx, actor.id));
+          assertWorkoutAthlete(
+            await this.accountCapabilities.findMyCapabilitiesForWrite(tx, actor.id),
+          );
         },
       );
     });
@@ -150,7 +157,7 @@ export class WorkoutsService {
     input: CreateWorkoutFromProgramInput,
     idempotencyKey?: string,
   ) {
-    assertWorkoutAthlete(await this.usersService.findMyCapabilities(actor.id));
+    assertWorkoutAthlete(await this.accountCapabilities.findMyCapabilities(actor.id));
     const idempotency = workoutIdempotency(idempotencyKey, 'from-program', input);
 
     return this.createIdempotently(actor.id, idempotency, async () => {
@@ -172,7 +179,7 @@ export class WorkoutsService {
 
   // FIND MANY
   async findMany(actor: WorkoutActor, query: WorkoutListQuery) {
-    assertWorkoutAthlete(await this.usersService.findMyCapabilities(actor.id));
+    assertWorkoutAthlete(await this.accountCapabilities.findMyCapabilities(actor.id));
     validateWorkoutPagination(query);
 
     if (query.scheduledFrom && query.scheduledTo && query.scheduledFrom > query.scheduledTo) {
@@ -231,7 +238,7 @@ export class WorkoutsService {
 
   // FIND ONE
   async findOne(id: string, actor: WorkoutActor) {
-    assertWorkoutAthlete(await this.usersService.findMyCapabilities(actor.id));
+    assertWorkoutAthlete(await this.accountCapabilities.findMyCapabilities(actor.id));
 
     const workout = await this.workoutsRepository.findById(id, {
       athleteId: actor.id,
@@ -245,7 +252,7 @@ export class WorkoutsService {
   }
 
   async exportCompleted(id: string, actor: WorkoutActor, { locale }: WorkoutExportQuery) {
-    assertWorkoutAthlete(await this.usersService.findMyCapabilities(actor.id));
+    assertWorkoutAthlete(await this.accountCapabilities.findMyCapabilities(actor.id));
 
     const workout = await this.workoutsRepository.findCompletedExport(id, actor.id);
     if (!workout) {
@@ -351,7 +358,9 @@ export class WorkoutsService {
         workoutId,
         athleteId: actor.id,
         authorize: async (tx) => {
-          assertWorkoutAthlete(await this.usersService.findMyCapabilitiesForWrite(tx, actor.id));
+          assertWorkoutAthlete(
+            await this.accountCapabilities.findMyCapabilitiesForWrite(tx, actor.id),
+          );
         },
       });
 
@@ -492,7 +501,9 @@ export class WorkoutsService {
   ) {
     try {
       return await this.workoutsRepository.update(where, data, async (tx) => {
-        assertWorkoutAthlete(await this.usersService.findMyCapabilitiesForWrite(tx, athleteId));
+        assertWorkoutAthlete(
+          await this.accountCapabilities.findMyCapabilitiesForWrite(tx, athleteId),
+        );
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {

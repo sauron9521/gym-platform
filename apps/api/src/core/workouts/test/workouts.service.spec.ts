@@ -8,7 +8,7 @@ import {
 import { Prisma } from '#prisma/client';
 
 import { ExercisesService } from '#src/core/exercises/public-api';
-import { UsersService } from '#src/core/users/services/users.service';
+import type { AccountCapabilitiesReader } from '#src/core/users/public-api';
 import { WorkoutCreationUniqueConflict } from '../application/workout-creation.js';
 import { WorkoutCompletionStateChanged } from '../application/workout-completion.js';
 import { WorkoutSetStateChanged } from '../application/workout-set-result.js';
@@ -155,7 +155,7 @@ describe('WorkoutsService', () => {
       repository as unknown as WorkoutsRepository,
       exercisesService as unknown as ExercisesService,
       trainerAthletesService as unknown as TrainerAthletesService,
-      usersService as unknown as UsersService,
+      usersService satisfies AccountCapabilitiesReader,
     );
   });
 

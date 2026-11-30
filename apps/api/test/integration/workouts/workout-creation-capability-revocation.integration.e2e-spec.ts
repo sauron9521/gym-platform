@@ -10,6 +10,7 @@ import { PrismaService } from '../../../src/infra/database/index.js';
 import { WorkoutsService } from '../../../src/core/workouts/services/workouts.service.js';
 import { UsersRepository } from '../../../src/core/users/repositories/users.repository.js';
 import { UsersService } from '../../../src/core/users/services/users.service.js';
+import { ACCOUNT_CAPABILITIES_READER } from '../../../src/core/users/public-api.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Manual workout creation permission revocation (PostgreSQL)', () => {
@@ -33,6 +34,7 @@ describe('Manual workout creation permission revocation (PostgreSQL)', () => {
     prisma = app.get(PrismaService);
     workouts = app.get(WorkoutsService);
     users = app.get(UsersService);
+    expect(app.get(ACCOUNT_CAPABILITIES_READER)).toBe(users);
     usersRepository = app.get(UsersRepository);
 
     const athlete = await prisma.user.create({

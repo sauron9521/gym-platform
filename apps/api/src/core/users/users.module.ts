@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { UsersRepository } from './repositories/users.repository.js';
 import { AdminUsersReadService } from './services/admin-users-read.service.js';
 import { UsersService } from './services/users.service.js';
+import { ACCOUNT_CAPABILITIES_READER } from './types/account-capabilities.contract.js';
 import { UsersAuthFacade } from './services/users-auth.facade.js';
 import { AdminAccountStatusService } from './services/admin-account-status.service.js';
 import { AvatarDiskStorage } from './avatar/avatar-disk.storage.js';
@@ -16,6 +17,7 @@ import { AvatarPublicReadFacade } from './avatar/avatar-public-read.facade.js';
     UsersRepository,
     AdminUsersReadService,
     UsersService,
+    { provide: ACCOUNT_CAPABILITIES_READER, useExisting: UsersService },
     UsersAuthFacade,
     AdminAccountStatusService,
     AvatarService,
@@ -27,6 +29,7 @@ import { AvatarPublicReadFacade } from './avatar/avatar-public-read.facade.js';
   ],
   controllers: [],
   exports: [
+    ACCOUNT_CAPABILITIES_READER,
     UsersService,
     UsersAuthFacade,
     AdminUsersReadService,
