@@ -135,3 +135,44 @@ gate. Promotion requires a separate owner review, workspace resolution parity,
 negative-fixture evidence and reconciliation with the naming migration NM05.
 No resolver promotion, runtime changes, new dependency or release approval
 in SA03b.
+
+## SA03c — workspace exports in API resolver shadow (#920)
+
+On reviewed main `f58c99f02585fa4595d0481075286aa22e1b8438`, the
+remaining 14 unresolved records in SA03b came from the two installed
+workspace packages using manifest exports. The shadow config now enables
+Dependency Cruiser's enhanced resolver exportsFields and native ESM
+conditions (import, node, default). No hard-coded workspace alias map,
+package manifest edits or runtime resolution changes are needed.
+
+| Metric                          | SA03b candidate | SA03c candidate |
+| ------------------------------- | --------------: | --------------: |
+| Resolved API source modules     |             588 |             588 |
+| All graph modules               |             607 |             620 |
+| Dependency records              |            2159 |            2173 |
+| Unresolved records              |              14 |               0 |
+| Unresolved Core-alias records   |               0 |               0 |
+| Raw rule errors                 |              77 |              77 |
+| Retained shadow violations      |               0 |               0 |
+| Cross-feature relative findings |               0 |               0 |
+
+The required baseline graph remains unchanged (620 unresolved records in
+the API-root comparison). The shadow source sets are equal. The new
+report exposes the actual unresolved records and resolved workspace
+records, rather than counts alone: 14 API-to-workspace records plus one
+Domain-to-Datetime record, resolving through the public index.js exports.
+The added fixture uses a real workspace package link with conditional
+exports. It proves that a public import resolves to its runtime entry,
+an unexported private subpath remains unresolved, and a cross-workspace
+relative import is still classified as a forbidden edge. The earlier
+negative fixture remains in place.
+
+This is observed zero unresolved records for this pinned API-root graph,
+not full monorepo coverage or semantic validation of every import.
+The ESM conditions represent runtime entries rather than declaration
+resolution, and the graph still excludes generated directories and stops
+at node_modules. Unresolved records are advisory, not a new blocking
+rule. Keep the existing TypeScript and architecture guards authoritative.
+Promotion requires separate review of workspace-wide resolver and
+original-specifier rule parity, including other app/runtime profiles and
+naming migration. Do not enable the API-specific config in required CI.

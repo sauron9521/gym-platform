@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'vitest';
@@ -63,6 +63,77 @@ test('API resolver shadow distinguishes aliases, relative imports and exact test
         name,
       );
     }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('SA03c resolves installed public ESM exports without opening private subpaths or masking relative workspace paths', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gym-api-workspace-shadow-'));
+  try {
+    const files = {
+      'apps/api/tsconfig.json': JSON.stringify({
+        compilerOptions: {
+          module: 'nodenext',
+          moduleResolution: 'nodenext',
+          paths: { '#src/*': ['./src/*'] },
+        },
+      }),
+      'apps/api/package.json': JSON.stringify({
+        name: '@fixture/api',
+        type: 'module',
+        dependencies: { '@fixture/shared': 'workspace:*' },
+      }),
+      'packages/shared/package.json': JSON.stringify({
+        name: '@fixture/shared',
+        type: 'module',
+        exports: {
+          '.': { types: './src/index.d.ts', import: './src/index.js', default: './src/index.js' },
+        },
+      }),
+      'packages/shared/src/index.js': 'export const value = 1;',
+      'packages/shared/src/index.d.ts': 'export declare const value: number;',
+      'packages/shared/src/private.js': 'export const secret = 1;',
+      'apps/api/src/allowed.ts': "import { value } from '@fixture/shared'; export const x = value;",
+      'apps/api/src/private.ts':
+        "import { secret } from '@fixture/shared/src/private.js'; export const x = secret;",
+      'apps/api/src/relative.ts':
+        "import { secret } from '../../../packages/shared/src/private.js'; export const x = secret;",
+      'packages/shared/src/unused.js': 'export const unused = 1;',
+    };
+    for (const [path, source] of Object.entries(files)) {
+      const target = join(root, path);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, source);
+    }
+    const link = join(root, 'apps/api/node_modules/@fixture/shared');
+    mkdirSync(dirname(link), { recursive: true });
+    symlinkSync(join(root, 'packages/shared'), link, 'junction');
+    const report = inspectApiResolverShadow(root);
+    assert.ok(
+      report.resolvedWorkspaceRecords.some(
+        (edge) =>
+          edge.source.endsWith('/allowed.ts') &&
+          edge.module === '@fixture/shared' &&
+          edge.resolved === 'packages/shared/src/index.js',
+      ),
+    );
+    assert.ok(
+      report.unresolved.some(
+        (edge) =>
+          edge.source.endsWith('/private.ts') && edge.module === '@fixture/shared/src/private.js',
+      ),
+    );
+    assert.ok(
+      report.retained.some(
+        (v) =>
+          v.from.endsWith('/relative.ts') &&
+          v.rule.name === 'no-relative-cross-workspace-source-imports',
+      ),
+    );
+    assert.ok(!report.retained.some((v) => v.from.endsWith('/allowed.ts')));
+    assert.deepEqual(report.sourceOnlyBefore, []);
+    assert.deepEqual(report.sourceOnlyAfter, []);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
