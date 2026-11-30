@@ -26,7 +26,7 @@ function AthleteDashboard() {
   const programs = useProgramAssignments();
   const summary = useWorkoutSummary('7d');
 
-  // Gym API returns the first page newest-first (createdAt desc, id desc).
+  // OVRANTO API returns the first page newest-first (createdAt desc, id desc).
   const recentWorkouts = workouts.isError ? [] : workouts.data?.pages[0]?.data.slice(0, 3);
   const recentWorkoutCount = recentWorkouts?.length ?? 0;
   const statsError = summary.isError || programs.isError;
