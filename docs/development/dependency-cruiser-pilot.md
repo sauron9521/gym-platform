@@ -176,3 +176,206 @@ rule. Keep the existing TypeScript and architecture guards authoritative.
 Promotion requires separate review of workspace-wide resolver and
 original-specifier rule parity, including other app/runtime profiles and
 naming migration. Do not enable the API-specific config in required CI.
+
+## SA03d — resolver promotion readiness (#920)
+
+Reviewed main `d3a4dd1eb2c981dbc7cf26016c09380b4dd0d9d0`; #1100's CI and
+Web / Integration E2E passed at its exact PR head. Dependency Cruiser
+18.9.0, frozen offline install and generated Prisma client. This is a
+read-only experiment using temporary configurations, not a resolver rollout.
+
+### Per-root runtime profile comparison
+
+For each entry root below, compare the existing configuration with a candidate
+using that app's own tsconfig (where present) and the package exports resolver.
+Use the entire named directory, including configuration and test files
+covered by Dependency Cruiser, not just src. Count resolved modules owned by
+the entry root (exclude node_modules), their dependency records, unresolved
+records, and the set of original (source, module specifier) pairs. Compare
+source sets, not all graph nodes: resolution changes external and transitive
+nodes. The combined workspace gate remains the authoritative full-root check.
+
+Profiles: API and the four Next server candidates use import/node/default;
+the Next browser candidates and Expo web use import/browser/default plus
+aliasFields browser. Expo native uses import/require/react-native/default.
+The six package roots and tooling use import/node/default. API, Next, Expo,
+api-client and ui-web use their existing tsconfig; the other roots do not.
+These are static diagnostic approximations, not replicas of Next's RSC,
+Metro's platform selection, or TypeScript declaration resolution.
+
+| Entry root / profile          | Owned modules | Baseline records | Baseline unresolved | Exports candidate records | Missing original pairs | Scoped-exclude candidate records | Missing original pairs |
+| ----------------------------- | ------------: | ---------------: | ------------------: | ------------------------: | ---------------------: | -------------------------------: | ---------------------: |
+| apps/api                      |           703 |             3334 |                 630 |                      3192 |                    141 |                             3734 |                    131 |
+| apps/admin (server/browser)   |            50 |              128 |                  47 |                       119 |                      9 |                              160 |                      0 |
+| apps/athlete (server/browser) |           296 |              971 |                 305 |                       952 |                     19 |                             1233 |                      0 |
+| apps/landing (server/browser) |           101 |              220 |                  92 |                       213 |                      7 |                              266 |                      0 |
+| apps/trainer (server/browser) |            56 |              156 |                  61 |                       145 |                     11 |                              191 |                      0 |
+| apps/mobile (native)          |           258 |              901 |                 445 |                       900 |                      3 |                             1153 |                      0 |
+| apps/mobile (web)             |           258 |              901 |                 445 |                       898 |                      3 |                             1153 |                      0 |
+| packages/api-client           |             7 |               10 |                   0 |                         9 |                      1 |                               14 |                      0 |
+| packages/datetime             |             6 |               27 |                   4 |                        27 |                      0 |                               27 |                      0 |
+| packages/design-tokens        |             8 |               13 |                   0 |                        12 |                      1 |                               17 |                      0 |
+| packages/domain               |             6 |               13 |                   4 |                        13 |                      0 |                               13 |                      0 |
+| packages/i18n                 |            12 |               23 |                   0 |                        23 |                      0 |                               23 |                      0 |
+| packages/ui-web               |             7 |               17 |                   0 |                        17 |                      0 |                               21 |                      0 |
+| tooling                       |             5 |                7 |                   3 |                         5 |                      2 |                                7 |                      0 |
+
+All 18 profile comparisons retained their owned resolved module sets; both
+candidate variants reported zero unresolved records. The four paired Next
+profiles had equal table counts, not a proof that their targets or runtime
+conditions are interchangeable. The API profile retained 77 raw errors
+(67 relative-rule alias misclassifications and 10 exact endpoint metadata
+test edges); the other profiles had zero raw errors. These wider API-root
+counts supersede neither the narrower historical SA03b/c source-root
+measurements nor required CI results.
+
+### Blocking evidence: export resolution can hide forbidden edges
+
+The existing broad exclusion of any dist/build/generated directory matches
+resolved dependency package targets, not just project build artifacts.
+The original-specifier comparison exposed missing pairs such as:
+
+- apps/api/prisma/seed.ts — dotenv/config (installed dotenv/dist/config.cjs).
+- apps/admin/src/app/layout.tsx — next-intl/server (installed next-intl dist).
+- apps/mobile/src/features/workouts/model/encrypted-draft-storage.ts —
+  expo-file-system/legacy (installed expo-file-system/build/legacy/index.js).
+- packages/api-client/vitest.config.mts — vitest/config (installed vitest/dist).
+- tooling/config/eslint-next.mjs — eslint-config-next/core-web-vitals
+  (installed eslint-config-next/dist).
+
+A disposable fixture proves actual rule regression, not just count drift.
+Create apps/api/src/probe.js importing date-fns, and a fixture
+node_modules/date-fns/package.json with type module and exports "." pointing
+to ./dist/index.js (no main field). Create that target exporting a value.
+Run the same entry root through the existing config and both candidates:
+
+| Configuration              | Recorded edge                                | datetime-library-owner |
+| -------------------------- | -------------------------------------------- | ---------------------- |
+| Existing                   | Unresolved date-fns                          | Error                  |
+| Exports + existing exclude | Missing edge                                 | No error               |
+| Exports + scoped exclude   | Resolved node_modules/date-fns/dist/index.js | Error                  |
+
+A first attempted generalized negative-lookahead exclusion was rejected by
+Dependency Cruiser's slow-regex safety check; it is not a viable candidate.
+A second temporary experiment replaced the broad exclude with the following
+project-root and exact generated-directory exclusions (JavaScript string):
+
+```js
+const scopedExclude =
+  '^(?:apps|packages|tooling)/[^/]+/(?:\\.next|\\.expo|dist|build|coverage|generated)(?:/|$)|^apps/api/src/infra/database/generated(?:/|$)|^packages/api-client/src/generated(?:/|$)';
+```
+
+It restored the forbidden fixture and every missing non-generated original
+pair in the compared roots. The 131 remaining API pairs were all
+#prisma/client; they resolve into the deliberately excluded generated
+Prisma directory. This does not establish equivalence for generated-client
+ownership or for arbitrary new nested build output directories. The
+scope change also adds previously filtered dependency edges, so review
+their original specifiers and all existing policies before promotion.
+
+Mobile runtime profiles demonstrably differ: zustand in
+apps/mobile/src/features/app-settings/model/app-settings-context.tsx
+resolves to node_modules/zustand/index.js under the native candidate and
+node_modules/zustand/esm/index.mjs under web. The uniwind import in the
+Gluestack provider resolves to src/index.ts versus dist/module/index.js.
+Do not use an API-specific global resolver or collapse platform conditions.
+
+### Reproduce
+
+From the pinned repository root after frozen install and Prisma generation,
+use a temporary configuration outside the tracked tree. For each row,
+choose entry, tsconfig (empty where absent), conditions and aliasFields as
+listed above. For example, the API candidate with scoped exclusion:
+
+```sh
+entry=apps/api
+config=$(mktemp --suffix=.cjs)
+node - "$config" "$entry" <<'JS'
+const fs = require('node:fs');
+const path = require('node:path');
+const [output, entry] = process.argv.slice(2);
+const base = require(path.resolve('.dependency-cruiser.cjs'));
+const tsconfig = entry + '/tsconfig.json';
+const options = {
+  ...base.options,
+  ...(fs.existsSync(tsconfig) ? { tsConfig: { fileName: tsconfig } } : {}),
+  enhancedResolveOptions: {
+    exportsFields: ['exports'],
+    conditionNames: ['import', 'node', 'default'],
+    aliasFields: [],
+  },
+  exclude: {
+    path: '^(?:apps|packages|tooling)/[^/]+/(?:\\.next|\\.expo|dist|build|coverage|generated)(?:/|$)|^apps/api/src/infra/database/generated(?:/|$)|^packages/api-client/src/generated(?:/|$)',
+  },
+};
+fs.writeFileSync(output, 'module.exports = ' + JSON.stringify({ ...base, options }));
+JS
+pnpm exec depcruise --config .dependency-cruiser.cjs --output-type json "$entry" > /tmp/sa03d-baseline.json
+pnpm exec depcruise --config "$config" --output-type json "$entry" > /tmp/sa03d-candidate.json
+rm "$config"
+```
+
+For the first exports candidate keep base.options.exclude. Change conditions
+and aliasFields for the appropriate row; keep all other rules/options.
+Inspect summary.error and summary.violations rather than JSON-mode exit code
+alone. For the small fixture described above, execute the CLI from its
+temporary root with the absolute existing/configured config and bin paths;
+no real dependency is installed or modified.
+
+```sh
+node - "$entry" <<'JS'
+const fs = require('node:fs');
+const entry = process.argv[2];
+function measure(file) {
+  const graph = JSON.parse(fs.readFileSync(file));
+  const modules = graph.modules.filter(
+    (m) => m.source.startsWith(entry + '/') &&
+      !m.couldNotResolve && !m.source.includes('/node_modules/'),
+  );
+  const records = modules.flatMap((m) =>
+    m.dependencies.map((d) => ({ ...d, source: m.source })),
+  );
+  return {
+    sources: new Set(modules.map((m) => m.source)),
+    pairs: new Set(records.map((d) => JSON.stringify([d.source, d.module]))),
+    records: records.length,
+    unresolved: records.filter((d) => d.couldNotResolve).length,
+    rawErrors: graph.summary.error,
+  };
+}
+const b = measure('/tmp/sa03d-baseline.json');
+const c = measure('/tmp/sa03d-candidate.json');
+const diff = (a, b) => [...a].filter((key) => !b.has(key));
+console.log({
+  before: { modules: b.sources.size, records: b.records, unresolved: b.unresolved, raw: b.rawErrors },
+  after: { modules: c.sources.size, records: c.records, unresolved: c.unresolved, raw: c.rawErrors },
+  missingSources: diff(b.sources, c.sources),
+  addedSources: diff(c.sources, b.sources),
+  missingPairs: diff(b.pairs, c.pairs),
+  addedPairs: diff(c.pairs, b.pairs),
+});
+JS
+```
+
+### Promotion decision: NO-GO
+
+Keep the existing workspace gate, AST checks and API shadow diagnostic as
+they are. SA03d changes documentation only. Zero unresolved records can
+conceal lost dependencies and cannot establish equivalent architecture
+enforcement. Recommended bounded follow-up under #920/NM05:
+
+1. Add the negative dist/build package fixture to the existing resolver
+   regression tests. Pilot scoped exclusions in Shadow Mode, verify generated
+   ownership separately and retain original-specifier coverage.
+2. Reconcile API relative and exact test-edge classification with required
+   policy, including unresolved relative paths and named app imports. Verify
+   workspace-wide combined graph parity, manifest checks and all negative
+   fixtures before proposing replacement or additive enforcement.
+3. Review profile conditions, runtime/build/typecheck evidence and naming
+   changes. Present an explicit promotion decision for owner approval; do not
+   run multiple resolver profiles in required CI by default.
+
+This audit neither authorizes a new mandatory gate nor claims build/runtime
+parity. Keep the existing #920 open for the remaining evidence. SA04 remains
+a separate implementation slice; do not couple storage work to resolver
+promotion.
