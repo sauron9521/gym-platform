@@ -2,6 +2,8 @@
 
 Use the [shared token package](../../packages/design-tokens/README.md) for current semantic colors, generation and runtime adoption. The pages below describe dated visual implementation slices; later slices may supersede individual UI descriptions. They do not constitute full design sign-off or production readiness.
 
+[Design System & UX Architecture Strategy v1.0](../product-strategy/design-system-ux-architecture-strategy-v1.md) consolidates owner-approved UX01–UX10; implementation and acceptance remain separate.
+
 ## Athlete Web
 
 - [Typography baseline](ovranto-typography.md)

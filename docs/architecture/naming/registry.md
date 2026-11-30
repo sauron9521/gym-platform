@@ -16,10 +16,10 @@ The identifier table records the names at inventory time and their approved targ
 | NR008 | Gym API               | OVRANTO API                                         | NM02      | Approved                           |
 | NR009 | GYM_API_INTERNAL_URL  | OVRANTO_API_INTERNAL_URL                            | NM09      | Approved target                    |
 | NR010 | apps/api/src/api      | apps/api/src/interfaces                             | NM05.0    | Migrated                           |
-| NR011 | #src/*                | `#core/*`, `#interfaces/*`, `#common/*`, `#infra/*` | NM05/NM06 | Available, adoption in progress    |
+| NR011 | #src/*                | `#core/*`, `#interfaces/*`, `#common/*`, `#infra/*` | NM05/NM06 | Accepted on reviewed main          |
 | NR012 | @/*                   | FSD layer aliases                                   | NM03/NM07 | Approved target                    |
 
-NR005–NR007 and NR010 are reconciled in the [NM05 backend acceptance record](nm05-backend-acceptance.md). NR011 remains in progress; NM06 owns risk-based internal naming and import/barrel review.
+NR005–NR007 and NR010 are reconciled in the [NM05 backend acceptance record](nm05-backend-acceptance.md). NR011 is accepted on main f073833f after NM06.7. See the [NM06.8 acceptance record](nm06-backend-acceptance.md) for verified evidence and remaining risk-based internal naming work.
 
 ## Business glossary
 
@@ -61,7 +61,7 @@ Prefer Trainer over Coach, Athlete over Client in the coaching context, distingu
 | page.tsx, layout.tsx, _layout.tsx                                                | Framework     | Preserve routing conventions                                |
 | Gym Platform historical records and pinned evidence                              | Historical    | Preserve accurate history                                   |
 | Applied Prisma migrations                                                        | Historical    | Never rewrite                                               |
-| #src/_, @/_                                                                      | Temporary     | Remove only after resolution audit and migration acceptance |
+| @/_                                                                              | Temporary     | Remove only after resolution audit and migration acceptance |
 | #mail/*                                                                          | Candidate     | Review ownership before adding                              |
 | Mobile slug/scheme, bundle/application IDs, DNS, database/Redis/volumes, secrets | External      | Separate GO and migration assessment                        |
 
@@ -78,3 +78,5 @@ NM06.4 adopts the existing `#infra/*` alias for all API source/test imports prev
 NM06.5 migrates all 104 `#src/common/*` source/test specifiers in 58 API files to the existing `#common/*` alias. The two exact static-import allowances in `notifications/domain/admin-notification.policy.ts` move to the same canonical specifiers without changing permitted symbols, file ownership, or single-use behavior. Regression tests reject old spellings, duplicate/widened clauses, re-exports, dynamic imports and use from other domain files. The underlying authorization/configuration boundary remains tracked by ADR-007, #563 and #920; this is not a new domain dependency or a resolution of that debt. No resolver configuration, runtime behavior, or external contract changes. NR011 remaining: 81 core specifiers, two root AppModule references and one intentional database compatibility test. Next: bounded `#core/*` adoption, then root and compatibility cleanup.
 
 NM06.6 migrates all 81 `#src/core/*` source/test specifiers to `#core/*`, keeping the same public contracts, module composition and test-only select imports. Current API handbook examples follow the canonical alias; historical audit evidence is unchanged. Existing guard fixtures retain legacy spellings until compatibility removal, and the dependency checker normalizes both spellings. No new access to private implementation, no DI/HTTP/Prisma changes and no resolver configuration changes. NR011 remaining: two root AppModule references and one intentional database compatibility test. Next: resolve those references and retire the legacy resolver only after auditing all resolver and tooling consumers.
+
+NM06.7 completes the 249-specifier NR011 inventory: the two root AppModule consumers use relative ESM imports and the temporary database alias identity assertion is removed, while the exact two-export and direct-token identity assertions remain. Remove `#src/*` from package imports, TypeScript paths, both Vitest configs and the shared AST/shadow alias map. Reuse `architecture:check` for an AST-based retired-alias rejection across handwritten API src/test/prisma/scripts code; generated Prisma implementation and non-import strings/comments are excluded. Migrate existing guard fixtures to canonical aliases, retain deliberate negative old-spelling fixtures. The scoped database entrypoint remains intentionally explicit at `#infra/database/index` (NM06.3); there is no new Core API or provider boundary. Historical inventories and audit evidence remain unchanged; NR011 acceptance is subject to required CI and owner merge. No change to HTTP, Prisma, deployment or production cutover readiness.

@@ -1,7 +1,6 @@
 // Source roots for the native API package imports. These paths exclude the
 // source root itself so static checks can compare aliases and relative imports.
 const aliasRoots = new Map([
-  ['#src', ''],
   ['#interfaces', 'interfaces/'],
   ['#core', 'core/'],
   ['#common', 'common/'],

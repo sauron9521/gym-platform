@@ -18,7 +18,6 @@ test('API resolver shadow distinguishes aliases, relative imports and exact test
           module: 'nodenext',
           moduleResolution: 'nodenext',
           paths: {
-            '#src/*': ['./src/*'],
             '#interfaces/*': ['./src/interfaces/*'],
             '#core/*': ['./src/core/*'],
             '#infra/*': ['./src/infra/*'],
@@ -37,7 +36,7 @@ test('API resolver shadow distinguishes aliases, relative imports and exact test
       'apps/api/src/interfaces/admin/trainer-onboarding/controllers/trainer-review.controller.ts':
         'export const controller = 1;',
       'apps/api/src/interfaces/admin/other.ts':
-        "export const other = 1; import '#src/core/accounts/private'; import '#interfaces/shared/shared'; import '#infra/database/db';",
+        "export const other = 1; import '#core/accounts/private'; import '#interfaces/shared/shared'; import '#infra/database/db';",
       'apps/api/src/interfaces/shared/shared.ts': 'export const shared = 1;',
       'apps/api/src/infra/database/db.ts': 'export const db = 1;',
       'apps/api/src/common/rate-limit/endpoint-policies.spec.ts':
@@ -90,7 +89,7 @@ test('SA03c resolves installed public ESM exports without opening private subpat
         compilerOptions: {
           module: 'nodenext',
           moduleResolution: 'nodenext',
-          paths: { '#src/*': ['./src/*'], '#interfaces/*': ['./src/interfaces/*'] },
+          paths: { '#interfaces/*': ['./src/interfaces/*'] },
         },
       }),
       'apps/api/package.json': JSON.stringify({
