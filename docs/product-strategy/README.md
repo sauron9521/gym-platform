@@ -23,6 +23,8 @@ This directory is the **canonical home for owner-approved product strategy decis
 
 ## Cross-cutting strategy supplements
 
+- [Architecture Governance Strategy v1.0](architecture-governance-strategy-v1.md) — owner-approved AG01–AG10; canonical governance, migration roadmap and acceptance; implementation and release gates remain separate.
+
 - [Application Security Engineering Strategy v1.0](application-security-engineering-strategy-v1.md) — owner approved SEC01–SEC10 on 2026-11-29; threat models, secure SDLC, OWASP, supply chain, secrets, testing, infrastructure, cryptography, monitoring and governance. Publication requires manual owner merge; implementation and release gates remain separate.
 
 - [Testing & Quality Assurance Strategy v1.0](testing-quality-assurance-strategy-v1.md) — owner approved QA01–QA10 on 2026-11-29; risk-based testing, isolation, contracts, device and recovery evidence, coverage and CI governance. Publication requires manual owner merge; implementation and release gates remain separate.
