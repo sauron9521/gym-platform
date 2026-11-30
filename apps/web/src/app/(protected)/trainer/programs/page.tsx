@@ -6,7 +6,7 @@ import { TrainerProgramsList } from '@/features/training-programs/ui/trainer-pro
 import { verifyServerCapability } from '@/shared/api/server-session';
 
 export const metadata: Metadata = {
-  title: 'Тренувальні програми | Gym Platform',
+  title: 'Тренувальні програми | OVRANTO',
   robots: { index: false },
 };
 

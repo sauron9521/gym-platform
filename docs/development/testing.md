@@ -1,4 +1,4 @@
-# Gym Platform testing conventions
+# OVRANTO testing conventions
 
 ## Test runner
 

@@ -6,7 +6,7 @@ import { TrainerAthletesList } from '@/features/trainer-athletes/ui/trainer-athl
 import { verifyServerCapability } from '@/shared/api/server-session';
 
 export const metadata: Metadata = {
-  title: 'Мої тренери | Gym Platform',
+  title: 'Мої тренери | OVRANTO',
   robots: { index: false },
 };
 

@@ -19,8 +19,8 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: 'Gym Platform',
-  description: 'Gym Platform web application.',
+  title: 'OVRANTO',
+  description: 'OVRANTO Athlete web application.',
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

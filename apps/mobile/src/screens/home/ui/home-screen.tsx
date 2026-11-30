@@ -149,12 +149,12 @@ export function HomeScreen() {
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
-      accessibilityLabel="Головна Gym Platform"
+      accessibilityLabel="Головна OVRANTO"
       bounces={false}
     >
-      <Text style={styles.eyebrow}>GYM PLATFORM</Text>
+      <Text style={styles.eyebrow}>OVRANTO</Text>
       <Text style={styles.title}>
-        {displayName ? `Вітаємо, ${displayName}!` : 'Вітаємо у Gym Platform!'}
+        {displayName ? `Вітаємо, ${displayName}!` : 'Вітаємо у OVRANTO!'}
       </Text>
       <Text style={styles.subtitle}>
         {isAthlete

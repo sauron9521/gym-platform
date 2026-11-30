@@ -6,7 +6,7 @@ import { TrainerAthletesList } from '@/features/trainer-athletes/ui/trainer-athl
 import { verifyServerCapability } from '@/shared/api/server-session';
 
 export const metadata: Metadata = {
-  title: 'Підопічні | Gym Platform',
+  title: 'Підопічні | OVRANTO',
   robots: { index: false },
 };
 
