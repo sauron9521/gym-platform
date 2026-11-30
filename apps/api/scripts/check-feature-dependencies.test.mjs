@@ -782,7 +782,7 @@ test('rejects cycles through .ts, .mts and .cts files', () => {
   });
 });
 
-test('keeps legacy and non-opted-in feature paths outside the new inward rules', () => {
+test('keeps legacy outer folders outside the inward rules without exempting new inner folders', () => {
   fixture(({ module, source, check }) => {
     module('training-programs');
     module('workouts');
@@ -797,7 +797,7 @@ test('keeps legacy and non-opted-in feature paths outside the new inward rules',
       "import type { Prisma } from '#prisma/client';",
     );
     module('other');
-    source('other', 'domain/legacy.ts', "import { Injectable } from '@nestjs/common';");
+    source('other', 'services/legacy.ts', "import { Injectable } from '@nestjs/common';");
     source(
       'workouts',
       'services/legacy.service.ts',
@@ -1122,5 +1122,67 @@ test('SA02b preserves module and export checks for the injected facade without r
     module('users', '@Module({ exports: [UsersAuthFacade] }) export class UsersModule {}');
     module('auth', "import { UsersModule } from '#src/core/users/users.module';");
     assert.deepEqual(check(), []);
+  });
+});
+
+test.each(['notifications', 'trainer-onboarding', 'new-feature'])(
+  'SA03a automatically protects inner directories of %s',
+  (name) => {
+    fixture(({ module, source, check }) => {
+      module(name);
+      source(name, 'domain/model.ts', 'export type Model = string;');
+      source(name, 'application/run.ts', "import type { Model } from '../domain/model.js';");
+      source(name, 'services/legacy.service.ts', "import { Injectable } from '@nestjs/common';");
+      assert.deepEqual(check(), []);
+      for (const statement of [
+        "import type { Prisma } from '#prisma/client';",
+        "import { Injectable } from '@nestjs/common';",
+        "import type { X } from '../application/run.js';",
+        "import { x } from '@gym/domain';",
+        "import { z } from 'zod';",
+        "import { x } from '#src/common/rbac/admin-permissions';",
+        'const x = require(name);',
+      ]) {
+        source(name, 'domain/new.ts', statement);
+        assert.match(check().join(' '), /clean architecture domain import|computed require/);
+      }
+      source(name, 'domain/new.ts', "import type { Model } from './model.js';");
+      assert.deepEqual(check(), []);
+      source(name, 'domain/model.ts', "import type { Model } from './new.js';");
+      assert.match(check().join(' '), /clean architecture file dependency cycle/);
+    });
+  },
+);
+
+test('SA03a legacy allowance is exact, single-use and cannot be moved, widened or converted to value imports', () => {
+  fixture(({ module, source, check }) => {
+    module('trainer-onboarding');
+    const file = 'domain/trainer-application.lifecycle.ts';
+    const allowed = "import type { TrainerApplicationStatus } from '#prisma/client';";
+    source('trainer-onboarding', file, allowed);
+    assert.deepEqual(check(), []);
+    for (const statement of [
+      allowed + '\n' + allowed,
+      "import type { TrainerApplicationStatus, Prisma } from '#prisma/client';",
+      "import { TrainerApplicationStatus } from '#prisma/client';",
+      "type Status = import('#prisma/client').TrainerApplicationStatus;",
+    ]) {
+      source('trainer-onboarding', file, statement);
+      assert.match(check().join(' '), /clean architecture domain import/);
+    }
+    source('trainer-onboarding', file, allowed);
+    source('trainer-onboarding', 'domain/new.ts', allowed);
+    assert.match(check().join(' '), /clean architecture domain import/);
+  });
+});
+
+test('SA03a preserves existing shared imports but rejects broader imports in the same file', () => {
+  fixture(({ module, source, check }) => {
+    module('notifications');
+    const file = 'domain/notification-inbox.policy.ts';
+    source('notifications', file, "import { z } from 'zod';");
+    assert.deepEqual(check(), []);
+    source('notifications', file, "import { z, ZodError } from 'zod';");
+    assert.match(check().join(' '), /clean architecture domain import/);
   });
 });

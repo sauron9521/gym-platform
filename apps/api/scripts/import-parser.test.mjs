@@ -194,3 +194,19 @@ test('reads class constructor types while ignoring tokens, optional and external
     { name: 'HelperService', dependencies: [] },
   ]);
 });
+
+test('optionally records the exact static import clause without changing default parser records', () => {
+  const source =
+    "import type { A, B as C } from 'lib'; import { x, type Y } from 'lib'; export type { X } from 'lib';";
+  const normal = scan(source);
+  assert.ok(normal.every((entry) => !Object.hasOwn(entry, 'clause')));
+  const detailed = parseModuleImports(source, 'fixture.ts', { includeImportClause: true });
+  assert.deepEqual(
+    detailed.map(({ clause }) => clause),
+    ['type { A, B as C }', '{ x, type Y }', undefined],
+  );
+  assert.deepEqual(
+    detailed.map(({ clause: _clause, ...record }) => record),
+    normal,
+  );
+});
