@@ -9,7 +9,7 @@ import {
 import { AssignmentCancellationStateChanged } from '../application/assignment-cancellation.js';
 import { AssignmentCreationError } from '../application/assignment-creation.js';
 
-import { TrainerAthletesService } from '#src/core/trainer-athlete-relationships/public-api';
+import { TrainerAthletesService } from '#core/trainer-athlete-relationships/public-api';
 
 import {
   assignmentFullReadWhere,

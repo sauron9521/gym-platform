@@ -1,5 +1,5 @@
 import type { Prisma, TrainerAthleteStatus } from '#prisma/client';
-import { publishOutboxEvent, type OutboxEventInput } from '#src/core/notifications/public-api';
+import { publishOutboxEvent, type OutboxEventInput } from '#core/notifications/public-api';
 
 type Transition = {
   id: string;

@@ -8,7 +8,7 @@ import {
 import { Prisma } from '#prisma/client';
 
 import { ExercisesRepository } from '../repositories/exercises.repository.js';
-import { UsersService } from '#src/core/accounts/public-api';
+import { UsersService } from '#core/accounts/public-api';
 import {
   assertCanManageExercise,
   buildExerciseManagementLookupWhere,

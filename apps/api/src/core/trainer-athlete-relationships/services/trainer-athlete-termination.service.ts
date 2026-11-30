@@ -6,7 +6,7 @@ import type {
   RelationshipTerminationResult,
   TerminateRelationshipCommand,
 } from '../application/terminate-relationship.js';
-import { publishProgramAssignmentTransition } from '#src/core/notifications/public-api';
+import { publishProgramAssignmentTransition } from '#core/notifications/public-api';
 import { publishRelationshipTransition } from '../repositories/publish-relationship-transition.js';
 import { TrainerAthleteExerciseCopyService } from './trainer-athlete-exercise-copy.service.js';
 import {

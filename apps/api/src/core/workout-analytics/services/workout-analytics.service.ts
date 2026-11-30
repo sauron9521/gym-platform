@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
-import { UsersService } from '#src/core/accounts/public-api';
+import { UsersService } from '#core/accounts/public-api';
 
-import { assertWorkoutAthlete, type WorkoutActor } from '#src/core/workouts/public-api';
+import { assertWorkoutAthlete, type WorkoutActor } from '#core/workouts/public-api';
 
 import {
   workoutAnalyticsRangeDays,

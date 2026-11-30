@@ -26,7 +26,7 @@ import { HttpMetricsController } from '#common/http-metrics/http-metrics.control
 import { DistributedThrottlerStorage } from '#common/rate-limit/distributed-throttler.storage';
 import { RateLimitStorageModule } from '#common/rate-limit/rate-limit-storage.module';
 import { RATE_LIMIT_POLICIES } from '#common/rate-limit/rate-limit.policies';
-import { AuthNoStoreMiddleware } from '#src/core/authentication/public-api';
+import { AuthNoStoreMiddleware } from '#core/authentication/public-api';
 import { PrivateApiNoStoreMiddleware } from '#common/http/private-api-no-store.middleware';
 import type { AppConfigService } from '#common/config/app-config.types';
 import { validateEnv } from '#common/config/env.validation';

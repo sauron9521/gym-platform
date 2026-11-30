@@ -1,4 +1,4 @@
-import { publishProgramAssignmentTransition } from '#src/core/notifications/public-api';
+import { publishProgramAssignmentTransition } from '#core/notifications/public-api';
 import { TrainingProgramAssignmentRepository } from '../repositories/training-program-assignment.repository.js';
 import { assignmentFullReadWhere } from '../policies/training-program-assignment-read.policy.js';
 import {
@@ -7,7 +7,7 @@ import {
   trainingProgramAssignmentSummarySelect,
 } from '../selects/training-program-assignment.select.js';
 
-vi.mock('#src/core/notifications/public-api', () => ({
+vi.mock('#core/notifications/public-api', () => ({
   publishProgramAssignmentTransition: vi.fn(),
 }));
 

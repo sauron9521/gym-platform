@@ -5,7 +5,7 @@ import { PrismaService } from '#infra/database/index';
 import {
   buildExerciseVisibilityWhere,
   workoutExerciseReferenceSelect,
-} from '#src/core/exercises/public-api';
+} from '#core/exercises/public-api';
 import { workoutSelect } from '../selects/workout.select.js';
 import { lockActiveTrainerRelationships, lockExerciseReferences } from './workout-locks.js';
 
