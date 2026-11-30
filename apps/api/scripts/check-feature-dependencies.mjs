@@ -59,8 +59,56 @@ function firstCycle(graph) {
   return null;
 }
 
-// Opt in per feature after review; legacy folders are deliberately not migrated.
-const cleanArchitectureFeatures = new Set(['training-programs', 'workouts', 'trainer-athletes']);
+// SA03a: explicit inner directories opt in by their presence. Existing outer
+// folders stay outside the inward rule. No blanket module restructuring.
+// Exact, single-use legacy import clauses only; never add a wildcard or grow
+// this inventory without owner review. See ADR-007 adoption checklist / #920.
+const legacyInnerImports = new Map([
+  [
+    'notifications/domain/admin-notification.policy.ts',
+    [
+      ['#prisma/client', 'type { Prisma }'],
+      ['#src/common/rbac/admin-permissions', '{ hasAdminPermission }'],
+      ['#src/common/rbac/operator-superadmin-allowlist', '{ parseOperatorSuperAdminIds }'],
+    ],
+  ],
+  ['notifications/domain/notification-inbox.policy.ts', [['zod', '{ z }']]],
+  [
+    'notifications/domain/notification-settings.policy.ts',
+    [
+      ['zod', '{ z }'],
+      [
+        '@gym/domain',
+        '{ notificationQuietHoursAt, workoutReminderDueAt, workoutReminderLeadMinutes, }',
+      ],
+    ],
+  ],
+  ['notifications/domain/outbox-event.policy.ts', [['zod', '{ z }']]],
+  [
+    'notifications/domain/program-notification.policy.ts',
+    [['#prisma/client', 'type { Prisma, TrainingProgramAssignmentStatus }']],
+  ],
+  ['notifications/domain/review-notification.policy.ts', [['#prisma/client', 'type { Prisma }']]],
+  [
+    'notifications/domain/trainer-notification.policy.ts',
+    [['#prisma/client', 'type { Prisma, TrainerAthleteStatus }']],
+  ],
+  [
+    'trainer-onboarding/domain/trainer-application.lifecycle.ts',
+    [['#prisma/client', 'type { TrainerApplicationStatus }']],
+  ],
+]);
+
+function consumeLegacyInnerImport(featurePath, imported, used) {
+  if (imported.kind !== 'static-import') return false;
+  const allowances = legacyInnerImports.get(featurePath) ?? [];
+  const index = allowances.findIndex(
+    ([path, clause]) => path === imported.path && clause === imported.clause,
+  );
+  if (index < 0 || used.has(index)) return false;
+  used.add(index);
+  return true;
+}
 
 function cleanLayer(featureRoot, file) {
   if (outside(featureRoot, file)) return null;
@@ -240,11 +288,7 @@ export function checkFeatureDependencies(repositoryRoot) {
         !relative(join(modulesRoot, name), file).split(sep).includes('test'),
     );
     const featureRoot = join(modulesRoot, name);
-    const cleanFiles = new Set(
-      cleanArchitectureFeatures.has(name)
-        ? files.filter((file) => cleanLayer(featureRoot, file))
-        : [],
-    );
+    const cleanFiles = new Set(files.filter((file) => cleanLayer(featureRoot, file)));
     const cleanGraph = new Map([...cleanFiles].map((file) => [file, new Set()]));
     const registration = moduleMetadata.get(name);
     const localClasses = new Map();
@@ -301,7 +345,9 @@ export function checkFeatureDependencies(repositoryRoot) {
       const display = relative(resolve(repositoryRoot), file).split(sep).join('/');
       const imports = parseModuleImports(readFileSync(file, 'utf8'), file, {
         checkComputedRequire: cleanFiles.has(file),
+        includeImportClause: cleanFiles.has(file),
       });
+      const usedLegacyImports = new Set();
       for (const imported of imports) {
         if (imported.path === null) {
           errors.push(
@@ -314,7 +360,14 @@ export function checkFeatureDependencies(repositoryRoot) {
           );
           continue;
         }
-        if (cleanFiles.has(file)) {
+        if (
+          cleanFiles.has(file) &&
+          !consumeLegacyInnerImport(
+            relative(modulesRoot, file).split(sep).join('/'),
+            imported,
+            usedLegacyImports,
+          )
+        ) {
           checkCleanImport(sourceRoot, featureRoot, file, imported, cleanFiles, cleanGraph, errors);
         }
         let targetFeature;
