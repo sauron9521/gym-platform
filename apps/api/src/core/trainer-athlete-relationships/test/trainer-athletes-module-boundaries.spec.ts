@@ -1,7 +1,7 @@
 import { MODULE_METADATA } from '@nestjs/common/constants';
 import { expectTypeOf } from 'vitest';
-import { AccountsModule } from '#src/core/accounts/accounts.module';
-import type { ExerciseAccessContext } from '#src/core/exercises/public-api';
+import { AccountsModule } from '#core/accounts/accounts.module';
+import type { ExerciseAccessContext } from '#core/exercises/public-api';
 import { TrainerAthleteRelationshipsModule } from '../trainer-athlete-relationships.module.js';
 import * as publicApi from '../public-api.js';
 import { TrainerAthletesRepository } from '../repositories/trainer-athletes.repository.js';

@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { UsersService } from '#src/core/accounts/public-api';
+import { UsersService } from '#core/accounts/public-api';
 import { InvitationAlreadyExists } from '../application/create-invitation.js';
 import { PendingInvitationConflict } from '../application/pending-invitation-transition.js';
 import { TrainerAthletesRepository } from '../repositories/trainer-athletes.repository.js';

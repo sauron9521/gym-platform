@@ -1,5 +1,5 @@
 import type { MfaLifecycleAction, Prisma } from '#prisma/client';
-import { publishOutboxEvent } from '#src/core/notifications/public-api';
+import { publishOutboxEvent } from '#core/notifications/public-api';
 
 type SecurityNoticeAction = Exclude<MfaLifecycleAction, 'ADMIN_TOTP_CHALLENGE_VERIFIED'>;
 

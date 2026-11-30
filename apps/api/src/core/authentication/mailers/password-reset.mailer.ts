@@ -5,7 +5,7 @@ import {
 } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
 import { type Mailable, Mailer } from '@nestjs/mail';
-import { UsersAuthFacade } from '#src/core/accounts/public-api';
+import { UsersAuthFacade } from '#core/accounts/public-api';
 
 type LocalizedResetLink = PasswordResetLink & { locale?: 'uk' | 'en' };
 

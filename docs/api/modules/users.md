@@ -56,7 +56,7 @@ These routes use the `/users/me` URL namespace but belong to the separate [Accou
 ## Internal capability contract (Issue #360)
 
 Other NestJS feature modules should import `deriveAccountCapabilities` and its
-snapshot/result types from `#src/core/accounts/public-api`, not from the private
+snapshot/result types from `#core/accounts/public-api`, not from the private
 `users/policies/account-capabilities.policy` implementation. This public API is a
 re-export of the **same** canonical function; there is no duplicated role logic
 or new Nest provider.

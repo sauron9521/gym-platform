@@ -6,7 +6,7 @@ import type {
 import type { Mailer } from '@nestjs/mail';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { UsersAuthFacade } from '#src/core/accounts/public-api';
+import type { UsersAuthFacade } from '#core/accounts/public-api';
 import { EmailVerificationMailer, VerifyEmailMail } from '../mailers/email-verification.mailer.js';
 import { PasswordResetMail, PasswordResetMailer } from '../mailers/password-reset.mailer.js';
 

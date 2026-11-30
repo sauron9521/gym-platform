@@ -1,9 +1,9 @@
 import { MODULE_METADATA } from '@nestjs/common/constants';
 import { expectTypeOf } from 'vitest';
 import { TrainingProgramsModule } from '../training-programs.module.js';
-import { ExercisesModule } from '#src/core/exercises/exercises.module';
-import { TrainerAthleteRelationshipsModule } from '#src/core/trainer-athlete-relationships/trainer-athlete-relationships.module';
-import { AccountsModule } from '#src/core/accounts/accounts.module';
+import { ExercisesModule } from '#core/exercises/exercises.module';
+import { TrainerAthleteRelationshipsModule } from '#core/trainer-athlete-relationships/trainer-athlete-relationships.module';
+import { AccountsModule } from '#core/accounts/accounts.module';
 import * as publicApi from '../public-api.js';
 import {
   addTrainingProgramExerciseSchema,

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import { AccountsModule } from '#src/core/accounts/accounts.module';
+import { AccountsModule } from '#core/accounts/accounts.module';
 
 import { TrainerAthletesRepository } from './repositories/trainer-athletes.repository.js';
 import { TrainerAthletesService } from './services/trainer-athletes.service.js';
