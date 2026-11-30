@@ -1,0 +1,149 @@
+import { spawnSync } from 'node:child_process';
+import { posix, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
+const relativeRule = 'no-relative-cross-feature-api-imports';
+const inwardRule = 'no-inward-to-api-interface-imports';
+const endpointTest = 'apps/api/src/common/rate-limit/endpoint-policies.spec.ts';
+// Existing metadata-only test coverage, not a blanket test exemption.
+const endpointTargets = new Set([
+  'admin/trainer-onboarding/controllers/trainer-review.controller',
+  'athlete/workout-analytics/controllers/workout-analytics.controller',
+  'athlete/workouts/controllers/workouts.controller',
+  'public/auth/controllers/auth.controller',
+  'public/exercises/controllers/public-exercises.controller',
+  'shared/trainer-athletes/controllers/trainer-athletes.controller',
+  'shared/trainer-onboarding/controllers/trainer-applications.controller',
+  'shared/users/controllers/users.controller',
+  'trainer/training-programs/controllers/training-program-versions.controller',
+  'trainer/training-programs/controllers/training-programs.controller',
+]);
+
+function feature(path) {
+  return /^apps\/api\/src\/core\/([^/]+)\//.exec(path)?.[1];
+}
+
+function edges(graph) {
+  if (!Array.isArray(graph?.modules) || !Array.isArray(graph?.summary?.violations)) {
+    throw new Error('Invalid dependency-cruiser graph');
+  }
+  return graph.modules.flatMap(({ source, dependencies }) =>
+    dependencies.map((edge) => ({ ...edge, source })),
+  );
+}
+
+export function summarizeApiGraph(graph) {
+  const all = edges(graph);
+  const coreAliases = all.filter(
+    (edge) => feature(edge.source) && edge.module.startsWith('#src/core/'),
+  );
+  return {
+    modules: graph.modules.length,
+    records: all.length,
+    unresolved: all.filter((edge) => edge.couldNotResolve).length,
+    coreAliases: coreAliases.length,
+    unresolvedCoreAliases: coreAliases.filter((edge) => edge.couldNotResolve).length,
+    rawErrors: graph.summary.error,
+  };
+}
+
+/** Classify raw rules, then recover relative paths using original specifiers.
+ * Do not rely on dependencyTypes: local also matches resolved TS aliases.
+ * This is not a replacement for the existing AST or workspace gate.
+ */
+export function classifyApiShadow(graph) {
+  const all = edges(graph);
+  const aliasMisclassifications = [];
+  const existingTestEdges = [];
+  const retained = [];
+  for (const violation of graph.summary.violations) {
+    const { from, to, unresolvedTo, rule } = violation;
+    const edge = all.find(
+      (entry) => entry.source === from && entry.resolved === to && entry.module === unresolvedTo,
+    );
+    if (
+      rule.name === relativeRule &&
+      edge &&
+      !edge.couldNotResolve &&
+      /^#src\/core\/[^/]+\/.+/.test(edge.module) &&
+      feature(to) === edge.module.split('/')[2]
+    ) {
+      aliasMisclassifications.push(violation);
+    } else if (
+      rule.name === inwardRule &&
+      edge &&
+      !edge.couldNotResolve &&
+      from === endpointTest &&
+      edge.module.startsWith('#src/api/') &&
+      endpointTargets.has(edge.module.slice(9)) &&
+      to === 'apps/api/src/api/' + edge.module.slice(9) + '.ts'
+    ) {
+      existingTestEdges.push(violation);
+    } else {
+      retained.push(violation);
+    }
+  }
+  const relative = [];
+  for (const edge of all) {
+    const owner = feature(edge.source);
+    if (!owner || !edge.module.startsWith('.')) continue;
+    const destination = posix.normalize(posix.join(posix.dirname(edge.source), edge.module));
+    const target = feature(destination);
+    if (target && owner !== target)
+      relative.push({ from: edge.source, specifier: edge.module, destination });
+  }
+  return { aliasMisclassifications, existingTestEdges, retained, relative };
+}
+
+function cruise(root, config) {
+  const result = spawnSync(
+    process.execPath,
+    [
+      resolve(repositoryRoot, 'node_modules/dependency-cruiser/bin/dependency-cruiser.mjs'),
+      '--config',
+      resolve(repositoryRoot, config),
+      '--output-type',
+      'json',
+      'apps/api/src',
+    ],
+    { cwd: root, encoding: 'utf8', timeout: 120_000, maxBuffer: 32 * 1024 * 1024, shell: false },
+  );
+  if (result.error) throw result.error;
+  if (result.status !== 0 && result.status !== 1)
+    throw new Error('Dependency cruiser failed: ' + result.stderr);
+  const graph = JSON.parse(result.stdout);
+  if (!Number.isInteger(graph?.summary?.error)) throw new Error('Missing graph error count');
+  return graph;
+}
+
+export function inspectApiResolverShadow(root = repositoryRoot) {
+  const baseline = cruise(root, '.dependency-cruiser.cjs');
+  const candidate = cruise(root, '.dependency-cruiser.api-shadow.cjs');
+  const sourceSet = (graph) =>
+    new Set(
+      graph.modules
+        .filter((m) => m.source.startsWith('apps/api/src/') && !m.couldNotResolve)
+        .map((m) => m.source),
+    );
+  const before = sourceSet(baseline);
+  const after = sourceSet(candidate);
+  return {
+    baseline: summarizeApiGraph(baseline),
+    candidate: summarizeApiGraph(candidate),
+    sourceOnlyBefore: [...before].filter((path) => !after.has(path)).sort(),
+    sourceOnlyAfter: [...after].filter((path) => !before.has(path)).sort(),
+    ...classifyApiShadow(candidate),
+  };
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const report = inspectApiResolverShadow();
+    console.log(JSON.stringify(report, null, 2));
+    // Findings are diagnostic. Execution failures still fail closed.
+  } catch (error) {
+    console.error('[api-resolver-shadow]', error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  }
+}
