@@ -2,7 +2,8 @@ import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthCleanupLockService } from '../../services/auth-cleanup-lock.service.js';
 import { TokenCleanupService } from '../../services/token-cleanup.service.js';
-import { PrismaSessionStore, PrismaTokenStore } from '../../stores/index.js';
+import { PrismaSessionStore } from '../../stores/prisma-session.store.js';
+import { PrismaTokenStore } from '../../stores/prisma-token.store.js';
 
 describe('TokenCleanupService', () => {
   let service: TokenCleanupService;

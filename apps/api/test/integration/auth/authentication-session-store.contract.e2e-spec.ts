@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, it } from 'vitest';
 
 import type { INestApplication } from '@nestjs/common';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { PrismaSessionStore } from '../../../src/core/authentication/stores/index.js';
+import { PrismaSessionStore } from '../../../src/core/authentication/stores/prisma-session.store.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 const contractNamespace = randomUUID();

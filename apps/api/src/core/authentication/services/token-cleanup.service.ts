@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { PrismaSessionStore, PrismaTokenStore } from '../stores/index.js';
+import { PrismaSessionStore } from '../stores/prisma-session.store.js';
+import { PrismaTokenStore } from '../stores/prisma-token.store.js';
 import { AuthCleanupLockService } from './auth-cleanup-lock.service.js';
 
 // One statement deletes no more than 500 rows. Every batch commits separately,
