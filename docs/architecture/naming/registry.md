@@ -1,0 +1,66 @@
+# Naming registry, glossary and exceptions
+
+This registry records approved targets, not evidence of migration. Initial inventory is pinned in the [roadmap](migration-roadmap.md). Update each entry with issue, risk, dependency, implementation SHA and acceptance evidence as work proceeds.
+
+## Approved identifiers
+
+| ID    | Current               | Target                                      | Stage     | Status          |
+| ----- | --------------------- | ------------------------------------------- | --------- | --------------- |
+| NR001 | gym-platform          | ovranto (repository/root workspace)         | NM04/NM10 | Approved        |
+| NR002 | @gym/*                | @ovranto/*                                  | NM04      | Approved        |
+| NR003 | apps/web              | apps/athlete                                | NM03      | Approved        |
+| NR004 | apps/landing          | apps/website                                | NM03      | Approved        |
+| NR005 | core/auth             | core/authentication                         | NM05.1    | Approved        |
+| NR006 | core/users            | core/accounts                               | NM05.2    | Approved        |
+| NR007 | core/trainer-athletes | core/trainer-athlete-relationships          | NM05.3    | Approved        |
+| NR008 | Gym API               | OVRANTO API                                 | NM02      | Approved        |
+| NR009 | GYM_API_INTERNAL_URL  | OVRANTO_API_INTERNAL_URL                    | NM09      | Approved target |
+| NR010 | apps/api/src/api      | apps/api/src/interfaces                     | NM05.0    | Approved        |
+| NR011 | #src/*                | #core/_, #interfaces/_, #common/_, #infra/_ | NM05/NM06 | Approved target |
+| NR012 | @/*                   | FSD layer aliases                           | NM03/NM07 | Approved target |
+
+## Business glossary
+
+| English                      | Ukrainian                  | Meaning                                  |
+| ---------------------------- | -------------------------- | ---------------------------------------- |
+| Account                      | Обліковий запис            | Identity and account lifecycle           |
+| User                         | Користувач                 | Person using the system                  |
+| Profile                      | Профіль                    | User representation and personal details |
+| Athlete                      | Спортсмен                  | Training participant                     |
+| Trainer                      | Тренер                     | Training professional                    |
+| Trainer–Athlete Relationship | Відносини тренер–спортсмен | Formal relationship between accounts     |
+| Exercise                     | Вправа                     | Exercise definition                      |
+| Workout                      | Тренування                 | Concrete training session                |
+| Training Program             | Програма тренувань         | Structured training plan                 |
+| Program Version              | Версія програми            | Particular version                       |
+| Program Assignment           | Призначення програми       | Assignment to athlete                    |
+| Set                          | Підхід                     | Series of exercise repetitions           |
+| Rep                          | Повторення                 | Single repetition                        |
+| Rest Interval                | Інтервал відпочинку        | Rest between sets                        |
+| Personal Record              | Персональний рекорд        | Best result under defined criteria       |
+| Body Measurement             | Вимірювання тіла           | Recorded physical parameter              |
+| Capability                   | Можливість                 | Account functionality                    |
+| Permission                   | Дозвіл                     | Authorization for action                 |
+| Entitlement                  | Право на функціональність  | Granted feature access                   |
+| Subscription                 | Підписка                   | Subscription lifecycle                   |
+| Notification                 | Сповіщення                 | User information message                 |
+| Session                      | Сесія                      | Authenticated access context             |
+
+Prefer Trainer over Coach, Athlete over Client in the coaching context, distinguish Workout from Training Program, Authentication from Authorization, body weight from exercise weight; preserve technical API Client and session terminology. Future vocabulary candidates subscriptions, billing, entitlements, integrations, feature-flags, data-exports, client-releases, ai-coaching do not approve module creation.
+
+## Exceptions and deferred decisions
+
+| Identifier                                                                       | Category      | Treatment                                                   |
+| -------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------- |
+| /auth, /users, /trainer-athletes and all existing REST routes                    | Compatibility | Retain wire contracts                                       |
+| User, Profile                                                                    | Permanent     | Distinct domain terms                                       |
+| TrainerAthlete, TrainerAthleteStatus, trainer_athletes                           | Compatibility | Logical rename candidate only; physical names preserved     |
+| DATABASE_URL, NODE_ENV, framework variables                                      | Framework     | Preserve tool contracts                                     |
+| page.tsx, layout.tsx, _layout.tsx                                                | Framework     | Preserve routing conventions                                |
+| Gym Platform historical records and pinned evidence                              | Historical    | Preserve accurate history                                   |
+| Applied Prisma migrations                                                        | Historical    | Never rewrite                                               |
+| #src/_, @/_                                                                      | Temporary     | Remove only after resolution audit and migration acceptance |
+| #mail/*                                                                          | Candidate     | Review ownership before adding                              |
+| Mobile slug/scheme, bundle/application IDs, DNS, database/Redis/volumes, secrets | External      | Separate GO and migration assessment                        |
+
+Temporary exceptions require a review condition and linked owning issue; do not treat a temporary alias as permanent permission to bypass a boundary.

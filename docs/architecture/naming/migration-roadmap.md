@@ -1,0 +1,68 @@
+# Naming migration roadmap and acceptance
+
+## Baseline
+
+Read-only inventory at main e74231043ad9db9aa7a77f45a347a8b8bd7a6811, 2026-11-30. PR #1084 already merged; core directory migration complete. Current app directories admin/api/landing/mobile/trainer/web; all 11 Core public-api.ts files present. Counts are tracked files, not occurrences or violations; historical references may remain.
+
+| Pattern or scope                         |     Count |
+| ---------------------------------------- | --------: |
+| @gym/                                    |       298 |
+| gym-platform                             |       196 |
+| #src/                                    |       258 |
+| #prisma/                                 |       138 |
+| GYM_API_INTERNAL_URL                     |        47 |
+| Workflow YAML files                      |        22 |
+| API source index files                   |         6 |
+| API Core public-api.ts                   |        11 |
+| Web / Trainer / Admin source index files | 0 / 0 / 0 |
+| Mobile / Landing source index files      |     5 / 1 |
+| Shared package index files               |         7 |
+
+Reproduce with git ls-files and git grep -l -F at the pinned SHA. Index count includes index.ts, index.tsx, index.js and index.d.ts under the listed scopes. No global AGENTS.md tracked at this baseline. API has NodeNext #src/#prisma paths and matching package imports; client tsconfigs use @/*. All six package manifests expose explicit exports. Full import graph, per-file semantic inventory, runtime checks, active DNS, secrets, registry and external identifiers remain to be verified. Counts alone do not justify a rewrite.
+
+## Existing issue ownership
+
+Reuse [#380](https://github.com/sauron9521/gym-platform/issues/380) architecture roadmap and [#354](https://github.com/sauron9521/gym-platform/issues/354) E14; [#393](https://github.com/sauron9521/gym-platform/issues/393) brand and routing; [#370](https://github.com/sauron9521/gym-platform/issues/370) shared package boundaries; [#918](https://github.com/sauron9521/gym-platform/issues/918) dependency inventory; [#919](https://github.com/sauron9521/gym-platform/issues/919) narrow contracts; [#920](https://github.com/sauron9521/gym-platform/issues/920) guardrails; [#924](https://github.com/sauron9521/gym-platform/issues/924) scaffolding; [#1006](https://github.com/sauron9521/gym-platform/issues/1006) frontend boundaries; [#711](https://github.com/sauron9521/gym-platform/issues/711) tooling. These are related existing work, not automatically satisfied by naming. Check actual status, issue and milestone ownership before each implementation slice. No parallel duplicate roadmap or closure without evidence.
+
+## Delivery sequence
+
+| Stage         | Work and dependency                                                                                        |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| NM01          | Strategy, glossary, registry, baseline, detailed audit and owner issue reconciliation; agent guidance.     |
+| NM02          | Brand text and metadata; separate OpenAPI title metadata change with generation checks.                    |
+| NM03          | web → athlete and landing → website, with necessary CI/build/doc changes; client aliases.                  |
+| NM04          | root name and @ovranto/* workspace names, lockfile and package exports; coordinate NM03 order after audit. |
+| NM05.0        | src/api → src/interfaces; backend aliases and relocation registry; preserve all five audience roots.       |
+| NM05.1–NM05.3 | auth, users and trainer-athletes renames, one module per PR; public-api.ts, DI and contract checks.        |
+| NM05.4        | Backend naming acceptance.                                                                                 |
+| NM06          | Risk-based internal service/repository/DTO/policy naming and imports/barrels; no gratuitous abstraction.   |
+| NM07          | Frontend FSD, UI, hooks, state, forms, aliases and public API boundaries.                                  |
+| NM08          | REST/OpenAPI and Prisma logical/physical naming assessment; no wire or schema changes without separate GO. |
+| NM09          | Docker, config aliases, workflows, required checks, observability, backup and storage naming.              |
+| NM10          | Prepare, separately authorize and execute repository rename; verify remote, GHCR and integrations.         |
+| NM11          | Mobile, DNS, active resources and persisted identifiers assessment; separate owner GO per migration.       |
+| NM12          | Shadow checks, ratchet, full-stack acceptance, exception and issue reconciliation.                         |
+
+The earlier 41 work-package estimate is not a PR quota. N09 and N10 integrate into these stages rather than adding a parallel roadmap. Maintain green main after each merge, use an isolated worktree, verify local and required CI, and leave merge to the owner. Do not move historical evidence or change API/DB/runtime behavior as a cosmetic cleanup.
+
+## Acceptance
+
+| ID   | Evidence required                                              |
+| ---- | -------------------------------------------------------------- |
+| NA01 | Brand identity aligned                                         |
+| NA02 | Application directories and selectors aligned                  |
+| NA03 | Workspace namespace and exports verified                       |
+| NA04 | Core modules and interfaces aligned                            |
+| NA05 | Internal naming and import conventions verified                |
+| NA06 | Frontend naming and slice contracts verified                   |
+| NA07 | No unapproved API breaking changes                             |
+| NA08 | No unapproved physical DB changes                              |
+| NA09 | Architecture gates retained and alias parity tested            |
+| NA10 | Required CI checks retained                                    |
+| NA11 | Canonical API client generation verified                       |
+| NA12 | Full-stack builds, runtime resolution and mobile bundle checks |
+| NA13 | Current documentation and agent guidance                       |
+| NA14 | Issues and milestones reconciled                               |
+| NA15 | Exceptions/deferred external migrations documented             |
+
+Acceptance is evidence-based; no release or Beta GO. Keep historical references and permanent exceptions. New checks use baseline/shadow/remediation/enforcement and ratchet; never weaken current gates.
