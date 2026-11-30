@@ -8,20 +8,20 @@ This coordination standard supplements [S03](s03-privacy-data-ownership-v1.md), 
 
 ## DG01–DG12
 
-| ID   | Standard                    | Requirement |
-| ---- | --------------------------- | ----------- |
-| DG01 | Data Asset Registry         | Extend existing DB08 Data Lifecycle Registry and SEC01 asset inventory through references; no parallel runtime registry. |
-| DG02 | Data Ownership Matrix       | Identify authoritative business owner, storage, allowed consumers and access boundary; use AG03 domain ownership. |
-| DG03 | Data Classification         | Reuse SEC08 DC01–DC05; classify actual content, purpose and risk, not table names. |
-| DG04 | Data Lifecycle Management   | Collection minimization, validation, storage, authorized use/sharing, retention and erasure or anonymization. |
-| DG05 | Data Retention Registry     | Reuse DB08 category schedule; record triggers, horizons, exceptions, dependencies, backup and recovery. Numeric horizons await legal/product review. |
-| DG06 | Account Erasure Workflow    | Identity-verified request, access revocation, resumable idempotent processing, scoped cleanup, verification and truthful status. Preserve lawful restricted exceptions and third-party ownership. |
-| DG07 | Data Export & Portability   | Preserve S03/S10 formats, authorization, current scopes, versioning and protected delivery; no new export contract. |
-| DG08 | Data Quality & Integrity    | Domain-specific uniqueness, references, completeness, consistency and validity; use database constraints and domain validation where applicable. |
-| DG09 | Data Provenance             | Record source and traceability for meaningful imported, derived or corrected data; no blanket provenance fields on every record. |
-| DG10 | Derived Data Governance     | Apply access, retention, erasure and freshness rules to caches, aggregates, analytics, exports and downstream copies; distinguish anonymous from pseudonymous data. |
-| DG11 | Data Governance Testing     | Reuse QA, SEC and DB acceptance tests; add missing evidence only. |
-| DG12 | Data Governance Acceptance  | Evidence checklist before Beta; does not replace independent Legal, Security, Reliability or owner release GO. |
+| ID   | Standard                   | Requirement                                                                                                                                                                                       |
+| ---- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DG01 | Data Asset Registry        | Extend existing DB08 Data Lifecycle Registry and SEC01 asset inventory through references; no parallel runtime registry.                                                                          |
+| DG02 | Data Ownership Matrix      | Identify authoritative business owner, storage, allowed consumers and access boundary; use AG03 domain ownership.                                                                                 |
+| DG03 | Data Classification        | Reuse SEC08 DC01–DC05; classify actual content, purpose and risk, not table names.                                                                                                                |
+| DG04 | Data Lifecycle Management  | Collection minimization, validation, storage, authorized use/sharing, retention and erasure or anonymization.                                                                                     |
+| DG05 | Data Retention Registry    | Reuse DB08 category schedule; record triggers, horizons, exceptions, dependencies, backup and recovery. Numeric horizons await legal/product review.                                              |
+| DG06 | Account Erasure Workflow   | Identity-verified request, access revocation, resumable idempotent processing, scoped cleanup, verification and truthful status. Preserve lawful restricted exceptions and third-party ownership. |
+| DG07 | Data Export & Portability  | Preserve S03/S10 formats, authorization, current scopes, versioning and protected delivery; no new export contract.                                                                               |
+| DG08 | Data Quality & Integrity   | Domain-specific uniqueness, references, completeness, consistency and validity; use database constraints and domain validation where applicable.                                                  |
+| DG09 | Data Provenance            | Record source and traceability for meaningful imported, derived or corrected data; no blanket provenance fields on every record.                                                                  |
+| DG10 | Derived Data Governance    | Apply access, retention, erasure and freshness rules to caches, aggregates, analytics, exports and downstream copies; distinguish anonymous from pseudonymous data.                               |
+| DG11 | Data Governance Testing    | Reuse QA, SEC and DB acceptance tests; add missing evidence only.                                                                                                                                 |
+| DG12 | Data Governance Acceptance | Evidence checklist before Beta; does not replace independent Legal, Security, Reliability or owner release GO.                                                                                    |
 
 ## Inventory and ownership
 
