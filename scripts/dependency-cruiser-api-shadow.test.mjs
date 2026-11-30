@@ -9,6 +9,10 @@ test('API resolver shadow distinguishes aliases, relative imports and exact test
   const root = mkdtempSync(join(tmpdir(), 'gym-api-shadow-'));
   try {
     const files = {
+      'apps/api/package.json': JSON.stringify({ name: '@fixture/api', type: 'module' }),
+      'apps/other/package.json': JSON.stringify({ name: '@fixture/other', type: 'module' }),
+      'apps/api/src/core/workouts/workspace-violations.ts':
+        "import '@fixture/other'; import '../../../../other/src/missing.js';",
       'apps/api/tsconfig.json': JSON.stringify({
         compilerOptions: {
           module: 'nodenext',
@@ -45,6 +49,11 @@ test('API resolver shadow distinguishes aliases, relative imports and exact test
     }
     const report = inspectApiResolverShadow(root);
     assert.equal(report.candidate.unresolvedCoreAliases, 0);
+    assert.deepEqual(report.workspacePolicy.candidate, report.workspacePolicy.baseline);
+    assert.ok(report.workspacePolicy.candidate.named.some((v) => v.includes('@fixture/other')));
+    assert.ok(
+      report.workspacePolicy.candidate.relative.some((v) => v.includes('other/src/missing.js')),
+    );
     assert.ok(report.aliasMisclassifications.some((v) => v.from.endsWith('/allowed.ts')));
     assert.equal(report.existingTestEdges.length, 1);
     assert.ok(report.relative.some((v) => v.from.endsWith('/relative.ts')));
@@ -139,10 +148,14 @@ test('SA03c resolves installed public ESM exports without opening private subpat
   }
 });
 
-test('SA03e retains forbidden installed dist/build edges without traversing generated Prisma output', () => {
+test('SA03f retains generated entrypoints and forbidden installed dist/build edges without traversing their implementation', () => {
   const root = mkdtempSync(join(tmpdir(), 'gym-api-shadow-exclusions-'));
   try {
     const files = {
+      'apps/api/package.json': JSON.stringify({ name: '@fixture/api', type: 'module' }),
+      'apps/api/src/api/admin/forbidden.ts':
+        "import type { Prisma } from '#prisma/client'; export type Forbidden = Prisma;",
+
       'apps/api/tsconfig.json': JSON.stringify({
         compilerOptions: {
           module: 'nodenext',
@@ -203,18 +216,42 @@ test('SA03e retains forbidden installed dist/build edges without traversing gene
       );
     }
     assert.equal(report.baseline.rawErrors, 2);
-    assert.equal(report.candidate.rawErrors, 2);
+    assert.equal(report.candidate.rawErrors, 3);
+    assert.ok(
+      report.retained.some(
+        (v) =>
+          v.from.endsWith('/forbidden.ts') &&
+          v.rule.name === 'no-api-interface-database-imports' &&
+          v.unresolvedTo === '#prisma/client',
+      ),
+    );
     assert.deepEqual(report.originalSpecifierPairs.missingOther, []);
-    assert.deepEqual(report.originalSpecifierPairs.missingPrismaAlias, [
-      { source: 'apps/api/src/core/users/probe.ts', module: '#prisma/client' },
+    assert.deepEqual(report.originalSpecifierPairs.missingPrismaAlias, []);
+    assert.deepEqual(report.generatedBoundary.entrypoints, [
+      {
+        source: 'apps/api/src/infra/database/generated/prisma/client.ts',
+        followable: false,
+        matchesDoNotFollow: true,
+        outgoing: 0,
+      },
     ]);
+    assert.equal(report.generatedBoundary.incoming.length, 2);
+    assert.ok(
+      report.generatedBoundary.incoming.every(
+        (v) =>
+          v.module === '#prisma/client' &&
+          v.matchesDoNotFollow &&
+          !v.couldNotResolve &&
+          v.dependencyTypes.includes('type-only'),
+      ),
+    );
     assert.deepEqual(report.sourceOnlyBefore, []);
     assert.deepEqual(report.sourceOnlyAfter, []);
     assert.deepEqual(report.unresolved, []);
     assert.ok(!report.retained.some((v) => v.unresolvedTo === 'fixture-built'));
     // The harmless edge stays visible via pair parity; neither external nor
     // generated implementation dependencies are followed.
-    assert.equal(report.originalSpecifierPairs.missing.length, 1);
+    assert.equal(report.originalSpecifierPairs.missing.length, 0);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
