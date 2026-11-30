@@ -1,18 +1,18 @@
 import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
-import { UsersModule } from '#core/users/users.module';
+import { AccountsModule } from '#core/accounts/accounts.module';
 import { AvatarPublicController } from '../../controllers/avatar-public.controller.js';
-import { PublicUsersApiModule } from '../../public-users-api.module.js';
+import { PublicAccountsApiModule } from '../../public-accounts-api.module.js';
 
-describe('PublicUsersApiModule controller registry', () => {
-  it('owns the avatar controller and imports the existing UsersModule', () => {
-    expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, PublicUsersApiModule)).toEqual([
+describe('PublicAccountsApiModule controller registry', () => {
+  it('owns the avatar controller and imports the existing AccountsModule', () => {
+    expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, PublicAccountsApiModule)).toEqual([
       AvatarPublicController,
     ]);
-    expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, UsersModule)).toEqual([]);
-    expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, PublicUsersApiModule)).toContain(
-      UsersModule,
+    expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, AccountsModule)).toEqual([]);
+    expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, PublicAccountsApiModule)).toContain(
+      AccountsModule,
     );
     expect(Reflect.getMetadata(PATH_METADATA, AvatarPublicController)).toBe('avatars');
     const handler = Object.getOwnPropertyDescriptor(AvatarPublicController.prototype, 'get')?.value;

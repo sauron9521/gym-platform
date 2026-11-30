@@ -6,7 +6,7 @@ import { PublicExercisesController } from '#interfaces/public/exercises/controll
 import { WorkoutsController } from '#interfaces/athlete/workouts/controllers/workouts.controller';
 import { WorkoutAnalyticsController } from '#interfaces/athlete/workout-analytics/controllers/workout-analytics.controller';
 import { AuthController } from '#interfaces/public/authentication/controllers/auth.controller';
-import { UsersController } from '#interfaces/shared/users/controllers/users.controller';
+import { UsersController } from '#interfaces/shared/accounts/controllers/users.controller';
 import { TrainerApplicationsController } from '#interfaces/shared/trainer-onboarding/controllers/trainer-applications.controller';
 import { TrainerReviewController } from '#interfaces/admin/trainer-onboarding/controllers/trainer-review.controller';
 import { TrainerAthletesController } from '#interfaces/shared/trainer-athletes/controllers/trainer-athletes.controller';

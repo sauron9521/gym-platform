@@ -19,7 +19,7 @@ export type { AccountCapabilitiesReader } from './types/account-capabilities.con
 export { UsersAuthFacade } from './services/users-auth.facade.js';
 export type { UserResponse, UserWithCredentialsPayload } from './types/user-payload.types.js';
 
-// Privileged read adapter contract. DI ownership stays in UsersModule.
+// Privileged read adapter contract. DI ownership stays in AccountsModule.
 export { AdminUsersReadService } from './services/admin-users-read.service.js';
 export type { AdminUsersReadActor } from './services/admin-users-read.service.js';
 export { adminUsersQuerySchema } from './dto/admin-users-query.dto.js';

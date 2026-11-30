@@ -7,11 +7,11 @@ import { SharedNotificationsApiModule } from './notifications/shared-notificatio
 import { SharedTrainerAthletesApiModule } from './trainer-athletes/shared-trainer-athletes-api.module.js';
 import { SharedTrainerOnboardingApiModule } from './trainer-onboarding/shared-trainer-onboarding-api.module.js';
 import { SharedTrainingProgramsApiModule } from './training-programs/shared-training-programs-api.module.js';
-import { SharedUsersApiModule } from './users/shared-users-api.module.js';
+import { SharedAccountsApiModule } from './accounts/shared-accounts-api.module.js';
 
 @Module({
   imports: [
-    SharedUsersApiModule,
+    SharedAccountsApiModule,
     SharedAuthenticationApiModule,
     SharedTrainerOnboardingApiModule,
     SharedNotificationsApiModule,

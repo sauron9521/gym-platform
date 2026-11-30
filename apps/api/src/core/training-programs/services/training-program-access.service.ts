@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { UsersService } from '#src/core/users/public-api';
+import { UsersService } from '#src/core/accounts/public-api';
 import { TrainingProgramCrudRepository } from '../repositories/training-program-crud.repository.js';
 import { TrainingProgramVersionRepository } from '../repositories/training-program-version.repository.js';
 

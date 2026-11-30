@@ -110,7 +110,7 @@ test('rejects extensionless imports and TypeScript-only aliases', () => {
       'src/core/example/controllers/example.controller.ts',
       `
       import { Local } from '../services/example.service';
-      import { Other } from '@src/core/users/users.module';
+      import { Other } from '@src/core/accounts/accounts.module';
       export class ExampleController {}
     `,
     );

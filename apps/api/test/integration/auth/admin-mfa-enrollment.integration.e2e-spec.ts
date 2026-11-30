@@ -16,7 +16,7 @@ import {
   PrismaSessionStore,
   PrismaTokenStore,
 } from '../../../src/core/authentication/stores/index.js';
-import { UsersAuthFacade } from '../../../src/core/users/services/users-auth.facade.js';
+import { UsersAuthFacade } from '../../../src/core/accounts/services/users-auth.facade.js';
 import { AuthAccountThrottleService } from '../../../src/core/authentication/services/auth-account-throttle.service.js';
 import { recordMfaSecurityEvent } from '../../../src/core/authentication/services/record-mfa-security-event.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';

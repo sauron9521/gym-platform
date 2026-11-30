@@ -37,4 +37,4 @@ import { AvatarPublicReadFacade } from './avatar/avatar-public-read.facade.js';
     AvatarPublicReadFacade,
   ],
 })
-export class UsersModule {}
+export class AccountsModule {}

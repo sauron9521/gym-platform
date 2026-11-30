@@ -197,54 +197,60 @@ test('Workout Analytics uses the public Workouts athlete policy, not private int
 
 test('UsersRepository is private to Users, including Trainer–Athletes and Auth imports', () => {
   fixture(({ module, source, check }) => {
-    module('authentication', "import { UsersModule } from '#src/core/users/users.module';");
-    module('trainer-athletes', "import { UsersModule } from '#src/core/users/users.module';");
     module(
-      'users',
-      '@Module({ exports: [UsersService, UsersAuthFacade] }) export class UsersModule {}',
+      'authentication',
+      "import { AccountsModule } from '#src/core/accounts/accounts.module';",
+    );
+    module(
+      'trainer-athletes',
+      "import { AccountsModule } from '#src/core/accounts/accounts.module';",
+    );
+    module(
+      'accounts',
+      '@Module({ exports: [UsersService, UsersAuthFacade] }) export class AccountsModule {}',
     );
     source(
       'authentication',
       'services/credentials.service.ts',
-      "import { UsersAuthFacade } from '#src/core/users/public-api';",
+      "import { UsersAuthFacade } from '#src/core/accounts/public-api';",
     );
     source(
       'trainer-athletes',
       'services/relationship.service.ts',
-      "import { UsersService } from '#src/core/users/services/users.service';",
+      "import { UsersService } from '#src/core/accounts/services/users.service';",
     );
     assert.deepEqual(check(), []);
 
     source(
       'authentication',
       'services/credentials.service.ts',
-      "import { UsersRepository } from '#src/core/users/repositories/users.repository';",
+      "import { UsersRepository } from '#src/core/accounts/repositories/users.repository';",
     );
     assert.match(check().join('\n'), /private cross-feature import/);
     source(
       'authentication',
       'services/credentials.service.ts',
-      "import { UsersAuthFacade } from '#src/core/users/public-api';",
+      "import { UsersAuthFacade } from '#src/core/accounts/public-api';",
     );
 
     source(
       'trainer-athletes',
       'services/relationship.service.ts',
-      "import { UsersRepository } from '#src/core/users/repositories/users.repository';",
-    );
-    assert.match(check().join('\n'), /private cross-feature import/);
-
-    source(
-      'trainer-athletes',
-      'services/relationship.service.ts',
-      "import type { UsersRepository } from '#src/core/users/repositories/users.repository';",
+      "import { UsersRepository } from '#src/core/accounts/repositories/users.repository';",
     );
     assert.match(check().join('\n'), /private cross-feature import/);
 
     source(
       'trainer-athletes',
       'services/relationship.service.ts',
-      "import { UsersService } from '#src/core/users/services/users.service';",
+      "import type { UsersRepository } from '#src/core/accounts/repositories/users.repository';",
+    );
+    assert.match(check().join('\n'), /private cross-feature import/);
+
+    source(
+      'trainer-athletes',
+      'services/relationship.service.ts',
+      "import { UsersService } from '#src/core/accounts/services/users.service';",
     );
     assert.deepEqual(check(), []);
   });
@@ -252,13 +258,13 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
 
 test('Users public-api is stable but direct cross-feature capability policy imports are private', () => {
   fixture(({ module, source, check }) => {
-    module('users');
+    module('accounts');
     for (const consumer of ['trainer-athletes', 'training-programs']) {
-      module(consumer, "import { UsersModule } from '#src/core/users/users.module';");
+      module(consumer, "import { AccountsModule } from '#src/core/accounts/accounts.module';");
       source(
         consumer,
         'repositories/example.repository.ts',
-        "import { deriveAccountCapabilities } from '#src/core/users/public-api';",
+        "import { deriveAccountCapabilities } from '#src/core/accounts/public-api';",
       );
     }
 
@@ -268,14 +274,14 @@ test('Users public-api is stable but direct cross-feature capability policy impo
       source(
         consumer,
         'repositories/example.repository.ts',
-        "import { deriveAccountCapabilities } from '#src/core/users/policies/account-capabilities.policy';",
+        "import { deriveAccountCapabilities } from '#src/core/accounts/policies/account-capabilities.policy';",
       );
       const diagnostics = check().join('\n');
       assert.match(diagnostics, /private cross-feature import/);
       source(
         consumer,
         'repositories/example.repository.ts',
-        "import { deriveAccountCapabilities } from '#src/core/users/public-api';",
+        "import { deriveAccountCapabilities } from '#src/core/accounts/public-api';",
       );
     }
 
@@ -879,12 +885,12 @@ test.each([
   ['domain', "import type { X } from '../application/port.js';"],
   ['application', "import { Injectable } from '@nestjs/common';"],
   ['application', "export * from '../repositories/adapter.js';"],
-  ['application', "import type { X } from '#src/core/users/public-api';"],
+  ['application', "import type { X } from '#src/core/accounts/public-api';"],
 ])('rejects outward Trainer–Athletes %s imports: %s', (layer, statement) => {
   fixture(({ module, source, check }) => {
     module('trainer-athletes');
-    module('users');
-    source('users', 'public-api.ts', 'export type X = string;');
+    module('accounts');
+    source('accounts', 'public-api.ts', 'export type X = string;');
     source('trainer-athletes', 'application/port.ts', 'export type X = string;');
     source('trainer-athletes', 'repositories/adapter.ts', 'export {};');
     source('trainer-athletes', layer + '/example.ts', statement);
@@ -903,23 +909,23 @@ test('rejects type-only cycles inside Trainer–Athletes application', () => {
 
 test('ADR-010 allows root composition and independent audience adapters using explicit feature contracts', () => {
   fixture(({ module, write, check }) => {
-    module('users');
-    write('src/core/users/public-api.ts', 'export class UsersRead {}');
+    module('accounts');
+    write('src/core/accounts/public-api.ts', 'export class UsersRead {}');
     write(
       'src/interfaces/admin/admin-api.module.ts',
-      "import { UsersModule } from '#core/users/users.module';",
+      "import { AccountsModule } from '#core/accounts/accounts.module';",
     );
     write(
-      'src/interfaces/admin/users/users.controller.ts',
-      "import { UsersRead } from '#core/users/public-api'; import { Limit } from '#common/limit';",
+      'src/interfaces/admin/accounts/users.controller.ts',
+      "import { UsersRead } from '#core/accounts/public-api'; import { Limit } from '#common/limit';",
     );
     write(
-      'src/interfaces/shared/users/users.controller.ts',
-      "import type { UsersRead } from '../../../core/users/public-api.js';",
+      'src/interfaces/shared/accounts/users.controller.ts',
+      "import type { UsersRead } from '../../../core/accounts/public-api.js';",
     );
     write(
       'src/interfaces/api.module.ts',
-      "import './admin/admin-api.module.js'; import './shared/users/users.controller.js';",
+      "import './admin/admin-api.module.js'; import './shared/accounts/users.controller.js';",
     );
     assert.deepEqual(check(), []);
   });
@@ -927,10 +933,10 @@ test('ADR-010 allows root composition and independent audience adapters using ex
 
 test('ADR-010 rejects reverse dependencies from modules, common and infrastructure, including type-only imports', () => {
   fixture(({ module, source, write, check }) => {
-    module('users');
+    module('accounts');
     write('src/interfaces/admin/admin-api.module.ts', 'export class AdminApiModule {}');
     source(
-      'users',
+      'accounts',
       'services/users.service.ts',
       "import type { AdminApiModule } from '#interfaces/admin/admin-api.module';",
     );
@@ -951,7 +957,7 @@ test('ADR-010 rejects reverse dependencies from modules, common and infrastructu
 
 test('ADR-010 rejects cross-audience imports and root composition imports from an audience', () => {
   fixture(({ module, write, check }) => {
-    module('users');
+    module('accounts');
     write(
       'src/interfaces/admin/admin-api.module.ts',
       "import '../shared/shared-api.module.js'; import type { ApiModule } from '#interfaces/api.module';",
@@ -964,14 +970,14 @@ test('ADR-010 rejects cross-audience imports and root composition imports from a
 
 test('ADR-010 rejects private feature files through aliases, relative imports, re-exports and type queries', () => {
   fixture(({ module, write, check }) => {
-    module('users');
+    module('accounts');
     write(
-      'src/interfaces/admin/users/users.controller.ts',
+      'src/interfaces/admin/accounts/users.controller.ts',
       [
-        "import { Repository } from '#core/users/repositories/users.repository';",
-        "import type { Row } from '../../../core/users/selects/users.select.js';",
-        "export { Service } from '#src/core/users/services/users.service';",
-        "type Policy = import('#src/core/users/policies/users.policy').Policy;",
+        "import { Repository } from '#core/accounts/repositories/users.repository';",
+        "import type { Row } from '../../../core/accounts/selects/users.select.js';",
+        "export { Service } from '#src/core/accounts/services/users.service';",
+        "type Policy = import('#src/core/accounts/policies/users.policy').Policy;",
         "import '#src/core/unknown/public-api';",
       ].join('\n'),
     );
@@ -984,9 +990,9 @@ test('ADR-010 rejects private feature files through aliases, relative imports, r
 
 test('ADR-010 blocks persistence and computed imports from audience adapters', () => {
   fixture(({ module, write, check }) => {
-    module('users');
+    module('accounts');
     write(
-      'src/interfaces/admin/users/users.controller.ts',
+      'src/interfaces/admin/accounts/users.controller.ts',
       [
         "import type { Role } from '#prisma/client';",
         "import { PrismaClient } from '@prisma/client';",
@@ -1006,48 +1012,48 @@ test('ADR-010 blocks persistence and computed imports from audience adapters', (
 
 test('ADR-010 does not allow an unclassified API source directory', () => {
   fixture(({ module, write, check }) => {
-    module('users');
+    module('accounts');
     write('src/interfaces/misc/users.controller.ts', 'export class UsersController {}');
     assert.match(check().join('\n'), /API interface must belong to an audience/);
   });
 });
 
-test('SA02a Workouts-to-Users accepts the narrow token and type, rejects deep imports and broad runtime service', () => {
+test('SA02a Workouts-to-Accounts accepts the narrow token and type, rejects deep imports and broad runtime service', () => {
   fixture(({ module, source, check }) => {
     module(
-      'users',
-      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER, UsersService] }) export class UsersModule {}',
+      'accounts',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER, UsersService] }) export class AccountsModule {}',
     );
-    module('workouts', "import { UsersModule } from '#core/users/users.module';");
+    module('workouts', "import { AccountsModule } from '#core/accounts/accounts.module';");
     const file = 'services/workouts.service.ts';
     source(
       'workouts',
       file,
-      "import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '#src/core/users/public-api';",
+      "import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '#src/core/accounts/public-api';",
     );
     assert.deepEqual(check(), []);
     source(
       'workouts',
       file,
-      "import type { AccountCapabilitiesReader } from '#src/core/users/public-api';",
+      "import type { AccountCapabilitiesReader } from '#src/core/accounts/public-api';",
     );
     assert.deepEqual(check(), []);
     source(
       'workouts',
       file,
-      "import type { AccountCapabilitiesReader } from '#src/core/users/types/account-capabilities.contract';",
+      "import type { AccountCapabilitiesReader } from '#src/core/accounts/types/account-capabilities.contract';",
     );
-    assert.match(check().join(' '), /Workouts-to-Users must use public-api/);
+    assert.match(check().join(' '), /Workouts-to-Accounts must use public-api/);
     source(
       'workouts',
       file,
-      "import { UsersService } from '#src/core/users/services/users.service';",
+      "import { UsersService } from '#src/core/accounts/services/users.service';",
     );
-    assert.match(check().join(' '), /Workouts-to-Users must use public-api/);
+    assert.match(check().join(' '), /Workouts-to-Accounts must use public-api/);
     source(
       'workouts',
       file,
-      "import { UsersService as BroadService } from '#src/core/users/public-api';",
+      "import { UsersService as BroadService } from '#src/core/accounts/public-api';",
     );
     assert.match(check().join(' '), /must inject ACCOUNT_CAPABILITIES_READER/);
   });
@@ -1055,54 +1061,57 @@ test('SA02a Workouts-to-Users accepts the narrow token and type, rejects deep im
 
 test('SA02a injected capability token requires owning module import and export', () => {
   fixture(({ module, source, check }) => {
-    module('users');
+    module('accounts');
     module('workouts');
     source(
       'workouts',
       'services/workouts.service.ts',
-      "import { ACCOUNT_CAPABILITIES_READER } from '#src/core/users/public-api';",
+      "import { ACCOUNT_CAPABILITIES_READER } from '#src/core/accounts/public-api';",
     );
-    assert.match(check().join(' '), /requires UsersModule/);
-    assert.match(check().join(' '), /must be exported by users.module.ts/);
+    assert.match(check().join(' '), /requires AccountsModule/);
+    assert.match(check().join(' '), /must be exported by accounts.module.ts/);
     module(
-      'users',
-      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER] }) export class UsersModule {}',
+      'accounts',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER] }) export class AccountsModule {}',
     );
-    module('workouts', "import { UsersModule } from '#src/core/users/users.module';");
+    module('workouts', "import { AccountsModule } from '#src/core/accounts/accounts.module';");
     assert.deepEqual(check(), []);
   });
 });
 
-test('SA02b Auth-to-Users accepts canonical facade and type contracts but rejects deep paths and broad service', () => {
+test('SA02b Authentication-to-Accounts accepts canonical facade and type contracts but rejects deep paths and broad service', () => {
   fixture(({ module, source, check }) => {
     module(
-      'users',
-      '@Module({ exports: [UsersAuthFacade, UsersService] }) export class UsersModule {}',
+      'accounts',
+      '@Module({ exports: [UsersAuthFacade, UsersService] }) export class AccountsModule {}',
     );
-    module('authentication', "import { UsersModule } from '#src/core/users/users.module';");
+    module(
+      'authentication',
+      "import { AccountsModule } from '#src/core/accounts/accounts.module';",
+    );
     const file = 'services/credentials.service.ts';
     source(
       'authentication',
       file,
-      "import { UsersAuthFacade } from '#src/core/users/public-api'; import type { UserResponse, UserWithCredentialsPayload } from '#src/core/users/public-api';",
+      "import { UsersAuthFacade } from '#src/core/accounts/public-api'; import type { UserResponse, UserWithCredentialsPayload } from '#src/core/accounts/public-api';",
     );
     assert.deepEqual(check(), []);
     source(
       'authentication',
       file,
-      "import { UsersAuthFacade } from '#src/core/users/services/users-auth.facade';",
+      "import { UsersAuthFacade } from '#src/core/accounts/services/users-auth.facade';",
     );
-    assert.match(check().join(' '), /Auth-to-Users must use public-api/);
+    assert.match(check().join(' '), /Authentication-to-Accounts must use public-api/);
     source(
       'authentication',
       file,
-      "import type { UserResponse } from '#src/core/users/types/user-payload.types';",
+      "import type { UserResponse } from '#src/core/accounts/types/user-payload.types';",
     );
-    assert.match(check().join(' '), /Auth-to-Users must use public-api/);
+    assert.match(check().join(' '), /Authentication-to-Accounts must use public-api/);
     source(
       'authentication',
       file,
-      "import { UsersService as BroadService } from '#src/core/users/public-api';",
+      "import { UsersService as BroadService } from '#src/core/accounts/public-api';",
     );
     assert.match(check().join(' '), /must use UsersAuthFacade/);
   });
@@ -1110,24 +1119,27 @@ test('SA02b Auth-to-Users accepts canonical facade and type contracts but reject
 
 test('SA02b preserves module and export checks for the injected facade without requiring DI for types', () => {
   fixture(({ module, source, check }) => {
-    module('users');
+    module('accounts');
     module('authentication');
     const file = 'services/credentials.service.ts';
     source(
       'authentication',
       file,
-      "import type { UserResponse, UsersAuthFacade } from '#src/core/users/public-api';",
+      "import type { UserResponse, UsersAuthFacade } from '#src/core/accounts/public-api';",
     );
     assert.deepEqual(check(), []);
     source(
       'authentication',
       file,
-      "import { UsersAuthFacade as Facade } from '#src/core/users/public-api';",
+      "import { UsersAuthFacade as Facade } from '#src/core/accounts/public-api';",
     );
-    assert.match(check().join(' '), /UsersAuthFacade requires UsersModule/);
+    assert.match(check().join(' '), /UsersAuthFacade requires AccountsModule/);
     assert.match(check().join(' '), /UsersAuthFacade must be exported/);
-    module('users', '@Module({ exports: [UsersAuthFacade] }) export class UsersModule {}');
-    module('authentication', "import { UsersModule } from '#src/core/users/users.module';");
+    module('accounts', '@Module({ exports: [UsersAuthFacade] }) export class AccountsModule {}');
+    module(
+      'authentication',
+      "import { AccountsModule } from '#src/core/accounts/accounts.module';",
+    );
     assert.deepEqual(check(), []);
   });
 });

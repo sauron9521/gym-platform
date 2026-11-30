@@ -23,7 +23,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { z } from 'zod';
-import { UsersService } from '#core/users/public-api';
+import { UsersService } from '#core/accounts/public-api';
 import { RateLimit } from '#common/rate-limit/rate-limit.policies';
 import {
   NotificationInboxService,

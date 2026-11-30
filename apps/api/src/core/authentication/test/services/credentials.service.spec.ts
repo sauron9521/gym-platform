@@ -1,9 +1,9 @@
 import { PasswordHasher } from '@nestjs/authentication';
 import { randomUUID } from 'node:crypto';
 import type { User } from '#prisma/client';
-import { UsersAuthFacade } from '#src/core/users/public-api';
+import { UsersAuthFacade } from '#src/core/accounts/public-api';
 import { CredentialsService } from '../../services/index.js';
-import type { UserResponse } from '#src/core/users/public-api';
+import type { UserResponse } from '#src/core/accounts/public-api';
 import { SignInDto } from '../../dto/auth.dto.js';
 
 describe('Credentials service', () => {

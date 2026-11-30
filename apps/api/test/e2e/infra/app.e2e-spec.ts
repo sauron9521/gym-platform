@@ -97,14 +97,14 @@ import { TrainingProgramsController } from '../../../src/interfaces/trainer/trai
 import { TrainerTrainingProgramsApiModule } from '../../../src/interfaces/trainer/training-programs/trainer-training-programs-api.module.js';
 import { TrainingProgramsModule } from '../../../src/core/training-programs/training-programs.module.js';
 import { TrainingProgramsService } from '../../../src/core/training-programs/public-api.js';
-import { UsersModule } from '../../../src/core/users/users.module.js';
+import { AccountsModule } from '../../../src/core/accounts/accounts.module.js';
 import { AccountDeletionRequestsModule } from '../../../src/core/account-deletion-requests/account-deletion-requests.module.js';
 import { AccountDeletionRequestsService } from '../../../src/core/account-deletion-requests/public-api.js';
 import { AccountDeletionRequestsRepository } from '../../../src/core/account-deletion-requests/repositories/account-deletion-requests.repository.js';
 import { AccountDeletionRequestsController } from '../../../src/interfaces/shared/account-deletion-requests/controllers/account-deletion-requests.controller.js';
 import { SharedAccountDeletionRequestsApiModule } from '../../../src/interfaces/shared/account-deletion-requests/shared-account-deletion-requests-api.module.js';
-import { UsersAuthFacade } from '../../../src/core/users/services/users-auth.facade.js';
-import { UsersService } from '../../../src/core/users/services/users.service.js';
+import { UsersAuthFacade } from '../../../src/core/accounts/services/users-auth.facade.js';
+import { UsersService } from '../../../src/core/accounts/services/users.service.js';
 import { WorkoutAnalyticsModule } from '../../../src/core/workout-analytics/workout-analytics.module.js';
 import { WorkoutAnalyticsService } from '../../../src/core/workout-analytics/public-api.js';
 import { WorkoutAnalyticsRepository } from '../../../src/core/workout-analytics/repositories/workout-analytics.repository.js';
@@ -325,8 +325,8 @@ describe('App (e2e)', () => {
     // This catches accidentally removed or moved Nest registrations.
     const scopes = [
       [AuthenticationModule, CredentialsService],
-      [UsersModule, UsersService],
-      [UsersModule, UsersAuthFacade],
+      [AccountsModule, UsersService],
+      [AccountsModule, UsersAuthFacade],
       [AccountDeletionRequestsModule, AccountDeletionRequestsService],
       [ExercisesModule, ExercisesService],
       [WorkoutsModule, WorkoutsService],
@@ -588,7 +588,7 @@ describe('App (e2e)', () => {
       modules
         .filter((module) => module.providers.has(UsersService))
         .map((module) => module.metatype),
-    ).toEqual([UsersModule]);
+    ).toEqual([AccountsModule]);
     expect(
       modules
         .filter((module) => module.controllers.has(WorkoutAnalyticsController))
@@ -621,7 +621,7 @@ describe('App (e2e)', () => {
       modules
         .filter((module) => module.providers.has(UsersService))
         .map((module) => module.metatype),
-    ).toEqual([UsersModule]);
+    ).toEqual([AccountsModule]);
     expect(
       modules.filter((module) => module.metatype === SharedTrainerAthletesApiModule),
     ).toHaveLength(1);
@@ -686,7 +686,7 @@ describe('App (e2e)', () => {
       modules
         .filter((module) => module.providers.has(UsersService))
         .map((module) => module.metatype),
-    ).toEqual([UsersModule]);
+    ).toEqual([AccountsModule]);
     expect(modules.filter((module) => module.metatype === AthleteExercisesApiModule)).toHaveLength(
       1,
     );

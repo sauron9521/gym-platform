@@ -9,7 +9,7 @@ The API lives in `apps/api` and uses NestJS 12 (ESM), Prisma 7/PostgreSQL, Redis
 | Module                                                            | Responsibilities                                                                  |
 | ----------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | [Authentication](modules/auth.md)                                 | Registration, sign-in, sessions, tokens, email verification and password recovery |
-| [Users](modules/users.md)                                         | Current-user profile, preferences, capabilities, avatars and Admin account reads  |
+| [Accounts](modules/users.md)                                      | Current-user profile, preferences, capabilities, avatars and Admin account reads  |
 | [Exercises](modules/exercises.md)                                 | Exercise library, private exercises and trainer access                            |
 | [Body measurements](modules/body-measurements.md)                 | Measurements and statistics                                                       |
 | [Workouts](modules/workouts.md)                                   | Workout lifecycle, sets and workout creation from programs                        |

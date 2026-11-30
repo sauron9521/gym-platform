@@ -14,7 +14,7 @@ import {
   type CreateProgramAssignment,
 } from '../application/assignment-creation.js';
 import { publishProgramAssignmentTransition } from '#src/core/notifications/public-api';
-import { deriveAccountCapabilities } from '#src/core/users/public-api';
+import { deriveAccountCapabilities } from '#src/core/accounts/public-api';
 import { assignmentFullReadWhere } from '../policies/training-program-assignment-read.policy.js';
 import {
   trainingProgramAssignmentSelect,

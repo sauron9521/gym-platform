@@ -8,7 +8,7 @@ import {
 import { Prisma } from '#prisma/client';
 
 import { ExercisesService } from '#src/core/exercises/public-api';
-import type { AccountCapabilitiesReader } from '#src/core/users/public-api';
+import type { AccountCapabilitiesReader } from '#src/core/accounts/public-api';
 import { WorkoutCreationUniqueConflict } from '../application/workout-creation.js';
 import { WorkoutCompletionStateChanged } from '../application/workout-completion.js';
 import { WorkoutSetStateChanged } from '../application/workout-set-result.js';

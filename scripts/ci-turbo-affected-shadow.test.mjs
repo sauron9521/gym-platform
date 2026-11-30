@@ -21,7 +21,7 @@ const apps = [
   '@ovranto/website',
 ];
 const changedCases = [
-  ['API', ['apps/api/src/core/users/users.service.ts'], ['@ovranto/api']],
+  ['API', ['apps/api/src/core/accounts/services/users.service.ts'], ['@ovranto/api']],
   ['Web', ['apps/athlete/src/app/page.tsx'], ['@ovranto/athlete']],
   ['Landing', ['apps/website/src/app/page.tsx'], ['@ovranto/website']],
   ['Admin', ['apps/admin/src/app/page.tsx'], ['@ovranto/admin']],

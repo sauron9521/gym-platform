@@ -1,7 +1,7 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 
-import { UsersService } from '#src/core/users/public-api';
+import { UsersService } from '#src/core/accounts/public-api';
 import { TrainerDashboardRepository } from '../repositories/trainer-dashboard.repository.js';
 import { TrainerDashboardService } from '../services/trainer-dashboard.service.js';
 

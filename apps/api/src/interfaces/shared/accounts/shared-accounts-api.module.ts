@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 
-import { UsersModule } from '#core/users/users.module';
+import { AccountsModule } from '#core/accounts/accounts.module';
 import { UsersController } from './controllers/users.controller.js';
 
 @Module({
-  imports: [UsersModule],
+  imports: [AccountsModule],
   controllers: [UsersController],
 })
-export class SharedUsersApiModule {}
+export class SharedAccountsApiModule {}

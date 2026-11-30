@@ -35,10 +35,10 @@ import { AdminAuthenticationApiModule } from '../../../src/interfaces/admin/auth
 import { AuthController } from '../../../src/interfaces/public/authentication/controllers/auth.controller.js';
 import { PublicAuthenticationApiModule } from '../../../src/interfaces/public/authentication/public-authentication-api.module.js';
 import { AdminOriginGuard } from '../../../src/common/auth/admin-origin.guard.js';
-import { AdminUsersApiModule } from '../../../src/interfaces/admin/users/admin-users-api.module.js';
-import { AdminUsersController } from '../../../src/interfaces/admin/users/controllers/admin-users.controller.js';
-import { UsersModule } from '../../../src/core/users/users.module.js';
-import { AdminUsersReadService } from '../../../src/core/users/public-api.js';
+import { AdminAccountsApiModule } from '../../../src/interfaces/admin/accounts/admin-accounts-api.module.js';
+import { AdminUsersController } from '../../../src/interfaces/admin/accounts/controllers/admin-users.controller.js';
+import { AccountsModule } from '../../../src/core/accounts/accounts.module.js';
+import { AdminUsersReadService } from '../../../src/core/accounts/public-api.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { AdminMfaChallengeService } from '../../../src/core/authentication/services/admin-mfa-challenge.service.js';
 import { AdminMfaEnrollmentService } from '../../../src/core/authentication/services/admin-mfa-enrollment.service.js';
@@ -189,15 +189,15 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
     const owners = [...modules.values()].filter((module) =>
       module.controllers.has(AdminUsersController),
     );
-    expect(owners.map((module) => module.metatype)).toEqual([AdminUsersApiModule]);
-    const featureProvider = app.select(UsersModule).get(AdminUsersReadService, { strict: true });
+    expect(owners.map((module) => module.metatype)).toEqual([AdminAccountsApiModule]);
+    const featureProvider = app.select(AccountsModule).get(AdminUsersReadService, { strict: true });
     expect(featureProvider).toBeInstanceOf(AdminUsersReadService);
     expect(
-      app.select(AdminUsersApiModule).get(AdminUsersController, { strict: true }),
+      app.select(AdminAccountsApiModule).get(AdminUsersController, { strict: true }),
     ).toBeInstanceOf(AdminUsersController);
-    expect([...modules.values()].filter((module) => module.metatype === UsersModule)).toHaveLength(
-      1,
-    );
+    expect(
+      [...modules.values()].filter((module) => module.metatype === AccountsModule),
+    ).toHaveLength(1);
   });
 
   it('owns ordinary and Admin login in distinct audience modules with one Admin sign-in provider', () => {

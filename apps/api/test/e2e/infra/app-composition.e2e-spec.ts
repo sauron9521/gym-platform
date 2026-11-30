@@ -34,17 +34,17 @@ import {
   PrismaSessionStore,
   PrismaTokenStore,
 } from '../../../src/core/authentication/stores/index.js';
-import { UsersRepository } from '../../../src/core/users/repositories/users.repository.js';
-import { AdminUsersReadService } from '../../../src/core/users/services/admin-users-read.service.js';
-import { UsersService } from '../../../src/core/users/services/users.service.js';
-import { UsersAuthFacade } from '../../../src/core/users/public-api.js';
-import { AdminAccountStatusService } from '../../../src/core/users/services/admin-account-status.service.js';
-import { AvatarDiskStorage } from '../../../src/core/users/avatar/avatar-disk.storage.js';
-import { AvatarService } from '../../../src/core/users/avatar/avatar.service.js';
-import { AvatarSelfFacade } from '../../../src/core/users/avatar/avatar-self.facade.js';
-import { AvatarImageProcessor } from '../../../src/core/users/avatar/avatar-image.processor.js';
-import { AvatarOrphanCleanupService } from '../../../src/core/users/avatar/avatar-orphan-cleanup.service.js';
-import { AvatarPublicReadFacade } from '../../../src/core/users/avatar/avatar-public-read.facade.js';
+import { UsersRepository } from '../../../src/core/accounts/repositories/users.repository.js';
+import { AdminUsersReadService } from '../../../src/core/accounts/services/admin-users-read.service.js';
+import { UsersService } from '../../../src/core/accounts/services/users.service.js';
+import { UsersAuthFacade } from '../../../src/core/accounts/public-api.js';
+import { AdminAccountStatusService } from '../../../src/core/accounts/services/admin-account-status.service.js';
+import { AvatarDiskStorage } from '../../../src/core/accounts/avatar/avatar-disk.storage.js';
+import { AvatarService } from '../../../src/core/accounts/avatar/avatar.service.js';
+import { AvatarSelfFacade } from '../../../src/core/accounts/avatar/avatar-self.facade.js';
+import { AvatarImageProcessor } from '../../../src/core/accounts/avatar/avatar-image.processor.js';
+import { AvatarOrphanCleanupService } from '../../../src/core/accounts/avatar/avatar-orphan-cleanup.service.js';
+import { AvatarPublicReadFacade } from '../../../src/core/accounts/avatar/avatar-public-read.facade.js';
 import { PublicAuthenticationApiModule } from '../../../src/interfaces/public/authentication/public-authentication-api.module.js';
 import { AuthController } from '../../../src/interfaces/public/authentication/controllers/auth.controller.js';
 import { EmailVerificationController } from '../../../src/interfaces/public/authentication/controllers/email-verification.controller.js';
@@ -57,12 +57,12 @@ import { SessionsController } from '../../../src/interfaces/shared/authenticatio
 import { AdminAuthenticationApiModule } from '../../../src/interfaces/admin/authentication/admin-authentication-api.module.js';
 import { AdminAuthController } from '../../../src/interfaces/admin/authentication/controllers/admin-auth.controller.js';
 import { AdminSessionsController } from '../../../src/interfaces/admin/authentication/controllers/admin-sessions.controller.js';
-import { PublicUsersApiModule } from '../../../src/interfaces/public/users/public-users-api.module.js';
-import { AvatarPublicController } from '../../../src/interfaces/public/users/controllers/avatar-public.controller.js';
-import { SharedUsersApiModule } from '../../../src/interfaces/shared/users/shared-users-api.module.js';
-import { UsersController } from '../../../src/interfaces/shared/users/controllers/users.controller.js';
-import { AdminUsersApiModule } from '../../../src/interfaces/admin/users/admin-users-api.module.js';
-import { AdminUsersController } from '../../../src/interfaces/admin/users/controllers/admin-users.controller.js';
+import { PublicAccountsApiModule } from '../../../src/interfaces/public/accounts/public-accounts-api.module.js';
+import { AvatarPublicController } from '../../../src/interfaces/public/accounts/controllers/avatar-public.controller.js';
+import { SharedAccountsApiModule } from '../../../src/interfaces/shared/accounts/shared-accounts-api.module.js';
+import { UsersController } from '../../../src/interfaces/shared/accounts/controllers/users.controller.js';
+import { AdminAccountsApiModule } from '../../../src/interfaces/admin/accounts/admin-accounts-api.module.js';
+import { AdminUsersController } from '../../../src/interfaces/admin/accounts/controllers/admin-users.controller.js';
 import { RolesGuard } from '../../../src/common/guards/roles.guard.js';
 import { PermissionsGuard } from '../../../src/common/rbac/permissions.guard.js';
 import { AdminNotificationsApiModule } from '../../../src/interfaces/admin/notifications/admin-notifications-api.module.js';
@@ -157,7 +157,7 @@ import { NotificationsModule } from '../../../src/core/notifications/notificatio
 import { TrainerAthletesModule } from '../../../src/core/trainer-athletes/trainer-athletes.module.js';
 import { TrainerOnboardingModule } from '../../../src/core/trainer-onboarding/trainer-onboarding.module.js';
 import { TrainingProgramsModule } from '../../../src/core/training-programs/training-programs.module.js';
-import { UsersModule } from '../../../src/core/users/users.module.js';
+import { AccountsModule } from '../../../src/core/accounts/accounts.module.js';
 import { WorkoutAnalyticsModule } from '../../../src/core/workout-analytics/workout-analytics.module.js';
 import { WorkoutAnalyticsService } from '../../../src/core/workout-analytics/public-api.js';
 import { WorkoutsModule } from '../../../src/core/workouts/workouts.module.js';
@@ -203,7 +203,7 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
       TrainerAthletesModule,
       TrainerOnboardingModule,
       TrainingProgramsModule,
-      UsersModule,
+      AccountsModule,
       WorkoutAnalyticsModule,
       WorkoutsModule,
     ]) {
@@ -375,18 +375,18 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
       [AdminSessionsController],
     ],
     [
-      UsersModule,
+      AccountsModule,
       PublicApiModule,
-      PublicUsersApiModule,
+      PublicAccountsApiModule,
       AvatarPublicReadFacade,
       [AvatarPublicController],
     ],
-    [UsersModule, SharedApiModule, SharedUsersApiModule, UsersService, [UsersController]],
-    [UsersModule, SharedApiModule, SharedUsersApiModule, AvatarSelfFacade, [UsersController]],
+    [AccountsModule, SharedApiModule, SharedAccountsApiModule, UsersService, [UsersController]],
+    [AccountsModule, SharedApiModule, SharedAccountsApiModule, AvatarSelfFacade, [UsersController]],
     [
-      UsersModule,
+      AccountsModule,
       AdminApiModule,
-      AdminUsersApiModule,
+      AdminAccountsApiModule,
       AdminUsersReadService,
       [AdminUsersController],
     ],
@@ -453,13 +453,13 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
     [AuthenticationModule, PrismaTokenStore],
     [AuthenticationModule, TokenCleanupService],
     [AuthenticationModule, AuthCleanupLockService],
-    [UsersModule, UsersRepository],
-    [UsersModule, UsersAuthFacade],
-    [UsersModule, AdminAccountStatusService],
-    [UsersModule, AvatarService],
-    [UsersModule, AvatarDiskStorage],
-    [UsersModule, AvatarImageProcessor],
-    [UsersModule, AvatarOrphanCleanupService],
+    [AccountsModule, UsersRepository],
+    [AccountsModule, UsersAuthFacade],
+    [AccountsModule, AdminAccountStatusService],
+    [AccountsModule, AvatarService],
+    [AccountsModule, AvatarDiskStorage],
+    [AccountsModule, AvatarImageProcessor],
+    [AccountsModule, AvatarOrphanCleanupService],
   ] as const)('retains unique %s / %s provider ownership', (owner, provider) => {
     const modules = [...app.get(ModulesContainer).values()];
     expect(
@@ -479,7 +479,7 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
       TrainerAthletesModule,
       TrainerOnboardingModule,
       TrainingProgramsModule,
-      UsersModule,
+      AccountsModule,
       WorkoutAnalyticsModule,
       WorkoutsModule,
     ]) {

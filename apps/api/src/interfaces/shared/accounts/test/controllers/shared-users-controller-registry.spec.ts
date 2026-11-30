@@ -7,24 +7,24 @@ import {
 } from '@nestjs/common/constants';
 
 import { UsersController } from '../../controllers/users.controller.js';
-import { UsersModule } from '#core/users/users.module';
-import { SharedUsersApiModule } from '../../shared-users-api.module.js';
+import { AccountsModule } from '#core/accounts/accounts.module';
+import { SharedAccountsApiModule } from '../../shared-accounts-api.module.js';
 
-describe('SharedUsersApiModule controller registry', () => {
+describe('SharedAccountsApiModule controller registry', () => {
   const controllers = [UsersController];
 
   it('owns the shared controller and imports the feature provider', () => {
     const registered: unknown[] = Reflect.getMetadata(
       MODULE_METADATA.CONTROLLERS,
-      SharedUsersApiModule,
+      SharedAccountsApiModule,
     );
     expect(registered).toEqual(controllers);
     expect(Reflect.getMetadata(PATH_METADATA, UsersController)).toBe('users');
-    expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, UsersModule)).not.toContain(
+    expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, AccountsModule)).not.toContain(
       UsersController,
     );
-    expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, SharedUsersApiModule)).toContain(
-      UsersModule,
+    expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, SharedAccountsApiModule)).toContain(
+      AccountsModule,
     );
   });
 

@@ -4,8 +4,8 @@ import {
   type SessionRecord,
 } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
-import { UsersAuthFacade } from '#src/core/users/public-api';
-import type { UserResponse } from '#src/core/users/public-api';
+import { UsersAuthFacade } from '#src/core/accounts/public-api';
+import type { UserResponse } from '#src/core/accounts/public-api';
 
 @Injectable()
 export class SessionAuth extends SessionCookieProvider<UserResponse> {

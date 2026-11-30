@@ -34,7 +34,7 @@ Authenticated `GET /trainer-athletes` and `GET /trainer-athletes/:id` use the sh
 
 This module uses the exported `UsersService` for current-account capability
 reads and the pure `deriveAccountCapabilities` from
-`#src/core/users/public-api` to evaluate snapshots **after** obtaining
+`#src/core/accounts/public-api` to evaluate snapshots **after** obtaining
 the existing User/TrainerProfile row locks. It does not import, inject or
 export `UsersRepository` from another feature. Its obsolete architecture
 allowlist exception has been removed; direct cross-feature repository imports

@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common/constants';
 import { NotificationInboxController } from '../../controllers/notification-inbox.controller.js';
 import { NotificationSettingsController } from '../../controllers/notification-settings.controller.js';
-import { UsersModule } from '#core/users/users.module';
+import { AccountsModule } from '#core/accounts/accounts.module';
 import { NotificationsModule } from '#core/notifications/notifications.module';
 import { ADMIN_COOKIE_ROUTE } from '#common/auth/admin-cookie-route';
 import { SharedNotificationsApiModule } from '../../shared-notifications-api.module.js';
@@ -24,7 +24,7 @@ describe('SharedNotificationsApiModule controller registry', () => {
     );
     expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, SharedNotificationsApiModule)).toEqual([
       NotificationsModule,
-      UsersModule,
+      AccountsModule,
     ]);
     expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, NotificationsModule)).toEqual([]);
     expect(

@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { UsersService } from '../../../src/core/users/services/users.service.js';
+import { UsersService } from '../../../src/core/accounts/services/users.service.js';
 import { TrainingProgramExerciseRepository } from '../../../src/core/training-programs/repositories/training-program-exercise.repository.js';
 import { TrainingProgramExerciseService } from '../../../src/core/training-programs/services/training-program-exercise.service.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';

@@ -14,7 +14,7 @@ to the module; the feature architecture guard has no cross-feature exceptions.
 ## Narrow injected Users capability contract (SA02a / #919)
 
 Workouts consumes `ACCOUNT_CAPABILITIES_READER` and the `AccountCapabilitiesReader`
-type from the Users public API. UsersModule exports the token using `useExisting`
+type from the Users public API. AccountsModule exports the token using `useExisting`
 with UsersService, so no second instance or duplicated policy is introduced.
 Reads remain fresh database reads; write checkpoints pass the original caller-owned
 Prisma transaction to `findMyCapabilitiesForWrite`, preserving User/Profile locks.
