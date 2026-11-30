@@ -118,7 +118,7 @@ test('deleted source files select workspaces without passing absent paths to Pre
   assert.equal(plan.scopes.web, true);
   assert.equal(plan.scopes.api, false);
   assert.deepEqual(plan.commands[0].slice(6), ['docs/changed.md']);
-  assert.ok(plan.commands.some((command) => command.includes('@gym/athlete')));
+  assert.ok(plan.commands.some((command) => command.includes('@ovranto/athlete')));
   assert.ok(!plan.commands.flat().includes('apps/athlete/src/deleted.ts'));
 });
 
@@ -195,21 +195,23 @@ test('web-only push skips API and Mobile checks', () => {
   const plan = createPrePushPlan({ full: false, files: ['apps/athlete/src/app/page.tsx'] });
   assert.equal(plan.scopes.web, true);
   assert.equal(plan.scopes.api, false);
-  assert.ok(plan.commands.some((cmd) => cmd.includes('@gym/athlete') && cmd.includes('lint')));
-  assert.ok(!plan.commands.some((cmd) => cmd.includes('@gym/api')));
-  assert.ok(!plan.commands.some((cmd) => cmd.includes('@gym/mobile')));
+  assert.ok(plan.commands.some((cmd) => cmd.includes('@ovranto/athlete') && cmd.includes('lint')));
+  assert.ok(!plan.commands.some((cmd) => cmd.includes('@ovranto/api')));
+  assert.ok(!plan.commands.some((cmd) => cmd.includes('@ovranto/mobile')));
 });
 
 test('landing-only push runs lint and typecheck', () => {
   const plan = createPrePushPlan({ full: false, files: ['apps/website/src/app/page.tsx'] });
   assert.equal(plan.scopes.landing, true);
-  assert.ok(plan.commands.some((cmd) => cmd.includes('@gym/website') && cmd.includes('lint')));
-  assert.ok(plan.commands.some((cmd) => cmd.includes('@gym/website') && cmd.includes('typecheck')));
+  assert.ok(plan.commands.some((cmd) => cmd.includes('@ovranto/website') && cmd.includes('lint')));
+  assert.ok(
+    plan.commands.some((cmd) => cmd.includes('@ovranto/website') && cmd.includes('typecheck')),
+  );
 });
 
 test.each([
-  ['admin', '@gym/admin'],
-  ['trainer', '@gym/trainer'],
+  ['admin', '@ovranto/admin'],
+  ['trainer', '@ovranto/trainer'],
 ])('%s-only push runs scoped lint and typecheck on Linux and Windows', (scope, workspace) => {
   const plan = createPrePushPlan({
     full: false,
@@ -241,7 +243,12 @@ test('shared UI changes check every web consumer without running API checks', ()
     files: ['packages/ui-web/src/index.ts'],
   });
   assert.equal(plan.scopes.api, false);
-  for (const workspace of ['@gym/athlete', '@gym/admin', '@gym/trainer', '@gym/website']) {
+  for (const workspace of [
+    '@ovranto/athlete',
+    '@ovranto/admin',
+    '@ovranto/trainer',
+    '@ovranto/website',
+  ]) {
     for (const task of ['lint', 'typecheck']) {
       assert.ok(
         plan.commands.some((cmd) => cmd[2] === workspace && cmd[3] === task),
@@ -255,7 +262,7 @@ test('mobile-only push checks only Mobile and selected formatting', () => {
   const plan = createPrePushPlan({ full: false, files: ['apps/mobile/app/index.tsx'] });
   assert.deepEqual(
     plan.commands.filter((cmd) => cmd.includes('--filter')).map((cmd) => cmd[2]),
-    ['@gym/mobile', '@gym/mobile'],
+    ['@ovranto/mobile', '@ovranto/mobile'],
   );
 });
 
@@ -265,12 +272,12 @@ test('API-only push generates Prisma client before lint and typecheck', () => {
     files: ['apps/api/prisma/schemas/users.prisma'],
   });
   const commands = plan.commands.map((cmd) => cmd.join(' '));
-  assert.ok(commands.indexOf('pnpm --filter @gym/api db:generate') !== -1);
+  assert.ok(commands.indexOf('pnpm --filter @ovranto/api db:generate') !== -1);
   assert.ok(
-    commands.indexOf('pnpm --filter @gym/api db:generate') <
-      commands.indexOf('pnpm --filter @gym/api typecheck'),
+    commands.indexOf('pnpm --filter @ovranto/api db:generate') <
+      commands.indexOf('pnpm --filter @ovranto/api typecheck'),
   );
-  assert.ok(!commands.some((cmd) => cmd.includes('@gym/athlete')));
+  assert.ok(!commands.some((cmd) => cmd.includes('@ovranto/athlete')));
 });
 
 test('API client changes check all consumers and shared types', () => {
@@ -280,11 +287,11 @@ test('API client changes check all consumers and shared types', () => {
   });
   assert.equal(plan.scopes.api, false);
   for (const name of [
-    '@gym/api-client',
-    '@gym/athlete',
-    '@gym/admin',
-    '@gym/trainer',
-    '@gym/mobile',
+    '@ovranto/api-client',
+    '@ovranto/athlete',
+    '@ovranto/admin',
+    '@ovranto/trainer',
+    '@ovranto/mobile',
   ]) {
     assert.ok(plan.commands.some((cmd) => cmd.includes(name)));
   }
@@ -365,7 +372,7 @@ test('only fixed pnpm commands use Windows shell shim', () => {
     full: false,
     files: ['apps/athlete/src/page.tsx'],
   });
-  const pnpmCommands = plan.commands.filter((command) => command[2] === '@gym/athlete');
+  const pnpmCommands = plan.commands.filter((command) => command[2] === '@ovranto/athlete');
   assert.equal(pnpmCommands.length, 2);
   for (const command of pnpmCommands) {
     const invocation = resolvePrePushCommand(command, { platform: 'win32' });

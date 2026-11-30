@@ -22,7 +22,7 @@ from the run's **Artifacts** section. Extract the ZIP to find:
 - `test-results/`: the 24 named full-page PNGs, organized into the
   eight test case directories; failure traces may also be present.
 
-Open the report with `pnpm --filter @gym/athlete exec playwright show-report
+Open the report with `pnpm --filter @ovranto/athlete exec playwright show-report
 <path-to-extracted-playwright-report>` or inspect the PNGs directly.
 Artifacts are retained for **7 days**; download review evidence before
 it expires. A green manual run confirms captures were produced, **not**
@@ -38,20 +38,20 @@ Install dependencies and Chromium first:
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter @gym/athlete exec playwright install chromium
+pnpm --filter @ovranto/athlete exec playwright install chromium
 ```
 
 From the repository root on **PowerShell**:
 
 ```powershell
 $env:OVRANTO_VISUAL_CAPTURE = '1'
-pnpm --filter @gym/athlete exec playwright test ovranto-visual-review.spec.ts --reporter=html
+pnpm --filter @ovranto/athlete exec playwright test ovranto-visual-review.spec.ts --reporter=html
 Remove-Item Env:OVRANTO_VISUAL_CAPTURE
-pnpm --filter @gym/athlete exec playwright show-report
+pnpm --filter @ovranto/athlete exec playwright show-report
 ```
 
 On **Bash**, use
-`OVRANTO_VISUAL_CAPTURE=1 pnpm --filter @gym/athlete exec playwright test ovranto-visual-review.spec.ts --reporter=html`.
+`OVRANTO_VISUAL_CAPTURE=1 pnpm --filter @ovranto/athlete exec playwright test ovranto-visual-review.spec.ts --reporter=html`.
 
 The tests start the existing loopback-only fixture API and real Next.js Web
 development server. They capture full-page **Login**, **Athlete Dashboard** and

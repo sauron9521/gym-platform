@@ -5,7 +5,7 @@ Follow-up to #407, independent of the unmerged sidebar collapse PR #408.
 This slice replaces the existing narrow Gym Platform welcome card with an
 OVRANTO visual foundation: wide welcome heading, restrained next-step hero,
 Deep Teal primary CTA, outlined secondary action, and responsive quick-access
-cards. It uses existing `@gym/ui-web` controls and semantic palette tokens.
+cards. It uses existing `@ovranto/ui-web` controls and semantic palette tokens.
 
 ## Data and API truthfulness
 

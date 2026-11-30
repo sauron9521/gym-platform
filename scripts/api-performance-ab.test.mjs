@@ -275,6 +275,14 @@ describe('API A/B comparison runner', () => {
     assert.match(workflow, /gym_perf_after_test/);
     assert.match(workflow, /API_PERF_AB_MODE: '1'/);
     assert.match(workflow, /--frozen-lockfile/);
+    assert.equal(
+      (
+        workflow.match(
+          /pnpm --filter \.\/apps\/api (?:db:generate|db:migrate:deploy|exec vitest)/g,
+        ) ?? []
+      ).length,
+      6,
+    );
     assert.match(workflow, /api-performance-ab\.mjs preflight/);
     assert.match(workflow, /api-performance-ab\.mjs compare/);
     assert.match(workflow, /comparison\.json/);

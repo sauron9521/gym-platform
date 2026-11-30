@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { parseInstant } from '@gym/datetime';
+import { parseInstant } from '@ovranto/datetime';
 import { onlineManager } from '@tanstack/react-query';
 import { hasAthleteAccess } from '@/features/auth/model/account-capabilities';
 import { MobileSessionExpiredError, mobileReadError } from '@/shared/api/api-error-policy';

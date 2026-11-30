@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isIanaTimezone } from '@gym/datetime';
+import { isIanaTimezone } from '@ovranto/datetime';
 
 /** PATCH /users/me: personal profile fields only. Account roles, email
  * and credentials must use separate, explicitly authorized flows. */

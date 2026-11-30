@@ -7,7 +7,7 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react';
-import type { paths } from '@gym/api-client';
+import type { paths } from '@ovranto/api-client';
 import { useQueryClient } from '@tanstack/react-query';
 
 import type { MobileAuthErrorCode } from '@/shared/i18n/mobile-messages';

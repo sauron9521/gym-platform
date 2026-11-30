@@ -1,6 +1,6 @@
 # Landing localization rollout
 
-The shared `@gym/i18n` package is the only source of truth for `uk` and `en` messages.
+The shared `@ovranto/i18n` package is the only source of truth for `uk` and `en` messages.
 This PR seeds the `landing.home` and `landing.common` keys using current Ukrainian
 Landing copy and English equivalents. Common navigation strings and locale helpers
 already exist in that package and must not be duplicated.
@@ -14,7 +14,7 @@ already exist in that package and must not be duplicated.
 
 ## Follow-up implementation (separate PR)
 
-1. Extract remaining live UI copy into `@gym/i18n`, verifying meaning rather than literal translation.
+1. Extract remaining live UI copy into `@ovranto/i18n`, verifying meaning rather than literal translation.
 2. Render Landing UI with `next-intl`, keeping rich hero markup and links accessible.
 3. Add explicit locale routes and middleware/proxy with a safe strategy for existing Ukrainian URLs.
 4. Generate localized metadata, `hreflang`, sitemap and canonical URLs without bypassing indexing opt-in.

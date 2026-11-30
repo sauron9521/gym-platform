@@ -4,7 +4,7 @@ import { useLocale } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 
-import type { Locale } from '@gym/i18n';
+import type { Locale } from '@ovranto/i18n';
 
 import { getTrainerCopy } from '@/shared/i18n/copy';
 import { signOutTrainer } from '../lib/trainer-sign-out';

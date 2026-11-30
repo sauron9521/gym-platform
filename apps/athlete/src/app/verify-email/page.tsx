@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
-import { BrandLogo } from '@gym/ui-web';
+import { BrandLogo } from '@ovranto/ui-web';
 
 import { getVerificationToken } from '@features/auth/lib/email-verification-flow';
 import { VerifyEmailForm } from '@features/auth/ui/verify-email-form';

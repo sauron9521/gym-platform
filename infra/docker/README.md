@@ -41,9 +41,9 @@ Run the shared setup commands in either shell. Before migrating or seeding, conf
 ```sh
 pnpm install --frozen-lockfile
 pnpm db:up
-pnpm --filter @gym/api db:generate
-pnpm --filter @gym/api db:migrate:deploy
-pnpm --filter @gym/api db:seed
+pnpm --filter @ovranto/api db:generate
+pnpm --filter @ovranto/api db:migrate:deploy
+pnpm --filter @ovranto/api db:seed
 pnpm dev
 ```
 

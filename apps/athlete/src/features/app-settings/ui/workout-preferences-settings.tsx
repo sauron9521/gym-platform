@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient, onlineManager } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { defaultWorkoutPreferences, restDurationPresets } from '@gym/domain';
+import { defaultWorkoutPreferences, restDurationPresets } from '@ovranto/domain';
 
 import { useAuthFailure } from '@shared/api/use-auth-failure';
 import { Button } from '@shared/ui/button';

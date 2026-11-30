@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { canCompleteWorkout } from '@gym/domain';
+import { canCompleteWorkout } from '@ovranto/domain';
 
 import { Prisma } from '#prisma/client';
 import { PrismaService } from '#src/infra/database/index';

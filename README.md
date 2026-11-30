@@ -11,7 +11,7 @@ OVRANTO is a fitness platform monorepo powered by pnpm Workspaces and Turborepo.
 - `scripts/` — repository tooling and operational contracts.
 - `docs/` — [technical documentation, decisions and runbooks](docs/README.md).
 
-Athlete and Website now live in `apps/athlete` and `apps/website`. The `@gym/*` namespace remains until NM04; `pnpm dev:web` and `pnpm dev:landing` are temporary compatibility commands. See the [approved naming strategy](docs/architecture/naming/README.md).
+Athlete and Website now live in `apps/athlete` and `apps/website`. Workspace packages use `@ovranto/*`. The `pnpm dev:web` and `pnpm dev:landing` compatibility commands are still available. See the [approved naming strategy](docs/architecture/naming/README.md).
 
 ## Local setup
 
@@ -54,10 +54,10 @@ component tests, with Maestro reserved for device-level E2E.
 
 ```bash
 pnpm test:tooling                         # Repository CI, release and ops contracts
-pnpm --filter @gym/api test              # Nest unit tests
-pnpm --filter @gym/api test:architecture # Architecture contracts
-pnpm --filter @gym/mobile test           # Mobile Node contracts + native components
-pnpm --filter @gym/athlete test              # Web contracts
+pnpm --filter @ovranto/api test              # Nest unit tests
+pnpm --filter @ovranto/api test:architecture # Architecture contracts
+pnpm --filter @ovranto/mobile test           # Mobile Node contracts + native components
+pnpm --filter @ovranto/athlete test              # Web contracts
 pnpm test                                # Turborepo workspace tests
 ```
 
@@ -74,7 +74,7 @@ Only the repository owner merges approved changes.
 
 ## Typed API contract
 
-Athlete Web, Trainer Web, Admin and Mobile depend on `@gym/api-client` in `packages/api-client`. Website does not consume the generated client.
+Athlete Web, Trainer Web, Admin and Mobile depend on `@ovranto/api-client` in `packages/api-client`. Website does not consume the generated client.
 Types are generated from the NestJS OpenAPI schema and checked in CI.
 
 After changing API routes or DTOs, run `pnpm api:contract:generate` and commit

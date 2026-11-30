@@ -1,5 +1,5 @@
 {
-  "name": "@gym/trainer",
+  "name": "@ovranto/trainer",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,11 +12,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@gym/api-client": "workspace:*",
-    "@gym/datetime": "workspace:*",
-    "@gym/design-tokens": "workspace:*",
-    "@gym/i18n": "workspace:*",
-    "@gym/ui-web": "workspace:*",
+    "@ovranto/api-client": "workspace:*",
+    "@ovranto/datetime": "workspace:*",
+    "@ovranto/design-tokens": "workspace:*",
+    "@ovranto/i18n": "workspace:*",
+    "@ovranto/ui-web": "workspace:*",
     "@tanstack/react-query": "5.108.2",
     "next": "16.4.6",
     "next-intl": "4.15.3",

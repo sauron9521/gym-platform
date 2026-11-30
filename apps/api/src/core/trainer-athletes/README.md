@@ -39,7 +39,7 @@ for client rows.
 - Integration: `test/e2e/trainer-athletes/trainer-athletes.e2e-spec.ts`,
   with separate trainers, assigned programs, completed/old/planned workouts,
   401/403, and a capability revocation with a still-present session.
-- OpenAPI and `@gym/api-client` generated contract change in the same PR.
+- OpenAPI and `@ovranto/api-client` generated contract change in the same PR.
 
 ## Individual active-client progress read model (#364)
 

@@ -3,7 +3,7 @@ import {
   minuteOfDayInTimezone,
   isMinuteInDailyWindow,
   subtractElapsedMinutes,
-} from '@gym/datetime';
+} from '@ovranto/datetime';
 
 /** Pure cross-platform workout rules. API remains authoritative for all transitions. */
 export const workoutStatuses = ['PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'];

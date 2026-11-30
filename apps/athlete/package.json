@@ -1,5 +1,5 @@
 {
-  "name": "@gym/athlete",
+  "name": "@ovranto/athlete",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -16,12 +16,12 @@
     "test:components": "vitest run --config vitest.components.config.mts"
   },
   "dependencies": {
-    "@gym/api-client": "workspace:*",
-    "@gym/datetime": "workspace:*",
-    "@gym/design-tokens": "workspace:*",
-    "@gym/domain": "workspace:*",
-    "@gym/i18n": "workspace:*",
-    "@gym/ui-web": "workspace:*",
+    "@ovranto/api-client": "workspace:*",
+    "@ovranto/datetime": "workspace:*",
+    "@ovranto/design-tokens": "workspace:*",
+    "@ovranto/domain": "workspace:*",
+    "@ovranto/i18n": "workspace:*",
+    "@ovranto/ui-web": "workspace:*",
     "@tanstack/react-query": "5.108.2",
     "lucide-react": "1.77.0",
     "next": "16.4.6",

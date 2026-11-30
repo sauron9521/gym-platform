@@ -7,7 +7,7 @@ import {
   onlineManager,
 } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from '@gym/i18n';
+import { getMessages } from '@ovranto/i18n';
 import { InboxSessionBoundary, inboxKeys } from '@features/notifications/model/inbox-session';
 import { InboxPageScreen } from '@features/notifications/ui/inbox-page';
 import { InboxBell } from '@features/notifications/ui/inbox-bell';

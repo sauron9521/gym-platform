@@ -20,7 +20,7 @@ vi.mock('@/shared/api/admin-health', () => ({ readAdminHealth: healthMock }));
 
 // Test the server component in happy-dom without replacing production next-intl behavior.
 vi.mock('next-intl/server', async () => {
-  const { getMessages } = await import('@gym/i18n');
+  const { getMessages } = await import('@ovranto/i18n');
   return {
     getTranslations: async () => (key: keyof ReturnType<typeof getMessages>['admin']) =>
       getMessages(localeState.current).admin[key],

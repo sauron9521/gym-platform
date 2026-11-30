@@ -149,7 +149,7 @@ test('datetime owner may import date-fns and other workspaces may use its public
   const result = cruise({
     'packages/datetime/src/index.js':
       "import { addDays } from 'date-fns/addDays'; export { addDays };",
-    'apps/athlete/src/index.js': "import { addDays } from '@gym/datetime';",
+    'apps/athlete/src/index.js': "import { addDays } from '@ovranto/datetime';",
     'apps/athlete/src/native.js': 'export const now = new Date();',
   });
   assert.ifError(result.error);
@@ -186,7 +186,7 @@ test('datetime ownership also rejects installed direct library imports', () => {
   const result = cruise({
     'apps/athlete/src/index.js': "import { addDays } from 'date-fns/addDays';",
     'apps/athlete/package.json': JSON.stringify({
-      name: '@gym/athlete',
+      name: '@ovranto/athlete',
       type: 'module',
       dependencies: { 'date-fns': '4.4.0' },
     }),
@@ -217,7 +217,7 @@ test('datetime is a leaf and cannot import another shared workspace', () => {
 test('datetime ownership rejects imports resolved from hoisted root node_modules', () => {
   const result = cruise({
     'apps/athlete/src/index.js': "import { addDays } from 'date-fns/addDays';",
-    'apps/athlete/package.json': JSON.stringify({ name: '@gym/athlete', type: 'module' }),
+    'apps/athlete/package.json': JSON.stringify({ name: '@ovranto/athlete', type: 'module' }),
     'node_modules/date-fns/package.json': JSON.stringify({
       name: 'date-fns',
       type: 'module',

@@ -41,7 +41,9 @@ test('every testable workspace has a full-main-CI execution path', () => {
     .find((line) => line.startsWith('pnpm exec turbo run test --filter='));
   assert.ok(command, 'Explicit full regression test command is missing');
 
-  const filters = [...command.matchAll(/--filter=(@gym\/[a-z0-9-]+)/g)].map((match) => match[1]);
+  const filters = [...command.matchAll(/--filter=(@ovranto\/[a-z0-9-]+)/g)].map(
+    (match) => match[1],
+  );
   assert.equal(new Set(filters).size, filters.length, 'Duplicate full-CI test filters');
 
   const manifests = testableWorkspaces();
@@ -53,20 +55,20 @@ test('every testable workspace has a full-main-CI execution path', () => {
 
   const apiCoverage =
     workflow.includes('  api-coverage:\n') &&
-    workflow.includes('run: pnpm --filter @gym/api test:cov') &&
+    workflow.includes('run: pnpm --filter @ovranto/api test:cov') &&
     workflow.includes('needs: [changes, api-e2e-suite, api-coverage]');
-  const catalogTest = quality.includes('run: pnpm --filter @gym/i18n test');
+  const catalogTest = quality.includes('run: pnpm --filter @ovranto/i18n test');
   const designTokensBuild =
-    byName.get('@gym/design-tokens')?.scripts.build === 'pnpm test' &&
+    byName.get('@ovranto/design-tokens')?.scripts.build === 'pnpm test' &&
     full.includes('          pnpm build\n');
 
   const uncovered = manifests
     .filter(
       ({ name }) =>
         !filters.includes(name) &&
-        !(name === '@gym/api' && apiCoverage) &&
-        !(name === '@gym/i18n' && catalogTest) &&
-        !(name === '@gym/design-tokens' && designTokensBuild),
+        !(name === '@ovranto/api' && apiCoverage) &&
+        !(name === '@ovranto/i18n' && catalogTest) &&
+        !(name === '@ovranto/design-tokens' && designTokensBuild),
     )
     .map(({ name }) => name);
   assert.deepEqual(
@@ -78,7 +80,7 @@ test('every testable workspace has a full-main-CI execution path', () => {
 
 test('Domain edits force the full CI that explicitly runs Domain tests', () => {
   const { full } = fullRegression();
-  assert.match(full, /--filter=@gym\/domain(?:\s|$)/);
+  assert.match(full, /--filter=@ovranto\/domain(?:\s|$)/);
   for (const path of [
     'packages/domain/package.json',
     'packages/domain/src/index.ts',
@@ -90,7 +92,7 @@ test('Domain edits force the full CI that explicitly runs Domain tests', () => {
 
 test('Datetime edits force full CI and explicit datetime test coverage', () => {
   const { full } = fullRegression();
-  assert.match(full, /--filter=@gym\/datetime(?:\s|$)/);
+  assert.match(full, /--filter=@ovranto\/datetime(?:\s|$)/);
   for (const path of [
     'packages/datetime/package.json',
     'packages/datetime/src/index.js',

@@ -107,7 +107,7 @@ With safe dummy values, running the following command only discovers tests:
     ADMIN_STAGING_SCOPE=quick
     ADMIN_STAGING_EMAIL=not-real@example.test
     ADMIN_STAGING_PASSWORD=not-a-real-password
-    pnpm --filter @gym/admin exec playwright test --config playwright.staging.config.mjs --list
+    pnpm --filter @ovranto/admin exec playwright test --config playwright.staging.config.mjs --list
 
 Supply these as environment variables in a single shell invocation or export
 them individually before the last command. Never execute the actual staging

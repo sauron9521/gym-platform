@@ -1,4 +1,4 @@
-import { getMessages, type Locale } from '@gym/i18n';
+import { getMessages, type Locale } from '@ovranto/i18n';
 import Image from 'next/image';
 
 import { TrackedLink } from '@shared/ui/tracked-link';

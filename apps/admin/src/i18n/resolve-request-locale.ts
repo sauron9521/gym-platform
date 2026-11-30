@@ -1,1 +1,1 @@
-export { resolveRequestLocale } from '@gym/i18n/request-locale';
+export { resolveRequestLocale } from '@ovranto/i18n/request-locale';

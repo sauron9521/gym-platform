@@ -16,7 +16,7 @@ test('shared UI exposes primitive components without importing app code', () => 
   assert.match(exports, /export \{ Card, CardHeader, CardTitle/);
   assert.doesNotMatch(
     exports,
-    /@\/|@(?:app|features|i18n|shared|widgets)\/|next\/navigation|@gym\/api-client/,
+    /@\/|@(?:app|features|i18n|shared|widgets)\/|next\/navigation|@ovranto\/api-client/,
   );
 });
 

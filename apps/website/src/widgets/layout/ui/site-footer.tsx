@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { defaultLocale, type Locale } from '@gym/i18n';
-import { BrandLogo } from '@gym/ui-web';
+import { defaultLocale, type Locale } from '@ovranto/i18n';
+import { BrandLogo } from '@ovranto/ui-web';
 
 import { getLandingNavigation } from '@shared/lib/landing-navigation';
 import { AnalyticsScript } from '@widgets/analytics/ui/analytics-script';

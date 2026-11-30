@@ -9,8 +9,8 @@ function source(path) {
 test('Landing imports approved OVRANTO palette and Manrope instead of old Dark Performance tokens', () => {
   const stylesheet = source('src/app/globals.css');
   const layout = source('src/app/layout.tsx');
-  assert.match(stylesheet, /@gym\/design-tokens\/ovranto\.css/);
-  assert.doesNotMatch(stylesheet, /@gym\/design-tokens\/dark\.css/);
+  assert.match(stylesheet, /@ovranto\/design-tokens\/ovranto\.css/);
+  assert.doesNotMatch(stylesheet, /@ovranto\/design-tokens\/dark\.css/);
   assert.match(stylesheet, /--font-sans: var\(--font-manrope\)/);
   assert.match(layout, /Manrope/);
   assert.match(layout, /cyrillic-ext/);
@@ -21,7 +21,7 @@ test('Landing uses shared brand logo with no placeholder dumbbell art', () => {
   const footer = source('src/widgets/layout/ui/site-footer.tsx');
   const icon = source('src/app/icon.svg');
   for (const shell of [header, footer]) {
-    assert.match(shell, /import \{ BrandLogo \} from '@gym\/ui-web'/);
+    assert.match(shell, /import \{ BrandLogo \} from '@ovranto\/ui-web'/);
     assert.match(shell, /<BrandLogo/);
   }
   assert.match(icon, /#075C55/);

@@ -53,7 +53,7 @@ test('Turbo dry-run typechecks shared source without dependency builds', () => {
   const cmd = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
   const result = spawnSync(
     cmd,
-    ['exec', 'turbo', 'run', 'typecheck', '--filter=@gym/athlete', '--dry=json'],
+    ['exec', 'turbo', 'run', 'typecheck', '--filter=@ovranto/athlete', '--dry=json'],
     {
       cwd: new URL('../', import.meta.url),
       encoding: 'utf8',
@@ -62,9 +62,9 @@ test('Turbo dry-run typechecks shared source without dependency builds', () => {
   );
   assert.equal(result.status, 0, result.stderr);
   const tasks = JSON.parse(result.stdout).tasks.map((task) => task.taskId);
-  assert.ok(tasks.includes('@gym/athlete#typecheck'));
-  assert.ok(tasks.includes('@gym/api-client#typecheck'));
-  assert.ok(tasks.includes('@gym/ui-web#typecheck'));
+  assert.ok(tasks.includes('@ovranto/athlete#typecheck'));
+  assert.ok(tasks.includes('@ovranto/api-client#typecheck'));
+  assert.ok(tasks.includes('@ovranto/ui-web#typecheck'));
   assert.ok(!tasks.some((task) => task.endsWith('#build')));
 });
 

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { defaultLocale, getMessages, type Locale } from '@gym/i18n';
+import { defaultLocale, getMessages, type Locale } from '@ovranto/i18n';
 
 import { Button } from '@shared/ui/button';
 import { CallToAction, Container, MarketingSection, SectionHeading } from '@shared/ui/marketing';

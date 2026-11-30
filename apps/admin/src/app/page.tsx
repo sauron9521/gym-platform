@@ -1,4 +1,4 @@
-import { BrandLogo, Card } from '@gym/ui-web';
+import { BrandLogo, Card } from '@ovranto/ui-web';
 import Link from 'next/link';
 import { cookies, headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';

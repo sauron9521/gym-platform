@@ -89,7 +89,7 @@ and authenticated test accounts. It does not truncate or reset shared tables.
 From the monorepo root:
 
 ```sh
-API_PERF_PROFILE_REPORT=1 pnpm --filter @gym/api exec vitest run --config vitest.config.e2e.ts test/e2e/infra/performance-query-count.e2e-spec.ts
+API_PERF_PROFILE_REPORT=1 pnpm --filter @ovranto/api exec vitest run --config vitest.config.e2e.ts test/e2e/infra/performance-query-count.e2e-spec.ts
 ```
 
 Defaults: **2 warmups + 25 measured requests per route**, serial requests,
@@ -131,7 +131,7 @@ whose name does not end in `_test` before opening a connection.
 To capture sanitized execution-plan evidence (from the repository root):
 
 ```sh
-API_PERF_EXPLAIN_REPORT=1 pnpm --filter @gym/api exec vitest run --config vitest.config.e2e.ts test/e2e/infra/performance-explain.e2e-spec.ts
+API_PERF_EXPLAIN_REPORT=1 pnpm --filter @ovranto/api exec vitest run --config vitest.config.e2e.ts test/e2e/infra/performance-explain.e2e-spec.ts
 ```
 
 The report includes fixed route keys, plan node types, table/index identifiers,
@@ -178,7 +178,7 @@ To print allowlisted PostgreSQL plan metadata, with no raw SQL, bind
 parameters, user identities, names or returned payloads:
 
 ```sh
-API_PERF_EXERCISE_PLANS_REPORT=1 pnpm --filter @gym/api exec vitest run --config vitest.config.e2e.ts test/e2e/infra/performance-exercise-plans.e2e-spec.ts
+API_PERF_EXERCISE_PLANS_REPORT=1 pnpm --filter @ovranto/api exec vitest run --config vitest.config.e2e.ts test/e2e/infra/performance-exercise-plans.e2e-spec.ts
 ```
 
 The API PostgreSQL 17 CI E2E job enables this flag and emits

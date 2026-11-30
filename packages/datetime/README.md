@@ -1,4 +1,4 @@
-# @gym/datetime
+# @ovranto/datetime
 
 Framework-neutral technical datetime operations for OVRANTO. Native ESM
 and public TypeScript declarations; no build step or ambient global
@@ -31,11 +31,11 @@ Keep date library dependencies here; the existing CI manifest and graph
 checks enforce ownership of the approved library family.
 See the repository [adoption and time-contract rules](../../docs/architecture/datetime-adoption.md).
 
-Business rules belong in @gym/domain; timezone preferences and consent
+Business rules belong in @ovranto/domain; timezone preferences and consent
 remain API-owned. This package does not schedule work, resolve ambiguous
 wall-clock input, authorize actions or implement retry/lease deadlines.
 Do not use a calendar-day operation as an elapsed-time timer.
 
-Run `pnpm --filter @gym/datetime test`. Named-zone behavior requires
+Run `pnpm --filter @ovranto/datetime test`. Named-zone behavior requires
 Intl support; the Expo native named-zone and polyfill decision is
 separate from the local calendar consumer. Device QA is still required.

@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render } from '@testing-library/react-native';
-import { getFlatMessages, type Locale } from '@gym/i18n';
+import { getFlatMessages, type Locale } from '@ovranto/i18n';
 import { IntlProvider } from 'react-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

@@ -17,9 +17,9 @@ From the monorepo root:
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter @gym/api db:generate
-pnpm --filter @gym/api build
-pnpm --filter @gym/api test
+pnpm --filter @ovranto/api db:generate
+pnpm --filter @ovranto/api build
+pnpm --filter @ovranto/api test
 ```
 
 For a local PostgreSQL/Redis stack, follow [infra/docker/README.md](../../infra/docker/README.md).
@@ -44,11 +44,11 @@ read `.env.test`. Verify the URL before applying migrations. Never run
 `db:migrate:deploy` or `db:seed` against production during migration.
 
 ```sh
-pnpm --filter @gym/api db:generate
-pnpm --filter @gym/api db:migrate:deploy
-pnpm --filter @gym/api db:seed
-pnpm --filter @gym/api typecheck:e2e
-pnpm --filter @gym/api test:e2e
+pnpm --filter @ovranto/api db:generate
+pnpm --filter @ovranto/api db:migrate:deploy
+pnpm --filter @ovranto/api db:seed
+pnpm --filter @ovranto/api typecheck:e2e
+pnpm --filter @ovranto/api test:e2e
 ```
 
 ## Safety

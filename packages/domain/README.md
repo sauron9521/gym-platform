@@ -1,4 +1,4 @@
-# @gym/domain
+# @ovranto/domain
 
 Pure, deterministic and platform-neutral workout rules. No NestJS, React, Prisma,
 Expo or network dependencies. Read-only helpers can be used by Web, Mobile and API
@@ -17,9 +17,9 @@ This package does **not** authorize transitions, mutate workout state or provide
 persistent data. The NestJS service/repository remains authoritative and keeps
 row-locking, permissions and concurrency control.
 
-Run with Node.js 24: `pnpm --filter @gym/domain test`.
+Run with Node.js 24: `pnpm --filter @ovranto/domain test`.
 
-The public export is native ESM JavaScript with TypeScript declarations. It runs directly in Node 24, including a pnpm-deployed API image, without stripping TypeScript from dependencies or introducing a package build step. The package delegates technical datetime operations to @gym/datetime; it has no framework dependencies. API and Mobile consume the same export; the server still checks authorization and authoritative database state.
+The public export is native ESM JavaScript with TypeScript declarations. It runs directly in Node 24, including a pnpm-deployed API image, without stripping TypeScript from dependencies or introducing a package build step. The package delegates technical datetime operations to @ovranto/datetime; it has no framework dependencies. API and Mobile consume the same export; the server still checks authorization and authoritative database state.
 
 ## Calendar display policy (#341)
 

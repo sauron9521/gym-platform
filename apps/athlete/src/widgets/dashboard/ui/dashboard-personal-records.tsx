@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 
-import { Button, Card, CardContent, CardHeader, CardTitle } from '@gym/ui-web';
+import { Button, Card, CardContent, CardHeader, CardTitle } from '@ovranto/ui-web';
 
 import { webApi } from '@shared/api/client';
 import { useAuthFailure } from '@shared/api/use-auth-failure';

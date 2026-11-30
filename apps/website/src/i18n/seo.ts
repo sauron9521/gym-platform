@@ -1,4 +1,4 @@
-import type { Locale } from '@gym/i18n';
+import type { Locale } from '@ovranto/i18n';
 import type { Metadata } from 'next';
 
 import { getSiteOrigin, isIndexingEnabled, siteDescription, siteName } from '../shared/lib/seo';

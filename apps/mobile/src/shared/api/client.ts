@@ -1,5 +1,5 @@
-import { createBearerTokenClient } from '@gym/api-client';
-import type { AuthFailureListener, TokenGetter } from '@gym/api-client';
+import { createBearerTokenClient } from '@ovranto/api-client';
+import type { AuthFailureListener, TokenGetter } from '@ovranto/api-client';
 
 import { mobileDiagnostics } from '../diagnostics/mobile-diagnostics';
 import { validateMobileApiBaseUrl } from './validate-mobile-api-url';

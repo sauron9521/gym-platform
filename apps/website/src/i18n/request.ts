@@ -1,5 +1,5 @@
-import { defaultLocale, isLocale } from '@gym/i18n/locales';
-import { getMessagesAsync } from '@gym/i18n/async';
+import { defaultLocale, isLocale } from '@ovranto/i18n/locales';
+import { getMessagesAsync } from '@ovranto/i18n/async';
 import { getRequestConfig } from 'next-intl/server';
 
 export default getRequestConfig(async ({ requestLocale }) => {

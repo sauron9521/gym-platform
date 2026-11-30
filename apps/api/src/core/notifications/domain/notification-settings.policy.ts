@@ -3,7 +3,7 @@ import {
   notificationQuietHoursAt,
   workoutReminderDueAt,
   workoutReminderLeadMinutes,
-} from '@gym/domain';
+} from '@ovranto/domain';
 
 export const reminderLeadMinutes = workoutReminderLeadMinutes;
 const minute = z.number().int().min(0).max(1439);

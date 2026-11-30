@@ -20,7 +20,7 @@ import {
   ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { restDurationPresets } from '@gym/domain';
+import { restDurationPresets } from '@ovranto/domain';
 import { RateLimit } from '#src/common/rate-limit/rate-limit.policies';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { operations } from '@gym/api-client';
+import type { operations } from '@ovranto/api-client';
 
 export const mobileWorkoutFormSchema = z.object({
   title: z.string().trim().min(2, 'Назва повинна містити щонайменше 2 символи.').max(120),

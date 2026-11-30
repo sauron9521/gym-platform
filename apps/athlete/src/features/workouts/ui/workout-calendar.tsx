@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { workoutCalendarStatus, type WorkoutCalendarStatus } from '@gym/domain';
+import { workoutCalendarStatus, type WorkoutCalendarStatus } from '@ovranto/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
@@ -14,7 +14,7 @@ import {
   groupByCalendarDay,
   shiftCalendarMonth,
   type CalendarMonth,
-} from '@gym/datetime';
+} from '@ovranto/datetime';
 import { getWorkoutListErrorKey } from '../lib/workouts-list';
 import { workoutCalendarQueryOptions, CalendarRequestError } from '../api/workout-calendar-query';
 import { Button } from '@shared/ui/button';

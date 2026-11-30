@@ -1,4 +1,4 @@
-import type { operations } from '@gym/api-client';
+import type { operations } from '@ovranto/api-client';
 import type { QueryClient } from '@tanstack/react-query';
 import { focusManager, onlineManager } from '@tanstack/react-query';
 import { z } from 'zod';

@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { rollingDaysStart } from '@gym/datetime';
+import { rollingDaysStart } from '@ovranto/datetime';
 
 import { UsersService } from '#src/core/users/public-api';
 import { TrainerDashboardRepository } from '../repositories/trainer-dashboard.repository.js';

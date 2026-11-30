@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getLocale } from 'next-intl/server';
 
-import type { Locale } from '@gym/i18n';
+import type { Locale } from '@ovranto/i18n';
 
 import { getTrainerCopy } from '@/shared/i18n/copy';
 

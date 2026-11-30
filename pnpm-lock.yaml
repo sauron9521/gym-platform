@@ -211,16 +211,16 @@ importers:
 
   apps/admin:
     dependencies:
-      '@gym/api-client':
+      '@ovranto/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
-      '@gym/design-tokens':
+      '@ovranto/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
-      '@gym/i18n':
+      '@ovranto/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@gym/ui-web':
+      '@ovranto/ui-web':
         specifier: workspace:*
         version: link:../../packages/ui-web
       '@tanstack/react-query':
@@ -287,10 +287,10 @@ importers:
 
   apps/api:
     dependencies:
-      '@gym/datetime':
+      '@ovranto/datetime':
         specifier: workspace:*
         version: link:../../packages/datetime
-      '@gym/domain':
+      '@ovranto/domain':
         specifier: workspace:*
         version: link:../../packages/domain
       '@nestjs/authentication':
@@ -399,13 +399,13 @@ importers:
 
   apps/website:
     dependencies:
-      '@gym/design-tokens':
+      '@ovranto/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
-      '@gym/i18n':
+      '@ovranto/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@gym/ui-web':
+      '@ovranto/ui-web':
         specifier: workspace:*
         version: link:../../packages/ui-web
       clsx:
@@ -481,19 +481,19 @@ importers:
       '@gluestack-ui/utils':
         specifier: ^5.0.6
         version: 5.0.6(@react-spectrum/provider@3.11.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.0)(supports-color@10.2.2))(react@19.3.0)(tailwindcss@4.3.5)
-      '@gym/api-client':
+      '@ovranto/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
-      '@gym/datetime':
+      '@ovranto/datetime':
         specifier: workspace:*
         version: link:../../packages/datetime
-      '@gym/design-tokens':
+      '@ovranto/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
-      '@gym/domain':
+      '@ovranto/domain':
         specifier: workspace:*
         version: link:../../packages/domain
-      '@gym/i18n':
+      '@ovranto/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
       '@hookform/resolvers':
@@ -629,19 +629,19 @@ importers:
 
   apps/trainer:
     dependencies:
-      '@gym/api-client':
+      '@ovranto/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
-      '@gym/datetime':
+      '@ovranto/datetime':
         specifier: workspace:*
         version: link:../../packages/datetime
-      '@gym/design-tokens':
+      '@ovranto/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
-      '@gym/i18n':
+      '@ovranto/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@gym/ui-web':
+      '@ovranto/ui-web':
         specifier: workspace:*
         version: link:../../packages/ui-web
       '@tanstack/react-query':
@@ -705,22 +705,22 @@ importers:
 
   apps/athlete:
     dependencies:
-      '@gym/api-client':
+      '@ovranto/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
-      '@gym/datetime':
+      '@ovranto/datetime':
         specifier: workspace:*
         version: link:../../packages/datetime
-      '@gym/design-tokens':
+      '@ovranto/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
-      '@gym/domain':
+      '@ovranto/domain':
         specifier: workspace:*
         version: link:../../packages/domain
-      '@gym/i18n':
+      '@ovranto/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@gym/ui-web':
+      '@ovranto/ui-web':
         specifier: workspace:*
         version: link:../../packages/ui-web
       '@hookform/resolvers':
@@ -842,7 +842,7 @@ importers:
 
   packages/domain:
     dependencies:
-      '@gym/datetime':
+      '@ovranto/datetime':
         specifier: workspace:*
         version: link:../datetime
 

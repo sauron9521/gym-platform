@@ -13,7 +13,7 @@ import {
   shiftCalendarDays,
   shiftCalendarMonth,
   startCalendarWeek,
-} from '@gym/datetime';
+} from '@ovranto/datetime';
 
 test('calendar months retain zero-based indices across years and leap days', () => {
   assert.deepEqual(shiftCalendarMonth({ year: 2026, month: 11 }, 1), { year: 2027, month: 0 });
@@ -111,7 +111,7 @@ for (const [zone, spring, autumn, marchHours, octoberHours] of [
         '-e',
         `
       import assert from 'node:assert/strict';
-      import { calendarMonthBounds, calendarMonthCells, calendarPeriodBounds, calendarWeekCells, calendarDayKey } from '@gym/datetime';
+      import { calendarMonthBounds, calendarMonthCells, calendarPeriodBounds, calendarWeekCells, calendarDayKey } from '@ovranto/datetime';
       const spring=new Date(2026,2,29,12), autumn=new Date(2026,9,25,12);
       assert.equal(calendarPeriodBounds({weekStart:spring}).from,${JSON.stringify(spring)});
       assert.equal(calendarPeriodBounds({weekStart:autumn}).from,${JSON.stringify(autumn)});
@@ -149,7 +149,7 @@ test('midnight DST gap starts at the first valid local time, then returns to mid
       '-e',
       `
     import assert from 'node:assert/strict';
-    import { calendarWeekCells,calendarPeriodBounds,shiftCalendarDays } from '@gym/datetime';
+    import { calendarWeekCells,calendarPeriodBounds,shiftCalendarDays } from '@ovranto/datetime';
     const anchor=new Date(2018,10,4,12);
     const cells=calendarWeekCells(anchor);
     assert.equal(cells.length,7);

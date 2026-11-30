@@ -1,6 +1,6 @@
 # Shared API client
 
-`@gym/api-client` is a small, platform-independent, **fully typed** HTTP client for
+`@ovranto/api-client` is a small, platform-independent, **fully typed** HTTP client for
 the NestJS API. Both Next.js and Expo import the same client and types.
 
 - `openapi-fetch` handles HTTP with a configurable `fetch`, `baseUrl` and
@@ -14,7 +14,7 @@ the NestJS API. Both Next.js and Expo import the same client and types.
 ## Usage
 
 ```ts
-import { createGymApiClient } from '@gym/api-client';
+import { createGymApiClient } from '@ovranto/api-client';
 
 const api = createGymApiClient({
   baseUrl: 'http://localhost:3001',
@@ -35,7 +35,7 @@ From the monorepo root, after generating the Prisma client and configuring
 a **non-production** API environment:
 
 ```sh
-pnpm --filter @gym/api db:generate
+pnpm --filter @ovranto/api db:generate
 pnpm api:contract:generate
 pnpm api:contract:check
 ```

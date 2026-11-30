@@ -13,7 +13,7 @@ import {
   shiftCalendarMonth,
   shiftCalendarDays,
   startCalendarWeek,
-} from '@gym/datetime';
+} from '@ovranto/datetime';
 import { getMobileMessages } from '@/shared/i18n/mobile-messages';
 
 const push = vi.hoisted(() => vi.fn());

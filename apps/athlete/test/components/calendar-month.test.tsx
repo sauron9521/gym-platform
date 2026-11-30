@@ -4,7 +4,7 @@ import {
   calendarMonthCells,
   calendarDayKey,
   shiftCalendarMonth,
-} from '@gym/datetime';
+} from '@ovranto/datetime';
 
 describe('workout calendar month utilities', () => {
   it('crosses year boundaries without skipping months', () => {
