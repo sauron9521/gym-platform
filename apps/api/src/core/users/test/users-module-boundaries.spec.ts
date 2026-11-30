@@ -1,5 +1,5 @@
 import { MODULE_METADATA } from '@nestjs/common/constants';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { UsersRepository } from '../repositories/users.repository.js';
 import { AvatarSelfFacade } from '../avatar/avatar-self.facade.js';
@@ -12,8 +12,16 @@ import { AdminUsersReadService } from '../services/admin-users-read.service.js';
 import { UsersAuthFacade } from '../services/users-auth.facade.js';
 import { UsersService } from '../services/users.service.js';
 import { UsersModule } from '../users.module.js';
+import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '../public-api.js';
 
 describe('UsersModule public dependency boundary', () => {
+  it('exposes only the two capability operations through the narrow contract', () => {
+    expectTypeOf<keyof AccountCapabilitiesReader>().toEqualTypeOf<
+      'findMyCapabilities' | 'findMyCapabilitiesForWrite'
+    >();
+    expectTypeOf<UsersService>().toExtend<AccountCapabilitiesReader>();
+  });
+
   it('provides UsersRepository privately and exports only public services', () => {
     const providers = Reflect.getMetadata(MODULE_METADATA.PROVIDERS, UsersModule) as unknown[];
     const exportedProviders = Reflect.getMetadata(
@@ -24,6 +32,11 @@ describe('UsersModule public dependency boundary', () => {
     expect(providers).toContain(UsersRepository);
     expect(providers).toContain(AdminUsersReadService);
     expect(exportedProviders).toContain(UsersService);
+    expect(providers).toContainEqual({
+      provide: ACCOUNT_CAPABILITIES_READER,
+      useExisting: UsersService,
+    });
+    expect(exportedProviders).toContain(ACCOUNT_CAPABILITIES_READER);
     expect(exportedProviders).toContain(UsersAuthFacade);
     expect(exportedProviders).toContain(AdminUsersReadService);
     expect(providers).toContain(AvatarSelfFacade);

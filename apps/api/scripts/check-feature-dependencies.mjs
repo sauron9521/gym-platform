@@ -374,6 +374,41 @@ export function checkFeatureDependencies(repositoryRoot) {
           // A module may expose an explicit stable root contract while its
           // repositories, policies, selects and internal files stay private.
           const isPublicContract = targetPath === 'public-api';
+          // SA02a: Workouts consumes the narrow account capability contract.
+          if (name === 'workouts' && targetFeature === 'users') {
+            if (!isModule && !isPublicContract) {
+              errors.push(
+                display +
+                  ": Workouts-to-Users must use public-api or UsersModule: '" +
+                  imported.path +
+                  "'",
+              );
+            }
+            if (isPublicContract && imported.symbols.includes('UsersService')) {
+              errors.push(
+                display +
+                  ': Workouts-to-Users must inject ACCOUNT_CAPABILITIES_READER, not UsersService',
+              );
+            }
+            if (isPublicContract && imported.symbols.includes('ACCOUNT_CAPABILITIES_READER')) {
+              const moduleImports = parseModuleImports(moduleSources.get(name));
+              if (
+                !moduleImports.some(
+                  (entry) => entry.path === '#src/core/users/users.module' && !entry.typeOnly,
+                )
+              ) {
+                errors.push(
+                  display +
+                    ': ACCOUNT_CAPABILITIES_READER requires UsersModule in workouts.module.ts',
+                );
+              }
+              if (!moduleMetadata.get(targetFeature).exports.has('ACCOUNT_CAPABILITIES_READER')) {
+                errors.push(
+                  display + ': ACCOUNT_CAPABILITIES_READER must be exported by users.module.ts',
+                );
+              }
+            }
+          }
           if (!isModule && !isServiceOrType && !isPublicContract) {
             errors.push(
               display +

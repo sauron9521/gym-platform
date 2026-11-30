@@ -1008,3 +1008,64 @@ test('ADR-010 does not allow an unclassified API source directory', () => {
     assert.match(check().join('\n'), /API interface must belong to an audience/);
   });
 });
+
+test('SA02a Workouts-to-Users accepts the narrow token and type, rejects deep imports and broad runtime service', () => {
+  fixture(({ module, source, check }) => {
+    module(
+      'users',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER, UsersService] }) export class UsersModule {}',
+    );
+    module('workouts', "import { UsersModule } from '#src/core/users/users.module';");
+    const file = 'services/workouts.service.ts';
+    source(
+      'workouts',
+      file,
+      "import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '#src/core/users/public-api';",
+    );
+    assert.deepEqual(check(), []);
+    source(
+      'workouts',
+      file,
+      "import type { AccountCapabilitiesReader } from '#src/core/users/public-api';",
+    );
+    assert.deepEqual(check(), []);
+    source(
+      'workouts',
+      file,
+      "import type { AccountCapabilitiesReader } from '#src/core/users/types/account-capabilities.contract';",
+    );
+    assert.match(check().join(' '), /Workouts-to-Users must use public-api/);
+    source(
+      'workouts',
+      file,
+      "import { UsersService } from '#src/core/users/services/users.service';",
+    );
+    assert.match(check().join(' '), /Workouts-to-Users must use public-api/);
+    source(
+      'workouts',
+      file,
+      "import { UsersService as BroadService } from '#src/core/users/public-api';",
+    );
+    assert.match(check().join(' '), /must inject ACCOUNT_CAPABILITIES_READER/);
+  });
+});
+
+test('SA02a injected capability token requires owning module import and export', () => {
+  fixture(({ module, source, check }) => {
+    module('users');
+    module('workouts');
+    source(
+      'workouts',
+      'services/workouts.service.ts',
+      "import { ACCOUNT_CAPABILITIES_READER } from '#src/core/users/public-api';",
+    );
+    assert.match(check().join(' '), /requires UsersModule/);
+    assert.match(check().join(' '), /must be exported by users.module.ts/);
+    module(
+      'users',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER] }) export class UsersModule {}',
+    );
+    module('workouts', "import { UsersModule } from '#src/core/users/users.module';");
+    assert.deepEqual(check(), []);
+  });
+});

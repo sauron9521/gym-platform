@@ -11,9 +11,20 @@ deny accounts without Athlete capability and current Admins using the
 existing `ForbiddenException`. Internal Workouts policy paths stay private
 to the module; the feature architecture guard has no cross-feature exceptions.
 
+## Narrow injected Users capability contract (SA02a / #919)
+
+Workouts consumes `ACCOUNT_CAPABILITIES_READER` and the `AccountCapabilitiesReader`
+type from the Users public API. UsersModule exports the token using `useExisting`
+with UsersService, so no second instance or duplicated policy is introduced.
+Reads remain fresh database reads; write checkpoints pass the original caller-owned
+Prisma transaction to `findMyCapabilitiesForWrite`, preserving User/Profile locks.
+Pure public policy exports are not injected providers. The pair-specific AST guard
+rejects deep imports and named runtime imports of the broad UsersService, and checks
+the token's module import/export. Other consumers retain their existing contracts.
+
 ## Live athlete capability (M05 / #291)
 
-Personal workout read, creation and lifecycle operations authorize the **current database-derived** athlete capability via `UsersService.findMyCapabilities`, not the actor's cached `role`. Existing `TRAINER`-role accounts and approved `ATHLETE`-role trainers retain their own athlete workouts; revoked trainer approval removes trainer privileges **without** removing personal athlete history. An account currently promoted to `ADMIN`, or deleted, cannot use athlete workout routes even with a stale non-admin session. Existing `athleteId`-scoped queries still prevent cross-account IDOR. No API shape or Prisma migrations changed.
+Personal workout read, creation and lifecycle operations authorize the **current database-derived** athlete capability via the injected `AccountCapabilitiesReader.findMyCapabilities`, not the actor's cached `role`. Existing `TRAINER`-role accounts and approved `ATHLETE`-role trainers retain their own athlete workouts; revoked trainer approval removes trainer privileges **without** removing personal athlete history. An account currently promoted to `ADMIN`, or deleted, cannot use athlete workout routes even with a stale non-admin session. Existing `athleteId`-scoped queries still prevent cross-account IDOR. No API shape or Prisma migrations changed.
 
 Cross-product HTTP regression: `apps/api/test/e2e/users/users.e2e-spec.ts`. More complete security browser/mobile coverage follows in #361.
 

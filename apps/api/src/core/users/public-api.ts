@@ -11,6 +11,10 @@ export type {
   AccountCapabilitySnapshot,
 } from './policies/account-capabilities.policy.js';
 
+// Injected capability reader: use the exported token, not the broad service.
+export { ACCOUNT_CAPABILITIES_READER } from './types/account-capabilities.contract.js';
+export type { AccountCapabilitiesReader } from './types/account-capabilities.contract.js';
+
 // Privileged read adapter contract. DI ownership stays in UsersModule.
 export { AdminUsersReadService } from './services/admin-users-read.service.js';
 export type { AdminUsersReadActor } from './services/admin-users-read.service.js';
