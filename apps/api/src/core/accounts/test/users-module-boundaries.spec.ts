@@ -11,7 +11,7 @@ import { AvatarOrphanCleanupService } from '../avatar/avatar-orphan-cleanup.serv
 import { AdminUsersReadService } from '../services/admin-users-read.service.js';
 import { UsersAuthFacade } from '../services/users-auth.facade.js';
 import { UsersService } from '../services/users.service.js';
-import { UsersModule } from '../users.module.js';
+import { AccountsModule } from '../accounts.module.js';
 import {
   ACCOUNT_CAPABILITIES_READER,
   type AccountCapabilitiesReader,
@@ -24,7 +24,7 @@ import type {
   UserWithCredentialsPayload as InternalCredentialsPayload,
 } from '../types/user-payload.types.js';
 
-describe('UsersModule public dependency boundary', () => {
+describe('AccountsModule public dependency boundary', () => {
   it('re-exports the canonical Auth facade and exact payload types without exposing private storage', () => {
     expect(PublicUsersAuthFacade).toBe(UsersAuthFacade);
     expectTypeOf<UserResponse>().toEqualTypeOf<InternalUserResponse>();
@@ -39,10 +39,10 @@ describe('UsersModule public dependency boundary', () => {
   });
 
   it('provides UsersRepository privately and exports only public services', () => {
-    const providers = Reflect.getMetadata(MODULE_METADATA.PROVIDERS, UsersModule) as unknown[];
+    const providers = Reflect.getMetadata(MODULE_METADATA.PROVIDERS, AccountsModule) as unknown[];
     const exportedProviders = Reflect.getMetadata(
       MODULE_METADATA.EXPORTS,
-      UsersModule,
+      AccountsModule,
     ) as unknown[];
 
     expect(providers).toContain(UsersRepository);

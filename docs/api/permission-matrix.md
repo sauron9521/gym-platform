@@ -19,7 +19,7 @@ remain authoritative.
 | Allowlisted operator | Admin + scoped admin permission | Admin-purpose session and audited privileged route   |
 
 Capabilities are derived from the **current persisted account**, not a JWT role
-claim: [account policy](../../apps/api/src/core/users/policies/account-capabilities.policy.ts).
+claim: [account policy](../../apps/api/src/core/accounts/policies/account-capabilities.policy.ts).
 An `ATHLETE` may also have an active TrainerProfile; a legacy `TRAINER` without
 a profile retains compatibility. A revoked TrainerProfile overrides the legacy
 role. `ADMIN` is not a general-purpose override for private Athlete data.

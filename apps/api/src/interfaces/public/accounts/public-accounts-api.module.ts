@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 
-import { UsersModule } from '#core/users/users.module';
+import { AccountsModule } from '#core/accounts/accounts.module';
 import { AvatarPublicController } from './controllers/avatar-public.controller.js';
 
 @Module({
-  imports: [UsersModule],
+  imports: [AccountsModule],
   controllers: [AvatarPublicController],
 })
-export class PublicUsersApiModule {}
+export class PublicAccountsApiModule {}

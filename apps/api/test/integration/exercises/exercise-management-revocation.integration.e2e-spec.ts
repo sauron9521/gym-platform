@@ -8,8 +8,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../../../src/app.module.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { ExercisesService } from '../../../src/core/exercises/services/exercises.service.js';
-import { UsersRepository } from '../../../src/core/users/repositories/users.repository.js';
-import { UsersService } from '../../../src/core/users/services/users.service.js';
+import { UsersRepository } from '../../../src/core/accounts/repositories/users.repository.js';
+import { UsersService } from '../../../src/core/accounts/services/users.service.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Exercise management revocation races (PostgreSQL)', () => {

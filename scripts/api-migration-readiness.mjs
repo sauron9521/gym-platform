@@ -113,31 +113,30 @@ export function validateTestRelocations(relocations, originalPaths) {
 // Source relocations are separate from historical E2E relocations. Preserve
 // feature ownership and filenames while allowing reviewed audience adapters
 // and recorded core directory/module renames.
+const relocatedCoreFeatures = new Map([
+  ['auth', 'authentication'],
+  ['users', 'accounts'],
+]);
+
 export function validateSourceRelocations(relocations, originalPaths) {
   if (!relocations || typeof relocations !== 'object' || Array.isArray(relocations)) {
     throw new Error('Invalid source relocation map');
   }
   const destinations = new Set();
   for (const [legacyPath, currentPath] of Object.entries(relocations)) {
-    const legacy = /^src\/modules\/([a-z-]+)\/((?:test\/)?controllers\/[a-z0-9.-]+\.ts)$/.exec(
-      legacyPath,
-    );
+    const legacy = /^src\/modules\/([a-z-]+)\/(.+)$/.exec(legacyPath);
     const current =
       typeof currentPath === 'string'
         ? /^src\/interfaces\/(?:public|shared|athlete|trainer|admin)\/([a-z-]+)\/((?:test\/)?controllers\/[a-z0-9.-]+\.ts)$/.exec(
             currentPath,
           )
         : null;
-    const corePath = legacyPath
-      .replace(/^src\/modules\//, 'src/core/')
-      .replace(/^src\/core\/auth\//, 'src/core/authentication/')
-      .replace(
-        /^src\/core\/authentication\/auth\.module\.ts$/,
-        'src/core/authentication/authentication.module.ts',
-      );
-    const coreMove = legacyPath.startsWith('src/modules/') && currentPath === corePath;
-    const feature = legacy?.[1] === 'auth' ? 'authentication' : legacy?.[1];
-    const audienceMove = legacy && current && feature === current[1] && legacy[2] === current[2];
+    const [, legacyFeature, legacyFile] = legacy ?? [];
+    const feature = relocatedCoreFeatures.get(legacyFeature) ?? legacyFeature;
+    const coreFile =
+      legacyFile === legacyFeature + '.module.ts' ? feature + '.module.ts' : legacyFile;
+    const coreMove = legacy && currentPath === 'src/core/' + feature + '/' + coreFile;
+    const audienceMove = legacy && current && feature === current[1] && legacyFile === current[2];
     if (
       !safeInventoryPath(legacyPath) ||
       !safeInventoryPath(currentPath) ||

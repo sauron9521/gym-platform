@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { UsersService } from '#src/core/users/public-api';
+import { UsersService } from '#src/core/accounts/public-api';
 
 import { assertWorkoutAthlete, type WorkoutActor } from '#src/core/workouts/public-api';
 

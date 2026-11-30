@@ -107,10 +107,10 @@ test('source relocation map permits exact core moves and matching audience contr
   const spec = 'src/modules/users/test/controllers/users.controller.spec.ts';
   const coreSource = 'src/modules/users/users.module.ts';
   const valid = {
-    [coreSource]: 'src/core/users/users.module.ts',
+    [coreSource]: 'src/core/accounts/accounts.module.ts',
     'src/modules/auth/auth.module.ts': 'src/core/authentication/authentication.module.ts',
-    [controller]: 'src/interfaces/shared/users/controllers/users.controller.ts',
-    [spec]: 'src/interfaces/shared/users/test/controllers/users.controller.spec.ts',
+    [controller]: 'src/interfaces/shared/accounts/controllers/users.controller.ts',
+    [spec]: 'src/interfaces/shared/accounts/test/controllers/users.controller.spec.ts',
     'src/modules/auth/controllers/index.ts':
       'src/interfaces/shared/authentication/controllers/index.ts',
   };
@@ -118,22 +118,26 @@ test('source relocation map permits exact core moves and matching audience contr
   for (const invalid of [
     { [coreSource]: 'src/core/authentication/users.module.ts' },
     { 'src/modules/auth/auth.module.ts': 'src/core/authentication/auth.module.ts' },
-    { 'src/modules/auth/auth.module.ts': 'src/core/users/authentication.module.ts' },
-    { [coreSource]: 'src/core/users/other.module.ts' },
-    { [coreSource]: 'src/core/users/../users.module.ts' },
-    { 'src/modules/users/missing.ts': 'src/core/users/missing.ts' },
+    { 'src/modules/auth/auth.module.ts': 'src/core/accounts/authentication.module.ts' },
+    { [coreSource]: 'src/core/accounts/users.module.ts' },
+    { [coreSource]: 'src/core/accounts/other.module.ts' },
+    { [coreSource]: 'src/core/accounts/../users.module.ts' },
+    { 'src/modules/users/missing.ts': 'src/core/accounts/missing.ts' },
     { [controller]: 'src/interfaces/shared/authentication/controllers/users.controller.ts' },
-    { [controller]: 'src/interfaces/shared/users/controllers/other.controller.ts' },
-    { [controller]: 'src/interfaces/shared/users/test/controllers/users.controller.ts' },
-    { [controller]: 'src/interfaces/shared/users/controllers/../users.controller.ts' },
+    { [controller]: 'src/interfaces/shared/accounts/controllers/other.controller.ts' },
+    { [controller]: 'src/interfaces/shared/accounts/test/controllers/users.controller.ts' },
+    { [controller]: 'src/interfaces/shared/accounts/controllers/../users.controller.ts' },
     { [controller]: controller },
     { [controller]: 'test/e2e/users/users.e2e-spec.ts' },
     {
       'src/modules/users/controllers/missing.controller.ts':
-        'src/interfaces/shared/users/controllers/missing.controller.ts',
+        'src/interfaces/shared/accounts/controllers/missing.controller.ts',
     },
     { [controller]: 'src/interfaces/unknown/users/controllers/users.controller.ts' },
-    { 'src/modules/auth/controllers/index.ts': 'src/interfaces/shared/users/controllers/index.ts' },
+    {
+      'src/modules/auth/controllers/index.ts':
+        'src/interfaces/shared/accounts/controllers/index.ts',
+    },
     {
       'src/modules/auth/controllers/index.ts':
         'src/interfaces/shared/authentication/controllers/other.ts',

@@ -645,7 +645,7 @@ test('CI caches only reusable build artifacts and not test or secret outputs', (
 test('real API browser suite runs only for API, Web, shared client, or cross-cutting changes', () => {
   const cases = [
     { paths: ['apps/athlete/src/app/page.tsx'], run: true },
-    { paths: ['apps/api/src/core/users/users.service.ts'], run: true },
+    { paths: ['apps/api/src/core/accounts/services/users.service.ts'], run: true },
     { paths: ['packages/api-client/src/generated/schema.d.ts'], run: true },
     { paths: ['apps/api/openapi/openapi.json'], run: true },
     { paths: ['pnpm-lock.yaml'], run: true },

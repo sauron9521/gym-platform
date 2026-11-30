@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { WorkoutActor } from '#src/core/workouts/public-api';
 
-import type { UsersService } from '#src/core/users/public-api';
+import type { UsersService } from '#src/core/accounts/public-api';
 import { WorkoutAnalyticsRepository } from '../repositories/workout-analytics.repository.js';
 import { WorkoutAnalyticsService } from '../services/workout-analytics.service.js';
 

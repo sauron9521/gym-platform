@@ -11,7 +11,7 @@ import { ExercisesService } from '#src/core/exercises/public-api';
 import {
   ACCOUNT_CAPABILITIES_READER,
   type AccountCapabilitiesReader,
-} from '#src/core/users/public-api';
+} from '#src/core/accounts/public-api';
 import { WorkoutCreationUniqueConflict } from '../application/workout-creation.js';
 import { WorkoutCompletionStateChanged } from '../application/workout-completion.js';
 import {

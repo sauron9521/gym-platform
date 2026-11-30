@@ -28,7 +28,7 @@ import {
   type ResponseSchema,
 } from '../response-contracts.js';
 import { exerciseSelect } from '#src/core/exercises/selects/exercise.select';
-import { adminUserDetailSelect, userSelect } from '#src/core/users/selects/user.select';
+import { adminUserDetailSelect, userSelect } from '#src/core/accounts/selects/user.select';
 import {
   workoutSelect,
   workoutSetSelect,

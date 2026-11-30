@@ -428,17 +428,19 @@ export function checkFeatureDependencies(repositoryRoot) {
           // repositories, policies, selects and internal files stay private.
           const isPublicContract = targetPath === 'public-api';
           // SA02b: preserve DI checks when the existing Auth facade moves to public-api.
-          if (name === 'authentication' && targetFeature === 'users') {
+          if (name === 'authentication' && targetFeature === 'accounts') {
             if (!isModule && !isPublicContract) {
               errors.push(
                 display +
-                  ": Auth-to-Users must use public-api or UsersModule: '" +
+                  ": Authentication-to-Accounts must use public-api or AccountsModule: '" +
                   imported.path +
                   "'",
               );
             }
             if (isPublicContract && imported.symbols.includes('UsersService')) {
-              errors.push(display + ': Auth-to-Users must use UsersAuthFacade, not UsersService');
+              errors.push(
+                display + ': Authentication-to-Accounts must use UsersAuthFacade, not UsersService',
+              );
             }
             if (
               isPublicContract &&
@@ -452,25 +454,25 @@ export function checkFeatureDependencies(repositoryRoot) {
               if (
                 !moduleImports.some(
                   (entry) =>
-                    sourceAliasPath(entry.path ?? '') === 'core/users/users.module' &&
+                    sourceAliasPath(entry.path ?? '') === 'core/accounts/accounts.module' &&
                     !entry.typeOnly,
                 )
               ) {
                 errors.push(
-                  display + ': UsersAuthFacade requires UsersModule in authentication.module.ts',
+                  display + ': UsersAuthFacade requires AccountsModule in authentication.module.ts',
                 );
               }
               if (!moduleMetadata.get(targetFeature).exports.has('UsersAuthFacade')) {
-                errors.push(display + ': UsersAuthFacade must be exported by users.module.ts');
+                errors.push(display + ': UsersAuthFacade must be exported by accounts.module.ts');
               }
             }
           }
           // SA02a: Workouts consumes the narrow account capability contract.
-          if (name === 'workouts' && targetFeature === 'users') {
+          if (name === 'workouts' && targetFeature === 'accounts') {
             if (!isModule && !isPublicContract) {
               errors.push(
                 display +
-                  ": Workouts-to-Users must use public-api or UsersModule: '" +
+                  ": Workouts-to-Accounts must use public-api or AccountsModule: '" +
                   imported.path +
                   "'",
               );
@@ -478,7 +480,7 @@ export function checkFeatureDependencies(repositoryRoot) {
             if (isPublicContract && imported.symbols.includes('UsersService')) {
               errors.push(
                 display +
-                  ': Workouts-to-Users must inject ACCOUNT_CAPABILITIES_READER, not UsersService',
+                  ': Workouts-to-Accounts must inject ACCOUNT_CAPABILITIES_READER, not UsersService',
               );
             }
             if (isPublicContract && imported.symbols.includes('ACCOUNT_CAPABILITIES_READER')) {
@@ -486,18 +488,18 @@ export function checkFeatureDependencies(repositoryRoot) {
               if (
                 !moduleImports.some(
                   (entry) =>
-                    sourceAliasPath(entry.path ?? '') === 'core/users/users.module' &&
+                    sourceAliasPath(entry.path ?? '') === 'core/accounts/accounts.module' &&
                     !entry.typeOnly,
                 )
               ) {
                 errors.push(
                   display +
-                    ': ACCOUNT_CAPABILITIES_READER requires UsersModule in workouts.module.ts',
+                    ': ACCOUNT_CAPABILITIES_READER requires AccountsModule in workouts.module.ts',
                 );
               }
               if (!moduleMetadata.get(targetFeature).exports.has('ACCOUNT_CAPABILITIES_READER')) {
                 errors.push(
-                  display + ': ACCOUNT_CAPABILITIES_READER must be exported by users.module.ts',
+                  display + ': ACCOUNT_CAPABILITIES_READER must be exported by accounts.module.ts',
                 );
               }
             }

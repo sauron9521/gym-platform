@@ -1,4 +1,4 @@
-import type { UsersService } from '#core/users/public-api';
+import type { UsersService } from '#core/accounts/public-api';
 import type { NotificationInboxService } from '#core/notifications/public-api';
 import { NotificationInboxController } from '../../controllers/notification-inbox.controller.js';
 

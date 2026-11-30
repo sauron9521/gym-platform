@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import { UsersModule } from '#src/core/users/users.module';
+import { AccountsModule } from '#src/core/accounts/accounts.module';
 
 import { TrainerAthletesRepository } from './repositories/trainer-athletes.repository.js';
 import { TrainerAthletesService } from './services/trainer-athletes.service.js';
@@ -10,7 +10,7 @@ import { TrainerDashboardRepository } from './repositories/trainer-dashboard.rep
 import { TrainerDashboardService } from './services/trainer-dashboard.service.js';
 
 @Module({
-  imports: [UsersModule],
+  imports: [AccountsModule],
   controllers: [],
   providers: [
     TrainerAthletesRepository,

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { RateLimitStorageModule } from '#src/common/rate-limit/rate-limit-storage.module';
-import { UsersModule } from '#src/core/users/users.module';
+import { AccountsModule } from '#src/core/accounts/accounts.module';
 
 import { EmailVerificationMailer, PasswordResetMailer } from './mailers/index.js';
 import { JwtAuth, SessionAuth } from './providers/index.js';
@@ -20,7 +20,7 @@ import { AuthCleanupLockService } from './services/auth-cleanup-lock.service.js'
 import { PrismaMfaStore, PrismaSessionStore, PrismaTokenStore } from './stores/index.js';
 
 @Module({
-  imports: [UsersModule, RateLimitStorageModule],
+  imports: [AccountsModule, RateLimitStorageModule],
   controllers: [],
   providers: [
     AuthAccountThrottleService,

@@ -8,7 +8,7 @@ import {
 
 import type { Prisma } from '#prisma/client';
 
-import { UsersService } from '#src/core/users/public-api';
+import { UsersService } from '#src/core/accounts/public-api';
 import { InvitationAlreadyExists } from '../application/create-invitation.js';
 import {
   PendingInvitationConflict,

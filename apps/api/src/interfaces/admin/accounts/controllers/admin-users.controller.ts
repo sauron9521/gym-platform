@@ -21,7 +21,7 @@ import {
   AdminUsersReadService,
   type AdminUsersQuery,
   type AdminUsersReadActor,
-} from '#core/users/public-api';
+} from '#core/accounts/public-api';
 
 @ApiTags('Admin users')
 @ApiCookieAuth('adminSessionCookie')
