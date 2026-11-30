@@ -374,6 +374,40 @@ export function checkFeatureDependencies(repositoryRoot) {
           // A module may expose an explicit stable root contract while its
           // repositories, policies, selects and internal files stay private.
           const isPublicContract = targetPath === 'public-api';
+          // SA02b: preserve DI checks when the existing Auth facade moves to public-api.
+          if (name === 'auth' && targetFeature === 'users') {
+            if (!isModule && !isPublicContract) {
+              errors.push(
+                display +
+                  ": Auth-to-Users must use public-api or UsersModule: '" +
+                  imported.path +
+                  "'",
+              );
+            }
+            if (isPublicContract && imported.symbols.includes('UsersService')) {
+              errors.push(display + ': Auth-to-Users must use UsersAuthFacade, not UsersService');
+            }
+            if (
+              isPublicContract &&
+              !imported.typeOnly &&
+              imported.symbols.includes('UsersAuthFacade')
+            ) {
+              const moduleImports = parseModuleImports(
+                moduleSources.get(name),
+                name + '.module.ts',
+              );
+              if (
+                !moduleImports.some(
+                  (entry) => entry.path === '#src/core/users/users.module' && !entry.typeOnly,
+                )
+              ) {
+                errors.push(display + ': UsersAuthFacade requires UsersModule in auth.module.ts');
+              }
+              if (!moduleMetadata.get(targetFeature).exports.has('UsersAuthFacade')) {
+                errors.push(display + ': UsersAuthFacade must be exported by users.module.ts');
+              }
+            }
+          }
           // SA02a: Workouts consumes the narrow account capability contract.
           if (name === 'workouts' && targetFeature === 'users') {
             if (!isModule && !isPublicContract) {

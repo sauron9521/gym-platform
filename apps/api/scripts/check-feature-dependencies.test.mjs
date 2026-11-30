@@ -206,7 +206,7 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
     source(
       'auth',
       'services/credentials.service.ts',
-      "import { UsersAuthFacade } from '#src/core/users/services/users-auth.facade';",
+      "import { UsersAuthFacade } from '#src/core/users/public-api';",
     );
     source(
       'trainer-athletes',
@@ -224,7 +224,7 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
     source(
       'auth',
       'services/credentials.service.ts',
-      "import { UsersAuthFacade } from '#src/core/users/services/users-auth.facade';",
+      "import { UsersAuthFacade } from '#src/core/users/public-api';",
     );
 
     source(
@@ -1066,6 +1066,61 @@ test('SA02a injected capability token requires owning module import and export',
       '@Module({ exports: [ACCOUNT_CAPABILITIES_READER] }) export class UsersModule {}',
     );
     module('workouts', "import { UsersModule } from '#src/core/users/users.module';");
+    assert.deepEqual(check(), []);
+  });
+});
+
+test('SA02b Auth-to-Users accepts canonical facade and type contracts but rejects deep paths and broad service', () => {
+  fixture(({ module, source, check }) => {
+    module(
+      'users',
+      '@Module({ exports: [UsersAuthFacade, UsersService] }) export class UsersModule {}',
+    );
+    module('auth', "import { UsersModule } from '#src/core/users/users.module';");
+    const file = 'services/credentials.service.ts';
+    source(
+      'auth',
+      file,
+      "import { UsersAuthFacade } from '#src/core/users/public-api'; import type { UserResponse, UserWithCredentialsPayload } from '#src/core/users/public-api';",
+    );
+    assert.deepEqual(check(), []);
+    source(
+      'auth',
+      file,
+      "import { UsersAuthFacade } from '#src/core/users/services/users-auth.facade';",
+    );
+    assert.match(check().join(' '), /Auth-to-Users must use public-api/);
+    source(
+      'auth',
+      file,
+      "import type { UserResponse } from '#src/core/users/types/user-payload.types';",
+    );
+    assert.match(check().join(' '), /Auth-to-Users must use public-api/);
+    source(
+      'auth',
+      file,
+      "import { UsersService as BroadService } from '#src/core/users/public-api';",
+    );
+    assert.match(check().join(' '), /must use UsersAuthFacade/);
+  });
+});
+
+test('SA02b preserves module and export checks for the injected facade without requiring DI for types', () => {
+  fixture(({ module, source, check }) => {
+    module('users');
+    module('auth');
+    const file = 'services/credentials.service.ts';
+    source(
+      'auth',
+      file,
+      "import type { UserResponse, UsersAuthFacade } from '#src/core/users/public-api';",
+    );
+    assert.deepEqual(check(), []);
+    source('auth', file, "import { UsersAuthFacade as Facade } from '#src/core/users/public-api';");
+    assert.match(check().join(' '), /UsersAuthFacade requires UsersModule/);
+    assert.match(check().join(' '), /UsersAuthFacade must be exported/);
+    module('users', '@Module({ exports: [UsersAuthFacade] }) export class UsersModule {}');
+    module('auth', "import { UsersModule } from '#src/core/users/users.module';");
     assert.deepEqual(check(), []);
   });
 });

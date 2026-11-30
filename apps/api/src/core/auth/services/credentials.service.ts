@@ -1,9 +1,9 @@
 import { PasswordHasher } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
-import { UsersAuthFacade } from '#src/core/users/services/users-auth.facade';
+import { UsersAuthFacade } from '#src/core/users/public-api';
 import type { SignUpInput } from '../dto/auth.schemas.js';
 import { toAuthenticatedUser } from '../mappers/auth-credential-user.mapper.js';
-import type { UserResponse } from '#src/core/users/types/user-payload.types';
+import type { UserResponse } from '#src/core/users/public-api';
 
 @Injectable()
 export class CredentialsService {

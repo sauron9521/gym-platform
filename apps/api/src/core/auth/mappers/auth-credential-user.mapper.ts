@@ -1,7 +1,4 @@
-import type {
-  UserResponse,
-  UserWithCredentialsPayload,
-} from '#src/core/users/types/user-payload.types';
+import type { UserResponse, UserWithCredentialsPayload } from '#src/core/users/public-api';
 
 /**
  * Explicit public allowlist: do not spread credential lookup rows.
