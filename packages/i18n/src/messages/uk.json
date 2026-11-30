@@ -748,7 +748,7 @@
     },
     "profile": {
       "myProfile": "Мій профіль",
-      "apiData": "Дані з Gym API",
+      "apiData": "Дані з OVRANTO API",
       "email": "Електронна пошта",
       "role": "Роль",
       "emailStatus": "Пошта",
@@ -848,7 +848,7 @@
       "chart": "Тренувальний об’єм за днями",
       "noData": "Даних за цей період ще немає.",
       "noVolume": "За цей період немає записаного силового об’єму.",
-      "updated": "Дані з Gym API, станом на {date}",
+      "updated": "Дані з OVRANTO API, станом на {date}",
       "bar": "{date}: {volume} кг",
       "refresh": "Оновити статистику",
       "refreshing": "Оновлюємо…",

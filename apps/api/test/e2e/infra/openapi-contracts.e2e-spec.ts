@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { createOpenApiDocument } from '../../../src/infra/openapi/openapi.js';
+import { createOpenApiDocument, enableOpenApi } from '../../../src/infra/openapi/openapi.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 /**
@@ -191,6 +191,7 @@ describe('OpenAPI / HTTP contract regression (PostgreSQL)', () => {
 
     app = moduleRef.createNestApplication();
     app.useGlobalPipes(new StandardSchemaValidationPipe());
+    enableOpenApi(app);
     await app.init();
 
     document = createOpenApiDocument(app) as unknown as OpenApiDocument;
@@ -224,6 +225,16 @@ describe('OpenAPI / HTTP contract regression (PostgreSQL)', () => {
       await app?.close();
     }
   }, 20_000);
+
+  it('publishes OVRANTO branding without changing the API documentation URLs', async () => {
+    const json = await request(app!.getHttpServer()).get('/api/openapi.json');
+    expect(json.status).toBe(200);
+    expect(json.body.info.title).toBe('OVRANTO API');
+    expect(json.body.info.version).toBe('1.0.0');
+    const ui = await request(app!.getHttpServer()).get('/api/docs/');
+    expect(ui.status).toBe(200);
+    expect(ui.text).toContain('<title>OVRANTO API | OpenAPI</title>');
+  });
 
   it('validates actual GET /exercises/:id JSON against the exported OpenAPI schema', async () => {
     const response = await request(app!.getHttpServer()).get(`/exercises/${exerciseId}`);

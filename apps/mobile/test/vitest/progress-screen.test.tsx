@@ -149,7 +149,7 @@ describe('Mobile ProgressScreen locale and query regression', () => {
     for (const metric of ['4', '3', '9', '125']) expect(view.getByText(metric)).toBeTruthy();
     await fireEvent.press(view.getByTestId('workout-exercise-open'));
     expect(view.getByRole('button', { name: 'Жим лежачи' })).toBeTruthy();
-    expect(view.getByText('Gym API data as of 11/17/2026')).toBeTruthy();
+    expect(view.getByText('OVRANTO API data as of 11/17/2026')).toBeTruthy();
   });
 
   it('uses locale-specific chart bar accessibility with UTC-safe dates, preserving chart values', async () => {

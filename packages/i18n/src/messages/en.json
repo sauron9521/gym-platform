@@ -748,7 +748,7 @@
     },
     "profile": {
       "myProfile": "My profile",
-      "apiData": "Data from Gym API",
+      "apiData": "Data from OVRANTO API",
       "email": "Email address",
       "role": "Role",
       "emailStatus": "Email status",
@@ -848,7 +848,7 @@
       "chart": "Daily training volume",
       "noData": "No data available for this period.",
       "noVolume": "No recorded strength volume in this period.",
-      "updated": "Gym API data as of {date}",
+      "updated": "OVRANTO API data as of {date}",
       "bar": "{date}: {volume} kg",
       "refresh": "Refresh statistics",
       "refreshing": "Refreshing…",

@@ -7,7 +7,7 @@ export { classifyHttpFailure, parseRetryAfterSeconds } from './errors';
 export type { ApiFailureKind } from './errors';
 
 /**
- * Fully typed, fetch-based Gym API client.
+ * Fully typed, fetch-based OVRANTO API client.
  *
  * The caller controls baseUrl, credentials, fetch and optional auth headers.
  * No token persistence, globals or implicit authentication are configured here.
