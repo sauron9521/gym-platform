@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { UsersRepository } from '../repositories/users.repository.js';
 import { adminUserDetailSelect, adminUserListSelect } from '../selects/user.select.js';
-import type { PrismaService } from '#src/infra/database/index';
+import type { PrismaService } from '#infra/database/index';
 
 describe('UsersRepository.listForAdmin', () => {
   it('whitelists fields, excludes deleted rows, bounds result size and stabilizes page order', async () => {

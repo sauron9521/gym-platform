@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { canCompleteWorkout } from '@ovranto/domain';
 
 import { Prisma } from '#prisma/client';
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import {
   WorkoutCompletionStateChanged,
   type CompleteWorkoutCommand,

@@ -6,7 +6,7 @@ import {
   DraftVersionStateChanged,
   type DraftVersionChanges,
 } from '../application/draft-version-update.js';
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import { trainingProgramVersionSelect } from '../selects/training-program-version.select.js';
 import { trainingProgramDraftAccessSelect } from '../selects/training-program-access.select.js';
 import { trainingProgramVersionListSelect } from '../selects/training-program-query.select.js';

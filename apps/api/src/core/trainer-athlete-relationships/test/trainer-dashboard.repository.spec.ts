@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import { TrainerDashboardRepository } from '../repositories/trainer-dashboard.repository.js';
 
 describe('Trainer dashboard bounded SQL aggregates', () => {

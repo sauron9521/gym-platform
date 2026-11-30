@@ -1,4 +1,4 @@
-import { dateTimeSchema, integerSchema, objectSchema } from '#src/infra/openapi/response-contracts';
+import { dateTimeSchema, integerSchema, objectSchema } from '#infra/openapi/response-contracts';
 
 export const trainerDashboardOverviewResponse = objectSchema({
   asOf: dateTimeSchema,

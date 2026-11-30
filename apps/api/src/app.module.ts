@@ -32,8 +32,8 @@ import type { AppConfigService } from '#src/common/config/app-config.types';
 import { validateEnv } from '#src/common/config/env.validation';
 import { createMailOptions } from '#src/common/config/mail.config';
 import { getSessionTrustedOrigins } from '#src/common/config/http.config';
-import { PrismaModule } from '#src/infra/database/index';
-import { HealthModule } from '#src/infra/health/health.module';
+import { PrismaModule } from '#infra/database/index';
+import { HealthModule } from '#infra/health/health.module';
 
 @Module({
   imports: [

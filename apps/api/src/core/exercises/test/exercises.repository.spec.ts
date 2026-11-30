@@ -1,4 +1,4 @@
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import { Prisma } from '#prisma/client';
 
 import { ExercisesRepository } from '../repositories/exercises.repository.js';

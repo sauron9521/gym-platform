@@ -8,7 +8,7 @@ import {
   type RefreshTokenStore,
 } from '@nestjs/authentication';
 import { Prisma } from '#prisma/client';
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 import {
   authPendingEmailTokenCutoffSelect,
   authRefreshTokenFamilyRevocationSelect,

@@ -1,5 +1,5 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import type { PrismaService } from '#src/infra/database/index';
+import type { PrismaService } from '#infra/database/index';
 import { NotificationSettingsRepository } from '../repositories/notification-settings.repository.js';
 import {
   defaultNotificationSettings,

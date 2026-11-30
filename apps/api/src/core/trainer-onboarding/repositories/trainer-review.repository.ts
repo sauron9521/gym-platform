@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { Prisma, type TrainerApplicationStatus } from '#prisma/client';
 import { publishOutboxEvent } from '#src/core/notifications/public-api';
-import { PrismaService } from '#src/infra/database/index';
+import { PrismaService } from '#infra/database/index';
 
 import { trainerApplicationAdminSelect } from '../selects/trainer-application.admin-select.js';
 

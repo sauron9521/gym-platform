@@ -1,7 +1,7 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { PrismaService } from '#src/infra/database/index';
+import type { PrismaService } from '#infra/database/index';
 import type { DistributedThrottlerStorage } from '#src/common/rate-limit/distributed-throttler.storage';
 import { HealthController } from '../health.controller.js';
 
