@@ -1,7 +1,7 @@
 import { AuthenticationRegistry, JwtBearerProvider, type JwtClaims } from '@nestjs/authentication';
-import { UsersAuthFacade } from '#src/core/users/services/users-auth.facade';
+import { UsersAuthFacade } from '#src/core/users/public-api';
 import { Injectable } from '@nestjs/common';
-import type { UserResponse } from '#src/core/users/types/user-payload.types';
+import type { UserResponse } from '#src/core/users/public-api';
 
 @Injectable()
 export class JwtAuth extends JwtBearerProvider<UserResponse> {

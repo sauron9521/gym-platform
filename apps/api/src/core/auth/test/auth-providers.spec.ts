@@ -1,7 +1,7 @@
 import type { AuthenticationRegistry, JwtClaims, SessionRecord } from '@nestjs/authentication';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { UsersAuthFacade } from '#src/core/users/services/users-auth.facade';
+import { UsersAuthFacade } from '#src/core/users/public-api';
 import { JwtAuth } from '../providers/jwt-auth.provider.js';
 import { SessionAuth } from '../providers/session-auth.provider.js';
 

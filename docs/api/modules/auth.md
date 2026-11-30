@@ -32,8 +32,14 @@ Exact request/response bodies, authentication requirements and status codes are 
 
 Auth HTTP controllers validate bodies through Nest 12's `@Body({ schema })` and strict Zod schemas in `src/core/auth/dto/auth.schemas.ts`. OpenAPI request bodies are now generated from the same strict Zod schemas as runtime validation; the frontend client is regenerated from that contract. The historical `auth.dto.ts` path retains the `SignInDto` TypeScript alias used by the credentials service test and preserves the frozen API migration inventory. Production bootstrap uses only `StandardSchemaValidationPipe`. All HTTP test hosts and production API now use `StandardSchemaValidationPipe`. The direct `class-validator` and `class-transformer` API dependencies have been removed; NestJS may still declare them as optional peer dependencies and the lockfile may retain transitive resolutions. The request contract and generated OpenAPI remain Zod-based.
 
-Auth services and providers depend on the exported `UsersAuthFacade` from
-`UsersModule`, not on the Users module's private repository. The
+Auth services, providers and mailers import the canonical `UsersAuthFacade`
+from `#src/core/users/public-api` (SA02b / #919). The same entrypoint exposes
+`UserResponse` and `UserWithCredentialsPayload` as type-only contracts.
+UsersModule retains sole provider ownership; the pair-specific AST guard
+rejects deep paths and broad UsersService imports, and checks the named
+facade's owning module import and export. Credential payloads are internal
+contracts, not HTTP responses: the explicit Auth mapper continues to strip
+private fields. No repository or select is exported for Auth. The
 facade delegates the same persisted credential checks, JWT account
 invalidation fence, soft-delete and active-status filtering, mail locale
 resolution, password updates and verification. No token, cookie, MFA,

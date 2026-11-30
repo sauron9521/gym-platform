@@ -15,6 +15,10 @@ export type {
 export { ACCOUNT_CAPABILITIES_READER } from './types/account-capabilities.contract.js';
 export type { AccountCapabilitiesReader } from './types/account-capabilities.contract.js';
 
+// Authentication-only provider and credential projection types; no repository or select exports.
+export { UsersAuthFacade } from './services/users-auth.facade.js';
+export type { UserResponse, UserWithCredentialsPayload } from './types/user-payload.types.js';
+
 // Privileged read adapter contract. DI ownership stays in UsersModule.
 export { AdminUsersReadService } from './services/admin-users-read.service.js';
 export type { AdminUsersReadActor } from './services/admin-users-read.service.js';

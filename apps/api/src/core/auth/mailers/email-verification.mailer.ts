@@ -5,7 +5,7 @@ import {
 } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
 import { Mailable, Mailer } from '@nestjs/mail';
-import { UsersAuthFacade } from '#src/core/users/services/users-auth.facade';
+import { UsersAuthFacade } from '#src/core/users/public-api';
 
 type LocalizedVerificationLink = EmailVerificationLink & { locale?: 'uk' | 'en' };
 

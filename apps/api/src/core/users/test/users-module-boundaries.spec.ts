@@ -12,9 +12,25 @@ import { AdminUsersReadService } from '../services/admin-users-read.service.js';
 import { UsersAuthFacade } from '../services/users-auth.facade.js';
 import { UsersService } from '../services/users.service.js';
 import { UsersModule } from '../users.module.js';
-import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '../public-api.js';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
+  UsersAuthFacade as PublicUsersAuthFacade,
+  type UserResponse,
+  type UserWithCredentialsPayload,
+} from '../public-api.js';
+import type {
+  UserResponse as InternalUserResponse,
+  UserWithCredentialsPayload as InternalCredentialsPayload,
+} from '../types/user-payload.types.js';
 
 describe('UsersModule public dependency boundary', () => {
+  it('re-exports the canonical Auth facade and exact payload types without exposing private storage', () => {
+    expect(PublicUsersAuthFacade).toBe(UsersAuthFacade);
+    expectTypeOf<UserResponse>().toEqualTypeOf<InternalUserResponse>();
+    expectTypeOf<UserWithCredentialsPayload>().toEqualTypeOf<InternalCredentialsPayload>();
+  });
+
   it('exposes only the two capability operations through the narrow contract', () => {
     expectTypeOf<keyof AccountCapabilitiesReader>().toEqualTypeOf<
       'findMyCapabilities' | 'findMyCapabilitiesForWrite'
