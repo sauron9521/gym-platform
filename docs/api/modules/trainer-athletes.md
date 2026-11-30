@@ -1,6 +1,6 @@
 # Trainer–athlete relationships module
 
-**Source:** [`apps/api/src/core/trainer-athletes/`](../../../apps/api/src/core/trainer-athletes/)
+**Source:** [`apps/api/src/core/trainer-athlete-relationships/`](../../../apps/api/src/core/trainer-athlete-relationships/)
 
 Authenticated invitation/relationship management with accept, decline, cancellation and termination flows.
 

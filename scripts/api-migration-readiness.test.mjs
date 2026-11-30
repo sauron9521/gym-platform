@@ -108,6 +108,10 @@ test('source relocation map permits exact core moves and matching audience contr
   const coreSource = 'src/modules/users/users.module.ts';
   const valid = {
     [coreSource]: 'src/core/accounts/accounts.module.ts',
+    'src/modules/trainer-athletes/trainer-athletes.module.ts':
+      'src/core/trainer-athlete-relationships/trainer-athlete-relationships.module.ts',
+    'src/modules/trainer-athletes/controllers/trainer-athletes.controller.ts':
+      'src/interfaces/shared/trainer-athlete-relationships/controllers/trainer-athletes.controller.ts',
     'src/modules/auth/auth.module.ts': 'src/core/authentication/authentication.module.ts',
     [controller]: 'src/interfaces/shared/accounts/controllers/users.controller.ts',
     [spec]: 'src/interfaces/shared/accounts/test/controllers/users.controller.spec.ts',
@@ -117,6 +121,10 @@ test('source relocation map permits exact core moves and matching audience contr
   assert.deepEqual(validateSourceRelocations(valid, originalPaths), valid);
   for (const invalid of [
     { [coreSource]: 'src/core/authentication/users.module.ts' },
+    {
+      'src/modules/trainer-athletes/trainer-athletes.module.ts':
+        'src/core/trainer-athlete-relationships/trainer-athletes.module.ts',
+    },
     { 'src/modules/auth/auth.module.ts': 'src/core/authentication/auth.module.ts' },
     { 'src/modules/auth/auth.module.ts': 'src/core/accounts/authentication.module.ts' },
     { [coreSource]: 'src/core/accounts/users.module.ts' },

@@ -14,7 +14,7 @@ The API lives in `apps/api` and uses NestJS 12 (ESM), Prisma 7/PostgreSQL, Redis
 | [Body measurements](modules/body-measurements.md)                 | Measurements and statistics                                                       |
 | [Workouts](modules/workouts.md)                                   | Workout lifecycle, sets and workout creation from programs                        |
 | [Workout analytics](modules/workout-analytics.md)                 | Progress summary and per-exercise analytics                                       |
-| [Trainer–athletes](modules/trainer-athletes.md)                   | Trainer/athlete relationships and termination                                     |
+| [Trainer–athlete relationships](modules/trainer-athletes.md)      | Trainer/athlete relationships and termination                                     |
 | [Training programs](modules/training-programs.md)                 | Programs, versions, workouts, exercises, sets and assignments                     |
 | [Trainer onboarding](modules/trainer-onboarding.md)               | Applicant submissions, operator review and TrainerProfile lifecycle               |
 | [Account deletion requests](modules/account-deletion-requests.md) | Authenticated, confirmed deletion request intake and receipt; not actual deletion |

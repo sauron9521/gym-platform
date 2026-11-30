@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { PublicExercisesController } from '../../controllers/public-exercises.controller.js';
-import { TrainerAthletesService } from '#core/trainer-athletes/public-api';
+import { TrainerAthletesService } from '#core/trainer-athlete-relationships/public-api';
 import {
   ExercisesService,
   type ExerciseAccessContext,

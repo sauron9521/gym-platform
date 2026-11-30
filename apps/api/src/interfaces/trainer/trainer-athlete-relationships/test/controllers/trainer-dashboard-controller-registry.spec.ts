@@ -6,19 +6,21 @@ import {
   PATH_METADATA,
 } from '@nestjs/common/constants';
 import { ADMIN_COOKIE_ROUTE } from '#common/auth/admin-cookie-route';
-import { TrainerAthletesModule } from '#core/trainer-athletes/trainer-athletes.module';
+import { TrainerAthleteRelationshipsModule } from '#core/trainer-athlete-relationships/trainer-athlete-relationships.module';
 import { TrainerDashboardController } from '../../controllers/trainer-dashboard.controller.js';
-import { TrainerTrainerAthletesApiModule } from '../../trainer-trainer-athletes-api.module.js';
+import { TrainerTrainerAthleteRelationshipsApiModule } from '../../trainer-trainer-athlete-relationships-api.module.js';
 
 describe('Trainer dashboard API controller registry', () => {
   it('owns the dashboard only and imports the controller-free core', () => {
     expect(
-      Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, TrainerTrainerAthletesApiModule),
+      Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, TrainerTrainerAthleteRelationshipsApiModule),
     ).toEqual([TrainerDashboardController]);
-    expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, TrainerTrainerAthletesApiModule)).toEqual([
-      TrainerAthletesModule,
-    ]);
-    expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, TrainerAthletesModule)).toEqual([]);
+    expect(
+      Reflect.getMetadata(MODULE_METADATA.IMPORTS, TrainerTrainerAthleteRelationshipsApiModule),
+    ).toEqual([TrainerAthleteRelationshipsModule]);
+    expect(
+      Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, TrainerAthleteRelationshipsModule),
+    ).toEqual([]);
     expect(Reflect.getMetadata(PATH_METADATA, TrainerDashboardController)).toBe(
       'trainer-dashboard',
     );

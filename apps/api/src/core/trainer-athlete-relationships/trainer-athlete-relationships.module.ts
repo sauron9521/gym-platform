@@ -22,4 +22,4 @@ import { TrainerDashboardService } from './services/trainer-dashboard.service.js
   ],
   exports: [TrainerAthletesService, TrainerDashboardService],
 })
-export class TrainerAthletesModule {}
+export class TrainerAthleteRelationshipsModule {}

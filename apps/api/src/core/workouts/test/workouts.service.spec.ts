@@ -22,7 +22,7 @@ import type {
   CreateWorkoutInput,
   WorkoutActor,
 } from '../types/workout.types.js';
-import { TrainerAthletesService } from '#src/core/trainer-athletes/public-api';
+import { TrainerAthletesService } from '#src/core/trainer-athlete-relationships/public-api';
 
 describe('WorkoutsService', () => {
   let service: WorkoutsService;

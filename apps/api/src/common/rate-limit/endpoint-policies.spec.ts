@@ -9,7 +9,7 @@ import { AuthController } from '#interfaces/public/authentication/controllers/au
 import { UsersController } from '#interfaces/shared/accounts/controllers/users.controller';
 import { TrainerApplicationsController } from '#interfaces/shared/trainer-onboarding/controllers/trainer-applications.controller';
 import { TrainerReviewController } from '#interfaces/admin/trainer-onboarding/controllers/trainer-review.controller';
-import { TrainerAthletesController } from '#interfaces/shared/trainer-athletes/controllers/trainer-athletes.controller';
+import { TrainerAthletesController } from '#interfaces/shared/trainer-athlete-relationships/controllers/trainer-athletes.controller';
 import { TrainingProgramsController } from '#interfaces/trainer/training-programs/controllers/training-programs.controller';
 import { TrainingProgramVersionsController } from '#interfaces/trainer/training-programs/controllers/training-program-versions.controller';
 

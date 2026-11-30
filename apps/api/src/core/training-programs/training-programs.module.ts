@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { ExercisesModule } from '#src/core/exercises/exercises.module';
-import { TrainerAthletesModule } from '#src/core/trainer-athletes/trainer-athletes.module';
+import { TrainerAthleteRelationshipsModule } from '#src/core/trainer-athlete-relationships/trainer-athlete-relationships.module';
 import { AccountsModule } from '#src/core/accounts/accounts.module';
 
 import { TrainingProgramsService } from './services/training-programs.service.js';
@@ -23,7 +23,7 @@ import { TrainingProgramVersionService } from './services/training-program-versi
 import { TrainingProgramAssignmentService } from './services/training-program-assignment.service.js';
 
 @Module({
-  imports: [ExercisesModule, TrainerAthletesModule, AccountsModule],
+  imports: [ExercisesModule, TrainerAthleteRelationshipsModule, AccountsModule],
   exports: [TrainingProgramsService],
   controllers: [],
   providers: [

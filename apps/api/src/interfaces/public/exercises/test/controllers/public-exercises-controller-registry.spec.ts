@@ -5,7 +5,7 @@ import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/
 
 import { PublicExercisesController } from '../../controllers/public-exercises.controller.js';
 import { ExercisesModule } from '#core/exercises/exercises.module';
-import { TrainerAthletesModule } from '#core/trainer-athletes/trainer-athletes.module';
+import { TrainerAthleteRelationshipsModule } from '#core/trainer-athlete-relationships/trainer-athlete-relationships.module';
 import { PublicExercisesApiModule } from '../../public-exercises-api.module.js';
 
 describe('PublicExercisesApiModule controller registry', () => {
@@ -22,7 +22,7 @@ describe('PublicExercisesApiModule controller registry', () => {
     );
     expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, PublicExercisesApiModule)).toEqual([
       ExercisesModule,
-      TrainerAthletesModule,
+      TrainerAthleteRelationshipsModule,
     ]);
     expect(Reflect.getMetadata(PATH_METADATA, PublicExercisesController)).toBe('exercises');
   });

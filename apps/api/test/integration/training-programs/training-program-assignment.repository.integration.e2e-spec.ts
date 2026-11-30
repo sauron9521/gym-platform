@@ -7,8 +7,8 @@ import type { Prisma } from '../../../src/infra/database/generated/prisma/client
 
 import { PrismaModule, PrismaService } from '../../../src/infra/database/index.js';
 import { TrainingProgramAssignmentRepository } from '../../../src/core/training-programs/repositories/training-program-assignment.repository.js';
-import { TrainerAthleteTerminationService } from '../../../src/core/trainer-athletes/services/trainer-athlete-termination.service.js';
-import { TrainerAthleteExerciseCopyService } from '../../../src/core/trainer-athletes/services/trainer-athlete-exercise-copy.service.js';
+import { TrainerAthleteTerminationService } from '../../../src/core/trainer-athlete-relationships/services/trainer-athlete-termination.service.js';
+import { TrainerAthleteExerciseCopyService } from '../../../src/core/trainer-athlete-relationships/services/trainer-athlete-exercise-copy.service.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('TrainingProgramAssignmentRepository integration (e2e)', () => {

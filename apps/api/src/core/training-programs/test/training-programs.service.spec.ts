@@ -10,7 +10,7 @@ import { DraftVersionCreationConflict } from '../application/draft-version-creat
 import { TrainingProgramsService } from '../services/training-programs.service.js';
 import type { TrainingProgramActor } from '../types/training-program.types.js';
 import { ExercisesService } from '#src/core/exercises/public-api';
-import { TrainerAthletesService } from '#src/core/trainer-athletes/public-api';
+import { TrainerAthletesService } from '#src/core/trainer-athlete-relationships/public-api';
 import { TrainingProgramAccessService } from '../services/training-program-access.service.js';
 import { TrainingProgramWorkoutService } from '../services/training-program-workout.service.js';
 import { TrainingProgramExerciseService } from '../services/training-program-exercise.service.js';

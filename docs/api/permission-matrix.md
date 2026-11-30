@@ -54,7 +54,7 @@ an assignment; relationship `accept`/`decline` require the recipient;
 `cancel` requires the initiator. Former trainers only receive restricted
 relationship/assignment projections after revocation. See
 [Workout policy](../../apps/api/src/core/workouts/policies/workout-access.policy.ts),
-[TrainerAthlete service](../../apps/api/src/core/trainer-athletes/services/trainer-athletes.service.ts)
+[TrainerAthlete service](../../apps/api/src/core/trainer-athlete-relationships/services/trainer-athletes.service.ts)
 and [Program access](../../apps/api/src/core/training-programs/services/training-program-access.service.ts).
 
 ## Explicit denies and priority risks

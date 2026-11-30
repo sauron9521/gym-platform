@@ -114,15 +114,15 @@ import { AthleteExercisesApiModule } from '../../../src/interfaces/athlete/exerc
 import { AthleteTrainingProgramsApiModule } from '../../../src/interfaces/athlete/training-programs/athlete-training-programs-api.module.js';
 import { PublicExercisesApiModule } from '../../../src/interfaces/public/exercises/public-exercises-api.module.js';
 import { SharedExercisesApiModule } from '../../../src/interfaces/shared/exercises/shared-exercises-api.module.js';
-import { SharedTrainerAthletesApiModule } from '../../../src/interfaces/shared/trainer-athletes/shared-trainer-athletes-api.module.js';
+import { SharedTrainerAthleteRelationshipsApiModule } from '../../../src/interfaces/shared/trainer-athlete-relationships/shared-trainer-athlete-relationships-api.module.js';
 import { SharedTrainingProgramsApiModule } from '../../../src/interfaces/shared/training-programs/shared-training-programs-api.module.js';
-import { TrainerTrainerAthletesApiModule } from '../../../src/interfaces/trainer/trainer-athletes/trainer-trainer-athletes-api.module.js';
+import { TrainerTrainerAthleteRelationshipsApiModule } from '../../../src/interfaces/trainer/trainer-athlete-relationships/trainer-trainer-athlete-relationships-api.module.js';
 import { TrainerTrainingProgramsApiModule } from '../../../src/interfaces/trainer/training-programs/trainer-training-programs-api.module.js';
 import { ExerciseTrainerAccessController } from '../../../src/interfaces/athlete/exercises/controllers/exercise-trainer-access.controller.js';
 import { PublicExercisesController } from '../../../src/interfaces/public/exercises/controllers/public-exercises.controller.js';
 import { ExercisesController } from '../../../src/interfaces/shared/exercises/controllers/exercises.controller.js';
-import { TrainerAthletesController } from '../../../src/interfaces/shared/trainer-athletes/controllers/trainer-athletes.controller.js';
-import { TrainerDashboardController } from '../../../src/interfaces/trainer/trainer-athletes/controllers/trainer-dashboard.controller.js';
+import { TrainerAthletesController } from '../../../src/interfaces/shared/trainer-athlete-relationships/controllers/trainer-athletes.controller.js';
+import { TrainerDashboardController } from '../../../src/interfaces/trainer/trainer-athlete-relationships/controllers/trainer-dashboard.controller.js';
 import { AthleteTrainingProgramAssignmentsController } from '../../../src/interfaces/athlete/training-programs/controllers/athlete-training-program-assignments.controller.js';
 import { SharedTrainingProgramAssignmentsController } from '../../../src/interfaces/shared/training-programs/controllers/shared-training-program-assignments.controller.js';
 import { TrainerTrainingProgramAssignmentsController } from '../../../src/interfaces/trainer/training-programs/controllers/training-program-assignments.controller.js';
@@ -138,7 +138,7 @@ import {
 import {
   TrainerAthletesService,
   TrainerDashboardService,
-} from '../../../src/core/trainer-athletes/public-api.js';
+} from '../../../src/core/trainer-athlete-relationships/public-api.js';
 import { TrainingProgramsService } from '../../../src/core/training-programs/public-api.js';
 import { AthleteApiModule } from '../../../src/interfaces/athlete/athlete-api.module.js';
 import { AthleteBodyMeasurementsApiModule } from '../../../src/interfaces/athlete/body-measurements/athlete-body-measurements-api.module.js';
@@ -154,7 +154,7 @@ import { BodyMeasurementsModule } from '../../../src/core/body-measurements/body
 import { BodyMeasurementsService } from '../../../src/core/body-measurements/public-api.js';
 import { ExercisesModule } from '../../../src/core/exercises/exercises.module.js';
 import { NotificationsModule } from '../../../src/core/notifications/notifications.module.js';
-import { TrainerAthletesModule } from '../../../src/core/trainer-athletes/trainer-athletes.module.js';
+import { TrainerAthleteRelationshipsModule } from '../../../src/core/trainer-athlete-relationships/trainer-athlete-relationships.module.js';
 import { TrainerOnboardingModule } from '../../../src/core/trainer-onboarding/trainer-onboarding.module.js';
 import { TrainingProgramsModule } from '../../../src/core/training-programs/training-programs.module.js';
 import { AccountsModule } from '../../../src/core/accounts/accounts.module.js';
@@ -200,7 +200,7 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
       BodyMeasurementsModule,
       ExercisesModule,
       NotificationsModule,
-      TrainerAthletesModule,
+      TrainerAthleteRelationshipsModule,
       TrainerOnboardingModule,
       TrainingProgramsModule,
       AccountsModule,
@@ -257,16 +257,16 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
       [ExerciseTrainerAccessController],
     ],
     [
-      TrainerAthletesModule,
+      TrainerAthleteRelationshipsModule,
       SharedApiModule,
-      SharedTrainerAthletesApiModule,
+      SharedTrainerAthleteRelationshipsApiModule,
       TrainerAthletesService,
       [TrainerAthletesController],
     ],
     [
-      TrainerAthletesModule,
+      TrainerAthleteRelationshipsModule,
       TrainerApiModule,
-      TrainerTrainerAthletesApiModule,
+      TrainerTrainerAthleteRelationshipsApiModule,
       TrainerDashboardService,
       [TrainerDashboardController],
     ],
@@ -476,7 +476,7 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
       BodyMeasurementsModule,
       ExercisesModule,
       NotificationsModule,
-      TrainerAthletesModule,
+      TrainerAthleteRelationshipsModule,
       TrainerOnboardingModule,
       TrainingProgramsModule,
       AccountsModule,
