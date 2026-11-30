@@ -8,11 +8,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
 import { AuthenticationRegistry, AuthenticationStorage } from '@nestjs/authentication';
-import {
-  EmailVerificationMailer,
-  PasswordResetMailer,
-} from '../../../src/core/authentication/mailers/index.js';
-import { JwtAuth, SessionAuth } from '../../../src/core/authentication/providers/index.js';
+import { EmailVerificationMailer } from '../../../src/core/authentication/mailers/email-verification.mailer.js';
+import { PasswordResetMailer } from '../../../src/core/authentication/mailers/password-reset.mailer.js';
+import { JwtAuth } from '../../../src/core/authentication/providers/jwt-auth.provider.js';
+import { SessionAuth } from '../../../src/core/authentication/providers/session-auth.provider.js';
 import { AdminSessionAuth } from '../../../src/core/authentication/providers/admin-session-auth.provider.js';
 import { AdminMfaSessionReader } from '../../../src/core/authentication/stores/admin-mfa-session-reader.js';
 import { AdminMfaChallengeService } from '../../../src/core/authentication/services/admin-mfa-challenge.service.js';
@@ -23,17 +22,13 @@ import { AdminCookieAuthService } from '../../../src/core/authentication/service
 import { AdminSessionFacade } from '../../../src/core/authentication/services/admin-session.facade.js';
 import { AdminSignInService } from '../../../src/core/authentication/services/admin-sign-in.service.js';
 import { AuthHttpQuotaFacade } from '../../../src/core/authentication/services/auth-http-quota.facade.js';
-import {
-  CredentialsService,
-  TokenCleanupService,
-} from '../../../src/core/authentication/services/index.js';
+import { CredentialsService } from '../../../src/core/authentication/services/credentials.service.js';
+import { TokenCleanupService } from '../../../src/core/authentication/services/token-cleanup.service.js';
 import { AuthAccountThrottleService } from '../../../src/core/authentication/services/auth-account-throttle.service.js';
 import { AuthCleanupLockService } from '../../../src/core/authentication/services/auth-cleanup-lock.service.js';
-import {
-  PrismaMfaStore,
-  PrismaSessionStore,
-  PrismaTokenStore,
-} from '../../../src/core/authentication/stores/index.js';
+import { PrismaMfaStore } from '../../../src/core/authentication/stores/prisma-mfa.store.js';
+import { PrismaSessionStore } from '../../../src/core/authentication/stores/prisma-session.store.js';
+import { PrismaTokenStore } from '../../../src/core/authentication/stores/prisma-token.store.js';
 import { UsersRepository } from '../../../src/core/accounts/repositories/users.repository.js';
 import { AdminUsersReadService } from '../../../src/core/accounts/services/admin-users-read.service.js';
 import { UsersService } from '../../../src/core/accounts/services/users.service.js';

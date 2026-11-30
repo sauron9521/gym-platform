@@ -11,11 +11,9 @@ import { PublicAuthenticationApiModule } from '../../../src/interfaces/public/au
 import { TokensController } from '../../../src/interfaces/public/authentication/controllers/tokens.controller.js';
 import { AuthenticationModule } from '../../../src/core/authentication/authentication.module.js';
 import { CredentialsService } from '../../../src/core/authentication/public-api.js';
-import {
-  PrismaSessionStore,
-  PrismaTokenStore,
-  PrismaMfaStore,
-} from '../../../src/core/authentication/stores/index.js';
+import { PrismaSessionStore } from '../../../src/core/authentication/stores/prisma-session.store.js';
+import { PrismaTokenStore } from '../../../src/core/authentication/stores/prisma-token.store.js';
+import { PrismaMfaStore } from '../../../src/core/authentication/stores/prisma-mfa.store.js';
 import { TokenCleanupService } from '../../../src/core/authentication/services/token-cleanup.service.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 import { ThrottlerGuard } from '@nestjs/throttler';

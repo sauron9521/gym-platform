@@ -16,11 +16,9 @@ import {
   AuthHttpQuotaFacade,
   AccountRecoveryRateLimitGuard,
 } from '../../../src/core/authentication/public-api.js';
-import {
-  PrismaSessionStore,
-  PrismaTokenStore,
-  PrismaMfaStore,
-} from '../../../src/core/authentication/stores/index.js';
+import { PrismaSessionStore } from '../../../src/core/authentication/stores/prisma-session.store.js';
+import { PrismaTokenStore } from '../../../src/core/authentication/stores/prisma-token.store.js';
+import { PrismaMfaStore } from '../../../src/core/authentication/stores/prisma-mfa.store.js';
 import { TokenCleanupService } from '../../../src/core/authentication/services/token-cleanup.service.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 

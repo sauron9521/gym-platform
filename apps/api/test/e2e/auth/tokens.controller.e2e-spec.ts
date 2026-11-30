@@ -4,7 +4,7 @@ import type { INestApplication } from '@nestjs/common';
 import { StandardSchemaValidationPipe, UnauthorizedException } from '@nestjs/common';
 import { TokenService } from '@nestjs/authentication';
 import request from 'supertest';
-import { CredentialsService } from '../../../src/core/authentication/services/index.js';
+import { CredentialsService } from '../../../src/core/authentication/services/credentials.service.js';
 import { TokensController } from '../../../src/interfaces/public/authentication/controllers/tokens.controller.js';
 
 describe('TokensController (HTTP)', () => {

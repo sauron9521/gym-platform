@@ -7,7 +7,7 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '../../../src/infra/database/index.js';
-import { PrismaMfaStore } from '../../../src/core/authentication/stores/index.js';
+import { PrismaMfaStore } from '../../../src/core/authentication/stores/prisma-mfa.store.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 const domain = `mfa-contract-${randomUUID()}.test`;

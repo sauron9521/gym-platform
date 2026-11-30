@@ -43,11 +43,9 @@ import { PrismaService } from '../../../src/infra/database/index.js';
 import { AdminMfaChallengeService } from '../../../src/core/authentication/services/admin-mfa-challenge.service.js';
 import { AdminMfaEnrollmentService } from '../../../src/core/authentication/services/admin-mfa-enrollment.service.js';
 import { AdminCookieAuthService } from '../../../src/core/authentication/services/admin-cookie-auth.service.js';
-import {
-  PrismaMfaStore,
-  PrismaSessionStore,
-  PrismaTokenStore,
-} from '../../../src/core/authentication/stores/index.js';
+import { PrismaMfaStore } from '../../../src/core/authentication/stores/prisma-mfa.store.js';
+import { PrismaSessionStore } from '../../../src/core/authentication/stores/prisma-session.store.js';
+import { PrismaTokenStore } from '../../../src/core/authentication/stores/prisma-token.store.js';
 import { AuthenticationModule } from '../../../src/core/authentication/authentication.module.js';
 import {
   AdminSessionFacade,
@@ -58,12 +56,11 @@ import {
   VerificationResendRateLimitGuard,
 } from '../../../src/core/authentication/public-api.js';
 import { TokenCleanupService } from '../../../src/core/authentication/services/token-cleanup.service.js';
-import { SessionAuth, JwtAuth } from '../../../src/core/authentication/providers/index.js';
+import { SessionAuth } from '../../../src/core/authentication/providers/session-auth.provider.js';
+import { JwtAuth } from '../../../src/core/authentication/providers/jwt-auth.provider.js';
 import { AdminSessionAuth } from '../../../src/core/authentication/providers/admin-session-auth.provider.js';
-import {
-  EmailVerificationMailer,
-  PasswordResetMailer,
-} from '../../../src/core/authentication/mailers/index.js';
+import { EmailVerificationMailer } from '../../../src/core/authentication/mailers/email-verification.mailer.js';
+import { PasswordResetMailer } from '../../../src/core/authentication/mailers/password-reset.mailer.js';
 import { PasswordResetController } from '../../../src/interfaces/public/authentication/controllers/password-reset.controller.js';
 import { TokensController } from '../../../src/interfaces/public/authentication/controllers/tokens.controller.js';
 import { EmailVerificationController } from '../../../src/interfaces/public/authentication/controllers/email-verification.controller.js';
