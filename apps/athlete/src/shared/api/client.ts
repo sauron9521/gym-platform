@@ -1,5 +1,5 @@
-import { createBrowserSessionClient } from '@gym/api-client';
-import type { AuthFailureListener } from '@gym/api-client';
+import { createBrowserSessionClient } from '@ovranto/api-client';
+import type { AuthFailureListener } from '@ovranto/api-client';
 
 /**
  * Browser-only API client. HttpOnly session cookies are managed by the browser.

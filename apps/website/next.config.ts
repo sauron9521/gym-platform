@@ -20,7 +20,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
   },
-  transpilePackages: ['@gym/i18n', '@gym/ui-web'],
+  transpilePackages: ['@ovranto/i18n', '@ovranto/ui-web'],
 };
 
 export default createNextIntlPlugin('./src/i18n/request.ts')(nextConfig);

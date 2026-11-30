@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-import { BrandLogo } from '@gym/ui-web';
+import { BrandLogo } from '@ovranto/ui-web';
 
 import {
   SIDEBAR_COOKIE_MAX_AGE_SECONDS,

@@ -17,10 +17,10 @@ function withWorkspaceFixture(imports, check) {
   const directory = mkdtempSync(join(tmpdir(), 'gym-workspace-parity-'));
   try {
     for (const [folder, name] of [
-      ['apps/alpha', '@gym/alpha'],
-      ['apps/beta', '@gym/beta'],
-      ['packages/shared', '@gym/shared'],
-      ['tooling/checks', '@gym/checks'],
+      ['apps/alpha', '@ovranto/alpha'],
+      ['apps/beta', '@ovranto/beta'],
+      ['packages/shared', '@ovranto/shared'],
+      ['tooling/checks', '@ovranto/checks'],
     ]) {
       mkdirSync(join(directory, folder, 'src'), { recursive: true });
       writeFileSync(join(directory, folder, 'package.json'), JSON.stringify({ name }));

@@ -8,7 +8,7 @@ import {
   quietHoursAt,
   localReminderCandidate,
 } from '../domain/notification-settings.policy.js';
-import { isIanaTimezone } from '@gym/datetime';
+import { isIanaTimezone } from '@ovranto/datetime';
 
 describe('notification preferences', () => {
   it('defaults every external pair off with a 22–08 quiet window and one hour lead', () => {

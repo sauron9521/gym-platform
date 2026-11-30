@@ -1,4 +1,4 @@
-import { createGymApiClient } from '@gym/api-client';
+import { createGymApiClient } from '@ovranto/api-client';
 
 import { getTrainerApiOrigin } from './upstream.mjs';
 

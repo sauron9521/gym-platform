@@ -1,4 +1,4 @@
-import { getMessages as getSharedMessages, defaultLocale, type Locale } from '@gym/i18n';
+import { getMessages as getSharedMessages, defaultLocale, type Locale } from '@ovranto/i18n';
 import type { Metadata } from 'next';
 import { Manrope } from 'next/font/google';
 import type { ReactNode } from 'react';

@@ -1,7 +1,7 @@
 'use client';
 
-import { BrandLogo } from '@gym/ui-web';
-import type { Locale } from '@gym/i18n';
+import { BrandLogo } from '@ovranto/ui-web';
+import type { Locale } from '@ovranto/i18n';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';

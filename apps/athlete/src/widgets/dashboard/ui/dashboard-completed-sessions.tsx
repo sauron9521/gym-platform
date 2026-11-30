@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 
-import { Button, Card, CardContent } from '@gym/ui-web';
+import { Button, Card, CardContent } from '@ovranto/ui-web';
 
 import {
   WorkoutListRequestError,

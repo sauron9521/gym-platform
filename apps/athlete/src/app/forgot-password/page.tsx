@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
-import { BrandLogo } from '@gym/ui-web';
+import { BrandLogo } from '@ovranto/ui-web';
 
 import { ForgotPasswordForm } from '@features/auth/ui/forgot-password-form';
 import { LocaleSwitcher } from '@shared/ui/locale-switcher';

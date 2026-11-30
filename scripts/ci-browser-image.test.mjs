@@ -41,8 +41,8 @@ test('browser E2E jobs use identical pinned Playwright images', () => {
 test('affected checks retain browsers, traces and required gate', () => {
   assert.match(webSuite, /if: needs\.changes\.outputs\.web == 'true'/);
   assert.match(landingSuite, /if: needs\.changes\.outputs\.landing == 'true'/);
-  assert.ok(webSuite.includes('pnpm --filter @gym/athlete exec playwright test'));
-  assert.ok(landingSuite.includes('pnpm --filter @gym/website test:e2e'));
+  assert.ok(webSuite.includes('pnpm --filter @ovranto/athlete exec playwright test'));
+  assert.ok(landingSuite.includes('pnpm --filter @ovranto/website test:e2e'));
   assert.ok(webSuite.includes('web-playwright-failures'));
   assert.ok(landingSuite.includes('landing-playwright-failures'));
   assert.ok(workflow.includes('name: Quality / Node 24'));

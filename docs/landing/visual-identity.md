@@ -3,7 +3,7 @@
 ## Source of truth
 
 Landing uses the approved OVRANTO design system and **exactly the same semantic CSS palette** as
-Athlete Web, Trainer Web and Admin: `@gym/design-tokens/ovranto.css`. The legacy Dark Performance stylesheet must not
+Athlete Web, Trainer Web and Admin: `@ovranto/design-tokens/ovranto.css`. The legacy Dark Performance stylesheet must not
 be imported in Landing. Tailwind v4 utilities map to the CSS semantic variables, rather than
 independently hard-coding brand colors or light/dark surfaces.
 
@@ -11,7 +11,7 @@ independently hard-coding brand colors or light/dark surfaces.
 - Dark: the same semantic variables honor operating-system dark preference and
   explicit .dark / data-theme=dark overrides. Semantic primary, foreground,
   card, secondary, border and muted variables carry the contrast.
-- Logo: shared BrandLogo from @gym/ui-web, using the approved **fixed** teal and
+- Logo: shared BrandLogo from @ovranto/ui-web, using the approved **fixed** teal and
   terracotta SVG strokes and live selectable OVRANTO wordmark; don't fork the SVG
   artwork into Landing-specific React components.
 - Favicon: compact two-stroke brand mark in apps/website/src/app/icon.svg, matching
@@ -34,7 +34,7 @@ links to `app.ovranto.com` and `coach.ovranto.com` remain gated by the verified
 host, TLS and product deployment requirements in #393.
 
 The product-specific layout lives in `apps/website/src/widgets/home/ui/`
-rather than generic `@gym/ui-web`. The final `/apps` catalogue CTA remains
+rather than generic `@ovranto/ui-web`. The final `/apps` catalogue CTA remains
 available below the workflow section. The initial slice did not introduce imagery. Later slices added genuine fixture-backed screenshots as documented below; keep availability claims gated.
 
 ## Product preview asset provenance (#388)
@@ -138,11 +138,11 @@ not silently renamed by this visual-only PR.
 
 ## QA
 
-- pnpm --filter @gym/website test
-- pnpm --filter @gym/website typecheck
-- pnpm --filter @gym/website lint
-- pnpm --filter @gym/website build
-- pnpm --filter @gym/website test:e2e
+- pnpm --filter @ovranto/website test
+- pnpm --filter @ovranto/website typecheck
+- pnpm --filter @ovranto/website lint
+- pnpm --filter @ovranto/website build
+- pnpm --filter @ovranto/website test:e2e
 
 On Linux development machines with system Chrome but no downloaded Playwright
 Chromium, set LANDING_E2E_CHROME_PATH=/usr/bin/google-chrome before the E2E

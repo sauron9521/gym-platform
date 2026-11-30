@@ -5,7 +5,7 @@ import { Prisma } from '#prisma/client';
 import type { BodyMeasurementMetric } from '../dto/body-measurement-statistics.schemas.js';
 import { measurementStatisticsSelect } from '../selects/body-measurement.select.js';
 import type { DailyMetricRecord } from '../types/body-measurement.types.js';
-import { rollingDaysStart } from '@gym/datetime';
+import { rollingDaysStart } from '@ovranto/datetime';
 import { utcSeriesStart } from '../utils/statistics-utc-period.js';
 
 const metricColumns: Record<BodyMeasurementMetric, string> = {

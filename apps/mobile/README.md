@@ -8,15 +8,15 @@ From the monorepo root:
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm --filter @gym/mobile start
+pnpm --filter @ovranto/mobile start
 ```
 
 Use the Expo CLI terminal to launch Android or iOS. On Windows, Android Studio or a physical
 Android device is supported; for iOS native simulators use macOS/Xcode or EAS Build.
 
 ```bash
-pnpm --filter @gym/mobile android
-pnpm --filter @gym/mobile web
+pnpm --filter @ovranto/mobile android
+pnpm --filter @ovranto/mobile web
 ```
 
 Expo Go availability varies by SDK and store release. If Expo Go does not support SDK 58
@@ -25,10 +25,10 @@ on your device, use a development build.
 ## Quality checks
 
 ```bash
-pnpm --filter @gym/mobile lint
-pnpm --filter @gym/mobile typecheck
-pnpm --filter @gym/mobile test
-pnpm --filter @gym/mobile build
+pnpm --filter @ovranto/mobile lint
+pnpm --filter @ovranto/mobile typecheck
+pnpm --filter @ovranto/mobile test
+pnpm --filter @ovranto/mobile build
 ```
 
 The `build` script exports both Expo web and **iOS JavaScript bundles** for CI. It does
@@ -142,7 +142,7 @@ Next.js login therefore does **not** prove that Expo can reach the API.
    `apps/mobile/.env.local`, not `localhost` or `10.0.2.2`.
    Make sure the API listens on the LAN interface and Windows Firewall permits
    inbound connections to the dev API on port 3001.
-3. Restart Expo with `pnpm --filter @gym/mobile exec expo start --clear`
+3. Restart Expo with `pnpm --filter @ovranto/mobile exec expo start --clear`
    after changing `EXPO_PUBLIC_API_URL`. Check that
    `http://<your-LAN-IP>:3001/health/live` loads from the phone's browser.
 4. The sign-in error now distinguishes token issuance (API/CORS/network),
@@ -258,16 +258,16 @@ the repository root run:
 
 ```powershell
 pnpm install --frozen-lockfile
-pnpm --filter @gym/mobile exec expo start --clear
+pnpm --filter @ovranto/mobile exec expo start --clear
 ```
 
 To confirm the local pnpm installation exposes Expo Router:
 
 ```powershell
-pnpm --filter @gym/mobile exec node -p "require.resolve('expo-router/entry')"
+pnpm --filter @ovranto/mobile exec node -p "require.resolve('expo-router/entry')"
 ```
 
-The `pnpm --filter @gym/mobile build:ios` command bundles **iOS JavaScript**
+The `pnpm --filter @ovranto/mobile build:ios` command bundles **iOS JavaScript**
 without Xcode, so CI detects native Metro entry failures as well as web errors.
 It is not a substitute for device/simulator testing or an EAS build.
 
@@ -287,7 +287,7 @@ using PowerShell so pnpm can replace the old node_modules layout:
 ```powershell
 Remove-Item -Recurse -Force .\\node_modules, .\\apps\\mobile\\node_modules -ErrorAction SilentlyContinue
 pnpm install --frozen-lockfile
-pnpm --filter @gym/mobile exec expo start --clear
+pnpm --filter @ovranto/mobile exec expo start --clear
 ```
 
 The required `Mobile iOS Dev / Windows Metro` CI job now requests an actual
@@ -297,7 +297,7 @@ HMR or SHA-1 file-map resolution on Windows.
 
 ## OVRANTO design tokens
 
-The existing native StyleSheet adapter in `src/shared/config/theme.ts` consumes `ovrantoNativePalette.dark` from `@gym/design-tokens/ovranto-native`. UniWind's `global.css` defines both OVRANTO Light and Dark semantic palettes. This does not mean all native screens already support switching between Light, Dark and System: the current StyleSheet adapter remains dark. Keep native channel mappings synchronized with the [shared design tokens guide](../../packages/design-tokens/README.md).
+The existing native StyleSheet adapter in `src/shared/config/theme.ts` consumes `ovrantoNativePalette.dark` from `@ovranto/design-tokens/ovranto-native`. UniWind's `global.css` defines both OVRANTO Light and Dark semantic palettes. This does not mean all native screens already support switching between Light, Dark and System: the current StyleSheet adapter remains dark. Keep native channel mappings synchronized with the [shared design tokens guide](../../packages/design-tokens/README.md).
 
 ## Expo Web / React 19 theme initialization
 
@@ -349,9 +349,9 @@ React Native component tests through `vitest.config.mts` and `vitest-native`
 executes **both** suites; Turborepo CI invokes this script for Mobile.
 
 ```bash
-pnpm --filter @gym/mobile test:contracts
-pnpm --filter @gym/mobile test:unit
-pnpm --filter @gym/mobile test
+pnpm --filter @ovranto/mobile test:contracts
+pnpm --filter @ovranto/mobile test:unit
+pnpm --filter @ovranto/mobile test
 ```
 
 The first component tests render `WorkoutDetailsScreen` through the real

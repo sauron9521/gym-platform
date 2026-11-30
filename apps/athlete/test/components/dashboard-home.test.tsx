@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactElement } from 'react';
 
-import { getMessages, type Locale } from '@gym/i18n';
+import { getMessages, type Locale } from '@ovranto/i18n';
 
 import { DashboardHome, getDashboardShortcuts } from '@widgets/dashboard/ui/dashboard-home';
 

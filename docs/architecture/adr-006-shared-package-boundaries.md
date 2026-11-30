@@ -14,43 +14,43 @@ Promote code only when two real consumers share the same stable behavior **or** 
 
 ## Package ownership and compatibility matrix
 
-**`@gym/api-client`**
+**`@ovranto/api-client`**
 
 - **Owns:** OpenAPI-generated types, `openapi-fetch`, browser-cookie and native-bearer adapters, HTTP failure classification.
 - **Declared consumers:** `web`, `trainer`, `admin`, `mobile`.
 - **Runtime boundary:** Standard Fetch only; no Prisma, secrets, token persistence or automatic write retry. Next SSR cookie forwarding is app-local.
 
-**`@gym/domain`**
+**`@ovranto/domain`**
 
 - **Owns:** Pure workout status and transition preconditions, plus set-progress calculations.
 - **Declared consumers:** `api`, `web`, `mobile` (API adoption via #329).
 - **Runtime boundary:** No framework dependencies; API owns authorization and writes. Keep this limited cross-runtime contract small; native ESM and TypeScript declarations support the Node runtime and Mobile.
 
-**`@gym/datetime`**
+**`@ovranto/datetime`**
 
 - **Owns:** technical timestamp parsing, IANA timezone validation, civil calendar arithmetic and time projections.
-- **Declared consumers:** `api`, `web`, `trainer`, `mobile`, `@gym/domain`.
+- **Declared consumers:** `api`, `web`, `trainer`, `mobile`, `@ovranto/domain`.
 - **Runtime boundary:** platform-neutral ESM JS/declarations; technical leaf with date-fns and @date-fns/tz only as date library family. Native named-zone acceptance remains pending.
 
-**`@gym/i18n`**
+**`@ovranto/i18n`**
 
 - **Owns:** Ukrainian/English ICU catalogs, typed keys, locale negotiation and lazy loading.
 - **Declared consumers:** `web`, `trainer`, `admin`, `landing`, `mobile`.
 - **Runtime boundary:** Framework-neutral messages; Next uses `next-intl`, Expo uses `react-intl` through app adapters. API error codes remain locale-neutral.
 
-**`@gym/design-tokens`**
+**`@ovranto/design-tokens`**
 
 - **Owns:** Semantic palette, Web CSS and native color adapters.
 - **Declared consumers:** `web`, `trainer`, `admin`, `landing`, `mobile`.
 - **Runtime boundary:** CSS is Web-only; `./native` and `./ovranto-native` target native. Never import both legacy and OVRANTO root stylesheets together.
 
-**`@gym/ui-web`**
+**`@ovranto/ui-web`**
 
 - **Owns:** React Web primitives: Button, Input, Card, BrandLogo and AsyncFeedback.
 - **Declared consumers:** `web`, `trainer`, `admin`, `landing`.
 - **Runtime boundary:** Browser/Next only; **forbidden in Expo**. No business forms, routing or network hooks.
 
-The API declares `@gym/domain` and `@gym/datetime` as direct shared runtime dependencies. `scripts/ci-select.mjs` conservatively includes API checks for i18n catalog edits because of transactional email concerns; **CI selection is not equivalent to a package import**.
+The API declares `@ovranto/domain` and `@ovranto/datetime` as direct shared runtime dependencies. `scripts/ci-select.mjs` conservatively includes API checks for i18n catalog edits because of transactional email concerns; **CI selection is not equivalent to a package import**.
 
 ### Public export registry and declared workspace graph
 
@@ -67,7 +67,7 @@ The only declared intra-package runtime edge is domain -> datetime. No app-to-ap
 
 ## Import and ownership rules
 
-1. **No app → app dependencies.** No package.json dependency on another app and no direct `@gym/<app>` or relative cross-app source import. Reuse shared package APIs instead.
+1. **No app → app dependencies.** No package.json dependency on another app and no direct `@ovranto/<app>` or relative cross-app source import. Reuse shared package APIs instead.
 2. **No package → app dependencies.** Packages depend only on their own code, stable external dependencies and, where necessary, other public shared package exports.
 3. **No shared-package cycles.** Keep package dependency graph acyclic. Prefer explicit named/subpath exports; avoid deep imports into another package's `src`.
 4. **Platform-neutral first, platform-specific at the edge.** `domain`, `i18n` and API transport should not import React, Nest or device storage; web UI may depend on React but never React Native.
@@ -90,9 +90,9 @@ Run:
 ```sh
 node scripts/check-workspace-boundaries.mjs
 pnpm test:tooling
-pnpm --filter @gym/api-client test
-pnpm --filter @gym/design-tokens test
-pnpm --filter @gym/i18n test
+pnpm --filter @ovranto/api-client test
+pnpm --filter @ovranto/design-tokens test
+pnpm --filter @ovranto/i18n test
 ```
 
 The existing workspace guard covers direct dependencies in all workspace manifests, cycles among shared packages, and _literal_ source imports under `apps/*/src` and `packages/*/src` that reach another app or import an app package. It does **not** resolve arbitrary computed imports, every alias or imports from `scripts/`; code review and existing API AST guards remain necessary. Keep any future extension deliberate rather than claiming a complete import graph.
@@ -112,9 +112,9 @@ The owner has accepted the strategic direction. Do not close #370 until actual c
 ## Datetime foundation extension — 2026-11-27
 
 Owner approved the introduction of a focused sixth shared package
-`@gym/datetime` for date-fns and @date-fns/tz adoption before #342.
+`@ovranto/datetime` for date-fns and @date-fns/tz adoption before #342.
 It owns strict absolute timestamp parsing, named timezone validation
-and civil calendar date operations. `@gym/domain` depends on its public
+and civil calendar date operations. `@ovranto/domain` depends on its public
 entrypoint and retains business status rules. No app imports, circular
 dependencies, framework dependencies or new generic utils package.
 

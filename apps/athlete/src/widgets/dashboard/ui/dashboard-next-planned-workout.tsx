@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 
-import { Button } from '@gym/ui-web';
+import { Button } from '@ovranto/ui-web';
 
 import { getDashboardWorkoutErrorKey } from '../lib/dashboard-workout-error';
 

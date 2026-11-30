@@ -37,8 +37,8 @@ After moving a test, update its relative imports and this map, then run:
 
 ```sh
 pnpm exec vitest run --config vitest.config.mts scripts/api-migration-readiness.test.mjs
-pnpm --filter @gym/api typecheck:e2e
-pnpm --filter @gym/api test:e2e
+pnpm --filter @ovranto/api typecheck:e2e
+pnpm --filter @ovranto/api test:e2e
 ```
 
 Use the disposable `*_test` database described by `apps/api/.env.test.example`. Never run a test migration against an operational database.

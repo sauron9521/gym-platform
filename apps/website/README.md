@@ -22,9 +22,9 @@ Landing: http://localhost:3002. Web: http://localhost:3000. API: http://localhos
 Перевірки:
 
 ```bash
-pnpm --filter @gym/website lint
-pnpm --filter @gym/website typecheck
-pnpm --filter @gym/website build
+pnpm --filter @ovranto/website lint
+pnpm --filter @ovranto/website typecheck
+pnpm --filter @ovranto/website build
 ```
 
 ## DEP02 — Docker pilot
@@ -82,8 +82,8 @@ LANDING_SITE_URL=https://your-domain.example
 ## Marketing UI Kit
 
 Маркетингові компоненти розташовані в `src/shared/ui/marketing`.
-Вони використовують наявні компоненти `@gym/ui-web` (Button і Card),
-кольори з `@gym/design-tokens` та не потребують нових залежностей.
+Вони використовують наявні компоненти `@ovranto/ui-web` (Button і Card),
+кольори з `@ovranto/design-tokens` та не потребують нових залежностей.
 
 - `Container` — спільна максимальна ширина та адаптивні поля.
 - `MarketingSection` — семантична секція зі стандартними відступами та варіантом `subtle`.
@@ -93,17 +93,17 @@ LANDING_SITE_URL=https://your-domain.example
 
 `HomeScreen` використовує маркетингові примітиви, окремі секції hero, product discovery, workflow та фінальний CTA. CSS-анімації та scroll enhancement мають статичний fallback і враховують `prefers-reduced-motion`; деталі та обмеження описані у [візуальному посібнику](../../docs/landing/visual-identity.md).
 
-Компонентні перевірки: `pnpm --filter @gym/website test:components`.
+Компонентні перевірки: `pnpm --filter @ovranto/website test:components`.
 
 ## Smoke tests
 
-Run `pnpm --filter @gym/website test` to validate public navigation routes,
+Run `pnpm --filter @ovranto/website test` to validate public navigation routes,
 SEO origin rules and metadata before building. Run these tests explicitly: the Landing build script runs `next build` and validates compilation.
 The tests deliberately require no domain, browser, credentials or network.
 
 ## Real-browser smoke checks
 
-Run `pnpm --filter @gym/website test:e2e` to start an isolated Next.js Landing
+Run `pnpm --filter @ovranto/website test:e2e` to start an isolated Next.js Landing
 server at `127.0.0.1:3302` and verify desktop navigation, mobile menu,
 canonical metadata, robots and sitemap using Playwright Chromium.
 CI runs this only when Landing or its shared dependencies change, and the

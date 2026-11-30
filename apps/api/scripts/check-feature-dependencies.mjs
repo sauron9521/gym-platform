@@ -78,7 +78,7 @@ const legacyInnerImports = new Map([
     [
       ['zod', '{ z }'],
       [
-        '@gym/domain',
+        '@ovranto/domain',
         '{ notificationQuietHoursAt, workoutReminderDueAt, workoutReminderLeadMinutes, }',
       ],
     ],

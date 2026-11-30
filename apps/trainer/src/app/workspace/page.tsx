@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { headers } from 'next/headers';
 import { getLocale } from 'next-intl/server';
 
-import type { Locale } from '@gym/i18n';
+import type { Locale } from '@ovranto/i18n';
 
 import { TrainerSignOutButton } from '@/features/auth/ui/trainer-sign-out-button';
 import { verifyTrainerAccess } from '@/shared/api/server-capability';

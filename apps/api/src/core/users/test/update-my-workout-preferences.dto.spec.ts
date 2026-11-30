@@ -1,4 +1,4 @@
-import { restDurationPresets } from '@gym/domain';
+import { restDurationPresets } from '@ovranto/domain';
 import { updateMyWorkoutPreferencesSchema } from '../dto/update-my-workout-preferences.dto.js';
 
 describe('updateMyWorkoutPreferencesSchema', () => {

@@ -1,6 +1,6 @@
-import type { paths } from '@gym/api-client';
+import type { paths } from '@ovranto/api-client';
 import { z } from 'zod';
-import { workoutReminderLeadMinutes } from '@gym/domain';
+import { workoutReminderLeadMinutes } from '@ovranto/domain';
 
 export type NotificationSettings =
   paths['/users/me/notification-settings']['get']['responses'][200]['content']['application/json'];

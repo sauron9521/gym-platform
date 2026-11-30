@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from '@gym/i18n';
+import { getMessages } from '@ovranto/i18n';
 
 import { WorkoutPreferencesSettings } from '@features/app-settings/ui/workout-preferences-settings';
 import { workoutPreferencesKey } from '@features/app-settings/api/workout-preferences';

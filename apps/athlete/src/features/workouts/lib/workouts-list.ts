@@ -1,4 +1,4 @@
-import type { operations } from '@gym/api-client';
+import type { operations } from '@ovranto/api-client';
 
 type WorkoutsQuery = NonNullable<operations['WorkoutsController_findMany']['parameters']['query']>;
 type WorkoutsResponse =

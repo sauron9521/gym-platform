@@ -46,10 +46,10 @@ jobs:
           key: ${{ runner.os }}-playwright-chromium-1.65.0
 
       - name: Install Chromium and system dependencies
-        run: pnpm --filter @gym/athlete exec playwright install --with-deps chromium
+        run: pnpm --filter @ovranto/athlete exec playwright install --with-deps chromium
 
       - name: Capture OVRANTO Web screenshots
-        run: pnpm --filter @gym/athlete exec playwright test ovranto-visual-review.spec.ts --reporter=html
+        run: pnpm --filter @ovranto/athlete exec playwright test ovranto-visual-review.spec.ts --reporter=html
 
       - name: Verify capture output
         run: |

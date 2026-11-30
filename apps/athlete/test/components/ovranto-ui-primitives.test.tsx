@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
-import { Button, Card, CardContent, CardDescription, CardTitle, Input } from '@gym/ui-web';
+import { Button, Card, CardContent, CardDescription, CardTitle, Input } from '@ovranto/ui-web';
 
 afterEach(cleanup);
 

@@ -18,12 +18,12 @@ function workspace(root, kind, folder, name, dependencies = {}) {
 function withFixture(run) {
   const root = mkdtempSync(join(tmpdir(), 'gym-boundaries-'));
   try {
-    const api = workspace(root, 'apps', 'api', '@gym/api');
-    const web = workspace(root, 'apps', 'athlete', '@gym/athlete', {
-      '@gym/api-client': 'workspace:*',
+    const api = workspace(root, 'apps', 'api', '@ovranto/api');
+    const web = workspace(root, 'apps', 'athlete', '@ovranto/athlete', {
+      '@ovranto/api-client': 'workspace:*',
     });
-    const client = workspace(root, 'packages', 'api-client', '@gym/api-client');
-    const domain = workspace(root, 'packages', 'domain', '@gym/domain');
+    const client = workspace(root, 'packages', 'api-client', '@ovranto/api-client');
+    const domain = workspace(root, 'packages', 'domain', '@ovranto/domain');
     run({ root, api, web, client, domain });
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -36,7 +36,7 @@ test('actual workspace manifests and shared dependency graph stay within boundar
 
 test('valid shared-package imports do not trigger false positives', () => {
   withFixture(({ root, web }) => {
-    writeFileSync(join(web, 'src', 'index.ts'), "import { api } from '@gym/api-client';\n");
+    writeFileSync(join(web, 'src', 'index.ts'), "import { api } from '@ovranto/api-client';\n");
     assert.deepEqual(checkWorkspaceBoundaries(root), []);
   });
 });
@@ -45,11 +45,11 @@ test('reject direct workspace dependencies on another application', () => {
   withFixture(({ root, web }) => {
     writeFileSync(
       join(web, 'package.json'),
-      JSON.stringify({ name: '@gym/athlete', dependencies: { '@gym/api': 'workspace:*' } }),
+      JSON.stringify({ name: '@ovranto/athlete', dependencies: { '@ovranto/api': 'workspace:*' } }),
     );
     assert.ok(
       checkWorkspaceBoundaries(root).some((message) =>
-        message.includes('must not depend on app @gym/api'),
+        message.includes('must not depend on app @ovranto/api'),
       ),
     );
   });
@@ -59,11 +59,11 @@ test('required dependency-cruiser graph owns named and relative import protectio
   withFixture(({ root, web }) => {
     writeFileSync(
       join(web, 'src', 'page.ts'),
-      "import type { X } from '@gym/api';\nexport * from '../../api/src/secret';\n",
+      "import type { X } from '@ovranto/api';\nexport * from '../../api/src/secret';\n",
     );
     assert.deepEqual(checkWorkspaceBoundaries(root), []);
     const { named, relative } = inspectWorkspaceImports(root);
-    assert.ok(named.some((message) => message.includes('import of application @gym/api')));
+    assert.ok(named.some((message) => message.includes('import of application @ovranto/api')));
     assert.ok(relative.some((message) => message.includes('cross-workspace relative import')));
   });
 });
@@ -87,11 +87,17 @@ test('reject shared package dependency cycles', () => {
   withFixture(({ root, client, domain }) => {
     writeFileSync(
       join(client, 'package.json'),
-      JSON.stringify({ name: '@gym/api-client', dependencies: { '@gym/domain': 'workspace:*' } }),
+      JSON.stringify({
+        name: '@ovranto/api-client',
+        dependencies: { '@ovranto/domain': 'workspace:*' },
+      }),
     );
     writeFileSync(
       join(domain, 'package.json'),
-      JSON.stringify({ name: '@gym/domain', dependencies: { '@gym/api-client': 'workspace:*' } }),
+      JSON.stringify({
+        name: '@ovranto/domain',
+        dependencies: { '@ovranto/api-client': 'workspace:*' },
+      }),
     );
     assert.ok(
       checkWorkspaceBoundaries(root).some((message) =>
@@ -103,13 +109,13 @@ test('reject shared package dependency cycles', () => {
 
 test('tooling workspaces participate in manifest dependency and duplicate-name checks', () => {
   withFixture(({ root }) => {
-    const tools = workspace(root, 'tooling', 'checks', '@gym/checks', {
-      '@gym/api': 'workspace:*',
+    const tools = workspace(root, 'tooling', 'checks', '@ovranto/checks', {
+      '@ovranto/api': 'workspace:*',
     });
     const errors = checkWorkspaceBoundaries(root);
-    assert.ok(errors.some((message) => message.includes('must not depend on app @gym/api')));
+    assert.ok(errors.some((message) => message.includes('must not depend on app @ovranto/api')));
 
-    writeFileSync(join(tools, 'package.json'), JSON.stringify({ name: '@gym/domain' }));
+    writeFileSync(join(tools, 'package.json'), JSON.stringify({ name: '@ovranto/domain' }));
     assert.ok(
       checkWorkspaceBoundaries(root).some((message) =>
         message.includes('duplicate workspace package name'),
@@ -120,10 +126,13 @@ test('tooling workspaces participate in manifest dependency and duplicate-name c
 
 test('tooling packages participate in shared dependency cycle detection', () => {
   withFixture(({ root, domain }) => {
-    workspace(root, 'tooling', 'checks', '@gym/checks', { '@gym/domain': 'workspace:*' });
+    workspace(root, 'tooling', 'checks', '@ovranto/checks', { '@ovranto/domain': 'workspace:*' });
     writeFileSync(
       join(domain, 'package.json'),
-      JSON.stringify({ name: '@gym/domain', dependencies: { '@gym/checks': 'workspace:*' } }),
+      JSON.stringify({
+        name: '@ovranto/domain',
+        dependencies: { '@ovranto/checks': 'workspace:*' },
+      }),
     );
     assert.ok(
       checkWorkspaceBoundaries(root).some((message) =>
@@ -140,7 +149,7 @@ test.each([
   ['tooling to app', 'tooling/checks', '../../../apps/athlete/src/index'],
 ])('reject cross-workspace relative import: %s', (_name, source, imported) => {
   withFixture(({ root }) => {
-    workspace(root, 'tooling', 'checks', '@gym/checks');
+    workspace(root, 'tooling', 'checks', '@ovranto/checks');
     writeFileSync(join(root, source, 'src', 'index.ts'), "import '" + imported + "';\n");
     assert.deepEqual(checkWorkspaceBoundaries(root), []);
     assert.ok(
@@ -172,7 +181,7 @@ test('manifest guard retains missing names and application dependencies in every
     ]) {
       writeFileSync(
         join(web, 'package.json'),
-        JSON.stringify({ name: '@gym/athlete', [field]: { '@gym/api': 'workspace:*' } }),
+        JSON.stringify({ name: '@ovranto/athlete', [field]: { '@ovranto/api': 'workspace:*' } }),
       );
       assert.ok(
         checkWorkspaceBoundaries(root).some((message) => message.includes('(' + field + ')')),
@@ -184,7 +193,7 @@ test('manifest guard retains missing names and application dependencies in every
 
 test('date library manifests must use the single datetime owner, including npm aliases', () => {
   withFixture(({ root, web, domain }) => {
-    workspace(root, 'packages', 'datetime', '@gym/datetime', {
+    workspace(root, 'packages', 'datetime', '@ovranto/datetime', {
       'date-fns': '4.4.0',
       '@date-fns/tz': '1.5.0',
     });
@@ -192,14 +201,14 @@ test('date library manifests must use the single datetime owner, including npm a
     writeFileSync(
       join(web, 'package.json'),
       JSON.stringify({
-        name: '@gym/athlete',
+        name: '@ovranto/athlete',
         dependencies: { 'date-fns': '4.4.0', clock: 'npm:dayjs@1.11.0' },
       }),
     );
     writeFileSync(
       join(domain, 'package.json'),
       JSON.stringify({
-        name: '@gym/domain',
+        name: '@ovranto/domain',
         devDependencies: { luxon: '3.7.2' },
         peerDependencies: { '@date-fns/utc': '2.1.1' },
         optionalDependencies: { moment: '2.30.1' },
@@ -221,16 +230,16 @@ test('date library manifests must use the single datetime owner, including npm a
 
 test('datetime cannot add alternate date libraries or workspace dependencies', () => {
   withFixture(({ root }) => {
-    workspace(root, 'packages', 'datetime', '@gym/datetime', {
+    workspace(root, 'packages', 'datetime', '@ovranto/datetime', {
       'date-fns': '4.4.0',
       luxon: '3.7.2',
-      '@gym/domain': 'workspace:*',
+      '@ovranto/domain': 'workspace:*',
     });
     const errors = checkWorkspaceBoundaries(root);
     assert.equal(errors.length, 2, errors.join('\n'));
     assert.ok(errors.some((message) => message.includes('date library luxon')));
     assert.ok(
-      errors.some((message) => message.includes('must not depend on workspace @gym/domain')),
+      errors.some((message) => message.includes('must not depend on workspace @ovranto/domain')),
     );
   });
 });

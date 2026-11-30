@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { workoutCalendarStatus, type WorkoutCalendarStatus } from '@gym/domain';
+import { workoutCalendarStatus, type WorkoutCalendarStatus } from '@ovranto/domain';
 import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useIntl } from 'react-intl';
@@ -20,7 +20,7 @@ import {
   localCalendarDayKey,
   monthOf,
   shiftCalendarMonth,
-} from '@gym/datetime';
+} from '@ovranto/datetime';
 import {
   CalendarDataError,
   useWorkoutCalendarQuery,

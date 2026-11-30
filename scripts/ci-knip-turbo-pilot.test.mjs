@@ -105,7 +105,7 @@ test('manual hygiene workflow never replaces required CI gates or performs write
   assert.match(audit, /permissions:\n  contents: read/);
   assert.match(audit, /persist-credentials: false/);
   assert.match(audit, /pnpm install --frozen-lockfile/);
-  assert.match(audit, /pnpm --filter @gym\/api db:generate/);
+  assert.match(audit, /pnpm --filter @ovranto\/api db:generate/);
   assert.match(audit, /pnpm knip:report --reporter json --output-file/);
   assert.match(audit, /json=\$RUNNER_TEMP\/knip\.json/);
   assert.match(audit, /\$\{\{ runner\.temp \}\}\/knip\.json/);

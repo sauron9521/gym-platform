@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Card } from '@gym/ui-web';
+import { Card } from '@ovranto/ui-web';
 import { useLocale, useTranslations } from 'next-intl';
 import { useAdminInbox } from '../model/use-inbox';
 

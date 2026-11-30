@@ -1,7 +1,7 @@
 # Native release and E2E foundation
 
 OVRANTO Mobile uses **EAS Build** for signed iOS/Android binaries.
-The existing `pnpm --filter @gym/mobile build` exports JavaScript bundles,
+The existing `pnpm --filter @ovranto/mobile build` exports JavaScript bundles,
 not installable native applications.
 
 ## Prerequisites

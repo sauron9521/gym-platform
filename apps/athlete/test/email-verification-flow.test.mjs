@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'vitest';
 
-import { getMessages } from '@gym/i18n';
+import { getMessages } from '@ovranto/i18n';
 
 import {
   getResendErrorKey,

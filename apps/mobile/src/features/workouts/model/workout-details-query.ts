@@ -8,7 +8,7 @@ import {
   type QueryClient,
   type MutateOptions,
 } from '@tanstack/react-query';
-import type { paths } from '@gym/api-client';
+import type { paths } from '@ovranto/api-client';
 
 import { useAuth } from '@/features/auth/model/auth-context';
 import {

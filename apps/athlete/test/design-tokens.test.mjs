@@ -13,9 +13,9 @@ const athletePackage = JSON.parse(
 
 test('Athlete and Website share the approved OVRANTO design tokens', () => {
   for (const css of [athleteCss, websiteCss]) {
-    assert.match(css, /@import '@gym\/design-tokens\/ovranto.css';/);
-    assert.doesNotMatch(css, /@import '@gym\/design-tokens\/dark.css';/);
+    assert.match(css, /@import '@ovranto\/design-tokens\/ovranto.css';/);
+    assert.doesNotMatch(css, /@import '@ovranto\/design-tokens\/dark.css';/);
     assert.doesNotMatch(css, /--(?:background|primary|card):\s*oklch\(/);
   }
-  assert.equal(athletePackage.dependencies['@gym/design-tokens'], 'workspace:*');
+  assert.equal(athletePackage.dependencies['@ovranto/design-tokens'], 'workspace:*');
 });

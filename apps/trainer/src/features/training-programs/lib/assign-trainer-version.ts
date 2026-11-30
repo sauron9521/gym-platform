@@ -1,4 +1,4 @@
-import type { operations } from '@gym/api-client';
+import type { operations } from '@ovranto/api-client';
 
 type AssignmentBody =
   operations['TrainingProgramAssignmentsController_assignVersionToAthlete']['requestBody']['content']['application/json'];

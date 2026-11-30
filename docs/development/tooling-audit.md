@@ -11,7 +11,7 @@ Use Node.js 24 and the repository's pinned pnpm version:
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm --filter @gym/api db:generate
+pnpm --filter @ovranto/api db:generate
 pnpm knip:report
 pnpm --silent turbo:plan > turbo-plan.json
 ```

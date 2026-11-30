@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 
-import { BrandLogo } from '@gym/ui-web';
+import { BrandLogo } from '@ovranto/ui-web';
 
 afterEach(cleanup);
 

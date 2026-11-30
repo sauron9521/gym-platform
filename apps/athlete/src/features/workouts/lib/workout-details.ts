@@ -1,4 +1,4 @@
-import type { operations } from '@gym/api-client';
+import type { operations } from '@ovranto/api-client';
 
 export type WorkoutDetailsData =
   operations['WorkoutsController_findOne']['responses'][200]['content']['application/json'];

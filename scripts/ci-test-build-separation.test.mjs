@@ -28,8 +28,8 @@ test('CI explicitly runs Landing and Admin unit tests in full and affected scope
   const full = quality.slice(fullStart, affectedStart);
   const affected = quality.slice(affectedStart);
 
-  assert.match(full, /--filter=@gym\/website --filter=@gym\/admin/);
-  assert.ok(affected.includes('test_filters+=(--filter=@gym/website)'));
-  assert.ok(affected.includes('test_filters+=(--filter=@gym/admin)'));
+  assert.match(full, /--filter=@ovranto\/website --filter=@ovranto\/admin/);
+  assert.ok(affected.includes('test_filters+=(--filter=@ovranto/website)'));
+  assert.ok(affected.includes('test_filters+=(--filter=@ovranto/admin)'));
   assert.ok(affected.includes('pnpm exec turbo run test "${test_filters[@]}"'));
 });

@@ -17,7 +17,7 @@ vi.mock('@/shared/api/admin-user-detail', () => ({ readAdminUserDetail: detailMo
 vi.mock('@/shared/ui/locale-switcher', () => ({ LocaleSwitcher: () => null }));
 vi.mock('@/shared/ui/theme-switcher', () => ({ ThemeSwitcher: () => null }));
 vi.mock('next-intl/server', async () => {
-  const { getMessages } = await import('@gym/i18n');
+  const { getMessages } = await import('@ovranto/i18n');
   return {
     getLocale: async () => locale.value,
     getTranslations: async (namespace: string) => (key: string) => {

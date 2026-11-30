@@ -1,4 +1,4 @@
-import type { operations } from '@gym/api-client';
+import type { operations } from '@ovranto/api-client';
 import { z } from 'zod';
 
 type MeResponse = operations['UsersController_me']['responses'][200];

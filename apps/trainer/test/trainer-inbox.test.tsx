@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from '@gym/i18n';
+import { getMessages } from '@ovranto/i18n';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TrainerInboxProvider } from '../src/features/notifications/model/inbox-session';
 import { InboxBell } from '../src/features/notifications/ui/inbox-bell';

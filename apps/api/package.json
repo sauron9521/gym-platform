@@ -1,5 +1,5 @@
 {
-  "name": "@gym/api",
+  "name": "@ovranto/api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -31,8 +31,8 @@
     "test:contracts": "vitest run --config ./vitest.config.tools.ts test/migration-baseline.test.mjs test/production-docker.test.mjs"
   },
   "dependencies": {
-    "@gym/datetime": "workspace:*",
-    "@gym/domain": "workspace:*",
+    "@ovranto/datetime": "workspace:*",
+    "@ovranto/domain": "workspace:*",
     "@nestjs/authentication": "^0.1.7",
     "@nestjs/common": "^12.6.0",
     "@nestjs/config": "^12.1.1",

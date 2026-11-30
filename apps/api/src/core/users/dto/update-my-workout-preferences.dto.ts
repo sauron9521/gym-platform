@@ -1,4 +1,4 @@
-import { restDurationPresets } from '@gym/domain';
+import { restDurationPresets } from '@ovranto/domain';
 import { z } from 'zod';
 
 const restDuration = z.literal(restDurationPresets);

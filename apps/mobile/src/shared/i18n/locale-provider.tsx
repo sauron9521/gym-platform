@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { isLocale, resolveLocale, type Locale } from '@gym/i18n';
+import { isLocale, resolveLocale, type Locale } from '@ovranto/i18n';
 import { getMobileMessages } from './mobile-messages';
 import { getLocales } from 'expo-localization';
 import { IntlProvider } from 'react-intl';

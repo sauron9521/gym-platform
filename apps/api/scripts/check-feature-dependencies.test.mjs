@@ -686,7 +686,7 @@ test.each([
   ['domain', "import { Dto } from '../dto/input.js';"],
   ['domain', "import { Adapter } from '#src/infra/database/index';"],
   ['domain', "import { readFile } from 'node:fs';"],
-  ['domain', "import { x } from '@gym/domain';"],
+  ['domain', "import { x } from '@ovranto/domain';"],
   ['domain', "import { x } from './missing.js';"],
   ['domain', "import type { X } from '#src/core/training-programs/domain/../dto/input';"],
   ['application', "import { Injectable } from '@nestjs/common';"],
@@ -833,7 +833,7 @@ test('allows inward Workouts imports without migrating legacy services', () => {
 
 test.each([
   ['domain', "import type { Prisma } from '#prisma/client';"],
-  ['domain', "import { x } from '@gym/domain';"],
+  ['domain', "import { x } from '@ovranto/domain';"],
   ['domain', "import type { X } from '../application/port.js';"],
   ['application', "import { Injectable } from '@nestjs/common';"],
   ['application', "export * from '../repositories/adapter.js';"],
@@ -1138,7 +1138,7 @@ test.each(['notifications', 'trainer-onboarding', 'new-feature'])(
         "import type { Prisma } from '#prisma/client';",
         "import { Injectable } from '@nestjs/common';",
         "import type { X } from '../application/run.js';",
-        "import { x } from '@gym/domain';",
+        "import { x } from '@ovranto/domain';",
         "import { z } from 'zod';",
         "import { x } from '#src/common/rbac/admin-permissions';",
         'const x = require(name);',

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, act } from '@testing-library/react';
 import { onlineManager, focusManager } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from '@gym/i18n';
+import { getMessages } from '@ovranto/i18n';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminInboxProvider } from '@/features/notifications/model/inbox-session';
 import { InboxBell } from '@/features/notifications/ui/admin-inbox-bell';

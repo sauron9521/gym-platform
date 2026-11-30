@@ -1,4 +1,4 @@
-import type { operations } from '@gym/api-client';
+import type { operations } from '@ovranto/api-client';
 
 import type { AuthenticatedUser } from '@shared/api/server-session';
 import type { CreateExerciseValues, CustomExerciseActorRole } from './create-exercise';

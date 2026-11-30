@@ -9,7 +9,7 @@
 
 ## Context (verified at ADR creation)
 
-Gym Platform is a Turborepo with one NestJS API, PostgreSQL/Prisma, Redis, Athlete Web (Next.js), Trainer Web, Admin Web, Expo Mobile and shared `@gym/api-client` / `@gym/i18n`. Existing auth email verification/reset uses `@nestjs/mail` and SMTP/Mailpit. The NestJS API already imports `ScheduleModule`; Redis exists for other uses, but **no notification worker, persisted Inbox or push delivery pipeline exists in main**.
+Gym Platform is a Turborepo with one NestJS API, PostgreSQL/Prisma, Redis, Athlete Web (Next.js), Trainer Web, Admin Web, Expo Mobile and shared `@ovranto/api-client` / `@ovranto/i18n`. Existing auth email verification/reset uses `@nestjs/mail` and SMTP/Mailpit. The NestJS API already imports `ScheduleModule`; Redis exists for other uses, but **no notification worker, persisted Inbox or push delivery pipeline exists in main**.
 
 `Workout.scheduledAt` and `Workout.status` already exist, as does `Profile.timezone` (currently defaulting to `UTC`). The only notification-specific Mobile implementation is a contract/policy in `apps/mobile/src/features/notifications/lib/notification-policy.ts`, documented in [Mobile push design](../../apps/mobile/docs/push-notification-design.md). Its consent flags default to false; its `{ notificationId }` envelope is a validation contract, **not OS permission, device registration or push transport**. Existing user preferences support the preferred locale, not the full notification settings API.
 

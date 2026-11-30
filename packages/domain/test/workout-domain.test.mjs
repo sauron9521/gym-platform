@@ -7,7 +7,7 @@ import {
   canTransitionWorkout,
   workoutSetProgress,
   workoutCompletionFailure,
-} from '@gym/domain';
+} from '@ovranto/domain';
 
 test('only planned and in-progress workouts have valid outgoing transitions', () => {
   assert.deepEqual(workoutStatuses, ['PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']);

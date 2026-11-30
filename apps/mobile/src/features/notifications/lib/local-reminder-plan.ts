@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { parseInstant, isIanaTimezone } from '@gym/datetime';
-import { notificationQuietHoursAt, workoutReminderDueAt } from '@gym/domain';
+import { parseInstant, isIanaTimezone } from '@ovranto/datetime';
+import { notificationQuietHoursAt, workoutReminderDueAt } from '@ovranto/domain';
 import { notificationSettingsSchema } from './settings-contract';
 
 /** Preparatory pure planner only. Caller must obtain fresh owner-scoped

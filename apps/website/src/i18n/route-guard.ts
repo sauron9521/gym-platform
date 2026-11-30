@@ -1,4 +1,4 @@
-import { isLocale, type Locale } from '@gym/i18n';
+import { isLocale, type Locale } from '@ovranto/i18n';
 import { notFound } from 'next/navigation';
 
 export function requirePublishedLocale(value: string, englishReady: boolean): Locale {

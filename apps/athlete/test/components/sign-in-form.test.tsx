@@ -13,7 +13,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ replace, refresh }) }));
 vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ clear }) }));
 vi.mock('@shared/api/client', () => ({ webApi: { POST: post, GET: get } }));
 vi.mock('next-intl', async () => {
-  const { getMessages } = await import('@gym/i18n');
+  const { getMessages } = await import('@ovranto/i18n');
   const messages = getMessages('uk').web;
   return {
     useTranslations: (namespace: string) => (key: string) => {

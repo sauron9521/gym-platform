@@ -9,7 +9,7 @@ module.exports = {
     {
       name: 'datetime-library-owner',
       severity: 'error',
-      comment: 'Use @gym/datetime instead of direct date library imports.',
+      comment: 'Use @ovranto/datetime instead of direct date library imports.',
       from: {
         path: '^(?:apps|packages|tooling)/[^/]+/(?:src|app|test|tests|e2e)/',
         pathNot: '^packages/datetime/',

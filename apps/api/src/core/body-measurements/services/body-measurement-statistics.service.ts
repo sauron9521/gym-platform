@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { rollingDaysStart } from '@gym/datetime';
+import { rollingDaysStart } from '@ovranto/datetime';
 
 import {
   statisticsRangeDays,

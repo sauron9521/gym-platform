@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { QueryClientProvider, focusManager, onlineManager } from '@tanstack/react-query';
-import { getFlatMessages, type Locale } from '@gym/i18n';
+import { getFlatMessages, type Locale } from '@ovranto/i18n';
 import { IntlProvider } from 'react-intl';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { accountQueryKeys, createMobileQueryClient } from '@/shared/api/query-client';

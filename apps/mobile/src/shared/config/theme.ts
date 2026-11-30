@@ -1,4 +1,4 @@
-import { ovrantoNativePalette, type OvrantoTheme } from '@gym/design-tokens/ovranto-native';
+import { ovrantoNativePalette, type OvrantoTheme } from '@ovranto/design-tokens/ovranto-native';
 
 export type ThemePreference = OvrantoTheme | 'system';
 export const themePreferences = ['system', 'light', 'dark'] as const;

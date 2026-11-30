@@ -7,10 +7,10 @@ ENV HUSKY=0 NEXT_TELEMETRY_DISABLED=1
 RUN npm install --global pnpm@12.18.0 --no-audit --no-fund
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --parents apps/*/package.json packages/*/package.json tooling/*/package.json ./
-RUN pnpm --filter @gym/admin... install --frozen-lockfile
+RUN pnpm --filter @ovranto/admin... install --frozen-lockfile
 COPY . .
 ENV GYM_ADMIN_STANDALONE=true GYM_API_INTERNAL_URL=http://api:3000
-RUN pnpm --filter @gym/admin build \
+RUN pnpm --filter @ovranto/admin build \
     && test -f apps/admin/.next/standalone/apps/admin/server.js \
     && mkdir -p apps/admin/public
 

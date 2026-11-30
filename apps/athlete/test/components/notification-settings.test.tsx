@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from '@gym/i18n';
+import { getMessages } from '@ovranto/i18n';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotificationSettingsPanel } from '@features/notifications/ui/notification-settings-panel';
 import {

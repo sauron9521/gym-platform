@@ -97,9 +97,9 @@ The initial precheck may provide fast feedback, but cannot replace the locked re
 
 Reuse current scripts; [Dependency Cruiser integration](../development/dependency-cruiser-pilot.md) explains the workspace graph gate.
 
-- `pnpm --filter @gym/api architecture:check`: existing structural/controller registration conventions.
-- `pnpm --filter @gym/api architecture:deps`: feature import, Nest module and runtime/provider dependency checks.
-- `pnpm --filter @gym/api test:architecture`: existing architecture/parser fixtures.
+- `pnpm --filter @ovranto/api architecture:check`: existing structural/controller registration conventions.
+- `pnpm --filter @ovranto/api architecture:deps`: feature import, Nest module and runtime/provider dependency checks.
+- `pnpm --filter @ovranto/api test:architecture`: existing architecture/parser fixtures.
 - `pnpm architecture:cruise:boundaries` and `pnpm test:tooling`: parsed graph and workspace/tooling contracts; existing declarative config is `.dependency-cruiser.cjs`.
 - `pnpm format:check`: repository formatting.
 
@@ -131,7 +131,7 @@ The result type is opaque to the use case: the composition boundary supplies the
 
 ## Shared domain ownership
 
-[ADR-006](adr-006-shared-package-boundaries.md) and [domain package README](../../packages/domain/README.md) define `@gym/domain` as the framework-neutral home of existing workout transition/precondition and set-progress helpers. It is not a general shared server domain package. Keep publication rules API-local unless stable real cross-runtime consumers justify promotion. Reuse existing workout adoption issue [#329](https://github.com/sauron9521/gym-platform/issues/329); server access control, locking and writes remain authoritative.
+[ADR-006](adr-006-shared-package-boundaries.md) and [domain package README](../../packages/domain/README.md) define `@ovranto/domain` as the framework-neutral home of existing workout transition/precondition and set-progress helpers. It is not a general shared server domain package. Keep publication rules API-local unless stable real cross-runtime consumers justify promotion. Reuse existing workout adoption issue [#329](https://github.com/sauron9521/gym-platform/issues/329); server access control, locking and writes remain authoritative.
 
 ## Rollout and acceptance
 
@@ -151,7 +151,7 @@ Each PR starts from current main, preserves behavior, is independently reviewabl
 
 CA05 evidence and the explicit owner GO of 2026-11-24 are recorded in the [publication pilot evaluation](adr-007-pilot-evaluation.md). Limited expansion was approved under the stated safeguards; the evaluation was merged and CA05 verified before CA06. This is not release approval.
 
-CA06 and CA07 are complete. See the [Training Programs evidence](adr-007-training-programs-expansion.md) and [Workouts evidence](adr-007-workouts-expansion.md) for the selected boundaries, PostgreSQL regressions and deferred work. CA07 enabled the existing inner-layer guard for Workouts and verified the `@gym/domain` native ESM runtime in the API Docker image before adopting shared workout rules.
+CA06 and CA07 are complete. See the [Training Programs evidence](adr-007-training-programs-expansion.md) and [Workouts evidence](adr-007-workouts-expansion.md) for the selected boundaries, PostgreSQL regressions and deferred work. CA07 enabled the existing inner-layer guard for Workouts and verified the `@ovranto/domain` native ESM runtime in the API Docker image before adopting shared workout rules.
 
 CA08 applies the same guard to Trainer–Athletes. The [Trainer–Athletes evidence](adr-007-trainer-athletes-expansion.md) records the verified invitation and termination boundaries, PostgreSQL concurrency and rollback checks, and completion of [#726](https://github.com/sauron9521/gym-platform/issues/726).
 

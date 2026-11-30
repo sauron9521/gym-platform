@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveRequestLocale } from '@gym/i18n';
+import { resolveRequestLocale } from '@ovranto/i18n';
 
 import { getTrainerApiOrigin } from '../src/shared/api/upstream.mjs';
 import { trainerCopy } from '../src/shared/i18n/copy';

@@ -1,5 +1,5 @@
 import { HomeScreen } from '@widgets/home/ui/home-screen';
-import { getMessages } from '@gym/i18n';
+import { getMessages } from '@ovranto/i18n';
 import type { Metadata } from 'next';
 import { localizedMetadata } from '@i18n/seo';
 import { requirePublishedLocale } from '@i18n/route-guard';

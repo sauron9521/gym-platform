@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import sitemap from '../src/app/sitemap';
 import { localizedMetadata, localizedPageMetadata } from '../src/i18n/seo';
 import { isEnglishPageReady } from '../src/i18n/published-pages';
-import { getMessages } from '@gym/i18n';
+import { getMessages } from '@ovranto/i18n';
 import { publicRoutes } from '../src/shared/config/navigation';
 
 const vars = ['LANDING_SITE_URL', 'LANDING_ALLOW_INDEXING', 'LANDING_ENABLE_I18N_ROUTES'];

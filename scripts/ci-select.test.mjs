@@ -160,10 +160,10 @@ test('CI wires Admin and Trainer consumer checks to affected workspace scopes', 
   assert.ok(quality);
   assert.ok(admin);
   assert.match(quality, /CI_ADMIN: \$\{\{ needs\.changes\.outputs\.admin \}\}/);
-  assert.ok(quality.includes('filters+=(--filter=@gym/admin); fi'));
-  assert.ok(quality.includes('filters+=(--filter=@gym/trainer); fi'));
-  assert.ok(quality.includes('test_filters+=(--filter=@gym/admin); fi'));
-  assert.ok(quality.includes('test_filters+=(--filter=@gym/trainer); fi'));
+  assert.ok(quality.includes('filters+=(--filter=@ovranto/admin); fi'));
+  assert.ok(quality.includes('filters+=(--filter=@ovranto/trainer); fi'));
+  assert.ok(quality.includes('test_filters+=(--filter=@ovranto/admin); fi'));
+  assert.ok(quality.includes('test_filters+=(--filter=@ovranto/trainer); fi'));
 });
 
 test('app-local manifest changes trigger vulnerability audit', () => {
@@ -238,9 +238,9 @@ test('Trainer-only changes validate the shared locale package', () => {
   const yaml = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
   assert.match(
     yaml,
-    /if \[ "\$CI_TRAINER" = true \]; then filters\+=\(--filter=@gym\/trainer\); fi/,
+    /if \[ "\$CI_TRAINER" = true \]; then filters\+=\(--filter=@ovranto\/trainer\); fi/,
   );
-  assert.match(yaml, /\|\| \[ "\$CI_TRAINER" = true \].*filters\+=\(--filter=@gym\/i18n\)/);
+  assert.match(yaml, /\|\| \[ "\$CI_TRAINER" = true \].*filters\+=\(--filter=@ovranto\/i18n\)/);
 });
 
 test('shared package manifests require dependency vulnerability audits', () => {
@@ -299,7 +299,7 @@ test('affected Web quality also typechecks the shared UI workspace', () => {
   assert.ok(workspaces);
   assert.match(
     workspaces,
-    /if \[ "\$CI_WEB" = true \]; then filters\+=\(--filter=@gym\/ui-web\); fi/,
+    /if \[ "\$CI_WEB" = true \]; then filters\+=\(--filter=@ovranto\/ui-web\); fi/,
   );
 });
 
@@ -580,11 +580,11 @@ test('PostgreSQL E2E is split across isolated runners and all shards remain requ
   assert.match(suite, /strategy:\n\s+fail-fast: false\n\s+matrix:\n\s+shard: \[1, 2\]/);
   assert.match(
     suite,
-    /run: pnpm --filter @gym\/api exec vitest run --config \.\/vitest\.config\.e2e\.ts --shard=\$\{\{ matrix\.shard \}\}\/2/,
+    /run: pnpm --filter @ovranto\/api exec vitest run --config \.\/vitest\.config\.e2e\.ts --shard=\$\{\{ matrix\.shard \}\}\/2/,
   );
   assert.match(
     suite,
-    /name: Typecheck integration and HTTP e2e tests\n\s+if: matrix\.shard == 1\n\s+run: pnpm --filter @gym\/api typecheck:e2e/,
+    /name: Typecheck integration and HTTP e2e tests\n\s+if: matrix\.shard == 1\n\s+run: pnpm --filter @ovranto\/api typecheck:e2e/,
   );
   assert.match(suite, /if: matrix\.shard == 1\n\s+run: pnpm api:contract:check/);
   assert.match(
@@ -609,10 +609,10 @@ test('API coverage replaces duplicate API unit tests without weakening required 
   const turbo = JSON.parse(readFileSync(new URL('../turbo.json', import.meta.url), 'utf8'));
 
   assert.equal(turbo.tasks.test.cache, false);
-  assert.match(yaml, /run: pnpm --filter @gym\/api test:cov/);
+  assert.match(yaml, /run: pnpm --filter @ovranto\/api test:cov/);
   assert.match(
     yaml,
-    /pnpm exec turbo run test --filter=@gym\/athlete --filter=@gym\/mobile --filter=@gym\/api-client/,
+    /pnpm exec turbo run test --filter=@ovranto\/athlete --filter=@ovranto\/mobile --filter=@ovranto\/api-client/,
   );
   assert.doesNotMatch(yaml, /pnpm exec turbo run test "\$\{filters\[@\]\}"/);
   assert.match(yaml, /needs: \[changes, api-e2e-suite, api-coverage\]/);
@@ -689,7 +689,9 @@ test('real API browser suite preserves the required gate and fails closed', () =
   assert.ok(suite.includes('real-api-browser-failures-'));
   assert.ok(suite.includes('POSTGRES_DB: gym_browser_test'));
   assert.ok(
-    suite.includes('pnpm --filter @gym/athlete exec vitest run test/real-api-e2e-shards.test.mjs'),
+    suite.includes(
+      'pnpm --filter @ovranto/athlete exec vitest run test/real-api-e2e-shards.test.mjs',
+    ),
   );
   assert.match(yaml, /needs: \[changes, browser-api-suite\]/);
   assert.match(yaml, /if: always\(\)/);
@@ -714,8 +716,8 @@ test('dependency-security job is an enforced prerequisite of the protected Quali
   const admin = yaml.split('  admin-browser-e2e:\n')[1]?.split('\n  landing-browser-e2e:\n')[0];
   assert.ok(admin, 'Admin Chromium job must exist');
   assert.match(admin, /if: needs\.changes\.outputs\.admin_browser == 'true'/);
-  assert.match(admin, /pnpm --filter @gym\/admin test:e2e:real-api/);
-  assert.match(admin, /pnpm --filter @gym\/admin test:e2e/);
+  assert.match(admin, /pnpm --filter @ovranto\/admin test:e2e:real-api/);
+  assert.match(admin, /pnpm --filter @ovranto\/admin test:e2e/);
   assert.match(admin, /mcr\.microsoft\.com\/playwright:v1\.65\.1/);
   assert.match(quality, /test "\$ADMIN_E2E_RESULT" = success/);
   assert.match(quality, /test "\$ADMIN_E2E_RESULT" = skipped/);
