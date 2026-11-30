@@ -379,3 +379,61 @@ This audit neither authorizes a new mandatory gate nor claims build/runtime
 parity. Keep the existing #920 open for the remaining evidence. SA04 remains
 a separate implementation slice; do not couple storage work to resolver
 promotion.
+
+## SA03e — scoped artifact exclusions in API shadow (#920)
+
+Reviewed main `5967d617aa9a6370af2ac275e4dfea6f7153312d`; both #1101
+workflows passed at its exact PR head. The scoped exclusion experiment
+from SA03d is now implemented only in the existing API shadow configuration.
+Project-level build/cache directories and the two explicit generated-client
+directories remain excluded. Installed dependencies' dist/build entries
+remain visible; node_modules traversal stays disabled.
+
+Run the same API-root diagnostic after frozen installation and Prisma
+generation:
+
+```sh
+node scripts/dependency-cruiser-api-shadow.mjs
+```
+
+| Metric (apps/api/src entry root)    | Required-config baseline | SA03e shadow |
+| ----------------------------------- | -----------------------: | -----------: |
+| All graph modules                   |                      690 |          630 |
+| Dependency records                  |                     2285 |         2468 |
+| Unresolved records                  |                      620 |            0 |
+| Unresolved Core-origin Core aliases |                       71 |            0 |
+| Raw rule errors                     |                        0 |           77 |
+
+The resolved API source sets still match. The 77 raw findings are classified
+as before: 67 relative-rule alias misclassifications and ten existing
+endpoint metadata test edges; zero retained rule violations and zero
+cross-feature relative findings on this pinned graph.
+
+The report now includes originalSpecifierPairs: unique source/original
+specifier pairs missing from or added to the candidate, scoped to API
+source. There are 295 added pairs and 125 missing pairs. All 125 missing
+pairs use the exact #prisma/client specifier; missingOther is empty.
+The missingPrismaAlias category is diagnostic, not a waiver, and is not
+proof that every alias resolves to the intended declaration or target.
+Generated output remains excluded; the separate authoritative AST
+interface-persistence and inner-layer guards still check literal #prisma
+imports including type-only records. Their existing negative fixtures
+remain in place. The earlier SA03d figure of 131 is for the wider apps/api
+root, not this src-root comparison.
+
+A permanent disposable fixture in dependency-cruiser-api-shadow.test.mjs
+covers forbidden date-fns and luxon exports resolving into installed dist
+and build directories, a harmless installed dist import, and an excluded
+generated Prisma target. Both baseline and candidate must report two
+datetime-library-owner violations, and no non-Prisma original pair may
+disappear in that fixture. Existing API and workspace-export fixtures
+remain unchanged. No production package is installed by these fixtures.
+
+Promotion remains NO-GO: original generated edges are not visible in the
+candidate graph, the broader workspace/profile parity experiments are
+not a maintained blocking gate, and API relative/test classification has
+not been integrated into the authoritative combined policy. Continue to
+use the existing workspace and AST gates. No change to runtime source,
+package dependencies, the required config, CI workflows or generated
+client ownership policy. Review the remaining parity work separately under
+#920/NM05; SA04 storage is independent of this promotion decision.

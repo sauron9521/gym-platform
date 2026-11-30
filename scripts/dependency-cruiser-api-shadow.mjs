@@ -117,6 +117,33 @@ function cruise(root, config) {
   return graph;
 }
 
+// Preserve original specifier identity even when resolution changes the target.
+export function compareApiSourcePairs(baseline, candidate) {
+  const pairs = (graph) =>
+    new Map(
+      edges(graph)
+        .filter(
+          (edge) =>
+            edge.source.startsWith('apps/api/src/') && !edge.source.includes('/node_modules/'),
+        )
+        .map(({ source, module }) => [JSON.stringify([source, module]), { source, module }]),
+    );
+  const before = pairs(baseline);
+  const after = pairs(candidate);
+  const difference = (a, b) =>
+    [...a.keys()]
+      .filter((key) => !b.has(key))
+      .sort()
+      .map((key) => a.get(key));
+  const missing = difference(before, after);
+  return {
+    missing,
+    added: difference(after, before),
+    missingPrismaAlias: missing.filter((edge) => edge.module === '#prisma/client'),
+    missingOther: missing.filter((edge) => edge.module !== '#prisma/client'),
+  };
+}
+
 export function inspectApiResolverShadow(root = repositoryRoot) {
   const baseline = cruise(root, '.dependency-cruiser.cjs');
   const candidate = cruise(root, '.dependency-cruiser.api-shadow.cjs');
@@ -146,6 +173,7 @@ export function inspectApiResolverShadow(root = repositoryRoot) {
         resolved,
         dependencyTypes,
       })),
+    originalSpecifierPairs: compareApiSourcePairs(baseline, candidate),
     ...classifyApiShadow(candidate),
   };
 }
