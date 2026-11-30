@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { publishOutboxEvent } from '#src/core/notifications/public-api';
+import { publishOutboxEvent } from '#core/notifications/public-api';
 import { PrismaService } from '#infra/database/index';
 
 import { trainerApplicationOwnSelect } from '../selects/trainer-application.select.js';

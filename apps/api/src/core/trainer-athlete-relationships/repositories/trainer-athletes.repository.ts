@@ -1,7 +1,7 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#infra/database/index';
-import { deriveAccountCapabilities } from '#src/core/accounts/public-api';
+import { deriveAccountCapabilities } from '#core/accounts/public-api';
 import {
   InvitationAlreadyExists,
   type CreateInvitationCommand,

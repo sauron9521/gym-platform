@@ -2,7 +2,7 @@ import { ConsoleLogger, Logger, StandardSchemaValidationPipe } from '@nestjs/com
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { AppModule } from '#src/app.module';
+import { AppModule } from './app.module.js';
 import type { AppConfigService } from '#common/config/app-config.types';
 import { getCorsOrigins, getCsrfTrustedOrigins } from '#common/config/http.config';
 import { getTrustedProxies } from '#common/config/proxy.config';

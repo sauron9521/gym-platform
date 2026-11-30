@@ -7,8 +7,8 @@ import {
 
 import { Prisma } from '#prisma/client';
 
-import { ExercisesService } from '#src/core/exercises/public-api';
-import type { AccountCapabilitiesReader } from '#src/core/accounts/public-api';
+import { ExercisesService } from '#core/exercises/public-api';
+import type { AccountCapabilitiesReader } from '#core/accounts/public-api';
 import { WorkoutCreationUniqueConflict } from '../application/workout-creation.js';
 import { WorkoutCompletionStateChanged } from '../application/workout-completion.js';
 import { WorkoutSetStateChanged } from '../application/workout-set-result.js';
@@ -22,7 +22,7 @@ import type {
   CreateWorkoutInput,
   WorkoutActor,
 } from '../types/workout.types.js';
-import { TrainerAthletesService } from '#src/core/trainer-athlete-relationships/public-api';
+import { TrainerAthletesService } from '#core/trainer-athlete-relationships/public-api';
 
 describe('WorkoutsService', () => {
   let service: WorkoutsService;

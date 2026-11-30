@@ -3,7 +3,7 @@
 ## Workouts policy boundary (E14 / #652)
 
 `WorkoutAnalyticsService` imports `assertWorkoutAthlete` from
-`#src/core/workouts/public-api`, not the internal
+`#core/workouts/public-api`, not the internal
 `workouts/policies/workout-access.policy` path. The exported function is
 the **same** canonical Workouts authorization assertion. Each summary,
 personal-records and exercise-history request still loads current persisted

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { RateLimitStorageModule } from '#common/rate-limit/rate-limit-storage.module';
-import { AccountsModule } from '#src/core/accounts/accounts.module';
+import { AccountsModule } from '#core/accounts/accounts.module';
 
 import { EmailVerificationMailer } from './mailers/email-verification.mailer.js';
 import { PasswordResetMailer } from './mailers/password-reset.mailer.js';

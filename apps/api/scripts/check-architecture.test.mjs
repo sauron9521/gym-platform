@@ -116,7 +116,43 @@ test('rejects extensionless imports and TypeScript-only aliases', () => {
     );
     const problems = check().join('\n');
     assert.match(problems, /relative ESM import needs \.js/);
-    assert.match(problems, /use native #src/);
+    assert.match(problems, /use canonical native aliases/);
+  });
+});
+
+test('NR011 rejects retired aliases across handwritten source, tests, seed and tools', () => {
+  fixture(({ write, check }) => {
+    const cases = [
+      ['src/main.ts', "import '#src/app.module';"],
+      ['src/common/nested/example.ts', "export type { T } from '#src/common/model';"],
+      ['src/infra/health/example.mts', "const load = () => import('#src/infra/database/index');"],
+      ['src/interfaces/shared/example.ts', "type T = import('#src/core/example/public-api').T;"],
+      [
+        'src/core/example/nested/example.cts',
+        "import X = require('#src/core/example/public-api');",
+      ],
+      ['test/example.e2e-spec.ts', "import type { T } from '#src/common/model';"],
+      ['prisma/seed.ts', "import '#src/common/model';"],
+      ['scripts/example.mjs', "require('#src/common/model');"],
+    ];
+    for (const [file, source] of cases) write(file, source);
+    write('src/infra/database/generated/prisma/client.ts', "import '#src/generated';");
+    write(
+      'src/common/comment.ts',
+      "// import '#src/common/example';\nconst text = '#src/example';",
+    );
+    const errors = check().filter((error) => error.includes('retired #src/* alias'));
+    assert.equal(errors.length, cases.length);
+    for (const [file] of cases) assert.ok(errors.some((error) => error.startsWith(file + ':')));
+  });
+});
+
+test('NR011 canonical aliases and relative root imports remain valid', () => {
+  fixture(({ write, check }) => {
+    write('src/main.ts', "import './app.module.js';");
+    write('src/infra/openapi/export-openapi.ts', "import '../../app.module.js';");
+    write('src/common/example.ts', "import '#core/example/public-api'; import '#prisma/client';");
+    assert.deepEqual(check(), []);
   });
 });
 
@@ -204,7 +240,7 @@ test('checks native ESM imports in domain files including barrel exports', () =>
     );
 
     const errors = check().join('\n');
-    assert.match(errors, /use native #src\/#prisma/);
+    assert.match(errors, /use canonical native aliases/);
     assert.match(errors, /relative ESM import needs \.js/);
     assert.match(errors, /native alias must omit \.js\/\.ts/);
   });
@@ -222,7 +258,7 @@ test('disallows domain-to-controller and persistence-to-service dependencies', (
     );
     write(
       'src/core/example/selects/example.select.ts',
-      "import { ExampleService } from '#src/core/example/services/example.service';",
+      "import { ExampleService } from '#core/example/services/example.service';",
     );
     write(
       'src/core/example/types/example.types.ts',

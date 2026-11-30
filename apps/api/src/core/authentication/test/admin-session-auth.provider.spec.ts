@@ -3,7 +3,7 @@ import type { Reflector } from '@nestjs/core';
 import type { AuthenticationRegistry } from '@nestjs/authentication';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { UsersAuthFacade } from '#src/core/accounts/public-api';
+import type { UsersAuthFacade } from '#core/accounts/public-api';
 import type { AdminCookieAuthService } from '../services/admin-cookie-auth.service.js';
 import { AdminSessionAuth } from '../providers/admin-session-auth.provider.js';
 

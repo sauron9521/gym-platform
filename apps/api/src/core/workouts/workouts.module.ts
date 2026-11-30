@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 
-import { ExercisesModule } from '#src/core/exercises/exercises.module';
-import { TrainerAthleteRelationshipsModule } from '#src/core/trainer-athlete-relationships/trainer-athlete-relationships.module';
-import { AccountsModule } from '#src/core/accounts/accounts.module';
+import { ExercisesModule } from '#core/exercises/exercises.module';
+import { TrainerAthleteRelationshipsModule } from '#core/trainer-athlete-relationships/trainer-athlete-relationships.module';
+import { AccountsModule } from '#core/accounts/accounts.module';
 
 import { WorkoutsRepository } from './repositories/workouts.repository.js';
 import { WorkoutCreationRepository } from './repositories/workout-creation.repository.js';

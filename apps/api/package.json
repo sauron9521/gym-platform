@@ -87,10 +87,6 @@
       "types": "./src/infra/*.ts",
       "default": "./dist/infra/*.js"
     },
-    "#src/*": {
-      "types": "./src/*.ts",
-      "default": "./dist/*.js"
-    },
     "#prisma/*": {
       "types": "./src/infra/database/generated/prisma/*.ts",
       "default": "./dist/infra/database/generated/prisma/*.js"
