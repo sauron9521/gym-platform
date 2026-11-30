@@ -138,3 +138,84 @@ test('SA03c resolves installed public ESM exports without opening private subpat
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('SA03e retains forbidden installed dist/build edges without traversing generated Prisma output', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gym-api-shadow-exclusions-'));
+  try {
+    const files = {
+      'apps/api/tsconfig.json': JSON.stringify({
+        compilerOptions: {
+          module: 'nodenext',
+          moduleResolution: 'nodenext',
+          paths: {
+            '#prisma/*': ['./src/infra/database/generated/prisma/*'],
+          },
+        },
+      }),
+      'apps/api/src/core/users/probe.ts': [
+        "import { value } from 'date-fns';",
+        "import { value as other } from 'luxon';",
+        "import { harmless } from 'fixture-built';",
+        "import type { Prisma } from '#prisma/client';",
+        'export const result = value + other + harmless;',
+        'export type Model = Prisma;',
+      ].join('\n'),
+      'apps/api/src/infra/database/generated/prisma/client.ts':
+        "import 'generated-private-dependency'; export type Prisma = string;",
+      'node_modules/date-fns/package.json': JSON.stringify({
+        name: 'date-fns',
+        type: 'module',
+        exports: { '.': './dist/index.js' },
+      }),
+      'node_modules/date-fns/dist/index.js': 'export const value = 1;',
+      'node_modules/luxon/package.json': JSON.stringify({
+        name: 'luxon',
+        type: 'module',
+        exports: { '.': './build/index.js' },
+      }),
+      'node_modules/luxon/build/index.js': 'export const value = 2;',
+      'node_modules/fixture-built/package.json': JSON.stringify({
+        name: 'fixture-built',
+        type: 'module',
+        exports: { '.': './dist/index.js' },
+      }),
+      'node_modules/fixture-built/dist/index.js':
+        "import 'external-private-dependency'; export const harmless = 3;",
+    };
+    for (const [path, source] of Object.entries(files)) {
+      const target = join(root, path);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, source);
+    }
+    const report = inspectApiResolverShadow(root);
+    for (const [module, target] of [
+      ['date-fns', 'node_modules/date-fns/dist/index.js'],
+      ['luxon', 'node_modules/luxon/build/index.js'],
+    ]) {
+      assert.ok(
+        report.retained.some(
+          (v) =>
+            v.rule.name === 'datetime-library-owner' &&
+            v.unresolvedTo === module &&
+            v.to === target,
+        ),
+        module,
+      );
+    }
+    assert.equal(report.baseline.rawErrors, 2);
+    assert.equal(report.candidate.rawErrors, 2);
+    assert.deepEqual(report.originalSpecifierPairs.missingOther, []);
+    assert.deepEqual(report.originalSpecifierPairs.missingPrismaAlias, [
+      { source: 'apps/api/src/core/users/probe.ts', module: '#prisma/client' },
+    ]);
+    assert.deepEqual(report.sourceOnlyBefore, []);
+    assert.deepEqual(report.sourceOnlyAfter, []);
+    assert.deepEqual(report.unresolved, []);
+    assert.ok(!report.retained.some((v) => v.unresolvedTo === 'fixture-built'));
+    // The harmless edge stays visible via pair parity; neither external nor
+    // generated implementation dependencies are followed.
+    assert.equal(report.originalSpecifierPairs.missing.length, 1);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
