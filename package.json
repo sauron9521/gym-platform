@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "turbo run dev",
     "dev:api": "pnpm --filter @gym/api dev",
-    "dev:web": "pnpm --filter @gym/web dev",
+    "dev:athlete": "pnpm --filter @gym/athlete dev",
+    "dev:web": "pnpm dev:athlete",
     "dev:landing": "pnpm --filter @gym/landing dev",
     "dev:admin": "pnpm --filter @gym/admin dev",
     "dev:trainer": "pnpm --filter @gym/trainer dev",

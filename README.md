@@ -11,7 +11,7 @@ OVRANTO is a fitness platform monorepo powered by pnpm Workspaces and Turborepo.
 - `scripts/` — repository tooling and operational contracts.
 - `docs/` — [technical documentation, decisions and runbooks](docs/README.md).
 
-The current technical paths (`apps/web`, `apps/landing`) and workspace names (`@gym/*`) remain unchanged until their dedicated naming migration. See the [approved naming strategy](docs/architecture/naming/README.md).
+Athlete now lives in `apps/athlete`; `apps/landing` and the `@gym/*` namespace remain until their dedicated migrations. `pnpm dev:web` is a temporary compatibility command for `pnpm dev:athlete`. See the [approved naming strategy](docs/architecture/naming/README.md).
 
 ## Local setup
 
@@ -31,7 +31,7 @@ pnpm build
 | Workspace                             | Purpose                                           | Start command      | Default local address     |
 | ------------------------------------- | ------------------------------------------------- | ------------------ | ------------------------- |
 | [API](apps/api/README.md)             | NestJS backend                                    | `pnpm dev:api`     | http://localhost:3001     |
-| [Athlete Web](apps/web/README.md)     | Athlete experience                                | `pnpm dev:web`     | http://localhost:3000     |
+| [Athlete Web](apps/athlete/README.md) | Athlete experience                                | `pnpm dev:athlete` | http://localhost:3000     |
 | [Website](apps/landing/README.md)     | Public product site                               | `pnpm dev:landing` | http://localhost:3002     |
 | [Admin](apps/admin/README.md)         | Protected operator console with dedicated sign-in | `pnpm dev:admin`   | http://localhost:3003     |
 | [Trainer Web](apps/trainer/README.md) | Protected trainer workspace                       | `pnpm dev:trainer` | http://localhost:3004     |
@@ -57,7 +57,7 @@ pnpm test:tooling                         # Repository CI, release and ops contr
 pnpm --filter @gym/api test              # Nest unit tests
 pnpm --filter @gym/api test:architecture # Architecture contracts
 pnpm --filter @gym/mobile test           # Mobile Node contracts + native components
-pnpm --filter @gym/web test              # Web contracts
+pnpm --filter @gym/athlete test              # Web contracts
 pnpm test                                # Turborepo workspace tests
 ```
 
@@ -143,4 +143,4 @@ approval remain required.
 
 ## API developer handbook
 
-See [module-by-module API documentation](docs/api/README.md), the [API testing guide](docs/api/testing.md), the [Web app guide](apps/web/README.md) and the [documentation index](docs/README.md).
+See [module-by-module API documentation](docs/api/README.md), the [API testing guide](docs/api/testing.md), the [Web app guide](apps/athlete/README.md) and the [documentation index](docs/README.md).

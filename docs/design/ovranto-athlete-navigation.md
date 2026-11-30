@@ -54,7 +54,7 @@ Secure on HTTPS) in the protected layout before rendering. The client updates
 the cookie on toggle, so reloading the page does not flash the wrong width.
 Unrecognized cookie values fall back to expanded.
 
-Lucide React is a pinned dependency of `apps/web` only, not a new shared UI
+Lucide React is a pinned dependency of `apps/athlete` only, not a new shared UI
 system. The 200ms width transition respects `prefers-reduced-motion` and
 all icons are decorative `aria-hidden` SVGs alongside real text labels.
 This slice does not alter auth, workout mutations, other apps or API routes.

@@ -46,16 +46,16 @@ jobs:
           key: ${{ runner.os }}-playwright-chromium-1.65.0
 
       - name: Install Chromium and system dependencies
-        run: pnpm --filter @gym/web exec playwright install --with-deps chromium
+        run: pnpm --filter @gym/athlete exec playwright install --with-deps chromium
 
       - name: Capture OVRANTO Web screenshots
-        run: pnpm --filter @gym/web exec playwright test ovranto-visual-review.spec.ts --reporter=html
+        run: pnpm --filter @gym/athlete exec playwright test ovranto-visual-review.spec.ts --reporter=html
 
       - name: Verify capture output
         run: |
           set -euo pipefail
-          test -f apps/web/playwright-report/index.html
-          count="$(find apps/web/test-results -type f -name '*.png' | wc -l)"
+          test -f apps/athlete/playwright-report/index.html
+          count="$(find apps/athlete/test-results -type f -name '*.png' | wc -l)"
           echo "Captured PNG files: $count"
           test "$count" -ge 24
 
@@ -65,7 +65,7 @@ jobs:
         with:
           name: ovranto-web-visual-review-${{ github.run_id }}
           path: |
-            apps/web/playwright-report/
-            apps/web/test-results/
+            apps/athlete/playwright-report/
+            apps/athlete/test-results/
           if-no-files-found: warn
           retention-days: 7

@@ -17,7 +17,7 @@ consumers that accept shared catalog keys to catch misspellings at compile time.
 `pnpm --filter @gym/i18n check` parses ICU messages and checks that both locales contain
 non-empty keys with the same argument names and formatting kinds (plural categories may differ).
 The same validation runs automatically under `pnpm --filter @gym/i18n test`.
-For request-locale changes also run `pnpm --filter @gym/web test` and
+For request-locale changes also run `pnpm --filter @gym/athlete test` and
 `pnpm --filter @gym/admin test`.
 
 This package intentionally introduces no runtime framework dependencies. Application-specific adapters, preferences, and translated routes are separate reviewable PRs.

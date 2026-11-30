@@ -14,7 +14,7 @@ test('full-stack pilot is a separate project and preserves API-only release cont
   assert.match(full, /TRAINER_APP_URL: \$\{TRAINER_APP_URL:\?/);
   assert.match(full, /GYM_API_INTERNAL_URL: http:\/\/api:3000/);
   assert.match(full, /condition: service_healthy/);
-  for (const app of ['landing', 'web', 'trainer', 'admin']) {
+  for (const app of ['landing', 'athlete', 'trainer', 'admin']) {
     assert.ok(full.includes('dockerfile: apps/' + app + '/Dockerfile'));
   }
   assert.equal((full.match(/127\.0\.0\.1:/g) ?? []).length, 4);

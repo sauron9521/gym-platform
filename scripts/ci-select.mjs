@@ -95,6 +95,7 @@ export function classifyChangedPaths(paths, { forceFull = false } = {}) {
       [
         'apps/api/README.md',
         'apps/api/test/README.md',
+        'apps/athlete/README.md',
         'apps/web/README.md',
         'apps/admin/README.md',
         'apps/trainer/README.md',
@@ -142,9 +143,10 @@ export function classifyChangedPaths(paths, { forceFull = false } = {}) {
       continue;
     }
 
-    if (path.startsWith('apps/web/')) {
+    if (path.startsWith('apps/athlete/') || path.startsWith('apps/web/')) {
       selected.web = true;
-      if (path === 'apps/web/package.json') selected.deps = true;
+      if (['apps/athlete/package.json', 'apps/web/package.json'].includes(path))
+        selected.deps = true;
       continue;
     }
 
