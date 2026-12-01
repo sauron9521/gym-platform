@@ -144,6 +144,12 @@ Reviewed main [788d00bb](https://github.com/sauron9521/gym-platform/commit/788d0
 
 An empty GitHub list provides evidence only for the queried surface. Keep unresolved external consumers open until the owner confirms the inventory. Each active consumer needs a before/after check in the continuity worksheet. Rename and canonical publication remain NO_GO pending their separate decisions.
 
+## NM10.3k — Verified second-device copy
+
+Reviewed main [53f63efc](https://github.com/sauron9521/gym-platform/commit/53f63efc) after #1169. Copied the NM10.3i evidence set to a second owner-controlled Linux device. The copy contains all nine Actions archives and associated manifests, attestation bundles and verification output. The receiving device verified the checksum manifest itself against the source SHA-256 and then verified all 35 listed files. Both copies are independent of Actions retention and reside on separate devices. Recovery from a separate physical site has not been exercised.
+
+Checksum manifest SHA-256: `b88c770ddf6de8b8a23c4c49e74a6126eb70b5100b4dc1eea780ba530df91d34`.
+
 ## Evidence required for owner review
 
 1. Capture sanitized current repository settings and the exact green main SHA. Record effective rules, bypass actors, Actions access, installed apps, hooks, deploy keys, Pages, environments and external consumers. Record credential references and owners without collecting credential values.
@@ -151,4 +157,4 @@ An empty GitHub list provides evidence only for the queried surface. Keep unreso
 3. Inventory the eight old and candidate package pairs from [NM10.1](nm10-repository-rename-readiness.md). Record existence, visibility, repository linkage, Actions access and staging/rollback pull permissions for each relevant package. Preserve original receipts and the rollback evidence in approved storage and verify both independently by immutable digest.
 4. Confirm the publication freeze, operator ownership and post-rename checks for immutable repository and Project identity, protected main, PR history, required checks, GitHub Actions and the GitHub connector. Plan the separate legacy-to-canonical staging rehearsal with rollback to the previous signed digest.
 
-**Disposition: NO_GO for repository rename and canonical publication.** The public inventory, historical full-stack rehearsal, signed receipt readback, OCI attestation verification and full anonymous blob retrieval are recorded. The authenticated delivery Project and package readback and API-only rehearsal are recorded above. Remaining installed-app and external-consumer inventory, external operator pulls, off-host evidence backup verification and separate owner GO remain open. NM10.4 and NM10.5 retain separate approvals.
+**Disposition: NO_GO for repository rename and canonical publication.** The public inventory, historical full-stack rehearsal, signed receipt readback, OCI attestation verification and full anonymous blob retrieval are recorded. The authenticated delivery Project and package readback and API-only rehearsal are recorded above. Remaining installed-app and external-consumer inventory, external operator pulls and separate owner GO remain open. NM10.3k records verified off-host evidence backup. NM10.4 and NM10.5 retain separate approvals.
