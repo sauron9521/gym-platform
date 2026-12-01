@@ -19,11 +19,11 @@ export function requireGreenMainCi(payload, repository, sha) {
   return verifyRepositoryMainCi(payload, repository, sha);
 }
 
-// API-only manual release execution during the naming cutover.
-export function requireGreenApiMainCi(payload, repository, sha, env) {
+// Manual release execution during the naming cutover.
+export function requireGreenManualReleaseCi(payload, repository, sha, env) {
   assert.equal(assertRepositoryContext(env), repository, 'Release repository context mismatch');
-  assert.equal(env.GITHUB_REF, 'refs/heads/main', 'Only main can execute API releases');
-  assert.equal(env.GITHUB_EVENT_NAME, 'workflow_dispatch', 'Manual API release dispatch required');
+  assert.equal(env.GITHUB_REF, 'refs/heads/main', 'Only main can execute releases');
+  assert.equal(env.GITHUB_EVENT_NAME, 'workflow_dispatch', 'Manual release dispatch required');
   return verifyRepositoryMainCi(payload, repository, sha);
 }
 
@@ -65,13 +65,13 @@ export function verifyRepositoryMainCi(payload, repository, sha) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   try {
     const [path, repository, sha, mode, ...extra] = process.argv.slice(2);
-    if (!path || !repository || !sha || extra.length || (mode && mode !== '--api-release')) {
+    if (!path || !repository || !sha || extra.length || (mode && mode !== '--manual-release')) {
       throw new Error('Expected CI JSON file path, repository and source SHA');
     }
     const payload = JSON.parse(await readFile(path, 'utf8'));
     const result =
-      mode === '--api-release'
-        ? requireGreenApiMainCi(payload, repository, sha, process.env)
+      mode === '--manual-release'
+        ? requireGreenManualReleaseCi(payload, repository, sha, process.env)
         : requireGreenMainCi(payload, repository, sha);
     process.stdout.write(JSON.stringify(result) + '\n');
   } catch (error) {

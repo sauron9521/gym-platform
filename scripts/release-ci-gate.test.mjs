@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'vitest';
 
-import { requireGreenApiMainCi, requireGreenMainCi } from './release-ci-gate.mjs';
+import { requireGreenManualReleaseCi, requireGreenMainCi } from './release-ci-gate.mjs';
 
 const repository = 'sauron9521/gym-platform';
 const sha = 'abcdef0123456789abcdef0123456789abcdef01';
@@ -24,7 +24,7 @@ test('release gate accepts exact-commit successful main push CI', () => {
   });
 });
 
-test('API release accepts canonical CI only in a trusted manual main context', () => {
+test('Manual release accepts canonical CI only in a trusted manual main context', () => {
   const canonical = 'sauron9521/ovranto';
   const env = {
     GITHUB_REPOSITORY: canonical,
@@ -34,7 +34,7 @@ test('API release accepts canonical CI only in a trusted manual main context', (
   };
   const run = { ...good, repository: { ...good.repository, full_name: canonical } };
   const payload = { workflow_runs: [run] };
-  assert.equal(requireGreenApiMainCi(payload, canonical, sha, env).verified, true);
+  assert.equal(requireGreenManualReleaseCi(payload, canonical, sha, env).verified, true);
   assert.throws(() => requireGreenMainCi(payload, canonical, sha));
   for (const change of [
     { GITHUB_REPOSITORY_ID: '1' },
@@ -42,10 +42,12 @@ test('API release accepts canonical CI only in a trusted manual main context', (
     { GITHUB_REF: 'refs/heads/feature' },
     { GITHUB_EVENT_NAME: 'push' },
   ]) {
-    assert.throws(() => requireGreenApiMainCi(payload, canonical, sha, { ...env, ...change }));
+    assert.throws(() =>
+      requireGreenManualReleaseCi(payload, canonical, sha, { ...env, ...change }),
+    );
   }
   assert.throws(() =>
-    requireGreenApiMainCi(
+    requireGreenManualReleaseCi(
       { workflow_runs: [run, { ...run, id: 124, conclusion: 'failure' }] },
       canonical,
       sha,
@@ -109,7 +111,7 @@ test('both manual workflows verify exact main CI without exposing registry write
     assert.match(source, /^on:\n  workflow_dispatch:/m);
     assert.match(source, /github\.ref == 'refs\/heads\/main'/);
     assert.match(source, /actions\/workflows\/ci\.yml\/runs\?head_sha=/);
-    assert.match(source, /node scripts\/release-ci-gate\.mjs .* --api-release/);
+    assert.match(source, /node scripts\/release-ci-gate\.mjs .* --manual-release/);
     assert.doesNotMatch(source, /^\s+(push|pull_request|schedule):/m);
   }
 
