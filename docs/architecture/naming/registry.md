@@ -21,7 +21,7 @@ The identifier table records the names at inventory time and their approved targ
 
 NR005–NR007 and NR010 are reconciled in the [NM05 backend acceptance record](nm05-backend-acceptance.md). NR011 is accepted on main f073833f after NM06.7. See the [NM06.8 acceptance record](nm06-backend-acceptance.md) for verified evidence and remaining risk-based internal naming work.
 
-NM08: the [REST/OpenAPI/Prisma naming audit](nm08-contract-database-naming-audit.md) records eleven candidate dispositions, including existing physical enum names, exercises."exerciseType", the historical CHECK name and offline logical rename probes. Preserve physical identifiers, enum values, routes and operationIds; no schema changes approved by this inventory.
+NM08: the [initial REST/OpenAPI/Prisma naming audit](nm08-contract-database-naming-audit.md) and [scoped final acceptance](nm08-final-acceptance.md) reconcile eleven dispositions against reviewed main 0bf335a6. NM08.2–NM08.4 are merged; logical Profile heightCm/weightKg and TrainerAthleteRelationship/TrainerAthleteRelationshipStatus are implemented, all physical identifiers and existing wire contracts preserved. Final scoped acceptance pending owner merge. API03, LF02 and NM11 remain separate.
 
 ## Business glossary
 
@@ -54,18 +54,18 @@ Prefer Trainer over Coach, Athlete over Client in the coaching context, distingu
 
 ## Exceptions and deferred decisions
 
-| Identifier                                                                       | Category      | Treatment                                                   |
-| -------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------- |
-| /auth, /users, /trainer-athletes and all existing REST routes                    | Compatibility | Retain wire contracts                                       |
-| User, Profile                                                                    | Permanent     | Distinct domain terms                                       |
-| TrainerAthlete, TrainerAthleteStatus, trainer_athletes                           | Compatibility | Logical rename candidate only; physical names preserved     |
-| DATABASE_URL, NODE_ENV, framework variables                                      | Framework     | Preserve tool contracts                                     |
-| page.tsx, layout.tsx, _layout.tsx                                                | Framework     | Preserve routing conventions                                |
-| Gym Platform historical records and pinned evidence                              | Historical    | Preserve accurate history                                   |
-| Applied Prisma migrations                                                        | Historical    | Never rewrite                                               |
-| @/_                                                                              | Temporary     | Remove only after resolution audit and migration acceptance |
-| #mail/*                                                                          | Candidate     | Review ownership before adding                              |
-| Mobile slug/scheme, bundle/application IDs, DNS, database/Redis/volumes, secrets | External      | Separate GO and migration assessment                        |
+| Identifier                                                                                            | Category      | Treatment                                                   |
+| ----------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------- |
+| /auth, /users, /trainer-athletes and all existing REST routes                                         | Compatibility | Retain wire contracts                                       |
+| User, Profile                                                                                         | Permanent     | Distinct domain terms                                       |
+| TrainerAthlete (Outbox kind), TrainerAthleteStatus (physical enum), trainer_athletes (physical table) | Compatibility | Logical model/enum renamed; persisted names retained        |
+| DATABASE_URL, NODE_ENV, framework variables                                                           | Framework     | Preserve tool contracts                                     |
+| page.tsx, layout.tsx, _layout.tsx                                                                     | Framework     | Preserve routing conventions                                |
+| Gym Platform historical records and pinned evidence                                                   | Historical    | Preserve accurate history                                   |
+| Applied Prisma migrations                                                                             | Historical    | Never rewrite                                               |
+| @/_                                                                                                   | Temporary     | Remove only after resolution audit and migration acceptance |
+| #mail/*                                                                                               | Candidate     | Review ownership before adding                              |
+| Mobile slug/scheme, bundle/application IDs, DNS, database/Redis/volumes, secrets                      | External      | Separate GO and migration assessment                        |
 
 NR012: the [NM07 client acceptance](nm07-client-acceptance.md) records the baseline. The [Athlete and Website retirement review](nr012-web-alias-retirement.md) removes their unused TypeScript/Vitest catch-all mappings and extends the required graph gate to reject retired original specifiers. Trainer, Admin and Mobile retain active root aliases until their own bounded migration; global NR012 remains partial.
 
