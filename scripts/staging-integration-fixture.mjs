@@ -44,7 +44,7 @@ function checkDependencies(service, names) {
   }
 }
 
-function checkIntegration(model, baseline, state, mail, project, values, cert) {
+export function checkIntegration(model, baseline, state, mail, project, values, cert) {
   assert.equal(model.name, project);
   assert.deepEqual(
     Object.keys(model.services).sort(),
