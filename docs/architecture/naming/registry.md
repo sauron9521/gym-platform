@@ -6,7 +6,7 @@ The identifier table records the names at inventory time and their approved targ
 
 | ID    | Inventory name        | Target                                              | Stage     | Status                                                  |
 | ----- | --------------------- | --------------------------------------------------- | --------- | ------------------------------------------------------- |
-| NR001 | gym-platform          | ovranto (repository/root workspace)                 | NM04/NM10 | Root migrated; repository approved                      |
+| NR001 | gym-platform          | ovranto (repository/root workspace)                 | NM04/NM10 | Root migrated; rename readiness audit; cutover NO_GO    |
 | NR002 | @gym/*                | @ovranto/*                                          | NM04      | Migrated                                                |
 | NR003 | apps/web              | apps/athlete                                        | NM03      | Migrated                                                |
 | NR004 | apps/landing          | apps/website                                        | NM03      | Migrated                                                |
@@ -23,7 +23,9 @@ NR005–NR007 and NR010 are reconciled in the [NM05 backend acceptance record](n
 
 NM08: the [initial REST/OpenAPI/Prisma naming audit](nm08-contract-database-naming-audit.md) and [scoped final acceptance](nm08-final-acceptance.md) reconcile eleven dispositions against reviewed main 0bf335a6. NM08.2–NM08.4 are merged; logical Profile heightCm/weightKg and TrainerAthleteRelationship/TrainerAthleteRelationshipStatus are implemented, all physical identifiers and existing wire contracts preserved. Final scoped acceptance merged in #1147. API03, LF02 and NM11 remain separate.
 
-NM09: [infrastructure naming audit and compatibility sequence](nm09-infrastructure-naming-audit.md) records R1–R15 and IN01–IN20; NR009 dual-name resolution and source producers are implemented in [NM09.2–NM09.3](nm09-api-origin-compatibility.md), merged in #1149; retirement requires adjacent-artifact and operator compatibility evidence. [NM09.4–NM09.5](nm09-build-tooling-image-names.md) updates standalone flags, internal fixture keys and mutable image tags, merged in #1150; legacy build aliases remain readable. [NM09.6 operational continuity](nm09-operational-continuity.md) and [NM09.7 scoped acceptance](nm09-final-acceptance.md) reconcile IN01–IN20 and R1–R15, pending owner merge. Existing Compose project, volume, release artifact, metric, systemd and persisted resource identities remain protected; no active infrastructure cutover authorized.
+NM09: [infrastructure naming audit and compatibility sequence](nm09-infrastructure-naming-audit.md) records R1–R15 and IN01–IN20; NR009 dual-name resolution and source producers are implemented in [NM09.2–NM09.3](nm09-api-origin-compatibility.md), merged in #1149; retirement requires adjacent-artifact and operator compatibility evidence. [NM09.4–NM09.5](nm09-build-tooling-image-names.md) updates standalone flags, internal fixture keys and mutable image tags, merged in #1150; legacy build aliases remain readable. [NM09.6 operational continuity](nm09-operational-continuity.md) and [NM09.7 scoped acceptance](nm09-final-acceptance.md) reconcile IN01–IN20 and R1–R15, merged in #1151. Existing Compose project, volume, release artifact, metric, systemd and persisted resource identities remain protected; no active infrastructure cutover authorized.
+
+NM10: [repository rename readiness](nm10-repository-rename-readiness.md) records exact repository ID, ruleset and trust-boundary findings RR01–RR12. NR001 repository target approved in naming strategy; actual rename, package publication and external changes require independent owner GO.
 
 ## Business glossary
 
