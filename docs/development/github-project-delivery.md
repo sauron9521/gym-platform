@@ -1,6 +1,6 @@
 # Gym Platform Delivery — GitHub Project v2 setup
 
-**Source of truth:** [#353 master roadmap](https://github.com/sauron9521/gym-platform/issues/353). Issues and Milestones **M01–M07** already exist; this setup does not recreate or modify them.
+**Source of truth:** [#353 master roadmap](https://github.com/sauron9521/ovranto/issues/353). Issues and Milestones **M01–M07** already exist; this setup does not recreate or modify them.
 
 ## Why local, explicitly approved setup?
 
