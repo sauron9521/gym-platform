@@ -85,8 +85,8 @@ history or a production Admin release.
 From the repository root:
 
 ```bash
-docker build -f apps/admin/Dockerfile -t gym-platform-admin:pilot .
-node apps/admin/scripts/docker-smoke.mjs gym-platform-admin:pilot
+docker build -f apps/admin/Dockerfile -t ovranto-admin:pilot .
+node apps/admin/scripts/docker-smoke.mjs ovranto-admin:pilot
 ```
 
 Optional standalone build preserves normal local dev/start. The non-root

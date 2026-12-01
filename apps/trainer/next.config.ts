@@ -4,8 +4,15 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 import { getTrainerApiOrigin, readConfiguredApiOrigin } from './src/shared/api/upstream.mjs';
 
+// Transitional build-only alias; keep exact 'true' semantics for existing callers.
+const standalone = process.env.OVRANTO_TRAINER_STANDALONE;
+const legacyStandalone = process.env.GYM_TRAINER_STANDALONE;
+if (standalone !== undefined && legacyStandalone !== undefined && standalone !== legacyStandalone) {
+  throw new Error('OVRANTO_TRAINER_STANDALONE and GYM_TRAINER_STANDALONE disagree');
+}
+
 const nextConfig: NextConfig = {
-  ...(process.env.GYM_TRAINER_STANDALONE === 'true'
+  ...((standalone ?? legacyStandalone) === 'true'
     ? {
         output: 'standalone',
         outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),

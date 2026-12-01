@@ -25,7 +25,7 @@ x-api-env: &api-env
 
 services:
   api:
-    image: gym-platform-api:runtime-local
+    image: ovranto-api:runtime-local
     build:
       context: ../..
       dockerfile: apps/api/Dockerfile
@@ -58,7 +58,7 @@ services:
 
   migrate:
     profiles: [ops]
-    image: gym-platform-api:migrate-local
+    image: ovranto-api:migrate-local
     build:
       context: ../..
       dockerfile: apps/api/Dockerfile

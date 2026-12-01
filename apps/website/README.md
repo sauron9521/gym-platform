@@ -32,8 +32,8 @@ pnpm --filter @ovranto/website build
 From the repository root, build and test an isolated local image:
 
 ```bash
-docker build -f apps/website/Dockerfile -t gym-platform-landing:pilot .
-node apps/website/scripts/docker-smoke.mjs gym-platform-landing:pilot
+docker build -f apps/website/Dockerfile -t ovranto-website:pilot .
+node apps/website/scripts/docker-smoke.mjs ovranto-website:pilot
 ```
 
 The image uses Node 24, a frozen filtered workspace install, standalone output

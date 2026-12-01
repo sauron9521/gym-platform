@@ -397,9 +397,9 @@ jobs:
         with:
           node-version: '24'
       - name: Build isolated Landing pilot
-        run: docker build -f apps/website/Dockerfile -t gym-platform-landing:pilot .
+        run: docker build -f apps/website/Dockerfile -t ovranto-website:pilot .
       - name: Smoke isolated Landing container
-        run: node apps/website/scripts/docker-smoke.mjs gym-platform-landing:pilot
+        run: node apps/website/scripts/docker-smoke.mjs ovranto-website:pilot
 
   web-docker:
     name: Athlete Web Docker / Node 24
@@ -415,9 +415,9 @@ jobs:
         with:
           node-version: '24'
       - name: Build isolated Athlete Web pilot
-        run: docker build -f apps/athlete/Dockerfile -t gym-platform-web:pilot .
+        run: docker build -f apps/athlete/Dockerfile -t ovranto-athlete:pilot .
       - name: Smoke fixed upstream and session forwarding
-        run: node apps/athlete/scripts/docker-smoke.mjs gym-platform-web:pilot
+        run: node apps/athlete/scripts/docker-smoke.mjs ovranto-athlete:pilot
 
   trainer-docker:
     name: Trainer Web Docker / Node 24
@@ -433,9 +433,9 @@ jobs:
         with:
           node-version: '24'
       - name: Build isolated Trainer Web pilot
-        run: docker build -f apps/trainer/Dockerfile -t gym-platform-trainer:pilot .
+        run: docker build -f apps/trainer/Dockerfile -t ovranto-trainer:pilot .
       - name: Smoke trainer capability and session forwarding
-        run: node apps/trainer/scripts/docker-smoke.mjs gym-platform-trainer:pilot
+        run: node apps/trainer/scripts/docker-smoke.mjs ovranto-trainer:pilot
 
   admin-docker:
     name: Admin Web Docker / Node 24
@@ -451,9 +451,9 @@ jobs:
         with:
           node-version: '24'
       - name: Build isolated Admin Web pilot
-        run: docker build -f apps/admin/Dockerfile -t gym-platform-admin:pilot .
+        run: docker build -f apps/admin/Dockerfile -t ovranto-admin:pilot .
       - name: Smoke Admin session and operator boundaries
-        run: node apps/admin/scripts/docker-smoke.mjs gym-platform-admin:pilot
+        run: node apps/admin/scripts/docker-smoke.mjs ovranto-admin:pilot
 
   quality-workspaces:
     name: Quality workspaces / Node 24
@@ -1094,10 +1094,10 @@ jobs:
         run: docker compose -f infra/docker/compose.prod.yaml config --quiet
 
       - name: Build production runtime image (no deployment)
-        run: docker build -f apps/api/Dockerfile --target runtime -t gym-platform-api:runtime-ci .
+        run: docker build -f apps/api/Dockerfile --target runtime -t ovranto-api:runtime-ci .
 
       - name: Build one-shot migration image (no migration execution)
-        run: docker build -f apps/api/Dockerfile --target migrate -t gym-platform-api:migrate-ci .
+        run: docker build -f apps/api/Dockerfile --target migrate -t ovranto-api:migrate-ci .
 
       - name: Rehearse full stack with disposable database (no deployment)
         if: needs.changes.outputs.full == 'true'
@@ -1113,17 +1113,17 @@ jobs:
 
       - name: Verify deployed domain package on Node 24
         run: |
-          docker run --rm --entrypoint node gym-platform-api:runtime-ci --input-type=module -e 'import assert from "node:assert/strict"; import { canTransitionWorkout, canCompleteWorkout, workoutCalendarDayKey } from "@ovranto/domain"; assert.equal(workoutCalendarDayKey("2026-11-27T23:30:00Z", "Europe/Kyiv"), "2026-11-28"); assert.equal(canTransitionWorkout("PLANNED", "IN_PROGRESS"), true); assert.equal(canTransitionWorkout("COMPLETED", "IN_PROGRESS"), false); assert.equal(canCompleteWorkout([{status:"COMPLETED"}]), true);'
+          docker run --rm --entrypoint node ovranto-api:runtime-ci --input-type=module -e 'import assert from "node:assert/strict"; import { canTransitionWorkout, canCompleteWorkout, workoutCalendarDayKey } from "@ovranto/domain"; assert.equal(workoutCalendarDayKey("2026-11-27T23:30:00Z", "Europe/Kyiv"), "2026-11-28"); assert.equal(canTransitionWorkout("PLANNED", "IN_PROGRESS"), true); assert.equal(canTransitionWorkout("COMPLETED", "IN_PROGRESS"), false); assert.equal(canCompleteWorkout([{status:"COMPLETED"}]), true);'
       - name: Check image contents and non-root runtime
         run: |
-          docker run --rm --entrypoint sh gym-platform-api:runtime-ci -ec '
+          docker run --rm --entrypoint sh ovranto-api:runtime-ci -ec '
             test -f dist/main.js
             test -f dist/mail/templates/password-reset.html
             test ! -x node_modules/.bin/prisma
             test "$(id -u)" -ne 0
             node --version
           '
-          docker run --rm --entrypoint sh gym-platform-api:migrate-ci -ec '
+          docker run --rm --entrypoint sh ovranto-api:migrate-ci -ec '
             test -x node_modules/.bin/prisma
             test -f prisma7.config.ts
             test -f prisma/migrations/migration_lock.toml
@@ -1132,7 +1132,7 @@ jobs:
             node_modules/.bin/prisma --version
           '
           echo "Docker image size (bytes):"
-          docker image inspect gym-platform-api:runtime-ci gym-platform-api:migrate-ci \
+          docker image inspect ovranto-api:runtime-ci ovranto-api:migrate-ci \
             --format '{{.RepoTags}} {{.Size}}'
 
   api-e2e-suite:

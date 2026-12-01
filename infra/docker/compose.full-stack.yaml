@@ -35,7 +35,7 @@ services:
 
   landing:
     <<: *web
-    image: gym-platform-landing:pilot
+    image: ovranto-website:pilot
     build:
       context: ../..
       dockerfile: apps/website/Dockerfile
@@ -44,7 +44,7 @@ services:
 
   web:
     <<: *session-web
-    image: gym-platform-web:pilot
+    image: ovranto-athlete:pilot
     build:
       context: ../..
       dockerfile: apps/athlete/Dockerfile
@@ -53,7 +53,7 @@ services:
 
   trainer:
     <<: *session-web
-    image: gym-platform-trainer:pilot
+    image: ovranto-trainer:pilot
     build:
       context: ../..
       dockerfile: apps/trainer/Dockerfile
@@ -62,7 +62,7 @@ services:
 
   admin:
     <<: *session-web
-    image: gym-platform-admin:pilot
+    image: ovranto-admin:pilot
     build:
       context: ../..
       dockerfile: apps/admin/Dockerfile

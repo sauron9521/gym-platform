@@ -30,9 +30,9 @@ inside the repository.
 
 From the monorepo root, with Docker Engine available:
 
-    docker build -f apps/api/Dockerfile --target runtime -t gym-platform-api:runtime-local .
-    docker build -f apps/api/Dockerfile --target migrate -t gym-platform-api:migrate-local .
-    docker run --rm --entrypoint node gym-platform-api:runtime-local --version
+    docker build -f apps/api/Dockerfile --target runtime -t ovranto-api:runtime-local .
+    docker build -f apps/api/Dockerfile --target migrate -t ovranto-api:migrate-local .
+    docker run --rm --entrypoint node ovranto-api:runtime-local --version
 
 GitHub CI builds and inspects both image targets. It NEVER runs the
 migration or starts production Compose.

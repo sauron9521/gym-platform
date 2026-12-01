@@ -502,8 +502,8 @@ Athlete Web imports `@ovranto/design-tokens/ovranto.css`, the same canonical pal
 From the repository root:
 
 ```bash
-docker build -f apps/athlete/Dockerfile -t gym-platform-web:pilot .
-node apps/athlete/scripts/docker-smoke.mjs gym-platform-web:pilot
+docker build -f apps/athlete/Dockerfile -t ovranto-athlete:pilot .
+node apps/athlete/scripts/docker-smoke.mjs ovranto-athlete:pilot
 ```
 
 Optional standalone build preserves ordinary local Next dev/start. The image

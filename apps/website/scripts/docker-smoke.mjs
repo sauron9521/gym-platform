@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const image = process.argv[2] ?? 'gym-platform-landing:pilot';
+const image = process.argv[2] ?? 'ovranto-website:pilot';
 const docker = (...args) => execFileSync('docker', args, { encoding: 'utf8' }).trim();
 const id = docker(
   'run',
