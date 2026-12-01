@@ -208,3 +208,47 @@ with privileged read-only inspection. The proposed location is the dedicated
 Dev volumes as part of staging. Require the three fixed staging volume
 identities and sufficient headroom for data, backups and two releases.
 Mailpit capture is test-only and is not durable application state.
+
+## HST04 — signed release preparation candidate
+
+The [home release planner](../../scripts/staging-home-release.mjs)
+binds the fixed home project to an explicit preparation request, previous
+and target artifact identities, and an exact rollback workflow run
+and attempt. The target must use the canonical OVRANTO artifact namespace.
+It reuses the existing [signed verifier](staging-release-verification.md)
+and [release pair](staging-release-pair.md) contracts, including forward
+lineage, CI, signed manifests/receipts, OCI attestations and digest checks.
+
+A successful rollback workflow alone is insufficient: GitHub run metadata
+does not bind the dispatch inputs to the proposed pair. An independently
+reviewed collector must establish the exact previous and target source,
+builder and publisher identities for that run attempt. The candidate
+requires a collector adapter; there is no default collector, live CLI,
+automatic release trigger or host executor. Synthetic tests cannot
+establish real rollback evidence, and arbitrary operator assertions
+or copied JSON are not acceptable substitutes.
+
+Preparation returns an ordered inactive plan only. It explicitly denies
+deployment authorization, automatic rollback and restore. Host activation
+requires root-controlled execution, validated private inputs and the
+effective Compose model, project identity, backup and recovery evidence,
+and separate explicit approval. Pull pinned dependencies, start only
+dependencies, run one explicit forward migration, check API and SMTPS,
+then start and probe web services. Never seed, downgrade the DB, remove
+volumes or automatically continue after failure. Use the existing
+[recovery policy](staging-deployment-recovery.md).
+
+Run the offline tests from the repository root:
+
+```sh
+pnpm test:tooling scripts/staging-home-release.test.mjs
+```
+
+Tests cover refusal before external calls, rollback run identity and
+exact binding, lineage and verification ordering, failures and immutable
+image identity. They do not pull images or start containers. The current
+successful disposable rollback run is historical evidence only; its
+specific pair and current artifact availability must be independently
+verified before a home deployment. A real collector, trusted command
+environment, actual port and state preflight, backup/restore and host
+activation remain separate work. No DNS, deployment or production GO.
