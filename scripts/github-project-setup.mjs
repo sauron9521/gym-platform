@@ -21,10 +21,10 @@ export const STAGES = [
   ['Done', 'GREEN', 'Verified and merged or closed'],
 ];
 const VIEWS = [
-  ['Delivery Board', 'BOARD'],
-  ['Milestones', 'TABLE'],
-  ['Priority', 'TABLE'],
-  ['Areas', 'TABLE'],
+  ['Delivery Board', 'BOARD_LAYOUT'],
+  ['Milestones', 'TABLE_LAYOUT'],
+  ['Priority', 'TABLE_LAYOUT'],
+  ['Areas', 'TABLE_LAYOUT'],
 ];
 
 export function activeIssues(issues, repository = legacyRepository) {
