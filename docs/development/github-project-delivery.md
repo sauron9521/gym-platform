@@ -15,13 +15,19 @@ GitHub Projects v2 belong to a **user account** and are not writable with the re
 
        node scripts/github-project-setup.mjs preview
 
-   Preview reads current open Issues and the existing user-owned Projects. It should show roughly **103 active Issues** for the original snapshot (the number changes as Issues are closed or created); AI M08 and deferred E18 are deliberately excluded.
+   Preview resolves the trusted repository by numeric ID, reads current open Issues and the existing user-owned Projects, and matches items by stable Node IDs rather than URLs. It should show roughly **103 active Issues** for the original snapshot (the number changes as Issues are closed or created); AI M08 and deferred E18 are deliberately excluded.
 
 5. If the plan looks right, explicitly apply:
 
        node scripts/github-project-setup.mjs apply APPLY_PROJECT
 
-The script creates or reuses **one** personal project titled **Gym Platform Delivery**, links the existing repository, configures GitHub's built-in Status field to **Backlog / Ready / In Progress / In Review / Blocked / Done**, creates four non-duplicated views, and imports open M01–M07 Epic/task Issues as **Backlog**. Existing items and manually changed statuses are preserved.
+The script reuses **one** personal project titled **Gym Platform Delivery**, links the existing repository by Node ID, configures GitHub's built-in Status field to **Backlog / Ready / In Progress / In Review / Blocked / Done**, creates four non-duplicated views, and imports open M01–M07 Epic/task Issues as **Backlog**. Existing items and manually changed statuses are preserved. Only a new item with no Status receives Backlog.
+
+For an explicitly reviewed first-time setup before the repository rename, create the Project with an additional confirmation:
+
+    node scripts/github-project-setup.mjs apply APPLY_PROJECT CREATE_PROJECT
+
+If the existing Project is missing after rename, stop and review it in GitHub rather than creating a replacement. Run Apply with one operator and no concurrent Project edits or repository rename. The script uses bounded pagination and stops on incomplete or conflicting identity evidence. See [NM10.2e](../architecture/naming/nm10-project-identity.md).
 
 It does **not** merge PRs, close Issues, rename repositories, change Milestones, run production deployment or add AI tasks. No scheduled workflow or repository PAT secret is created. Re-run to import newly created qualifying Issues; every run defaults to Preview.
 
