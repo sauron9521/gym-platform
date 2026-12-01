@@ -131,7 +131,7 @@ export class UsersController {
     },
   })
   me(@CurrentUser() user: UserActor) {
-    return this.usersService.findMe(user.id);
+    return this.usersService.getMyAccount(user.id);
   }
 
   @Patch('me')
@@ -196,7 +196,7 @@ export class UsersController {
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse(workoutPreferencesResponse)
   myWorkoutPreferences(@CurrentUser() user: UserActor) {
-    return this.usersService.findMyWorkoutPreferences(user.id);
+    return this.usersService.getMyWorkoutPreferences(user.id);
   }
 
   @Patch('me/preferences/workouts')

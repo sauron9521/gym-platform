@@ -28,7 +28,7 @@ describe('UsersService', () => {
     const updated = { autoRestTimer: false, restDurationSeconds: null };
     repository.findMyWorkoutPreferences.mockResolvedValue(initial);
     repository.updateMyWorkoutPreferences.mockResolvedValue(updated);
-    await expect(service.findMyWorkoutPreferences('user-1')).resolves.toEqual(initial);
+    await expect(service.getMyWorkoutPreferences('user-1')).resolves.toEqual(initial);
     await expect(
       service.updateMyWorkoutPreferences('user-1', { autoRestTimer: false }),
     ).resolves.toEqual(updated);
@@ -51,9 +51,7 @@ describe('UsersService', () => {
 
   it('rejects missing active accounts on workout preference reads', async () => {
     repository.findMyWorkoutPreferences.mockResolvedValue(null);
-    await expect(service.findMyWorkoutPreferences('gone')).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
+    await expect(service.getMyWorkoutPreferences('gone')).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('derives grants from current DB state, and removes trainer access after revocation', async () => {
@@ -164,7 +162,7 @@ describe('UsersService', () => {
       profile: null,
     });
 
-    await expect(service.findMe('user-1')).resolves.toMatchObject({
+    await expect(service.getMyAccount('user-1')).resolves.toMatchObject({
       id: 'user-1',
       profile: null,
     });
@@ -197,7 +195,7 @@ describe('UsersService', () => {
         weight: { toString: () => '81.25' },
       },
     });
-    await expect(service.findMe('user-1')).resolves.toMatchObject({
+    await expect(service.getMyAccount('user-1')).resolves.toMatchObject({
       profile: {
         birthday: '1998-03-04',
         height: 193,
@@ -208,7 +206,7 @@ describe('UsersService', () => {
 
   it('returns 404 when the current user does not exist', async () => {
     repository.findMe.mockResolvedValue(null);
-    await expect(service.findMe('missing')).rejects.toThrow(NotFoundException);
+    await expect(service.getMyAccount('missing')).rejects.toThrow(NotFoundException);
   });
 
   it('sends partial updates as date-safe Prisma values', async () => {

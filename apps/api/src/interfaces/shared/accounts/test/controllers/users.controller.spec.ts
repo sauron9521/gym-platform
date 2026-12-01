@@ -3,11 +3,11 @@ import type { UsersService, AvatarSelfFacade } from '#core/accounts/public-api';
 
 describe('UsersController', () => {
   const usersService = {
-    findMe: vi.fn(),
+    getMyAccount: vi.fn(),
     findMyCapabilities: vi.fn(),
     updateMe: vi.fn(),
     updateMyPreferences: vi.fn(),
-    findMyWorkoutPreferences: vi.fn(),
+    getMyWorkoutPreferences: vi.fn(),
     updateMyWorkoutPreferences: vi.fn(),
     initializeMyWorkoutPreferences: vi.fn(),
   };
@@ -35,10 +35,10 @@ describe('UsersController', () => {
 
   it('reads the authenticated user profile without a client-provided user ID', async () => {
     const profile = { id: actor.id, email: 'athlete@example.test', profile: null };
-    usersService.findMe.mockResolvedValue(profile);
+    usersService.getMyAccount.mockResolvedValue(profile);
 
     await expect(controller.me(actor)).resolves.toBe(profile);
-    expect(usersService.findMe).toHaveBeenCalledExactlyOnceWith(actor.id);
+    expect(usersService.getMyAccount).toHaveBeenCalledExactlyOnceWith(actor.id);
   });
 
   it('delegates profile updates with the authenticated user ID and decimal weight', async () => {
@@ -60,13 +60,13 @@ describe('UsersController', () => {
   it('reads and changes only the authenticated actor workout preferences', async () => {
     const initial = { autoRestTimer: null, restDurationSeconds: null };
     const updated = { autoRestTimer: false, restDurationSeconds: null };
-    usersService.findMyWorkoutPreferences.mockResolvedValue(initial);
+    usersService.getMyWorkoutPreferences.mockResolvedValue(initial);
     usersService.updateMyWorkoutPreferences.mockResolvedValue(updated);
     await expect(controller.myWorkoutPreferences(actor)).resolves.toEqual(initial);
     await expect(
       controller.updateWorkoutPreferences(actor, { autoRestTimer: false }),
     ).resolves.toEqual(updated);
-    expect(usersService.findMyWorkoutPreferences).toHaveBeenCalledExactlyOnceWith(actor.id);
+    expect(usersService.getMyWorkoutPreferences).toHaveBeenCalledExactlyOnceWith(actor.id);
     expect(usersService.updateMyWorkoutPreferences).toHaveBeenCalledExactlyOnceWith(actor.id, {
       autoRestTimer: false,
     });
