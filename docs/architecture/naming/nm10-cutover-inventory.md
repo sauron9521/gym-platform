@@ -49,6 +49,19 @@ Each of the 24 predicate checks returned one matching attestation. Two provenanc
 
 This establishes current signature and subject verification using GitHub-hosted bundles for the two legacy full-stack releases. Full layer pulls using staging and rollback identities, post-rename bundle and package access, durable receipt retention, and API-only evidence remain open.
 
+## NM10.3d — Full anonymous GHCR blob readback
+
+Reviewed main [d9f54ea8](https://github.com/sauron9521/gym-platform/commit/d9f54ea8) on 2026-12-01. Used the immutable image references in both verified receipts. Requested anonymous repository-scoped pull tokens, fetched the exact digest manifests, and selected the Linux/amd64 child when the signed digest identified an index. Verified SHA-256 of each manifest and verified the selected child descriptor's size when present.
+
+Streamed each selected image's config and all compressed layers through SHA-256 and checked each byte count against its manifest descriptor. The counts include repeated blobs across images. Image files were discarded after verification.
+
+| Publication run                                                                    | Linux/amd64 images verified | Config and layer blobs verified | Bytes streamed |
+| ---------------------------------------------------------------------------------- | --------------------------- | ------------------------------- | -------------- |
+| [46141639696](https://github.com/sauron9521/gym-platform/actions/runs/46141639696) | 6/6                         | 58                              | 765,624,530    |
+| [46188810511](https://github.com/sauron9521/gym-platform/actions/runs/46188810511) | 6/6                         | 58                              | 765,629,122    |
+
+This establishes current anonymous retrieval of the complete Linux/amd64 image content before the rename. Actual staging and rollback identity pulls, unpack/runtime acceptance, package linkage and ACLs, durable receipt retention, and post-rename access remain open.
+
 ## Evidence required for owner review
 
 1. Capture sanitized current repository settings and the exact green main SHA. Record effective rules, bypass actors, Actions access, installed apps, hooks, deploy keys, Pages, environments and external consumers. Record credential references and owners without collecting credential values.
@@ -56,4 +69,4 @@ This establishes current signature and subject verification using GitHub-hosted 
 3. Inventory the eight old and candidate package pairs from [NM10.1](nm10-repository-rename-readiness.md). Record existence, visibility, repository linkage, Actions access and staging/rollback pull permissions for each relevant package. Preserve original receipts and the rollback evidence in approved storage and verify both independently by immutable digest.
 4. Confirm the publication freeze, operator ownership and post-rename checks for immutable repository and Project identity, protected main, PR history, required checks, GitHub Actions and the GitHub connector. Plan the separate legacy-to-canonical staging rehearsal with rollback to the previous signed digest.
 
-**Disposition: NO_GO for repository rename and canonical publication.** The public inventory, historical full-stack rehearsal, signed receipt readback and OCI attestation verification are recorded. Authenticated integration and Project inventory, operator image pulls, package settings, API-only evidence and the separate owner GO remain open. NM10.4 and NM10.5 retain separate approvals.
+**Disposition: NO_GO for repository rename and canonical publication.** The public inventory, historical full-stack rehearsal, signed receipt readback, OCI attestation verification and full anonymous blob retrieval are recorded. Authenticated integration and Project inventory, operator image pulls, package settings, API-only evidence and the separate owner GO remain open. NM10.4 and NM10.5 retain separate approvals.
