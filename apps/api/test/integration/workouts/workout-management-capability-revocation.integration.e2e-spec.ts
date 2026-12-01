@@ -104,7 +104,7 @@ describe('Workout management capability revocation (PostgreSQL)', () => {
       try {
         await held;
         // Before moderation commits, an ordinary preflight still sees Athlete.
-        expect((await users.findMyCapabilities(athleteId)).athlete).toBe(true);
+        expect((await users.getAccountCapabilities(athleteId)).athlete).toBe(true);
 
         const actor = { id: athleteId, role: 'ATHLETE' as const };
         pending = (

@@ -11,7 +11,7 @@ describe('WorkoutAnalyticsService', () => {
   const athlete = { id: 'athlete-1', role: 'ATHLETE' } as WorkoutActor;
   const trainer = { id: 'trainer-1', role: 'TRAINER' } as WorkoutActor;
   const oldAdminSession = { id: 'admin-1', role: 'ATHLETE' } as WorkoutActor;
-  const users = { findMyCapabilities: vi.fn() };
+  const users = { getAccountCapabilities: vi.fn() };
   const repository = {
     readSummary: vi.fn(),
     readExercise: vi.fn(),
@@ -25,7 +25,7 @@ describe('WorkoutAnalyticsService', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    users.findMyCapabilities.mockImplementation(async (id: string) => ({
+    users.getAccountCapabilities.mockImplementation(async (id: string) => ({
       athlete: id !== oldAdminSession.id,
       trainer: id === trainer.id,
       admin: id === oldAdminSession.id,
@@ -179,7 +179,7 @@ describe('WorkoutAnalyticsService', () => {
     await service.previousSets(trainer, 'exercise-1');
     await service.exercise(trainer, 'exercise-1', { range: '30d' });
 
-    expect(users.findMyCapabilities).toHaveBeenCalledWith(trainer.id);
+    expect(users.getAccountCapabilities).toHaveBeenCalledWith(trainer.id);
     expect(repository.readSummary).toHaveBeenCalledOnce();
     expect(repository.readPersonalRecords).toHaveBeenCalledOnce();
     expect(repository.readPreviousSets).toHaveBeenCalledExactlyOnceWith(

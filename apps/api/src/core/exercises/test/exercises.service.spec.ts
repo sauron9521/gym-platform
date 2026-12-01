@@ -14,8 +14,8 @@ describe('ExercisesService', () => {
   let service: ExercisesService;
 
   const usersService = {
-    findMyCapabilities: vi.fn(),
-    findMyCapabilitiesForWrite: vi.fn(),
+    getAccountCapabilities: vi.fn(),
+    getAccountCapabilitiesForWrite: vi.fn(),
     hasTrainerCapability: vi.fn(),
   };
 
@@ -91,7 +91,7 @@ describe('ExercisesService', () => {
       { id: 'equipment-2', slug: 'bench' },
     ]);
 
-    usersService.findMyCapabilities.mockImplementation(async (id: string) => ({
+    usersService.getAccountCapabilities.mockImplementation(async (id: string) => ({
       athlete: id !== admin.id,
       trainer: id === trainer.id,
       admin: id === admin.id,
@@ -101,7 +101,7 @@ describe('ExercisesService', () => {
       trainer: id === trainer.id,
       admin: id === admin.id,
     });
-    usersService.findMyCapabilitiesForWrite.mockImplementation(currentForWrite);
+    usersService.getAccountCapabilitiesForWrite.mockImplementation(currentForWrite);
     usersService.hasTrainerCapability.mockImplementation(async (id: string) => id === trainer.id);
 
     service = new ExercisesService(
@@ -187,7 +187,7 @@ describe('ExercisesService', () => {
     });
 
     it('keeps an approved ATHLETE-role trainer in personal exercise scope by default', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: true,
         trainer: true,
         admin: false,
@@ -195,14 +195,14 @@ describe('ExercisesService', () => {
 
       await service.create(athlete, input);
 
-      expect(usersService.findMyCapabilities).toHaveBeenCalledExactlyOnceWith(athlete.id);
+      expect(usersService.getAccountCapabilities).toHaveBeenCalledExactlyOnceWith(athlete.id);
       expect(repository.create.mock.calls[0]?.[0]).toEqual(
         expect.objectContaining({ source: 'ATHLETE_CUSTOM', visibility: 'PRIVATE' }),
       );
     });
 
     it('does not grant trainer exercise creation from a revoked legacy TRAINER role', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -216,7 +216,7 @@ describe('ExercisesService', () => {
     });
 
     it('denies a stale Athlete/Trainer session after the account becomes Admin', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: false,
         trainer: false,
         admin: true,
@@ -227,7 +227,7 @@ describe('ExercisesService', () => {
     });
 
     it('denies stale Admin global writes after privilege revocation', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -238,14 +238,14 @@ describe('ExercisesService', () => {
     });
 
     it('fails closed when the persisted account cannot be verified', async () => {
-      usersService.findMyCapabilities.mockRejectedValue(new Error('Database unavailable'));
+      usersService.getAccountCapabilities.mockRejectedValue(new Error('Database unavailable'));
 
       await expect(service.create(trainer, input)).rejects.toThrow('Database unavailable');
       expect(repository.create).not.toHaveBeenCalled();
     });
 
     it('supports explicit Trainer scope for an approved ATHLETE-role trainer', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: true,
         trainer: true,
         admin: false,
@@ -267,7 +267,7 @@ describe('ExercisesService', () => {
     });
 
     it('never falls back when explicitly requested Trainer scope was revoked', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -285,7 +285,7 @@ describe('ExercisesService', () => {
     });
 
     it('rejects visibility on explicit Trainer creation scope', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: true,
         trainer: true,
         admin: false,
@@ -307,7 +307,7 @@ describe('ExercisesService', () => {
       const verify = repository.create.mock.calls[0]?.[1];
       expect(verify).toEqual(expect.any(Function));
       await expect(verify({ id: 'tx' })).resolves.toBeUndefined();
-      expect(usersService.findMyCapabilitiesForWrite).toHaveBeenCalledExactlyOnceWith(
+      expect(usersService.getAccountCapabilitiesForWrite).toHaveBeenCalledExactlyOnceWith(
         { id: 'tx' },
         trainer.id,
       );
@@ -315,7 +315,7 @@ describe('ExercisesService', () => {
 
     it('rejects an implicit Trainer write if its source changed after preflight', async () => {
       await service.create(trainer, input);
-      usersService.findMyCapabilitiesForWrite.mockResolvedValue({
+      usersService.getAccountCapabilitiesForWrite.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -326,13 +326,13 @@ describe('ExercisesService', () => {
     });
 
     it('rejects an explicit Trainer write after revocation', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: true,
         trainer: true,
         admin: false,
       });
       await service.create(athlete, { ...input, creationScope: 'TRAINER' });
-      usersService.findMyCapabilitiesForWrite.mockResolvedValue({
+      usersService.getAccountCapabilitiesForWrite.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -344,7 +344,7 @@ describe('ExercisesService', () => {
 
     it('rejects a global exercise when Admin capability is demoted before commit', async () => {
       await service.create(admin, input);
-      usersService.findMyCapabilitiesForWrite.mockResolvedValue({
+      usersService.getAccountCapabilitiesForWrite.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -356,7 +356,7 @@ describe('ExercisesService', () => {
 
     it('rejects a personal exercise when the account becomes Admin before commit', async () => {
       await service.create(athlete, input);
-      usersService.findMyCapabilitiesForWrite.mockResolvedValue({
+      usersService.getAccountCapabilitiesForWrite.mockResolvedValue({
         athlete: false,
         trainer: false,
         admin: true,
@@ -368,7 +368,7 @@ describe('ExercisesService', () => {
 
     it('propagates locked capability lookup errors before a write', async () => {
       await service.create(trainer, input);
-      usersService.findMyCapabilitiesForWrite.mockRejectedValue(new Error('DB unavailable'));
+      usersService.getAccountCapabilitiesForWrite.mockRejectedValue(new Error('DB unavailable'));
 
       const verify = repository.create.mock.calls[0]?.[1];
       await expect(verify({})).rejects.toThrow('DB unavailable');
@@ -852,20 +852,23 @@ describe('ExercisesService', () => {
       });
       await service.update(exercise.id, admin, { name: 'Denied' });
       const authorize = repository.update.mock.calls[0]?.[2];
-      usersService.findMyCapabilitiesForWrite.mockResolvedValue({
+      usersService.getAccountCapabilitiesForWrite.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
       });
       await expect(authorize({ id: 'tx' })).rejects.toThrow(ForbiddenException);
-      expect(usersService.findMyCapabilitiesForWrite).toHaveBeenCalledWith({ id: 'tx' }, admin.id);
+      expect(usersService.getAccountCapabilitiesForWrite).toHaveBeenCalledWith(
+        { id: 'tx' },
+        admin.id,
+      );
     });
 
     it('denies an Athlete update after account promotion to Admin', async () => {
       repository.findById.mockResolvedValue(exercise);
       await service.update(exercise.id, athlete, { name: 'Denied' });
       const authorize = repository.update.mock.calls[0]?.[2];
-      usersService.findMyCapabilitiesForWrite.mockResolvedValue({
+      usersService.getAccountCapabilitiesForWrite.mockResolvedValue({
         athlete: false,
         trainer: false,
         admin: true,
@@ -881,7 +884,7 @@ describe('ExercisesService', () => {
       });
       await service.update(exercise.id, trainer, { name: 'Owned' });
       const authorize = repository.update.mock.calls[0]?.[2];
-      usersService.findMyCapabilitiesForWrite.mockResolvedValue({
+      usersService.getAccountCapabilitiesForWrite.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -977,7 +980,7 @@ describe('ExercisesService', () => {
       });
       await service.archive(exercise.id, admin);
       const authorize = repository.archive.mock.calls[0]?.[1];
-      usersService.findMyCapabilitiesForWrite.mockResolvedValue({
+      usersService.getAccountCapabilitiesForWrite.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,

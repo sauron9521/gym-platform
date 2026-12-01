@@ -216,7 +216,7 @@ describe('TrainingProgramsService', () => {
       versionRepositoryMock,
       {
         hasTrainerCapability: vi.fn(async (id: string) => id === trainer.id),
-        findMyCapabilities: vi.fn(async () => ({
+        getAccountCapabilities: vi.fn(async () => ({
           athlete: true,
           trainer: false,
           admin: false,

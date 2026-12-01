@@ -124,7 +124,7 @@ describe('Manual workout creation permission revocation (PostgreSQL)', () => {
       try {
         await held;
         // The ordinary service preflight still observes the committed Athlete.
-        expect((await users.findMyCapabilities(athleteId)).athlete).toBe(true);
+        expect((await users.getAccountCapabilities(athleteId)).athlete).toBe(true);
 
         pending = workouts.create({ id: athleteId, role: 'ATHLETE' }, input()).then(
           () => 'UNEXPECTED_CREATE',

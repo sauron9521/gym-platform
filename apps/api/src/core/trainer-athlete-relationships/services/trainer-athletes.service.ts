@@ -48,11 +48,11 @@ export class TrainerAthletesService {
 
     // Read both current DB capabilities: a JWT role or a public client flag
     // must never grant trainer privileges after approval is revoked.
-    const actorCapabilities = await this.usersService.findMyCapabilities(actor.id);
+    const actorCapabilities = await this.usersService.getAccountCapabilities(actor.id);
     if (!canInitiateInvitation(actorCapabilities)) {
       throw new ForbiddenException('Only athletes and active trainers can invite participants');
     }
-    const targetCapabilities = await this.usersService.findMyCapabilities(input.userId);
+    const targetCapabilities = await this.usersService.getAccountCapabilities(input.userId);
 
     const direction = resolveInvitationDirection(
       actor.id,
@@ -239,7 +239,7 @@ export class TrainerAthletesService {
     // Trust the current persisted account, never the role captured in a session.
     // An approved trainer can also be an athlete; a revoked trainer cannot read
     // athlete-owned exercises through previously active trainer relationships.
-    const capabilities = await this.usersService.findMyCapabilities(actor.id);
+    const capabilities = await this.usersService.getAccountCapabilities(actor.id);
 
     const activeTrainerIds = capabilities.athlete
       ? await this.trainerAthletesRepository.findActiveTrainerIdsForAthlete(actor.id)
@@ -253,7 +253,7 @@ export class TrainerAthletesService {
 
   // HELPERS
   private async assertCurrentParticipant(actor: TrainerAthleteActor) {
-    const capabilities = await this.usersService.findMyCapabilities(actor.id);
+    const capabilities = await this.usersService.getAccountCapabilities(actor.id);
     if (!capabilities.athlete || capabilities.admin) {
       throw new ForbiddenException('Only active participants can manage relationships');
     }
@@ -269,11 +269,11 @@ export class TrainerAthletesService {
     const trainer =
       relationship.trainerId === actor.id
         ? current
-        : await this.usersService.findMyCapabilities(relationship.trainerId);
+        : await this.usersService.getAccountCapabilities(relationship.trainerId);
     const athlete =
       relationship.athleteId === actor.id
         ? current
-        : await this.usersService.findMyCapabilities(relationship.athleteId);
+        : await this.usersService.getAccountCapabilities(relationship.athleteId);
 
     if (!trainer.trainer || !athlete.athlete) {
       throw new ConflictException('Relationship participants are no longer eligible');

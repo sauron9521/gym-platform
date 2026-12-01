@@ -9,7 +9,7 @@ const actor = { id: 'trainer-1', role: 'ATHLETE' as const };
 const now = new Date('2026-11-20T14:30:00.000Z');
 
 describe('Trainer dashboard overview capability boundary', () => {
-  const users = { findMyCapabilities: vi.fn() };
+  const users = { getAccountCapabilities: vi.fn() };
   const repo = { countOverview: vi.fn() };
   const service = new TrainerDashboardService(
     users as unknown as UsersService,
@@ -17,7 +17,7 @@ describe('Trainer dashboard overview capability boundary', () => {
   );
 
   it('allows approved trainer capability even if the old session role is ATHLETE', async () => {
-    users.findMyCapabilities.mockResolvedValueOnce({
+    users.getAccountCapabilities.mockResolvedValueOnce({
       athlete: true,
       trainer: true,
       admin: false,
@@ -29,7 +29,7 @@ describe('Trainer dashboard overview capability boundary', () => {
     });
 
     const result = await service.overview(actor, now);
-    expect(users.findMyCapabilities).toHaveBeenCalledWith(actor.id);
+    expect(users.getAccountCapabilities).toHaveBeenCalledWith(actor.id);
     expect(repo.countOverview).toHaveBeenCalledWith(
       actor.id,
       new Date('2026-10-21T14:30:00.000Z'),
@@ -49,14 +49,14 @@ describe('Trainer dashboard overview capability boundary', () => {
     { athlete: false, trainer: false, admin: true },
     { athlete: true, trainer: true, admin: true },
   ])('rejects unapproved/admin grants before any private counts', async (grants) => {
-    users.findMyCapabilities.mockResolvedValueOnce(grants);
+    users.getAccountCapabilities.mockResolvedValueOnce(grants);
     repo.countOverview.mockClear();
     await expect(service.overview(actor, now)).rejects.toThrow(ForbiddenException);
     expect(repo.countOverview).not.toHaveBeenCalled();
   });
 
   it('fails closed when the account is deleted or the capability lookup fails', async () => {
-    users.findMyCapabilities.mockRejectedValueOnce(new NotFoundException());
+    users.getAccountCapabilities.mockRejectedValueOnce(new NotFoundException());
     repo.countOverview.mockClear();
     await expect(service.overview(actor, now)).rejects.toThrow(NotFoundException);
     expect(repo.countOverview).not.toHaveBeenCalled();
@@ -64,7 +64,7 @@ describe('Trainer dashboard overview capability boundary', () => {
 });
 
 describe('Trainer individual-client progress permission boundary', () => {
-  const users = { findMyCapabilities: vi.fn() };
+  const users = { getAccountCapabilities: vi.fn() };
   const repo = { countClientProgress: vi.fn() };
   const service = new TrainerDashboardService(
     users as unknown as UsersService,
@@ -72,7 +72,11 @@ describe('Trainer individual-client progress permission boundary', () => {
   );
 
   it('reads only the live trainer-owned relationship and a bounded 30-day window', async () => {
-    users.findMyCapabilities.mockResolvedValueOnce({ athlete: true, trainer: true, admin: false });
+    users.getAccountCapabilities.mockResolvedValueOnce({
+      athlete: true,
+      trainer: true,
+      admin: false,
+    });
     repo.countClientProgress.mockResolvedValueOnce({
       activeProgramAssignments: 1,
       completedProgramWorkouts30d: 3,
@@ -97,7 +101,7 @@ describe('Trainer individual-client progress permission boundary', () => {
     { athlete: false, trainer: false, admin: true },
     { athlete: true, trainer: true, admin: true },
   ])('rejects unauthorized client progress without issuing any SQL read', async (grants) => {
-    users.findMyCapabilities.mockResolvedValueOnce(grants);
+    users.getAccountCapabilities.mockResolvedValueOnce(grants);
     repo.countClientProgress.mockClear();
     await expect(service.clientProgress(actor, 'relation1', now)).rejects.toThrow(
       ForbiddenException,
@@ -106,7 +110,11 @@ describe('Trainer individual-client progress permission boundary', () => {
   });
 
   it('returns the same 404 for all ineligible relation IDs', async () => {
-    users.findMyCapabilities.mockResolvedValueOnce({ athlete: true, trainer: true, admin: false });
+    users.getAccountCapabilities.mockResolvedValueOnce({
+      athlete: true,
+      trainer: true,
+      admin: false,
+    });
     repo.countClientProgress.mockResolvedValueOnce(null);
     await expect(service.clientProgress(actor, 'foreign', now)).rejects.toThrow(NotFoundException);
   });

@@ -22,7 +22,7 @@ export class WorkoutAnalyticsService {
   ) {}
 
   async summary(actor: WorkoutActor, query: WorkoutAnalyticsQuery) {
-    assertWorkoutAthlete(await this.usersService.findMyCapabilities(actor.id));
+    assertWorkoutAthlete(await this.usersService.getAccountCapabilities(actor.id));
     const asOf = new Date();
     const from = workoutAnalyticsWindow(asOf, workoutAnalyticsRangeDays[query.range]);
     const rows = await this.repository.readSummary(actor.id, from, asOf);
@@ -47,14 +47,14 @@ export class WorkoutAnalyticsService {
 
   /** Count one verified external-load best per distinct exercise over completed history. */
   async personalRecords(actor: WorkoutActor) {
-    assertWorkoutAthlete(await this.usersService.findMyCapabilities(actor.id));
+    assertWorkoutAthlete(await this.usersService.getAccountCapabilities(actor.id));
     const asOf = new Date();
     const rows = await this.repository.readPersonalRecords(actor.id, asOf);
     return { asOf, exerciseCount: rows[0]?.exerciseCount ?? 0 };
   }
 
   async previousSets(actor: WorkoutActor, exerciseId: string) {
-    assertWorkoutAthlete(await this.usersService.findMyCapabilities(actor.id));
+    assertWorkoutAthlete(await this.usersService.getAccountCapabilities(actor.id));
     const asOf = new Date();
     const from = workoutAnalyticsWindow(asOf, workoutAnalyticsRangeDays['90d']);
     const rows = await this.repository.readPreviousSets(actor.id, exerciseId, from, asOf);
@@ -71,7 +71,7 @@ export class WorkoutAnalyticsService {
   }
 
   async exercise(actor: WorkoutActor, exerciseId: string, query: WorkoutAnalyticsQuery) {
-    assertWorkoutAthlete(await this.usersService.findMyCapabilities(actor.id));
+    assertWorkoutAthlete(await this.usersService.getAccountCapabilities(actor.id));
     const asOf = new Date();
     const from = workoutAnalyticsWindow(asOf, workoutAnalyticsRangeDays[query.range]);
     const result = await this.repository.readExercise(actor.id, exerciseId, from, asOf);

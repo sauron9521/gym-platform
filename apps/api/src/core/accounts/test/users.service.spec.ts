@@ -59,12 +59,12 @@ describe('UsersService', () => {
       .mockResolvedValueOnce({ role: 'ATHLETE', trainerProfile: { isActive: true } })
       .mockResolvedValueOnce({ role: 'ATHLETE', trainerProfile: { isActive: false } });
 
-    await expect(service.findMyCapabilities('user-1')).resolves.toEqual({
+    await expect(service.getAccountCapabilities('user-1')).resolves.toEqual({
       athlete: true,
       trainer: true,
       admin: false,
     });
-    await expect(service.findMyCapabilities('user-1')).resolves.toEqual({
+    await expect(service.getAccountCapabilities('user-1')).resolves.toEqual({
       athlete: true,
       trainer: false,
       admin: false,
@@ -76,7 +76,7 @@ describe('UsersService', () => {
 
   it('fails closed for an inactive or deleted account', async () => {
     repository.findCapabilitySnapshot.mockResolvedValue(null);
-    await expect(service.findMyCapabilities('gone')).rejects.toThrow(NotFoundException);
+    await expect(service.getAccountCapabilities('gone')).rejects.toThrow(NotFoundException);
   });
 
   it('checks live trainer capability without granting it to a revoked profile', async () => {
@@ -133,22 +133,22 @@ describe('UsersService', () => {
       .mockResolvedValueOnce({ role: 'ADMIN', trainerProfile: null })
       .mockResolvedValueOnce(null);
 
-    await expect(service.findMyCapabilitiesForWrite(tx, 'actor')).resolves.toEqual({
+    await expect(service.getAccountCapabilitiesForWrite(tx, 'actor')).resolves.toEqual({
       athlete: true,
       trainer: true,
       admin: false,
     });
-    await expect(service.findMyCapabilitiesForWrite(tx, 'actor')).resolves.toEqual({
+    await expect(service.getAccountCapabilitiesForWrite(tx, 'actor')).resolves.toEqual({
       athlete: true,
       trainer: false,
       admin: false,
     });
-    await expect(service.findMyCapabilitiesForWrite(tx, 'actor')).resolves.toEqual({
+    await expect(service.getAccountCapabilitiesForWrite(tx, 'actor')).resolves.toEqual({
       athlete: false,
       trainer: false,
       admin: true,
     });
-    await expect(service.findMyCapabilitiesForWrite(tx, 'actor')).rejects.toThrow(
+    await expect(service.getAccountCapabilitiesForWrite(tx, 'actor')).rejects.toThrow(
       NotFoundException,
     );
     expect(repository.findCapabilitySnapshotForWrite).toHaveBeenCalledTimes(4);

@@ -3,8 +3,8 @@ import type { AccountCapabilities } from '../policies/account-capabilities.polic
 
 /** Injected account capability reads; write checks must reuse the caller's transaction. */
 export interface AccountCapabilitiesReader {
-  findMyCapabilities(userId: string): Promise<AccountCapabilities>;
-  findMyCapabilitiesForWrite(
+  getAccountCapabilities(userId: string): Promise<AccountCapabilities>;
+  getAccountCapabilitiesForWrite(
     tx: Prisma.TransactionClient,
     userId: string,
   ): Promise<AccountCapabilities>;

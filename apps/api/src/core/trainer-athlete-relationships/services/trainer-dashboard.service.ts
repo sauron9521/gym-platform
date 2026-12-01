@@ -17,7 +17,7 @@ export class TrainerDashboardService {
   ) {}
 
   async overview(actor: TrainerAthleteActor, now: Date = new Date()) {
-    const grants = await this.users.findMyCapabilities(actor.id);
+    const grants = await this.users.getAccountCapabilities(actor.id);
     if (!grants.trainer || grants.admin) {
       throw new ForbiddenException('Current trainer approval is required');
     }
@@ -34,7 +34,7 @@ export class TrainerDashboardService {
 
   /** Athlete-level progress belongs only to a live, owner-scoped collaboration. */
   async clientProgress(actor: TrainerAthleteActor, relationId: string, now: Date = new Date()) {
-    const grants = await this.users.findMyCapabilities(actor.id);
+    const grants = await this.users.getAccountCapabilities(actor.id);
     if (!grants.trainer || grants.admin) {
       throw new ForbiddenException('Current trainer approval is required');
     }

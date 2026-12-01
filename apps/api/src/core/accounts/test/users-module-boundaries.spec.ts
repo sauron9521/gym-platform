@@ -33,7 +33,7 @@ describe('AccountsModule public dependency boundary', () => {
 
   it('exposes only the two capability operations through the narrow contract', () => {
     expectTypeOf<keyof AccountCapabilitiesReader>().toEqualTypeOf<
-      'findMyCapabilities' | 'findMyCapabilitiesForWrite'
+      'getAccountCapabilities' | 'getAccountCapabilitiesForWrite'
     >();
     expectTypeOf<UsersService>().toExtend<AccountCapabilitiesReader>();
   });

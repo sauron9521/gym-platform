@@ -108,7 +108,7 @@ export class NotificationInboxController {
   ): Promise<T> {
     if (audience === undefined) return run();
     if (audience !== 'trainer') throw new BadRequestException('Invalid notification audience');
-    return this.users.findMyCapabilities(userId).then((grants) => {
+    return this.users.getAccountCapabilities(userId).then((grants) => {
       if (!grants.trainer || grants.admin)
         throw new ForbiddenException('Current trainer approval is required');
       return run();
