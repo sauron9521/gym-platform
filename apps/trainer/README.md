@@ -253,8 +253,8 @@ Architecture: [ADR-005](../../docs/architecture/adr-005-product-ownership-traine
 From the repository root:
 
 ```bash
-docker build -f apps/trainer/Dockerfile -t gym-platform-trainer:pilot .
-node apps/trainer/scripts/docker-smoke.mjs gym-platform-trainer:pilot
+docker build -f apps/trainer/Dockerfile -t ovranto-trainer:pilot .
+node apps/trainer/scripts/docker-smoke.mjs ovranto-trainer:pilot
 ```
 
 Optional standalone build preserves local dev/start. The non-root container

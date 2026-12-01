@@ -9,7 +9,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --parents apps/*/package.json packages/*/package.json tooling/*/package.json ./
 RUN pnpm --filter @ovranto/website... install --frozen-lockfile
 COPY . .
-ENV GYM_LANDING_STANDALONE=true LANDING_ENABLE_I18N_ROUTES=true LANDING_ALLOW_INDEXING=false
+ENV OVRANTO_WEBSITE_STANDALONE=true LANDING_ENABLE_I18N_ROUTES=true LANDING_ALLOW_INDEXING=false
 RUN pnpm --filter @ovranto/website build \
     && test -f apps/website/.next/standalone/apps/website/server.js
 

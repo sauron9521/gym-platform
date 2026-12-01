@@ -153,13 +153,13 @@ test('DOM Vitest aliases and setup resolve the same app-owned renderer', () => {
       /createRequire\(import\.meta\.url\)\.resolve\('@testing-library\/react'\)/,
     );
     assert.match(config, /reactDomTestAliases\(rendererPath\)/);
-    assert.match(config, /env: \{ GYM_VITEST_DOM_RENDERER: rendererPath \}/);
+    assert.match(config, /env: \{ OVRANTO_VITEST_DOM_RENDERER: rendererPath \}/);
     assert.match(config, /tooling\/vitest\/react-dom\.setup\.mjs/);
   }
   const aliases = read('tooling/vitest/react-dom.mjs');
   const setup = read('tooling/vitest/react-dom.setup.mjs');
   assert.match(aliases, /createRequire\(rendererPath\)/);
-  assert.match(setup, /process\.env\.GYM_VITEST_DOM_RENDERER/);
+  assert.match(setup, /process\.env\.OVRANTO_VITEST_DOM_RENDERER/);
   assert.match(setup, /createRequire\(rendererPath\)/);
   assert.match(setup, /isAbsolute\(rendererPath\)/);
   assert.doesNotMatch(setup, /resolve\('@testing-library\/react'\)/);

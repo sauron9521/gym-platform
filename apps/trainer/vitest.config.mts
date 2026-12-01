@@ -26,7 +26,7 @@ export default defineConfig({
         ],
       },
     },
-    env: { GYM_VITEST_DOM_RENDERER: rendererPath },
+    env: { OVRANTO_VITEST_DOM_RENDERER: rendererPath },
     setupFiles: ['../../tooling/vitest/react-dom.setup.mjs'],
   },
 });

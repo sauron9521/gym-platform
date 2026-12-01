@@ -7,3 +7,5 @@ Turborepo hashes `LANDING_SITE_URL`, `LANDING_ALLOW_INDEXING`, `NEXT_PUBLIC_UMAM
 The root build task currently hashes these Landing-specific values for all workspaces, which can invalidate unrelated builds. App-specific task configuration can be evaluated separately if these unnecessary rebuilds become measurable.
 
 Production values are not required in PR CI. After changing build inputs, run `pnpm test:tooling`, `pnpm format:check` and the affected app's production build. Cache correctness does not replace release-time validation of the real domain, indexability or analytics provider.
+
+The four Next.js standalone build flags now prefer OVRANTO_ATHLETE_STANDALONE, OVRANTO_WEBSITE_STANDALONE, OVRANTO_TRAINER_STANDALONE and OVRANTO_ADMIN_STANDALONE. Legacy GYM_WEB_STANDALONE, GYM_LANDING_STANDALONE, GYM_TRAINER_STANDALONE and GYM_ADMIN_STANDALONE remain readable; explicit conflicting values reject configuration. Both aliases are hashed for build and typecheck. LANDING_ENABLE_I18N_ROUTES is also hashed for build because it changes locale publication and sitemap output. No public route or indexing policy changed.

@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const image = process.argv[2] ?? 'gym-platform-web:pilot';
+const image = process.argv[2] ?? 'ovranto-athlete:pilot';
 const docker = (...args) => execFileSync('docker', args, { encoding: 'utf8' }).trim();
 const network = 'gym-web-smoke-' + randomUUID();
 const ids = [];

@@ -9,7 +9,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --parents apps/*/package.json packages/*/package.json tooling/*/package.json ./
 RUN pnpm --filter @ovranto/admin... install --frozen-lockfile
 COPY . .
-ENV GYM_ADMIN_STANDALONE=true OVRANTO_API_INTERNAL_URL=http://api:3000 GYM_API_INTERNAL_URL=http://api:3000
+ENV OVRANTO_ADMIN_STANDALONE=true OVRANTO_API_INTERNAL_URL=http://api:3000 GYM_API_INTERNAL_URL=http://api:3000
 RUN pnpm --filter @ovranto/admin build \
     && test -f apps/admin/.next/standalone/apps/admin/server.js \
     && mkdir -p apps/admin/public

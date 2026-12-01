@@ -16,7 +16,7 @@ export default defineConfig({
     server: { deps: { inline: true } },
     include: ['test/components/**/*.test.tsx', 'test/components/**/*.test.ts'],
     clearMocks: true,
-    env: { GYM_VITEST_DOM_RENDERER: rendererPath },
+    env: { OVRANTO_VITEST_DOM_RENDERER: rendererPath },
     setupFiles: ['../../tooling/vitest/react-dom.setup.mjs'],
   },
 });
