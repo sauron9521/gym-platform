@@ -8,6 +8,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateStagingRequest } from './staging-smoke.mjs';
+import { identifyApiDigest } from './api-digest-identity.mjs';
+import { validateUpgradeRequest } from './staging-upgrade-rollback.mjs';
 
 const ORIGIN = 'http://127.0.0.1:31848';
 const STATE = 'staging/functional-state.json';
@@ -271,8 +273,17 @@ async function verifySyntheticAccount(request, final) {
 
 async function main() {
   try {
-    const id = validateStagingRequest(process.env);
-    const mode = process.argv[2];
+    const [mode, context] = process.argv.slice(2);
+    let artifactRepository;
+    if (context === 'upgrade-target' && mode === 'verify-data') {
+      const { target } = validateUpgradeRequest(process.env);
+      assert.equal(process.env.DEPLOY_RUNTIME_IMAGE, target.runtime);
+      assert.equal(process.env.DEPLOY_MIGRATE_IMAGE, target.migrate);
+      assert.equal(process.env.SOURCE_SHA, target.sourceSha);
+      assert.equal(process.env.PUBLISH_SHA, target.publishSha);
+      artifactRepository = identifyApiDigest(target.runtime, 'runtime').repository;
+    }
+    const id = validateStagingRequest(process.env, artifactRepository);
     if (mode === 'exercise') {
       await createSyntheticAccount();
       process.stdout.write('Synthetic functional API contracts passed\n');

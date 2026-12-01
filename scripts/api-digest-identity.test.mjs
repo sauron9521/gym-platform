@@ -131,6 +131,8 @@ test('canonical candidate host shape and staging identity do not activate legacy
     validateStagingRequest({
       ...env,
       GITHUB_REF: 'refs/heads/main',
+      GITHUB_REPOSITORY: 'sauron9521/gym-platform',
+      GITHUB_REPOSITORY_ID: '1455816474',
       CONFIRM_STAGING: 'RUN_EPHEMERAL_STAGING',
       GITHUB_RUN_ID: '123',
     }),
@@ -146,6 +148,8 @@ test('canonical candidate host shape and staging identity do not activate legacy
       ...upgrade('PREVIOUS', a),
       ...upgrade('TARGET', b),
       GITHUB_REF: 'refs/heads/main',
+      GITHUB_REPOSITORY: 'sauron9521/gym-platform',
+      GITHUB_REPOSITORY_ID: '1455816474',
       CONFIRM_UPGRADE: 'REHEARSE_SIGNED_UPGRADE_ROLLBACK',
       GITHUB_RUN_ID: '123',
     }),

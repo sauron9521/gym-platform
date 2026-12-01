@@ -7,7 +7,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { verifyPulledImage, verifyHealthResponse } from './staging-smoke.mjs';
-import { validateApiForwardPair } from './api-digest-identity.mjs';
+import { identifyApiDigest, validateApiForwardPair } from './api-digest-identity.mjs';
+import { assertRepositoryContext } from './repository-identity.mjs';
 
 const RUN_ID = /^[1-9][0-9]{0,15}$/;
 const STATE = 'staging/upgrade-phase-state.json';
@@ -42,7 +43,7 @@ export function validateUpgradeRequest(env) {
 
   const previous = pair('PREVIOUS');
   const target = pair('TARGET');
-  validateApiForwardPair(previous, target);
+  validateApiForwardPair(previous, target, assertRepositoryContext(env));
   return {
     runId: String(env.GITHUB_RUN_ID),
     previous,
@@ -166,6 +167,9 @@ async function main() {
     const [mode, phase] = process.argv.slice(2);
     if (mode === 'identity') {
       process.stdout.write('Two signed, different release identities accepted\n');
+    } else if (mode === 'publisher-repository') {
+      assert.ok(phase === 'previous' || phase === 'target', 'Invalid release phase');
+      process.stdout.write(identifyApiDigest(request[phase].runtime, 'runtime').repository + '\n');
     } else if (mode === 'images') {
       const images = [
         [request.previous.runtime, request.previous.sourceSha],

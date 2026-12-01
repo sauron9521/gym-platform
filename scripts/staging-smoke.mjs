@@ -13,10 +13,13 @@ const SHA = /^[a-f0-9]{40}$/;
 const IMAGE_ID = /^sha256:[a-f0-9]{64}$/;
 const HEALTH = ['live', 'ready'];
 
-export function validateStagingRequest(env) {
+export function validateStagingRequest(env, artifactRepository) {
   assert.equal(env.GITHUB_REF, 'refs/heads/main', 'Only main is trusted');
   assert.equal(env.CONFIRM_STAGING, 'RUN_EPHEMERAL_STAGING', 'Explicit approval required');
-  validateApiDigestPair({ runtime: env.DEPLOY_RUNTIME_IMAGE, migrate: env.DEPLOY_MIGRATE_IMAGE });
+  validateApiDigestPair(
+    { runtime: env.DEPLOY_RUNTIME_IMAGE, migrate: env.DEPLOY_MIGRATE_IMAGE },
+    artifactRepository,
+  );
   assert.match(env.SOURCE_SHA ?? '', SHA, 'Invalid release source SHA');
   assert.match(env.PUBLISH_SHA ?? '', SHA, 'Invalid publishing workflow signer SHA');
   assert.match(String(env.GITHUB_RUN_ID ?? ''), /^[1-9][0-9]{0,15}$/, 'Invalid run ID');
