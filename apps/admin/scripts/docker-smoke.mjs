@@ -163,12 +163,20 @@ try {
     assert.doesNotMatch(body, /private-operator@example.test/);
   }
   assert.doesNotMatch(await page('/users'), /private-operator@example.test/);
-  const bad = docker('run', '-d', '-e', 'GYM_API_INTERNAL_URL=http://wrong:3000', image);
-  ids.push(bad);
-  assert.equal(docker('wait', bad), '1');
-  const logs = spawnSync('docker', ['logs', bad], { encoding: 'utf8' });
-  assert.equal(logs.status, 0);
-  assert.match(logs.stdout + logs.stderr, /Invalid fixed API origin/);
+  for (const env of [
+    ['GYM_API_INTERNAL_URL=http://wrong:3000'],
+    ['OVRANTO_API_INTERNAL_URL=http://wrong:3000'],
+    ['OVRANTO_API_INTERNAL_URL=http://wrong:3000', 'GYM_API_INTERNAL_URL=http://wrong:3000'],
+    ['OVRANTO_API_INTERNAL_URL='],
+    ['GYM_API_INTERNAL_URL='],
+  ]) {
+    const bad = docker('run', '-d', ...env.flatMap((value) => ['-e', value]), image);
+    ids.push(bad);
+    assert.equal(docker('wait', bad), '1');
+    const logs = spawnSync('docker', ['logs', bad], { encoding: 'utf8' });
+    assert.equal(logs.status, 0);
+    assert.match(logs.stdout + logs.stderr, /Invalid fixed API origin/);
+  }
   console.log(
     'Admin container smoke passed: session boundary, pending MFA denial, operator directory, no-store, noindex, fixed upstream.',
   );

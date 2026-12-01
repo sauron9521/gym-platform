@@ -28,7 +28,7 @@ export function parseTrainerClientsPage(value: string | string[] | undefined): n
 export async function loadTrainerClients(
   cookieHeader: string,
   page: number,
-  configuredOrigin: string | undefined = process.env.GYM_API_INTERNAL_URL,
+  configuredOrigin?: string,
   send: typeof fetch = fetch,
 ): Promise<TrainerClientsResult> {
   if (!cookieHeader) return { kind: 'unauthenticated' };

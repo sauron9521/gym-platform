@@ -1,14 +1,14 @@
 import { createGymApiClient } from '@ovranto/api-client';
 
-import { getTrainerApiOrigin } from './upstream.mjs';
+import { getTrainerApiOrigin, readConfiguredApiOrigin } from './upstream.mjs';
 
 /** Trusted, uncached server-side API transport for Trainer read models. */
 export function createTrainerServerApiClient(
   cookieHeader: string,
-  configuredOrigin: string | undefined = process.env.GYM_API_INTERNAL_URL,
+  configuredOrigin?: string,
   send: typeof fetch = fetch,
 ) {
-  const origin = getTrainerApiOrigin(configuredOrigin);
+  const origin = getTrainerApiOrigin(configuredOrigin ?? readConfiguredApiOrigin());
   return createGymApiClient({
     baseUrl: origin,
     credentials: 'omit',

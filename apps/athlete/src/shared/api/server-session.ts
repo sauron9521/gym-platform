@@ -1,6 +1,6 @@
 import type { operations } from '@ovranto/api-client';
 
-import { getApiUpstreamOrigin } from './upstream.mjs';
+import { getApiUpstreamOrigin, readConfiguredApiOrigin } from './upstream.mjs';
 
 type Account = operations['UsersController_me']['responses'][200]['content']['application/json'];
 
@@ -34,13 +34,14 @@ function isAccount(value: unknown): value is Account {
  */
 export async function verifyServerSession(
   cookieHeader: string,
-  upstream = getApiUpstreamOrigin(process.env.GYM_API_INTERNAL_URL),
+  upstream?: string,
   send: typeof fetch = fetch,
 ): Promise<ServerSessionResult> {
   if (!cookieHeader) return { kind: 'unauthenticated' };
 
   try {
-    const response = await send(upstream + '/users/me', {
+    const origin = upstream ?? getApiUpstreamOrigin(readConfiguredApiOrigin());
+    const response = await send(origin + '/users/me', {
       headers: { cookie: cookieHeader, accept: 'application/json' },
       cache: 'no-store',
       redirect: 'error',
@@ -96,14 +97,15 @@ function isPersistedCapabilities(value: unknown): value is PersistedCapabilities
 export async function verifyServerCapability(
   cookieHeader: string,
   required: ServerCapability,
-  upstream = getApiUpstreamOrigin(process.env.GYM_API_INTERNAL_URL),
+  upstream?: string,
   send: typeof fetch = fetch,
 ): Promise<ServerSessionResult> {
-  const session = await verifyServerSession(cookieHeader, upstream, send);
-  if (session.kind !== 'authenticated') return session;
-
+  if (!cookieHeader) return { kind: 'unauthenticated' };
   try {
-    const response = await send(upstream + '/users/me/capabilities', {
+    const origin = upstream ?? getApiUpstreamOrigin(readConfiguredApiOrigin());
+    const session = await verifyServerSession(cookieHeader, origin, send);
+    if (session.kind !== 'authenticated') return session;
+    const response = await send(origin + '/users/me/capabilities', {
       headers: { cookie: cookieHeader, accept: 'application/json' },
       cache: 'no-store',
       redirect: 'error',

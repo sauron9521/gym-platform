@@ -137,7 +137,7 @@ async function loadPublishedVersionSelection(
 export async function loadTrainerProgramSelector(
   cookieHeader: string,
   { page, programId, versionId, beforeVersion }: ProgramSelectorQuery,
-  configuredOrigin: string | undefined = process.env.GYM_API_INTERNAL_URL,
+  configuredOrigin?: string,
   send: typeof fetch = fetch,
 ): Promise<TrainerProgramSelectorResult> {
   if (!cookieHeader) return { kind: 'unauthenticated' };

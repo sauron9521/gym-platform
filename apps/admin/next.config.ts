@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
-import { getAdminApiOrigin } from './src/shared/api/upstream.mjs';
+import { getAdminApiOrigin, readConfiguredApiOrigin } from './src/shared/api/upstream.mjs';
 
 const nextConfig: NextConfig = {
   ...(process.env.GYM_ADMIN_STANDALONE === 'true'
@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/backend/:path*',
-        destination: getAdminApiOrigin(process.env.GYM_API_INTERNAL_URL) + '/:path*',
+        destination: getAdminApiOrigin(readConfiguredApiOrigin()) + '/:path*',
       },
     ];
   },

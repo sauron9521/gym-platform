@@ -1,4 +1,4 @@
-import { getAdminApiOrigin } from './upstream.mjs';
+import { getAdminApiOrigin, readConfiguredApiOrigin } from './upstream.mjs';
 
 export type AdminHealth = 'healthy' | 'degraded';
 
@@ -8,13 +8,13 @@ export type AdminHealth = 'healthy' | 'degraded';
  * This is one uncached point-in-time signal, not metrics or uptime evidence.
  */
 export async function readAdminHealth(
-  configured = process.env.GYM_API_INTERNAL_URL,
+  configured?: string,
   send: typeof fetch = fetch,
 ): Promise<AdminHealth> {
-  if (!configured?.trim()) return 'degraded';
-
   try {
-    const origin = getAdminApiOrigin(configured);
+    const resolved = configured ?? readConfiguredApiOrigin();
+    if (!resolved?.trim()) return 'degraded';
+    const origin = getAdminApiOrigin(resolved);
     const response = await send(origin + '/health/ready', {
       headers: { accept: 'application/json' },
       cache: 'no-store',

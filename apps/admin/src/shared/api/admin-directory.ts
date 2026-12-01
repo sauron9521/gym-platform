@@ -1,4 +1,4 @@
-import { getAdminApiOrigin } from './upstream.mjs';
+import { getAdminApiOrigin, readConfiguredApiOrigin } from './upstream.mjs';
 
 const PAGE_LIMIT = 20;
 const MAX_PAGE = 10_000;
@@ -140,14 +140,14 @@ function parseDirectoryResponse(payload: unknown, filters: DirectoryFilters): Di
 export async function readAdminDirectory(
   cookieHeader: string,
   filters: DirectoryFilters,
-  configured = process.env.GYM_API_INTERNAL_URL,
+  configured?: string,
   send: typeof fetch = fetch,
 ): Promise<DirectoryResult> {
   if (!cookieHeader) return { kind: 'unauthenticated' };
-  if (!configured?.trim()) return { kind: 'unavailable' };
-
   try {
-    const origin = getAdminApiOrigin(configured);
+    const resolved = configured ?? readConfiguredApiOrigin();
+    if (!resolved?.trim()) return { kind: 'unavailable' };
+    const origin = getAdminApiOrigin(resolved);
     const query = new URLSearchParams({ page: String(filters.page), limit: String(PAGE_LIMIT) });
     if (filters.search) query.set('search', filters.search);
     if (filters.role) query.set('role', filters.role);

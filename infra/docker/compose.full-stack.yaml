@@ -21,6 +21,7 @@ x-web: &web
 x-session-web: &session-web
   <<: *web
   environment:
+    OVRANTO_API_INTERNAL_URL: http://api:3000
     GYM_API_INTERNAL_URL: http://api:3000
   depends_on:
     api:

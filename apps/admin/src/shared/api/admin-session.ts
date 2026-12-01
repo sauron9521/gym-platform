@@ -1,3 +1,5 @@
+import { getAdminApiOrigin, readConfiguredApiOrigin } from './upstream.mjs';
+
 export type AdminSession =
   | { kind: 'admin'; id: string }
   | { kind: 'unauthenticated' }
@@ -10,27 +12,16 @@ export type AdminSession =
  */
 export async function readAdminSession(
   cookieHeader: string,
-  configured = process.env.GYM_API_INTERNAL_URL,
+  configured?: string,
   send: typeof fetch = fetch,
 ): Promise<AdminSession> {
   if (!cookieHeader) return { kind: 'unauthenticated' };
-  if (!configured) return { kind: 'unavailable' };
-
   try {
-    const url = new URL(configured);
-    if (
-      !['http:', 'https:'].includes(url.protocol) ||
-      !url.hostname ||
-      url.username ||
-      url.password ||
-      (url.pathname !== '/' && url.pathname !== '') ||
-      url.search ||
-      url.hash
-    ) {
-      return { kind: 'unavailable' };
-    }
+    const resolved = configured ?? readConfiguredApiOrigin();
+    if (!resolved?.trim()) return { kind: 'unavailable' };
+    const origin = getAdminApiOrigin(resolved);
 
-    const response = await send(url.origin + '/auth/admin-session', {
+    const response = await send(origin + '/auth/admin-session', {
       headers: { cookie: cookieHeader, accept: 'application/json' },
       cache: 'no-store',
       redirect: 'error',

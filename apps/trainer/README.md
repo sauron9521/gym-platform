@@ -23,7 +23,7 @@ pnpm install --frozen-lockfile
 pnpm dev:trainer
 ```
 
-Open http://localhost:3004. Other local ports remain API 3001, Landing 3002, Admin 3003 and Athlete Web as configured. Set `GYM_API_INTERNAL_URL` using `.env.example` only to a trusted server origin; never use `NEXT_PUBLIC_*` for an internal API URL.
+Open http://localhost:3004. Other local ports remain API 3001, Landing 3002, Admin 3003 and Athlete Web as configured. Set `OVRANTO_API_INTERNAL_URL` using `.env.example` only to a trusted server origin; never use `NEXT_PUBLIC_*` for an internal API URL. Legacy `GYM_API_INTERNAL_URL` is accepted during transition; configured aliases must agree.
 
 ```bash
 pnpm --filter @ovranto/trainer lint

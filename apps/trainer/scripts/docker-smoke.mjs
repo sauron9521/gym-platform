@@ -146,12 +146,20 @@ try {
       /private-athlete@example.test|Private Fixture Program|id="workspace-title"/,
     );
   }
-  const bad = docker('run', '-d', '-e', 'GYM_API_INTERNAL_URL=http://wrong:3000', image);
-  ids.push(bad);
-  assert.equal(docker('wait', bad), '1');
-  const logs = spawnSync('docker', ['logs', bad], { encoding: 'utf8' });
-  assert.equal(logs.status, 0);
-  assert.match(logs.stdout + logs.stderr, /Invalid fixed API origin/);
+  for (const env of [
+    ['GYM_API_INTERNAL_URL=http://wrong:3000'],
+    ['OVRANTO_API_INTERNAL_URL=http://wrong:3000'],
+    ['OVRANTO_API_INTERNAL_URL=http://wrong:3000', 'GYM_API_INTERNAL_URL=http://wrong:3000'],
+    ['OVRANTO_API_INTERNAL_URL='],
+    ['GYM_API_INTERNAL_URL='],
+  ]) {
+    const bad = docker('run', '-d', ...env.flatMap((value) => ['-e', value]), image);
+    ids.push(bad);
+    assert.equal(docker('wait', bad), '1');
+    const logs = spawnSync('docker', ['logs', bad], { encoding: 'utf8' });
+    assert.equal(logs.status, 0);
+    assert.match(logs.stdout + logs.stderr, /Invalid fixed API origin/);
+  }
   console.log(
     'Trainer Web container smoke passed: rewrite, cookies, capability and revocation gates, noindex, assets, fixed upstream.',
   );
