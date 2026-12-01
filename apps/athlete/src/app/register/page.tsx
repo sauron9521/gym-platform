@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { BrandLogo } from '@ovranto/ui-web';
 
-import { SignUpForm } from '@features/auth/ui/sign-up-form';
+import { SignUpForm } from '@features/auth/register';
 import { LocaleSwitcher } from '@shared/ui/locale-switcher';
 
 export async function generateMetadata(): Promise<Metadata> {

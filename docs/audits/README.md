@@ -29,6 +29,8 @@ This index separates dated observations from current operating procedures. Revie
 
 [Athlete Workouts public entrypoints (F01.5a)](athlete-workouts-public-entrypoints-2026-12-01.md) — Workouts and Dashboard consumer migration with cumulative shadow evidence.
 
+[Athlete remaining feature entrypoints (F01.5b/c)](athlete-feature-entrypoints-2026-12-01.md) — cumulative eight-feature shadow coverage and remaining slice public APIs.
+
 ## Living guides and evidence in owning domains
 
 - [Development tooling diagnostics and follow-up runs](../development/tooling-audit.md) — repeatable commands and subsequent Knip/Turbo evidence; kept with the development workflow rather than duplicated here.

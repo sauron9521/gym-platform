@@ -13,7 +13,7 @@ vi.mock('@shared/ui/theme-switcher', () => ({
   ThemeSwitcher: () => <div data-testid="theme-switcher" />,
 }));
 
-vi.mock('@features/profile/ui/account-locale-switcher', () => ({
+vi.mock('@features/profile/locale', () => ({
   AccountLocaleSwitcher: () => <div data-testid="locale-switcher" />,
 }));
 

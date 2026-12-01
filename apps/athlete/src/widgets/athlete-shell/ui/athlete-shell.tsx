@@ -23,7 +23,7 @@ import {
   SIDEBAR_COOKIE_NAME,
 } from '@shared/lib/sidebar-preference';
 import type { ThemePreference } from '@shared/lib/theme-preference';
-import { AccountLocaleSwitcher } from '@features/profile/ui/account-locale-switcher';
+import { AccountLocaleSwitcher } from '@features/profile/locale';
 import { ThemeSwitcher } from '@shared/ui/theme-switcher';
 
 type NavigationLink = { href: string; label: string };

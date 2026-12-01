@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { InboxPageScreen } from '@features/notifications/ui/inbox-page';
+import { InboxPageScreen } from '@features/notifications';
 import { verifyServerSession } from '@shared/api/server-session';
 
 export const dynamic = 'force-dynamic';
