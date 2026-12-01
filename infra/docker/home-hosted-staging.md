@@ -495,3 +495,54 @@ All HTTP tests use synthetic responses. No real token, Cloudflare
 configuration or nftables rule is installed. Live audit, firewall
 enforcement and the remaining trusted deployment/recovery integration
 are mandatory before HST07 external acceptance.
+
+## HST07a — persistent model and first-install integration
+
+The [persistent model loader](../../scripts/staging-home-model.mjs)
+uses the existing private HST03 input bundle and the exact canonical
+six-component digest set. It renders all seven Compose layers using
+the local Unix socket and a minimal environment. It reuses both the
+integrated and home model validators, checks the state/mail overlays,
+and never generates replacement credentials or invokes a daemon
+mutation. The rendered model and environment contain secrets and must
+remain in trusted memory; do not log exception details or serialize them.
+
+The [first-install candidate](../../scripts/staging-home-install.mjs)
+joins the HST04 signed release preparation, host preflight and
+persistent model into a single ordered operation. It requires
+explicit owner approval, an exclusive lock, trusted installed paths,
+closed ingress, independent recovery and rollback evidence and a
+fresh empty host inventory. It caches exact dependency digests,
+rechecks the empty project, prepares the dedicated network and
+verified isolation before any application listener, starts authenticated
+dependencies, performs one explicit migration, and checks API/SMTP
+and web readiness. Each Compose mutation is preceded by revalidation
+of the private inputs, model and isolation. No implicit migrations,
+seed, build, mutable image, down, volume deletion or automatic recovery.
+An interrupted first installation requires independent assessment;
+never assume the DB is empty or retry automatically. Ingress remains
+closed even on success.
+
+The default Compose adapter supports **rendering only**. The executor
+requires trusted caller adapters for authorization, rollback evidence
+collection, root-controlled filesystem, host lock, live commands,
+bridge creation/firewall, health probes and durable acceptance
+collection. No privileged live CLI or systemd unit is provided yet.
+The actual trusted paths must be installed independently; never run
+this from a user-writable checkout with elevated privileges.
+The first-install recovery gate requires a separate restore drill
+and actual empty-target proof rather than a fictitious existing backup.
+
+Run the targeted tests:
+
+```sh
+pnpm test:tooling scripts/staging-home-model.test.mjs scripts/staging-home-install.test.mjs
+```
+
+The model test renders using Compose with synthetic private files
+and nonexistent digests; the installer tests mock external operations.
+No deployment, live image pull, migration, DNS route or production
+approval follows from these tests. Before local activation, complete
+the trusted adapters and review the precise signed release pair,
+install/test nftables, and verify storage and recovery. External
+acceptance remains a distinct gate after local acceptance.

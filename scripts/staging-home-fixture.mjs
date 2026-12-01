@@ -11,83 +11,9 @@ import { readPrivateStagingEnv } from './staging-env-preflight.mjs';
 import { identity, targets } from './full-stack-release.mjs';
 import { canonicalRepository } from './repository-identity.mjs';
 import { validateStagingDigestModel } from './staging-digest-fixture.mjs';
+import { project, appFiles, integrationFiles, validateHome } from './staging-home-model.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const project = 'ovranto-staging-home';
-const appPorts = { api: 3001, landing: 3002, web: 3000, trainer: 3004, admin: 3003 };
-const dependencies = ['postgres', 'redis', 'mailpit'];
-const appFiles = ['compose.prod.yaml', 'compose.full-stack.yaml', 'compose.staging.candidate.yaml'];
-const integrationFiles = [
-  ...appFiles,
-  'compose.staging.stateful.yaml',
-  'compose.staging.mail.yaml',
-  'compose.staging.integration.yaml',
-];
-const logging = { driver: 'local', options: { 'max-size': '10m', 'max-file': '3' } };
-
-function validateHome(model, baseline, appModel) {
-  // Only these explicitly enumerated lifecycle/edge changes are allowed.
-  const expected = structuredClone(baseline);
-  expected['x-home'] = { profiles: ['home-candidate'], restart: 'unless-stopped', logging };
-  for (const [name, service] of Object.entries(expected.services)) {
-    if (name === 'migrate') continue;
-    service.profiles = ['home-candidate'];
-    service.restart = 'unless-stopped';
-    service.logging = logging;
-    if (Object.hasOwn(appPorts, name)) service.ports = appModel.services[name].ports;
-  }
-  assert.deepEqual(model, expected);
-  assert.equal(model.name, project);
-  assert.deepEqual(
-    Object.keys(model.services).sort(),
-    [...Object.keys(appPorts), ...dependencies, 'migrate'].sort(),
-  );
-  assert.deepEqual(Object.keys(model.networks), ['default']);
-  assert.equal(model.networks.default.name, project + '_default');
-  assert.equal(model.networks.default.internal, true);
-  assert.ok(!model.networks.default.external);
-  assert.deepEqual(Object.keys(model.volumes).sort(), ['avatars', 'staging-db', 'staging-redis']);
-  for (const [key, volume] of Object.entries(model.volumes)) {
-    assert.equal(volume.name, project + '_' + key);
-    assert.ok(!volume.external && !volume.driver_opts);
-  }
-  const published = new Set();
-  for (const [name, service] of Object.entries(model.services)) {
-    assert.match(service.image, /@sha256:[a-f0-9]{64}$/);
-    assert.equal(service.pull_policy, 'never');
-    assert.ok(
-      !service.build && !service.privileged && !service.container_name && !service.network_mode,
-    );
-    assert.deepEqual(Object.keys(service.networks), ['default']);
-    for (const mount of service.volumes ?? []) {
-      assert.ok(mount.type === 'volume' || (mount.type === 'bind' && mount.read_only));
-      assert.ok(!String(mount.source).includes('docker.sock'));
-    }
-    if (Object.hasOwn(appPorts, name)) {
-      assert.equal(service.ports.length, 1);
-      const port = service.ports[0];
-      assert.equal(port.host_ip, '127.0.0.1');
-      assert.equal(Number(port.published), appPorts[name]);
-      assert.equal(port.target, 3000);
-      assert.equal(port.protocol, 'tcp');
-      assert.ok(!published.has(port.published));
-      published.add(port.published);
-    } else {
-      assert.ok(!service.ports?.length);
-    }
-    assert.ok(!Object.hasOwn(service.depends_on ?? {}, 'migrate'));
-    if (name === 'migrate') {
-      assert.deepEqual(service.profiles, ['ops']);
-      assert.equal(service.restart, 'no');
-    } else {
-      assert.deepEqual(service.profiles, ['home-candidate']);
-      assert.equal(service.restart, 'unless-stopped');
-      assert.deepEqual(service.logging, logging);
-    }
-  }
-  assert.equal(published.size, 5);
-}
-
 async function verify() {
   const directory = await mkdtemp(join(tmpdir(), 'ovranto-home-render-'));
   try {
