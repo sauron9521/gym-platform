@@ -1,0 +1,38 @@
+# Inactive HST02 candidate. Merge after the six integrated staging files.
+# Render-only until the signed loader, private inputs and host gates exist.
+name: ovranto-staging-home
+
+x-home: &home
+  profiles: !override [home-candidate]
+  restart: unless-stopped
+  logging:
+    driver: local
+    options:
+      max-size: '10m'
+      max-file: '3'
+
+services:
+  postgres:
+    <<: *home
+  redis:
+    <<: *home
+  mailpit:
+    <<: *home
+  api:
+    <<: *home
+    ports: !override ['127.0.0.1:3001:3000']
+  landing:
+    <<: *home
+    ports: !override ['127.0.0.1:3002:3000']
+  web:
+    <<: *home
+    ports: !override ['127.0.0.1:3000:3000']
+  trainer:
+    <<: *home
+    ports: !override ['127.0.0.1:3004:3000']
+  admin:
+    <<: *home
+    ports: !override ['127.0.0.1:3003:3000']
+  migrate:
+    profiles: [ops]
+    restart: 'no'

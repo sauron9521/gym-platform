@@ -125,3 +125,30 @@ battery behavior without claiming availability guarantees. Independent
 off-host backups and monitoring remain required; local copies on the
 same SSD are not sufficient. Use synthetic accounts only. No automatic
 deployments, production or Beta GO, or cloud provisioning in this slice.
+
+## HST02 — persistent Compose render candidate
+
+The new [home overlay](compose.staging.home.yaml) is layered after the
+six existing staging integration files. It restores only the five fixed
+loopback application ports, keeps private dependency networking and
+project-scoped volumes, opts long-lived services into an explicit
+home-candidate profile, and adds bounded logs and restart policy.
+Migration remains a separate one-shot ops service. No seed is added.
+
+From the repository root with Node 24 and the pinned Compose version:
+
+```sh
+node scripts/staging-home-fixture.mjs
+```
+
+The CI fixture renders synthetic inputs and compares the complete model
+with the integrated baseline, allowing only the documented lifecycle
+and port changes. It rejects missing image inputs, mutable image refs,
+duplicate/public ports, exposed dependencies, external or dev volumes,
+network drift, implicit migration, unsafe proxy trust, builds and
+restart drift. It never contacts the daemon or registry, never publishes
+ports and never uses real secrets. Port collision checks here are
+model-level; actual host port availability, internal-network loopback
+reachability, reboot ordering, durable secret mounts, signed inputs,
+backup/restore and first deployment remain unverified host gates.
+Do not execute the candidate with Compose up. No deployment is authorized.
