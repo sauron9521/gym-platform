@@ -20,9 +20,9 @@ This is an incremental rule, **not** a complete dependency graph validator.
 Relative traversals and cross-feature imports need a later resolver-aware rule;
 this guard alone does not prove full FSD compliance.
 
-Athlete (`apps/athlete`) uses `@app/*`, `@features/*`, `@i18n/*`, `@shared/*` and `@widgets/*`. The legacy `@/*` mapping is temporarily retained; both spellings are subject to the same existing ESLint restrictions. Registered slice entrypoint adoption and relative-import parity are now verified by F01.6; the legacy mapping remains a separate NR012 review.
+Athlete (`apps/athlete`) uses `@app/*`, `@features/*`, `@i18n/*`, `@shared/*` and `@widgets/*`. The unused legacy `@/*` mapping is retired from TypeScript and component Vitest; original retired specifiers are rejected by the required client gate. Registered slice entrypoint adoption and relative-import parity remain enforced.
 
-Website (`apps/website`) uses `@app/*`, `@i18n/*`, `@shared/*` and `@widgets/*` with the same restrictions and temporary legacy `@/*` mapping.
+Website (`apps/website`) uses `@app/*`, `@i18n/*`, `@shared/*` and `@widgets/*` with the same scoped root-alias retirement. Trainer, Admin and Mobile retain their existing sole `@/*` mappings. Shared ESLint still protects both spellings; synthetic negative fixtures intentionally retain their temporary mappings. See the [NR012 evidence](../architecture/naming/nr012-web-alias-retirement.md).
 
 [The Athlete Exercises pilot](../audits/athlete-exercises-public-entrypoint-pilot-2026-12-01.md) documents the first public slice boundary and its on-demand Dependency Cruiser check.
 

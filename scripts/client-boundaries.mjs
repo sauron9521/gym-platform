@@ -18,6 +18,7 @@ const reasons = new Set([
   'verified-profile',
   'exercise-catalog',
 ]);
+const retiredRootAliasApps = new Set(['athlete', 'website']);
 const normalize = (path) => path.replaceAll('\\', '/');
 const key = ({ from, to, kind }) => JSON.stringify([from, to, kind]);
 
@@ -78,6 +79,9 @@ export function inspectClientGraph(graph, config, app, approved) {
     if (!Array.isArray(module.dependencies)) throw new Error('Missing dependencies: ' + from);
     for (const edge of module.dependencies) {
       edges++;
+      if (retiredRootAliasApps.has(app) && (edge.module === '@' || edge.module.startsWith('@/'))) {
+        violations.push('retired-root-alias: ' + from + ' -> ' + edge.module);
+      }
       const to = normalize(edge.resolved);
       const b = to.match(sliced);
       if (!a || !b || a[1] !== b[1] || a[2] !== b[2] || a[3] === b[3]) continue;
