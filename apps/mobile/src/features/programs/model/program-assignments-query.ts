@@ -9,7 +9,7 @@ import {
 
 import { useAuth } from '@/features/auth';
 import { hasAthleteAccess } from '@/features/auth/capabilities';
-import { nextAssignmentPage } from '@/features/programs/lib/assignment-pagination';
+import { nextAssignmentPage } from '../lib/assignment-pagination';
 import { accountQueryKeys } from '@/shared/api/query-client';
 import {
   clearProgramWorkoutAttempt,

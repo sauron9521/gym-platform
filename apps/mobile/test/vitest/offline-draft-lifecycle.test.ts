@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { OfflineDraftLifecycle } from '@/features/workouts/model/offline-draft-lifecycle';
 import { createOfflineWorkoutDraft } from '@/features/workouts/lib/offline-workout-draft';
-import type { EncryptedOfflineDraftStorage } from '@/features/workouts/model/encrypted-draft-storage';
+import type { EncryptedOfflineDraftStorage } from '@/features/workouts/model/encrypted-draft-storage-contract';
 
 const ownerA = '11111111-1111-4111-8111-111111111111';
 const ownerB = '22222222-2222-4222-8222-222222222222';

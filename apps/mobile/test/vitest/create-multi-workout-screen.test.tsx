@@ -5,7 +5,7 @@ import { Alert } from 'react-native';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { getMobileMessages } from '@/shared/i18n/mobile-messages';
 import { OfflineDraftLifecycle } from '@/features/workouts/model/offline-draft-lifecycle';
-import type { EncryptedOfflineDraftStorage } from '@/features/workouts/model/encrypted-draft-storage';
+import type { EncryptedOfflineDraftStorage } from '@/features/workouts/model/encrypted-draft-storage-contract';
 import { createOfflineWorkoutDraft } from '@/features/workouts/lib/offline-workout-draft';
 
 import { useExercisesQuery } from '@/features/exercises/model/exercises-query';

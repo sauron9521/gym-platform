@@ -5,15 +5,15 @@ import { Alert } from 'react-native';
 import { focusManager, onlineManager } from '@tanstack/react-query';
 import { canCompleteWorkout, workoutSetProgress } from '@ovranto/domain';
 import { useAppSettings } from '@/features/app-settings/model/app-settings-context';
-import { useCancelWorkout, useUpdateWorkoutTitle } from '@/features/workouts/model/workout-edit';
+import { useCancelWorkout, useUpdateWorkoutTitle } from '@/features/workouts/edit';
 import {
   useWorkoutDetailsQuery,
   useWorkoutTransition,
   type WorkoutTransition,
   type WorkoutDetails,
-} from '@/features/workouts/model/workout-details-query';
-import { useWorkoutKeepAwake } from '@/features/workouts/lib/use-workout-keep-awake';
-import { useRestTimerStore } from '@/features/workouts/model/rest-timer-provider';
+} from '@/features/workouts/details';
+import { useWorkoutKeepAwake } from '@/features/workouts/keep-awake';
+import { useRestTimerStore } from '@/features/workouts/timer';
 
 /** Screen-scoped orchestration: coordinate set writes, workout actions and rest events. */
 export function useWorkoutDetails(id: string) {

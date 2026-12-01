@@ -5,9 +5,9 @@ import { useIntl } from 'react-intl';
 
 import { useAuth } from '@/features/auth';
 import { hasAthleteAccess } from '@/features/auth/capabilities';
-import type { WorkoutState } from '@/features/workouts/lib/workout-presentation';
-import { useWorkoutsQuery, type WorkoutFilter } from '@/features/workouts/model/workouts-query';
-import { ActiveWorkoutCard } from '@/features/workouts/ui/active-workout-card';
+import type { WorkoutState } from '@/features/workouts/presentation';
+import { useWorkoutsQuery, type WorkoutFilter } from '@/features/workouts';
+import { ActiveWorkoutCard } from '@/features/workouts/active-card';
 import { createThemedStyles } from '@/shared/config/theme-provider';
 import {
   MobileAccessDeniedError,

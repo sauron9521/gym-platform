@@ -2,7 +2,7 @@ import '../../global.css';
 
 import { useMemo } from 'react';
 import { combinePrivateDataLifecycles } from '@/features/auth/lifecycle';
-import { offlineDraftLifecycle } from '@/features/workouts/model/offline-draft-lifecycle';
+import { offlineDraftLifecycle } from '@/features/workouts/draft-lifecycle';
 
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useIntl } from 'react-intl';
@@ -28,7 +28,7 @@ import {
   AppSettingsProvider,
   useAppSettings,
 } from '@/features/app-settings/model/app-settings-context';
-import { RestTimerProvider } from '@/features/workouts/model/rest-timer-provider';
+import { RestTimerProvider } from '@/features/workouts/timer';
 import {
   ReminderRuntime,
   useReminderLifecycle,
