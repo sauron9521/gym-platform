@@ -79,8 +79,7 @@ test('required Quality gate fails closed for API errors and checks expected skip
     ADMIN_E2E_RESULT: 'skipped',
     ADMIN_DOCKER_REQUIRED: 'false',
     ADMIN_DOCKER_RESULT: 'skipped',
-    DEPS_REQUIRED: 'false',
-    SECURITY_RESULT: 'skipped',
+    SECURITY_RESULT: 'success',
     LANDING_REQUIRED: 'false',
     LANDING_E2E_RESULT: 'skipped',
     LANDING_DOCKER_RESULT: 'skipped',
@@ -99,6 +98,18 @@ test('required Quality gate fails closed for API errors and checks expected skip
   };
 
   assert.equal(exitStatus(), 0, 'ordinary API changes must allow the expected Admin skip');
+  for (const invalid of ['failure', 'cancelled', 'skipped', '']) {
+    assert.notEqual(exitStatus({ SECURITY_RESULT: invalid }), 0, 'Security gate: ' + invalid);
+  }
+  // A docs-only PR has no application scopes but still requires fresh security evidence.
+  const docsScope = {
+    API_REQUIRED: 'false',
+    ...Object.fromEntries(apiJobs.map(([, status]) => [status, 'skipped'])),
+  };
+  assert.equal(exitStatus(docsScope), 0);
+  for (const invalid of ['failure', 'cancelled', 'skipped', '']) {
+    assert.notEqual(exitStatus({ ...docsScope, SECURITY_RESULT: invalid }), 0);
+  }
   const authScope = {
     API_REQUIRED: String(authApi.api),
     ADMIN_REQUIRED: String(authApi.adminBrowser),

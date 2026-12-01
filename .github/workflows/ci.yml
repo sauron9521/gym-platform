@@ -672,7 +672,6 @@ jobs:
           ADMIN_E2E_RESULT: ${{ needs.admin-browser-e2e.result }}
           ADMIN_DOCKER_REQUIRED: ${{ needs.changes.outputs.admin }}
           ADMIN_DOCKER_RESULT: ${{ needs.admin-docker.result }}
-          DEPS_REQUIRED: ${{ needs.changes.outputs.deps }}
           WINDOWS_RESULT: ${{ needs.prepush-windows.result }}
           WEB_E2E_RESULT: ${{ needs.web-browser-e2e.result }}
           WEB_DOCKER_RESULT: ${{ needs.web-docker.result }}
@@ -730,12 +729,8 @@ jobs:
             test "$ADMIN_DOCKER_REQUIRED" = false
             test "$ADMIN_DOCKER_RESULT" = skipped
           fi
-          if [ "$DEPS_REQUIRED" = true ]; then
-            test "$SECURITY_RESULT" = success
-          else
-            test "$DEPS_REQUIRED" = false
-            test "$SECURITY_RESULT" = skipped
-          fi
+          # Registry advisories can change independently of the PR diff.
+          test "$SECURITY_RESULT" = success
           if [ "$LANDING_REQUIRED" = true ]; then
             test "$LANDING_E2E_RESULT" = success
             test "$LANDING_DOCKER_RESULT" = success
@@ -834,8 +829,7 @@ jobs:
 
   dependency-security:
     name: Dependency vulnerability audit
-    needs: changes
-    if: needs.changes.outputs.deps == 'true'
+    # Fresh advisory data is required even for source-only and docs-only PRs.
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
