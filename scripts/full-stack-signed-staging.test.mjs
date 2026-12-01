@@ -62,7 +62,7 @@ test('staging verifies attestations and every digest before any migration, never
   const rehearsal = read('scripts/full-stack-rehearsal.mjs');
   const order = [
     script.indexOf('    validatePublisherRun('),
-    script.indexOf("'download',"),
+    script.indexOf("'download',", script.indexOf('export async function verifyArtifactRelease')),
     script.indexOf('const receipt = validateReceipt('),
     script.indexOf("docker('pull'"),
     script.indexOf('verifyImage(image'),

@@ -55,3 +55,15 @@ export function assertLegacyReleaseRepository(repository) {
   assert.equal(repository, legacyRepository, 'Repository cutover NO-GO');
   return repository;
 }
+
+// Forward-only naming transition. A canonical-era artifact cannot have been
+// published while the current repository still bears the legacy name.
+export function assertArtifactRepository(currentRepository, artifactRepository) {
+  assertRepositoryName(currentRepository);
+  assertRepositoryName(artifactRepository);
+  assert.ok(
+    currentRepository === canonicalRepository || artifactRepository === legacyRepository,
+    'Artifact era does not match the current repository',
+  );
+  return artifactRepository;
+}

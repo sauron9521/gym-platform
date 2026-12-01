@@ -7,6 +7,7 @@ import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   assertRepositoryName,
+  assertArtifactRepository,
   assertRepository,
   artifactIdentity,
 } from './repository-identity.mjs';
@@ -52,9 +53,10 @@ export function targets(source) {
     ]),
   );
 }
-export function validateRun(run, source) {
+export function validateRun(run, source, currentRepository = source.repository) {
+  assertArtifactRepository(currentRepository, source.repository);
   assert.equal(String(run?.id), source.runId);
-  assertRepository(run.repository, source.repository);
+  assertRepository(run.repository, currentRepository);
   assert.equal(run.head_sha, source.commit);
   assert.equal(run.head_branch, 'main');
   assert.equal(run.event, 'workflow_dispatch');
