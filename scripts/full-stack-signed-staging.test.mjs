@@ -80,7 +80,7 @@ test('staging verifies attestations and every digest before any migration, never
     /runFullStackRehearsal\(/,
   );
   assert.match(script, /https:\/\/spdx.dev\/Document\/v2.3/);
-  assert.match(script, /--source-digest/);
+  assert.match(read('scripts/artifact-attestation.mjs'), /--source-digest/);
   assert.match(rehearsal, /if \(!signedImages\) compose\('--profile', 'ops', 'build'/);
   assert.match(rehearsal, /build: !reset null/);
   assert.match(rehearsal, /Signed service cannot rebuild/);
