@@ -1,6 +1,7 @@
 import { UnauthorizedException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AdminSignInService, type CredentialsService } from '../public-api.js';
+import { AdminSignInService } from '../services/admin-sign-in.service.js';
+import type { CredentialsService } from '../services/credentials.service.js';
 import type { AdminCookieAuthService } from '../services/admin-cookie-auth.service.js';
 import type { Response } from 'express';
 
