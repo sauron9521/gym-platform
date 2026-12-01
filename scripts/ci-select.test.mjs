@@ -733,18 +733,16 @@ test('dependency-security job is an enforced prerequisite of the protected Quali
   assert.match(quality, /test "\$QUALITY_WORKSPACES_RESULT" = success/);
   assert.match(quality, /MOBILE_IOS_DEV_RESULT:/);
   assert.match(quality, /test "\$MOBILE_IOS_DEV_RESULT" = success/);
-  assert.match(quality, /DEPS_REQUIRED: \$\{\{ needs\.changes\.outputs\.deps \}\}/);
   assert.match(quality, /SECURITY_RESULT: \$\{\{ needs\.dependency-security\.result \}\}/);
-  assert.match(quality, /if \[ "\$DEPS_REQUIRED" = true \]; then/);
   assert.match(quality, /test "\$SECURITY_RESULT" = success/);
-  assert.match(quality, /test "\$DEPS_REQUIRED" = false/);
-  assert.match(quality, /test "\$SECURITY_RESULT" = skipped/);
-  assert.match(audit, /if: needs\.changes\.outputs\.deps == 'true'/);
+  assert.doesNotMatch(quality, /DEPS_REQUIRED|SECURITY_RESULT.*skipped/);
+  assert.doesNotMatch(audit, /^    (?:if|needs|continue-on-error):/m);
+  assert.doesNotMatch(audit, /continue-on-error:/);
   assert.match(audit, /pnpm audit --prod --audit-level high/);
   assert.match(audit, /pnpm audit --audit-level critical/);
 });
 
-test('dependency audit runs for changed manifests and lockfile, not unrelated source files', () => {
+test('dependency change classification remains available independently of the mandatory audit', () => {
   for (const path of [
     'apps/api/package.json',
     'apps/athlete/package.json',
@@ -755,14 +753,14 @@ test('dependency audit runs for changed manifests and lockfile, not unrelated so
     'pnpm-lock.yaml',
     '.github/workflows/ci.yml',
   ]) {
-    assert.equal(classifyChangedPaths([path]).deps, true, 'Missing audit: ' + path);
+    assert.equal(classifyChangedPaths([path]).deps, true, 'Missing dependency scope: ' + path);
   }
   for (const path of [
     'apps/athlete/src/app/page.tsx',
     'apps/mobile/app/index.tsx',
     'docs/api/index.md',
   ]) {
-    assert.equal(classifyChangedPaths([path]).deps, false, 'Unnecessary audit: ' + path);
+    assert.equal(classifyChangedPaths([path]).deps, false, 'Unexpected dependency scope: ' + path);
   }
   assert.equal(selectFromGitHubEnvironment({ CI_FORCE_ALL: 'true' }).deps, true);
 });
@@ -775,7 +773,7 @@ test('scheduled dependency audit checks newly disclosed vulnerabilities without 
   assert.match(yaml, /^name: Scheduled dependency audit/m);
   assert.match(yaml, /  schedule:/);
   assert.match(yaml, /  workflow_dispatch:/);
-  assert.match(yaml, /    - cron: '17 4 \* \* 1'/);
+  assert.match(yaml, /    - cron: '17 4 \* \* \*'/);
   assert.match(yaml, /permissions:\n  contents: read/);
   assert.match(yaml, /pnpm audit --prod --audit-level high/);
   assert.match(yaml, /pnpm audit --audit-level critical/);
