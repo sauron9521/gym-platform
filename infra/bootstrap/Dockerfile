@@ -9,8 +9,8 @@ RUN touch /tmp/ovranto-bootstrap-fixture \
 
 # Additional parser tools for the offline service-contract rehearsal only.
 FROM packages AS service-validation
-RUN apt-get -o APT::Update::Error-Mode=any update \
-    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends systemd jq \
+RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o APT::Update::Error-Mode=any update \
+    && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y --no-install-recommends systemd jq \
     && rm -rf /var/lib/apt/lists/* /etc/ssh/ssh_host_*
 
 # Preserve INF09a.2's package-only default target.

@@ -2,7 +2,7 @@
 // and OCI attestations before any container or migration is created.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { lstatSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,9 +11,8 @@ import {
   assertArtifactRepository,
   assertRepository,
   assertLegacyReleaseRepository,
-  repositoryId,
-  legacyRepository,
 } from './repository-identity.mjs';
+import { verifyAttestation } from './artifact-attestation.mjs';
 import { verifyRepositoryMainCi } from './release-ci-gate.mjs';
 import {
   components,
@@ -93,104 +92,6 @@ export function validateArtifactRequest(request) {
   return { currentRepository, source, publishSha, publishRun };
 }
 
-// Only cryptographically verified certificate fields are identity evidence,
-// not caller-controlled provenance predicate claims. Fail closed on missing
-// fields, wrong source, unexpected signer or run (including recreated repos).
-export function assertArtifactCertificate(results, repository, workflow, commit, runId) {
-  identity(repository, commit, runId);
-  assert.ok([builder, publisher].includes(workflow));
-  const base = 'https://github.com/' + repository;
-  const signer = base + '/' + workflow + '@refs/heads/main';
-  const runPrefix = base + '/actions/runs/' + runId + '/attempts/';
-  assert.ok(Array.isArray(results) && results.length > 0, 'No verified attestation result');
-  assert.ok(
-    results.some((entry) => {
-      const cert = entry?.verificationResult?.signature?.certificate;
-      return (
-        cert?.sourceRepositoryIdentifier === String(repositoryId) &&
-        cert.issuer === 'https://token.actions.githubusercontent.com' &&
-        cert.sourceRepositoryURI === base &&
-        cert.sourceRepositoryDigest === commit &&
-        cert.sourceRepositoryRef === 'refs/heads/main' &&
-        cert.buildSignerURI === signer &&
-        cert.subjectAlternativeName?.type === 'URI' &&
-        cert.subjectAlternativeName.value === signer &&
-        typeof cert.runInvocationURI === 'string' &&
-        cert.runInvocationURI.startsWith(runPrefix) &&
-        /^[1-9][0-9]*$/.test(cert.runInvocationURI.slice(runPrefix.length))
-      );
-    }),
-    'Verified certificate does not bind the exact artifact era, repository ID and workflow run',
-  );
-}
-
-function verifyAttestation(
-  execute,
-  dir,
-  currentRepository,
-  source,
-  subject,
-  workflow,
-  commit,
-  runId,
-  predicate,
-) {
-  const gh = (...args) => execute('gh', args);
-  const original = source.repository;
-  const args = [
-    'attestation',
-    'verify',
-    subject,
-    '--repo',
-    original,
-    '--signer-workflow',
-    original + '/' + workflow,
-    '--source-ref',
-    'refs/heads/main',
-    '--source-digest',
-    commit,
-    '--predicate-type',
-    predicate,
-  ];
-
-  // Preserve the existing online legacy verification path exactly.
-  if (currentRepository === legacyRepository) {
-    gh(...args);
-    return;
-  }
-
-  // Same-era canonical verification can use GitHub's online lookup. The
-  // historical path fetches bundles via the current trusted repository but
-  // verifies against the original exact signer/repository and stable ID.
-  if (currentRepository !== original) {
-    const bundleDir = mkdtempSync(join(dir, 'attestation-'));
-    execute(
-      'gh',
-      [
-        'attestation',
-        'download',
-        subject,
-        '--repo',
-        currentRepository,
-        '--predicate-type',
-        predicate,
-      ],
-      bundleDir,
-    );
-    const files = readdirSync(bundleDir);
-    assert.equal(files.length, 1, 'Expected exactly one attestation bundle file');
-    assert.match(files[0], /^sha256[:-][a-f0-9]{64}\.jsonl$/);
-    const bundle = join(bundleDir, files[0]);
-    const info = lstatSync(bundle);
-    assert.ok(
-      info.isFile() && !info.isSymbolicLink() && info.size > 0 && info.size <= 16 * 1024 * 1024,
-    );
-    args.push('--bundle', bundle);
-  }
-  const verified = JSON.parse(gh(...args, '--format', 'json'));
-  assertArtifactCertificate(verified, original, workflow, commit, runId);
-}
-
 // Explicit adapter is mandatory for the candidate cross-era verifier. This
 // module exposes no canonical hosted execution path until separately accepted.
 export async function verifyArtifactRelease(request, execute) {
@@ -246,12 +147,13 @@ export async function verifyArtifactRelease(request, execute) {
         execute,
         dir,
         repository,
-        source,
+        source.repository,
         subject,
         workflow,
         commit,
         runId,
         predicate,
+        { workflows: [builder, publisher], preserveLegacyOnline: true },
       );
     attest(manifestPath, builder, source.commit, source.runId, 'https://slsa.dev/provenance/v1');
     attest(receiptPath, publisher, publishSha, publishRun, 'https://slsa.dev/provenance/v1');
