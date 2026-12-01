@@ -36,7 +36,7 @@ export async function loadTrainerClientAssignments(
   cookieHeader: string,
   relationId: string,
   page: number,
-  configuredOrigin: string | undefined = process.env.GYM_API_INTERNAL_URL,
+  configuredOrigin?: string,
   send: typeof fetch = fetch,
 ): Promise<TrainerClientAssignmentsResult> {
   if (!cookieHeader) return { kind: 'unauthenticated' };

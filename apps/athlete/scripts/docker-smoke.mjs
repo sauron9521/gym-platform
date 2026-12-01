@@ -119,12 +119,20 @@ try {
   assert.match(await page.text(), /Pilot Fixture Athlete/);
   assert.equal((await request('/dashboard')).status, 307);
   // The fixed compiled rewrite and runtime SSR cannot diverge.
-  const bad = docker('run', '-d', '-e', 'GYM_API_INTERNAL_URL=http://wrong:3000', image);
-  ids.push(bad);
-  assert.equal(docker('wait', bad), '1');
-  const logs = spawnSync('docker', ['logs', bad], { encoding: 'utf8' });
-  assert.equal(logs.status, 0);
-  assert.match(logs.stdout + logs.stderr, /Invalid fixed API origin/);
+  for (const env of [
+    ['GYM_API_INTERNAL_URL=http://wrong:3000'],
+    ['OVRANTO_API_INTERNAL_URL=http://wrong:3000'],
+    ['OVRANTO_API_INTERNAL_URL=http://wrong:3000', 'GYM_API_INTERNAL_URL=http://wrong:3000'],
+    ['OVRANTO_API_INTERNAL_URL='],
+    ['GYM_API_INTERNAL_URL='],
+  ]) {
+    const bad = docker('run', '-d', ...env.flatMap((value) => ['-e', value]), image);
+    ids.push(bad);
+    assert.equal(docker('wait', bad), '1');
+    const logs = spawnSync('docker', ['logs', bad], { encoding: 'utf8' });
+    assert.equal(logs.status, 0);
+    assert.match(logs.stdout + logs.stderr, /Invalid fixed API origin/);
+  }
   console.log(
     'Athlete Web container smoke passed: SSR, rewrite, cookies, origin forwarding, assets and fixed upstream.',
   );

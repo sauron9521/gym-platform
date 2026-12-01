@@ -1,4 +1,4 @@
-import { getAdminApiOrigin } from './upstream.mjs';
+import { getAdminApiOrigin, readConfiguredApiOrigin } from './upstream.mjs';
 import type { DirectoryRow } from './admin-directory';
 
 type AdminUserDetail = DirectoryRow & {
@@ -50,15 +50,15 @@ function parseDetail(raw: unknown, id: string): AdminUserDetail | null {
 export async function readAdminUserDetail(
   cookieHeader: string,
   id: string,
-  configured = process.env.GYM_API_INTERNAL_URL,
+  configured?: string,
   send: typeof fetch = fetch,
 ): Promise<AdminUserDetailResult> {
   if (!cookieHeader) return { kind: 'unauthenticated' };
   if (!accountIdPattern.test(id)) return { kind: 'invalid' };
-  if (!configured?.trim()) return { kind: 'unavailable' };
-
   try {
-    const origin = getAdminApiOrigin(configured);
+    const resolved = configured ?? readConfiguredApiOrigin();
+    if (!resolved?.trim()) return { kind: 'unavailable' };
+    const origin = getAdminApiOrigin(resolved);
     const response = await send(origin + '/admin/users/' + id, {
       headers: { cookie: cookieHeader, accept: 'application/json' },
       cache: 'no-store',

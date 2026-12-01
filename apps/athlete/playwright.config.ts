@@ -43,7 +43,7 @@ export default defineConfig({
       url: `${webOrigin}/login`,
       reuseExistingServer: false,
       timeout: 180_000,
-      env: { GYM_API_INTERNAL_URL: apiOrigin },
+      env: { OVRANTO_API_INTERNAL_URL: apiOrigin, GYM_API_INTERNAL_URL: apiOrigin },
     },
   ],
 });

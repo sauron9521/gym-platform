@@ -1,6 +1,6 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
-  "globalEnv": ["GYM_API_INTERNAL_URL"],
+  "globalEnv": ["OVRANTO_API_INTERNAL_URL", "GYM_API_INTERNAL_URL"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

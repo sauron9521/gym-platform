@@ -20,6 +20,7 @@ test('Turborepo hashes canonical, indexing and analytics environment for Landing
     assert.ok(buildEnv.includes(name), `${name} must invalidate the build cache`);
   }
   assert.ok(turbo.globalEnv.includes('GYM_API_INTERNAL_URL'));
+  assert.ok(turbo.globalEnv.includes('OVRANTO_API_INTERNAL_URL'));
 
   const seo = read('apps/website/src/shared/lib/seo.ts');
   assert.match(seo, /process\.env\.LANDING_SITE_URL/);

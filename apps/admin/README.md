@@ -6,7 +6,7 @@ Admin uses a dedicated admin-purpose cookie and session verification, independen
 
 ## Local configuration
 
-1. Set `GYM_API_INTERNAL_URL=http://localhost:3001` in `apps/admin/.env.local`.
+1. Set `OVRANTO_API_INTERNAL_URL=http://localhost:3001` in `apps/admin/.env.local`. Legacy `GYM_API_INTERNAL_URL` remains accepted; both values must resolve to the same trusted origin when set.
    This is a server-only value; never use `NEXT_PUBLIC_*` for it.
 2. Set `ADMIN_APP_URL=http://localhost:3003` in the **API** environment,
    then restart the Admin and API processes. Production requires HTTPS.

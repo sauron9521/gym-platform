@@ -235,6 +235,7 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
     timeout-minutes: 20
     env:
+      OVRANTO_API_INTERNAL_URL: http://127.0.0.1:3001
       GYM_API_INTERNAL_URL: http://127.0.0.1:3001
 
     steps:
@@ -462,6 +463,7 @@ jobs:
     timeout-minutes: 20
     env:
       # Build-time fixture only. Production deployment must supply the real API origin.
+      OVRANTO_API_INTERNAL_URL: http://127.0.0.1:3001
       GYM_API_INTERNAL_URL: http://127.0.0.1:3001
     steps:
       - name: Checkout

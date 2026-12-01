@@ -19,7 +19,7 @@ function isValidCount(value: unknown): value is number {
 /** Current trainer-only aggregates; never derive counts from paginated client rows. */
 export async function loadTrainerOverview(
   cookieHeader: string,
-  configuredOrigin: string | undefined = process.env.GYM_API_INTERNAL_URL,
+  configuredOrigin?: string,
   send: typeof fetch = fetch,
 ): Promise<TrainerOverviewResult> {
   if (!cookieHeader) return { kind: 'unauthenticated' };

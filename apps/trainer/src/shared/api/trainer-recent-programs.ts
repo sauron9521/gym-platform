@@ -17,7 +17,7 @@ export type TrainerRecentProgramsResult =
  */
 export async function loadTrainerRecentPrograms(
   cookieHeader: string,
-  configuredOrigin: string | undefined = process.env.GYM_API_INTERNAL_URL,
+  configuredOrigin?: string,
   send: typeof fetch = fetch,
 ): Promise<TrainerRecentProgramsResult> {
   if (!cookieHeader) return { kind: 'unauthenticated' };

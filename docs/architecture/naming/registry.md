@@ -14,7 +14,7 @@ The identifier table records the names at inventory time and their approved targ
 | NR006 | core/users            | core/accounts                                       | NM05.2    | Migrated                                                |
 | NR007 | core/trainer-athletes | core/trainer-athlete-relationships                  | NM05.3    | Migrated                                                |
 | NR008 | Gym API               | OVRANTO API                                         | NM02      | Approved                                                |
-| NR009 | GYM_API_INTERNAL_URL  | OVRANTO_API_INTERNAL_URL                            | NM09      | Compatibility plan; implementation pending              |
+| NR009 | GYM_API_INTERNAL_URL  | OVRANTO_API_INTERNAL_URL                            | NM09      | Dual-name compatibility; retirement pending             |
 | NR010 | apps/api/src/api      | apps/api/src/interfaces                             | NM05.0    | Migrated                                                |
 | NR011 | #src/*                | `#core/*`, `#interfaces/*`, `#common/*`, `#infra/*` | NM05/NM06 | Accepted on reviewed main                               |
 | NR012 | @/*                   | FSD layer aliases                                   | NM03/NM07 | Athlete/Website retirement pending merge; others active |
@@ -23,7 +23,7 @@ NR005–NR007 and NR010 are reconciled in the [NM05 backend acceptance record](n
 
 NM08: the [initial REST/OpenAPI/Prisma naming audit](nm08-contract-database-naming-audit.md) and [scoped final acceptance](nm08-final-acceptance.md) reconcile eleven dispositions against reviewed main 0bf335a6. NM08.2–NM08.4 are merged; logical Profile heightCm/weightKg and TrainerAthleteRelationship/TrainerAthleteRelationshipStatus are implemented, all physical identifiers and existing wire contracts preserved. Final scoped acceptance pending owner merge. API03, LF02 and NM11 remain separate.
 
-NM09: [infrastructure naming audit and compatibility sequence](nm09-infrastructure-naming-audit.md) records R1–R15 and IN01–IN20; NR009 first requires dual-name resolution and build/runtime parity. Existing Compose project, volume, release artifact, metric, systemd and persisted resource identities remain protected; no active infrastructure cutover authorized.
+NM09: [infrastructure naming audit and compatibility sequence](nm09-infrastructure-naming-audit.md) records R1–R15 and IN01–IN20; NR009 dual-name resolution and source producers are implemented in [NM09.2–NM09.3](nm09-api-origin-compatibility.md), pending owner merge; retirement requires adjacent-artifact and operator compatibility evidence. Existing Compose project, volume, release artifact, metric, systemd and persisted resource identities remain protected; no active infrastructure cutover authorized.
 
 ## Business glossary
 

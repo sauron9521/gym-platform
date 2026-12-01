@@ -55,7 +55,7 @@ succeeds. HTTP 401 redirects to `/login`; HTTP 403 shows an access error; networ
 failures are retryable. Sign-out calls `POST /auth/sign-out` and clears the
 server-side session (no JWTs or browser token storage).
 
-For local development set GYM_API_INTERNAL_URL=http://localhost:3001 in
+For local development set OVRANTO_API_INTERNAL_URL=http://localhost:3001 in
 apps/athlete/.env.local, plus APP_URL=http://localhost:3000 and
 CORS_ORIGINS=http://localhost:3000 in the API environment.
 
@@ -63,8 +63,8 @@ CORS_ORIGINS=http://localhost:3000 in the API environment.
 
 - Browser calls to /backend/* are proxied by Next.js to the fixed API origin,
   so the API's host-only HttpOnly session cookie is scoped to the web host.
-- Deployments MUST set GYM_API_INTERNAL_URL to a trusted HTTP(S) API origin at
-  build time and runtime. The localhost default is only for development/CI.
+- Deployments MUST configure a trusted HTTP(S) API origin (prefer OVRANTO_API_INTERNAL_URL) at
+  build time and runtime. Legacy GYM_API_INTERNAL_URL is accepted during transition; conflicting or invalid values fail closed. The localhost default is only for development/CI.
 - Next.js server pages forward the incoming Cookie header to NestJS /users/me
   with cache: no-store, no redirects, and a bounded timeout.
 - Every protected page must perform its OWN session check. Layouts are cached
@@ -488,7 +488,7 @@ Run `pnpm --filter @ovranto/athlete test` and `pnpm --filter @ovranto/athlete te
 
 ## Production API origin guard
 
-The Next.js rewrite now fails closed in production when `GYM_API_INTERNAL_URL` is missing.
+The Next.js rewrite now fails closed in production when neither compatible origin variable is configured.
 Set it to the private, trusted API HTTP(S) origin for both **build and runtime**.
 CI uses a loopback fixture origin only during build; it is never a deployment value.
 Development without the variable retains the `http://localhost:3001` default.

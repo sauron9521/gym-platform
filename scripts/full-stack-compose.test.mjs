@@ -12,6 +12,7 @@ test('full-stack pilot is a separate project and preserves API-only release cont
   assert.match(full, /^name: gym-platform-full-stack-pilot$/m);
   assert.match(full, /ADMIN_APP_URL: \$\{ADMIN_APP_URL:\?/);
   assert.match(full, /TRAINER_APP_URL: \$\{TRAINER_APP_URL:\?/);
+  assert.match(full, /OVRANTO_API_INTERNAL_URL: http:\/\/api:3000/);
   assert.match(full, /GYM_API_INTERNAL_URL: http:\/\/api:3000/);
   assert.match(full, /condition: service_healthy/);
   for (const app of ['website', 'athlete', 'trainer', 'admin']) {

@@ -26,7 +26,7 @@ function isValidCount(value: unknown): value is number {
 export async function loadTrainerClientProgress(
   cookieHeader: string,
   relationId: string,
-  configuredOrigin: string | undefined = process.env.GYM_API_INTERNAL_URL,
+  configuredOrigin?: string,
   send: typeof fetch = fetch,
 ): Promise<TrainerClientProgressResult> {
   if (!cookieHeader) return { kind: 'unauthenticated' };
