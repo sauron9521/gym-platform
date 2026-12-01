@@ -366,3 +366,73 @@ restore using the existing recovery candidates. HST02's Docker restart
 policy may start containers before this orchestration; it must never
 implicitly open the edge. No services, systemd units, timers, backups
 or public routes are installed or activated by HST05b.
+
+## HST06a — private tunnel origin candidate
+
+The [home Caddy candidate](../proxy/Caddyfile.staging-home) keeps the
+five exact staging hosts and upstream ports, but uses a TLS Unix
+domain socket instead of a TCP edge listener. Caddy's private local CA
+must be trusted only by the connector; automatic host trust installation,
+public ACME, redirects, HTTP/3 and the admin API are disabled. The
+socket is owner-write-only (0200) inside an independently reviewed
+restricted runtime directory. Strict SNI/Host matching and internal
+route denial remain in force. The proxy discards or overwrites recognized forwarding
+and Cloudflare identity headers. It intentionally uses a fixed proxy
+address, not an asserted end-user IP; rate limiting and peer trust
+require a separate application review.
+
+The [tunnel configuration contract](../../scripts/staging-home-tunnel.mjs)
+models five exact hostname rules, each with its own reviewed Access
+application audience, explicit origin SNI/Host, private CA bundle
+and TLS verification. The final rule is HTTP 404. No wildcard, path
+exception, bypass, direct app port or production hostname is allowed.
+Cloudflared must validate the Access JWT before proxying, not just
+check for a header. The actual remotely managed configuration and
+Access policies must be collected independently from Cloudflare;
+the candidate generator is not an API client or an authorization gate.
+References:
+[Cloudflare tunnel protocols](https://developers.cloudflare.com/tunnel/concepts/routing/),
+[origin parameters](https://developers.cloudflare.com/tunnel/reference/origin-parameters/),
+[Caddy socket binding](https://caddyserver.com/docs/caddyfile/directives/bind).
+
+Before activation:
+
+- Verify connector version and effective service identity. The proposed
+  restricted socket directory must be accessible only to the reviewed
+  Caddy identity and privileged connector, not ordinary local processes.
+  Verify actual socket mode, owner, TLS chain/SNI and rejection of an
+  unknown host. Never disable TLS verification or export the CA private key.
+- Verify Access policy default deny, exact test identities, no bypass,
+  distinct audiences and connector token validation for every route.
+  Use whole-host applications, with admin application authorization
+  and step-up still enforced. Review native access separately; do not
+  embed service credentials in clients.
+- The application listeners still use loopback TCP ports. A private
+  edge socket does not prevent a local process from calling those
+  upstreams directly. Independently enforce the local caller boundary
+  or redesign the upstream transport before external activation;
+  do not claim Access protects the entire origin based on socket mode.
+- Bind actual runtime acceptance, closed-ingress maintenance policy,
+  DNS records, certificate renewal, cache bypass for authenticated
+  content and external denial/authorized probes before publishing.
+  No origin bypass, secret or token output, production DNS change,
+  public listener or tunnel route is authorized by this candidate.
+
+Offline contract tests:
+
+```sh
+pnpm test:tooling scripts/staging-home-tunnel.test.mjs
+```
+
+The tests do not contact Cloudflare. The original local-CA staging edge
+and production proxy remain unchanged. Actual connector compatibility
+with the socket, Access policy verification, host isolation and external
+acceptance remain HST06b/HST07 gates.
+
+Local development-host smoke on 2026-12-01 used Caddy 2.11.9, a
+short-lived private socket and temporary loopback synthetic upstreams
+with dynamically allocated ports. All five HTTPS routes and twenty
+private-path denials passed, including spoofed forwarding/Access
+headers, 0200 socket mode, mismatched SNI/Host, untrusted CA and a
+production hostname rejection. The real Caddy service remained inactive.
+This is a local smoke observation, not a Cloudflare or host acceptance.
