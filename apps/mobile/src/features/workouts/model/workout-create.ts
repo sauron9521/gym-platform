@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { useAuth } from '@/features/auth/model/auth-context';
-import { hasAthleteAccess } from '@/features/auth/model/account-capabilities';
+import { useAuth } from '@/features/auth';
+import { hasAthleteAccess } from '@/features/auth/capabilities';
 import { accountQueryKeys } from '@/shared/api/query-client';
 
 import {

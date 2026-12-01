@@ -28,7 +28,7 @@ const state = vi.hoisted(() => ({
   signOut: vi.fn(),
 }));
 const getScopedApi = () => ({ GET: state.get }) as never;
-vi.mock('@/features/auth/model/auth-context', () => ({
+vi.mock('@/features/auth', () => ({
   useAuth: () => ({
     account: { id: state.account },
     capabilities: { athlete: state.athlete, trainer: false, admin: false },

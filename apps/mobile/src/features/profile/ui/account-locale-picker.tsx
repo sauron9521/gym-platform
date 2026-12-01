@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { Locale } from '@ovranto/i18n';
 import { useIntl } from 'react-intl';
 
-import { useAuth } from '@/features/auth/model/auth-context';
+import { useAuth } from '@/features/auth';
 import { LocalePicker } from '@/shared/i18n/locale-picker';
 import { useLocaleSelection } from '@/shared/i18n/locale-provider';
 

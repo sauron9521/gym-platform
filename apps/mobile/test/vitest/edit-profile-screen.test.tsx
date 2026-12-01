@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 
-import { useEditProfile } from '@/features/profile/model/edit-profile-mutation';
-import { useAccountQuery } from '@/features/profile/model/account-query';
+import { useEditProfile } from '@/features/profile/edit';
+import { useAccountQuery } from '@/features/profile';
 import { EditProfileScreen } from '@/screens/profile/ui/edit-profile-screen';
 
 const back = vi.fn();
 const mutateAsync = vi.fn();
 
 vi.mock('expo-router', () => ({ useRouter: () => ({ back }) }));
-vi.mock('@/features/profile/model/edit-profile-mutation', () => ({
+vi.mock('@/features/profile/edit', () => ({
   useEditProfile: vi.fn(),
 }));
-vi.mock('@/features/profile/model/account-query', () => ({
+vi.mock('@/features/profile', () => ({
   useAccountQuery: vi.fn(),
 }));
 

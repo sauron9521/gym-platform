@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { parseInstant } from '@ovranto/datetime';
 import { onlineManager } from '@tanstack/react-query';
-import { hasAthleteAccess } from '@/features/auth/model/account-capabilities';
+import { hasAthleteAccess } from '@/features/auth/capabilities';
 import { MobileSessionExpiredError, mobileReadError } from '@/shared/api/api-error-policy';
 import { assertInboxCurrent, type InboxScope } from './inbox-api';
 

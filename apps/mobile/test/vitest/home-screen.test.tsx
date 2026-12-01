@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useAuth } from '@/features/auth/model/auth-context';
-import { useAccountQuery } from '@/features/profile/model/account-query';
+import { useAuth } from '@/features/auth';
+import { useAccountQuery } from '@/features/profile';
 import { useProgramAssignments } from '@/features/programs/model/program-assignments-query';
 import { useWorkoutSummary } from '@/features/progress/model/workout-summary-query';
 import { useWorkoutsQuery } from '@/features/workouts/model/workouts-query';
@@ -21,8 +21,8 @@ vi.mock('@/features/workouts/lib/use-rest-feedback', () => ({
   useRestFeedback: () => () => undefined,
 }));
 vi.mock('expo-router', () => ({ useRouter: () => ({ push }) }));
-vi.mock('@/features/auth/model/auth-context', () => ({ useAuth: vi.fn() }));
-vi.mock('@/features/profile/model/account-query', () => ({ useAccountQuery: vi.fn() }));
+vi.mock('@/features/auth', () => ({ useAuth: vi.fn() }));
+vi.mock('@/features/profile', () => ({ useAccountQuery: vi.fn() }));
 vi.mock('@/features/programs/model/program-assignments-query', () => ({
   useProgramAssignments: vi.fn(),
 }));

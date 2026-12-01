@@ -4,7 +4,7 @@ import type { Locale } from '@ovranto/i18n';
 import { getMobileMessages } from '@/shared/i18n/mobile-messages';
 import { IntlProvider } from 'react-intl';
 
-import { useAuth } from '@/features/auth/model/auth-context';
+import { useAuth } from '@/features/auth';
 import { useWorkoutsQuery } from '@/features/workouts/model/workouts-query';
 import { useEffect } from 'react';
 import {
@@ -26,7 +26,7 @@ const fetchNextPage = vi.fn();
 const refetch = vi.fn();
 
 vi.mock('expo-router', () => ({ useRouter: () => ({ push }) }));
-vi.mock('@/features/auth/model/auth-context', () => ({ useAuth: vi.fn() }));
+vi.mock('@/features/auth', () => ({ useAuth: vi.fn() }));
 vi.mock('@/features/workouts/model/workouts-query', () => ({ useWorkoutsQuery: vi.fn() }));
 
 type Query = ReturnType<typeof useWorkoutsQuery>;

@@ -1,10 +1,7 @@
 import { z } from 'zod';
 
-import {
-  hasAthleteAccess,
-  parseAccountCapabilities,
-} from '@/features/auth/model/account-capabilities';
-import type { AccountCapabilities } from '@/features/auth/model/account-capabilities';
+import { hasAthleteAccess, parseAccountCapabilities } from '@/features/auth/capabilities';
+import type { AccountCapabilities } from '@/features/auth/capabilities';
 import { parseSafePushEnvelope } from './notification-policy';
 
 /**

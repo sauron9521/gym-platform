@@ -1,5 +1,5 @@
 import { focusManager, onlineManager, type QueryClient } from '@tanstack/react-query';
-import { hasAthleteAccess } from '@/features/auth/model/account-capabilities';
+import { hasAthleteAccess } from '@/features/auth/capabilities';
 import { accountQueryKeys } from '@/shared/api/query-client';
 import { planLocalReminders, type ReminderPlan } from '../lib/local-reminder-plan';
 import type { DevicePermission } from '../lib/notification-policy';

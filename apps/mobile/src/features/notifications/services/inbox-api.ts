@@ -6,7 +6,7 @@ import { z } from 'zod';
 import type { createMobileApi } from '@/shared/api/client';
 import { accountQueryKeys } from '@/shared/api/query-client';
 import { MobileSessionExpiredError, mobileReadError } from '@/shared/api/api-error-policy';
-import type { AccountCapabilities } from '@/features/auth/model/account-capabilities';
+import type { AccountCapabilities } from '@/features/auth/capabilities';
 
 export type InboxPage =
   operations['NotificationInboxController_list']['responses'][200]['content']['application/json'];

@@ -10,7 +10,7 @@ import {
 } from '@tanstack/react-query';
 import type { paths } from '@ovranto/api-client';
 
-import { useAuth } from '@/features/auth/model/auth-context';
+import { useAuth } from '@/features/auth';
 import {
   isSessionExpired,
   mobileReadError,

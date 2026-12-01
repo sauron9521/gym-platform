@@ -1,7 +1,7 @@
 import { onlineManager, useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { useAuth } from '@/features/auth/model/auth-context';
-import { hasAthleteAccess } from '@/features/auth/model/account-capabilities';
+import { useAuth } from '@/features/auth';
+import { hasAthleteAccess } from '@/features/auth/capabilities';
 import { workoutTitleError } from '@/features/workouts/lib/workout-edit-policy';
 import type { WorkoutDetails } from '@/features/workouts/model/workout-details-query';
 import { isSessionExpired, MobileSessionExpiredError } from '@/shared/api/api-error-policy';

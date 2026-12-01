@@ -1,9 +1,6 @@
 import type { Locale } from '@ovranto/i18n';
-import {
-  hasAthleteAccess,
-  type AccountCapabilities,
-} from '@/features/auth/model/account-capabilities';
-import type { PrivateDataLifecycle } from '@/features/auth/model/private-data-lifecycle';
+import { hasAthleteAccess, type AccountCapabilities } from '@/features/auth/capabilities';
+import type { PrivateDataLifecycle } from '@/features/auth/lifecycle';
 import type { InboxScope } from '../services/inbox-api';
 import type { PreparedReminderPlan } from './prepare-local-reminders';
 import type { NativeReminderPort, ReconcileResult } from '../lib/native-reminder-reconciliation';
