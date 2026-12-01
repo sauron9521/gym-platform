@@ -78,7 +78,7 @@ jobs:
             --run-json "$RUNNER_TEMP/release-run.json"
           # Exact-commit successful CI workflow is required before any registry push.
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SOURCE_SHA&branch=main&event=push&per_page=100" > "$RUNNER_TEMP/main-ci.json"
-          node scripts/release-ci-gate.mjs "$RUNNER_TEMP/main-ci.json" "$GITHUB_REPOSITORY" "$SOURCE_SHA"
+          node scripts/release-ci-gate.mjs "$RUNNER_TEMP/main-ci.json" "$GITHUB_REPOSITORY" "$SOURCE_SHA" --api-release
 
       - name: Download images and manifest from the verified release workflow
         env:

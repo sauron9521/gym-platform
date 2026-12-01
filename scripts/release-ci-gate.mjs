@@ -1,8 +1,10 @@
 #!/usr/bin/env node
+import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import {
   assertLegacyReleaseRepository,
+  assertRepositoryContext,
   assertRepositoryName,
   matchesRepository,
 } from './repository-identity.mjs';
@@ -17,8 +19,15 @@ export function requireGreenMainCi(payload, repository, sha) {
   return verifyRepositoryMainCi(payload, repository, sha);
 }
 
-// Verification-only consumer; does not grant publication permission.
-// The executable release gate above remains legacy-only.
+// API-only manual release execution during the naming cutover.
+export function requireGreenApiMainCi(payload, repository, sha, env) {
+  assert.equal(assertRepositoryContext(env), repository, 'Release repository context mismatch');
+  assert.equal(env.GITHUB_REF, 'refs/heads/main', 'Only main can execute API releases');
+  assert.equal(env.GITHUB_EVENT_NAME, 'workflow_dispatch', 'Manual API release dispatch required');
+  return verifyRepositoryMainCi(payload, repository, sha);
+}
+
+// Shared CI evidence check. Callers are responsible for execution authorization.
 export function verifyRepositoryMainCi(payload, repository, sha) {
   assertRepositoryName(repository);
   if (!/^[a-f0-9]{40}$/.test(sha) || !Array.isArray(payload?.workflow_runs)) {
@@ -55,12 +64,16 @@ export function verifyRepositoryMainCi(payload, repository, sha) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   try {
-    const [path, repository, sha] = process.argv.slice(2);
-    if (!path || !repository || !sha || process.argv.length !== 5) {
+    const [path, repository, sha, mode, ...extra] = process.argv.slice(2);
+    if (!path || !repository || !sha || extra.length || (mode && mode !== '--api-release')) {
       throw new Error('Expected CI JSON file path, repository and source SHA');
     }
     const payload = JSON.parse(await readFile(path, 'utf8'));
-    process.stdout.write(JSON.stringify(requireGreenMainCi(payload, repository, sha)) + '\n');
+    const result =
+      mode === '--api-release'
+        ? requireGreenApiMainCi(payload, repository, sha, process.env)
+        : requireGreenMainCi(payload, repository, sha);
+    process.stdout.write(JSON.stringify(result) + '\n');
   } catch (error) {
     console.error(error instanceof Error ? error.message : 'Invalid main CI verification');
     process.exitCode = 1;

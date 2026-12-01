@@ -223,7 +223,7 @@ test('milestone apply rejects missing context, incorrect metadata and redirects 
   }
 });
 
-test('all four release/publish workflows retain the legacy execution gate before builds and pushes', async () => {
+test('release and publish workflows run the scoped execution gate before builds and pushes', async () => {
   for (const name of [
     'release-artifacts',
     'release-full-stack',
@@ -235,6 +235,7 @@ test('all four release/publish workflows retain the legacy execution gate before
       'utf8',
     );
     assert.ok(source.includes('node scripts/release-ci-gate.mjs'));
+    assert.equal(source.includes('--api-release'), !name.includes('full-stack'));
     const gate = source.indexOf('node scripts/release-ci-gate.mjs');
     for (const action of ['docker build ', 'docker push ']) {
       const at = source.indexOf(action);
