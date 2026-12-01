@@ -1,4 +1,4 @@
-import { HomeScreen } from '@widgets/home/ui/home-screen';
+import { HomeScreen } from '@widgets/home';
 
 export default function HomePage() {
   return <HomeScreen />;

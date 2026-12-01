@@ -39,6 +39,8 @@ This index separates dated observations from current operating procedures. Revie
 
 [Mobile remaining slice entrypoints (F01.5h)](mobile-remaining-slice-entrypoints-2026-12-01.md) — complete Mobile feature and screen public boundaries.
 
+[Client boundary enforcement (F01.6)](client-boundary-enforcement-2026-12-01.md) — ten required resolver profiles and exact peer contract ratchet.
+
 ## Living guides and evidence in owning domains
 
 - [Development tooling diagnostics and follow-up runs](../development/tooling-audit.md) — repeatable commands and subsequent Knip/Turbo evidence; kept with the development workflow rather than duplicated here.

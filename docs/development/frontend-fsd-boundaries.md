@@ -25,3 +25,7 @@ Athlete (`apps/athlete`) uses `@app/*`, `@features/*`, `@i18n/*`, `@shared/*` an
 Website (`apps/website`) uses `@app/*`, `@i18n/*`, `@shared/*` and `@widgets/*` with the same restrictions and temporary legacy `@/*` mapping.
 
 [The Athlete Exercises pilot](../audits/athlete-exercises-public-entrypoint-pilot-2026-12-01.md) documents the first public slice boundary and its on-demand Dependency Cruiser check.
+
+## Required resolver-aware client gate
+
+F01.6 adds `pnpm architecture:cruise:clients` to the existing required tooling-contracts CI job. It runs ten profiles across the five clients and enforces registered public entrypoints, internal barrel restrictions, layer direction, resolution, cycles and exact peer contracts. The [promotion evidence and peer review policy](../audits/client-boundary-enforcement-2026-12-01.md) describe its scope and limitations. The earlier ESLint rules remain in force; historical shadow profiles remain available for focused diagnostics.

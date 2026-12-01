@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { verifyServerSession } from '@shared/api/server-session';
-import { DashboardScreen } from '@widgets/dashboard/ui/dashboard-screen';
+import { DashboardScreen } from '@widgets/dashboard';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('web.dashboard');

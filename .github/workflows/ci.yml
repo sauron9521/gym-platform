@@ -160,6 +160,9 @@ jobs:
       - name: Enforce named and relative workspace imports via dependency-cruiser
         run: pnpm architecture:cruise:boundaries
 
+      - name: Enforce client public entrypoints and layer boundaries
+        run: pnpm architecture:cruise:clients
+
   prepush-windows:
     name: Pre-push / Windows Node 24
     needs: changes
