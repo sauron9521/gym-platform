@@ -41,8 +41,10 @@ export function assertArtifactCertificate(
         cert.sourceRepositoryDigest === commit &&
         cert.sourceRepositoryRef === 'refs/heads/main' &&
         cert.buildSignerURI === signer &&
-        cert.subjectAlternativeName?.type === 'URI' &&
-        cert.subjectAlternativeName.value === signer &&
+        // gh versions expose the verified URI SAN as either a string or a typed object.
+        (cert.subjectAlternativeName === signer ||
+          (cert.subjectAlternativeName?.type === 'URI' &&
+            cert.subjectAlternativeName.value === signer)) &&
         typeof cert.runInvocationURI === 'string' &&
         cert.runInvocationURI.startsWith(runPrefix) &&
         /^[1-9][0-9]*$/.test(cert.runInvocationURI.slice(runPrefix.length)) &&
