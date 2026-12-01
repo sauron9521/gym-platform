@@ -473,7 +473,15 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
       where: { userId: athleteId },
     });
     expect(stored.birthday?.toISOString().slice(0, 10)).toBe('1998-03-04');
-    expect(stored.weight?.toFixed(2)).toBe('81.25');
+    expect(stored.heightCm).toBe(193);
+    expect(stored.weightKg?.toFixed(2)).toBe('81.25');
+    expect(response.body.profile).not.toHaveProperty('heightCm');
+    expect(response.body.profile).not.toHaveProperty('weightKg');
+    const physical = await prisma.$queryRaw<
+      Array<{ height: number; weight: import('#prisma/client').Prisma.Decimal }>
+    >`SELECT height, weight FROM profiles WHERE user_id = ${athleteId}`;
+    expect(physical[0]?.height).toBe(193);
+    expect(physical[0]?.weight.toFixed(2)).toBe('81.25');
   });
 
   it('updates only specified fields and leaves other fields unchanged', async () => {
@@ -513,6 +521,8 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
       { email: 'new@example.com' },
       { passwordHash: 'malicious' },
       { birthday: '2100-01-01' },
+      { heightCm: 193 },
+      { weightKg: 81.25 },
       { height: 1000 },
       { weight: 80.555 },
       { name: '   ' },

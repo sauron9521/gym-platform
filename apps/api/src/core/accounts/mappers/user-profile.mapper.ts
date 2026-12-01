@@ -20,21 +20,26 @@ export function mapProfileUpdateInput(
       typeof input.birthday === 'string'
         ? new Date(`${input.birthday}T00:00:00.000Z`)
         : input.birthday,
-    height: input.height,
-    weight: input.weight,
+    heightCm: input.height,
+    weightKg: input.weight,
   };
 }
 
 /** Stable public API: date-only birthday, JSON number weight, nullable profile. */
 export function mapUserWithProfile(user: UserWithProfilePayload): UserMeResponse {
+  const { profile, ...account } = user;
+  if (!profile) return { ...account, profile: null };
+
+  // Map explicitly at the transport boundary; Prisma unit-qualified names
+  // must not leak into the existing HTTP profile contract.
+  const { heightCm, weightKg, birthday, ...publicFields } = profile;
   return {
-    ...user,
-    profile: user.profile
-      ? {
-          ...user.profile,
-          birthday: user.profile.birthday ? user.profile.birthday.toISOString().slice(0, 10) : null,
-          weight: user.profile.weight === null ? null : Number(user.profile.weight),
-        }
-      : null,
+    ...account,
+    profile: {
+      ...publicFields,
+      birthday: birthday ? birthday.toISOString().slice(0, 10) : null,
+      height: heightCm,
+      weight: weightKg === null ? null : Number(weightKg),
+    },
   };
 }

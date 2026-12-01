@@ -20,14 +20,18 @@ describe('user profile mappers', () => {
       email: 'user@example.test',
       profile: {
         birthday: new Date('1998-03-04T00:00:00.000Z'),
-        weight: { toString: () => '21.50' },
+        heightCm: 193,
+        weightKg: { toString: () => '21.50' },
         name: 'Athlete',
       },
     } as unknown as UserWithProfilePayload;
 
     const response = mapUserWithProfile(user);
     expect(response.profile?.birthday).toBe('1998-03-04');
+    expect(response.profile?.height).toBe(193);
     expect(response.profile?.weight).toBe(21.5);
+    expect(response.profile).not.toHaveProperty('heightCm');
+    expect(response.profile).not.toHaveProperty('weightKg');
     expect(response.profile?.name).toBe('Athlete');
     expect(response).not.toHaveProperty('passwordHash');
   });
@@ -35,10 +39,11 @@ describe('user profile mappers', () => {
   it('keeps nullable birthday and weight values unchanged', () => {
     const user = {
       id: 'user-1',
-      profile: { birthday: null, weight: null },
+      profile: { birthday: null, heightCm: null, weightKg: null },
     } as unknown as UserWithProfilePayload;
     expect(mapUserWithProfile(user).profile).toMatchObject({
       birthday: null,
+      height: null,
       weight: null,
     });
   });
@@ -47,13 +52,15 @@ describe('user profile mappers', () => {
     const result = mapProfileUpdateInput({
       name: 'Athlete',
       birthday: '1998-03-04',
+      height: 193,
       weight: 21.5,
     });
     expect(result).toMatchObject({
       name: 'Athlete',
       displayName: 'Athlete',
       birthday: new Date('1998-03-04T00:00:00.000Z'),
-      weight: 21.5,
+      heightCm: 193,
+      weightKg: 21.5,
     });
   });
 
@@ -63,13 +70,15 @@ describe('user profile mappers', () => {
         name: 'Old name',
         displayName: null,
         birthday: null,
+        height: null,
         weight: null,
       }),
     ).toMatchObject({
       name: null,
       displayName: null,
       birthday: null,
-      weight: null,
+      heightCm: null,
+      weightKg: null,
     });
   });
 
@@ -82,8 +91,8 @@ describe('user profile mappers', () => {
       avatarUrl: undefined,
       timezone: 'Europe/Kyiv',
       birthday: undefined,
-      height: undefined,
-      weight: undefined,
+      heightCm: undefined,
+      weightKg: undefined,
     });
   });
 });

@@ -191,8 +191,8 @@ describe('UsersService', () => {
       profile: {
         name: 'Athlete',
         birthday: new Date('1998-03-04T00:00:00.000Z'),
-        height: 193,
-        weight: { toString: () => '81.25' },
+        heightCm: 193,
+        weightKg: { toString: () => '81.25' },
       },
     });
     await expect(service.getMyAccount('user-1')).resolves.toMatchObject({
@@ -215,8 +215,8 @@ describe('UsersService', () => {
       profile: {
         birthday: new Date('1998-03-04T00:00:00.000Z'),
         name: 'Athlete',
-        height: null,
-        weight: { toString: () => '21.50' },
+        heightCm: null,
+        weightKg: { toString: () => '21.50' },
       },
     });
 
@@ -234,8 +234,8 @@ describe('UsersService', () => {
       avatarUrl: undefined,
       timezone: undefined,
       birthday: new Date('1998-03-04T00:00:00.000Z'),
-      height: undefined,
-      weight: 21.5,
+      heightCm: undefined,
+      weightKg: 21.5,
     });
     expect(result.profile?.birthday).toBe('1998-03-04');
     expect(result.profile?.weight).toBe(21.5);
@@ -247,8 +247,8 @@ describe('UsersService', () => {
       profile: {
         name: null,
         birthday: null,
-        height: null,
-        weight: null,
+        heightCm: null,
+        weightKg: null,
       },
     });
 
@@ -265,8 +265,8 @@ describe('UsersService', () => {
       avatarUrl: undefined,
       timezone: undefined,
       birthday: null,
-      height: undefined,
-      weight: undefined,
+      heightCm: undefined,
+      weightKg: undefined,
     });
   });
   it('mirrors displayName into the legacy name field', async () => {
@@ -281,7 +281,7 @@ describe('UsersService', () => {
           avatarUrl: 'https://cdn.example.com/avatar.jpg',
           timezone: 'Europe/Kyiv',
           birthday: null,
-          weight: null,
+          weightKg: null,
         },
       },
       previousKey: null,
@@ -321,7 +321,7 @@ describe('UsersService', () => {
         displayName: 'Legacy',
         timezone: 'Europe/Kyiv',
         birthday: null,
-        weight: null,
+        weightKg: null,
       },
     });
 
@@ -340,7 +340,7 @@ describe('UsersService', () => {
     repository.replaceAvatar.mockResolvedValue({
       user: {
         id: 'user-1',
-        profile: { avatarUrl: 'https://example.com/new.png', weight: null, birthday: null },
+        profile: { avatarUrl: 'https://example.com/new.png', weightKg: null, birthday: null },
       },
       previousKey: '12345678-1234-4123-8123-123456789abc.png',
     });
