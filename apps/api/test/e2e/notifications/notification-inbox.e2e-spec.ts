@@ -310,7 +310,7 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
   });
   it('exposes only an authorized semantic program target and suppresses it after revocation', async () => {
     await prisma.user.update({ where: { id: other }, data: { role: 'TRAINER' } });
-    const relationship = await prisma.trainerAthlete.create({
+    const relationship = await prisma.trainerAthleteRelationship.create({
       data: {
         trainerId: other,
         athleteId: owner,
@@ -392,7 +392,7 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
       });
       await prisma.trainingProgramVersion.deleteMany({ where: { programId: program.id } });
       await prisma.trainingProgram.delete({ where: { id: program.id } });
-      await prisma.trainerAthlete.delete({ where: { id: relationship.id } });
+      await prisma.trainerAthleteRelationship.delete({ where: { id: relationship.id } });
       await prisma.trainerProfile.deleteMany({ where: { userId: other } });
       await prisma.user.update({ where: { id: other }, data: { role: 'ATHLETE' } });
     }
@@ -441,7 +441,7 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
       (await prisma.notification.findUniqueOrThrow({ where: { id: notice.id } })).readAt,
     ).toBeNull();
     await prisma.user.update({ where: { id: owner }, data: { role: 'TRAINER' } });
-    const relation = await prisma.trainerAthlete.create({
+    const relation = await prisma.trainerAthleteRelationship.create({
       data: { trainerId: owner, athleteId: other, initiatedById: owner, status: 'ACTIVE' },
     });
     try {
@@ -465,7 +465,7 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
       ).toEqual({ kind: 'TRAINER_RELATIONSHIP', id: relation.id });
       const read = (await mark(item.id).set(h, 'trainer').expect(200)).body;
       expect((await get(path + '/' + item.id).expect(200)).body.readAt).toEqual(read.readAt);
-      await prisma.trainerAthlete.update({
+      await prisma.trainerAthleteRelationship.update({
         where: { id: relation.id },
         data: { status: 'TERMINATED', endedAt: new Date(), endedById: other },
       });
@@ -477,7 +477,7 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
       for (const request of requestAll()) await request.expect(403);
       await get(path + '/' + notice.id).expect(200);
     } finally {
-      await prisma.trainerAthlete.delete({ where: { id: relation.id } });
+      await prisma.trainerAthleteRelationship.delete({ where: { id: relation.id } });
       await prisma.user.update({ where: { id: owner }, data: { role: 'ATHLETE' } });
     }
   });

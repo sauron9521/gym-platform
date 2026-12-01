@@ -14,7 +14,7 @@ export async function resolveTrainerNotification(tx: Prisma.TransactionClient, e
     { id: string }[]
   >`SELECT id FROM trainer_athletes WHERE id = ${id} FOR SHARE`;
   if (!locked.length) return { result: 'skipped', code: 'SOURCE_INELIGIBLE' } as const;
-  const source = await tx.trainerAthlete.findUniqueOrThrow({
+  const source = await tx.trainerAthleteRelationship.findUniqueOrThrow({
     where: { id },
     select: {
       id: true,
@@ -61,7 +61,7 @@ export async function resolveTrainerNotification(tx: Prisma.TransactionClient, e
   await tx.$queryRaw`SELECT id FROM users WHERE id IN (${PrismaSql.join(participants.sort())}) ORDER BY id FOR SHARE`;
   await tx.$queryRaw`SELECT id FROM trainer_profiles WHERE user_id = ${source.trainerId} FOR SHARE`;
   const recipientId = counterpart(actor);
-  const eligible = await tx.trainerAthlete.findFirst({
+  const eligible = await tx.trainerAthleteRelationship.findFirst({
     where: { id, ...trainerNotificationSourceWhere(event.type, recipientId) },
     select: { id: true },
   });

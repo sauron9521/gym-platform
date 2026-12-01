@@ -1,19 +1,21 @@
-enum TrainerAthleteStatus {
+enum TrainerAthleteRelationshipStatus {
   PENDING
   ACTIVE
   DECLINED
   CANCELLED
   TERMINATED
+
+  @@map("TrainerAthleteStatus")
 }
 
-model TrainerAthlete {
+model TrainerAthleteRelationship {
   id String @id @default(uuid(4))
 
   trainerId     String @map("trainer_id")
   athleteId     String @map("athlete_id")
   initiatedById String @map("initiated_by_id")
 
-  status TrainerAthleteStatus @default(PENDING)
+  status TrainerAthleteRelationshipStatus @default(PENDING)
 
   // Response to invitation/request
   respondedAt DateTime? @map("responded_at") @db.Timestamptz(3)

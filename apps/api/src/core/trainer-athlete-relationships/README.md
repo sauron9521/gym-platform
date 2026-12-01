@@ -2,7 +2,7 @@
 
 `GET /trainer-dashboard/overview` is a small aggregate **read-only** endpoint
 inside the existing NestJS TrainerAthletes module; no additional User identity,
-database table, or duplicated TrainerAthlete/TrainingProgram business services.
+database table, or duplicated relationship/TrainingProgram business services.
 
 Access requires the existing session-cookie or bearer authentication, plus a
 **current server-side trainer capability** from `UsersService.getAccountCapabilities`.
@@ -16,7 +16,7 @@ Response fields:
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `asOf`                        | Server UTC timestamp when the counts were requested                                                                                                               |
 | `windowStart`                 | Exactly 30 days before `asOf`                                                                                                                                     |
-| `activeClients`               | Number of current `ACTIVE` TrainerAthlete relationships owned by this trainer                                                                                     |
+| `activeClients`               | Number of current `ACTIVE` trainer–athlete relationships owned by this trainer                                                                                    |
 | `activeProgramAssignments`    | Current `ACTIVE` assignments tied to those active relationships **and to programs owned by this trainer**                                                         |
 | `completedProgramWorkouts30d` | `COMPLETED` workouts with `completedAt` in `[windowStart, asOf)` and an `ACTIVE` or `COMPLETED` assignment for this trainer's program and currently active client |
 
@@ -43,7 +43,7 @@ for client rows.
 
 ## Individual active-client progress read model (#364)
 
-`GET /trainer-dashboard/clients/:relationId/progress` accepts a **TrainerAthlete
+`GET /trainer-dashboard/clients/:relationId/progress` accepts a **TrainerAthleteRelationship
 relationship ID** (validated UUID), not an arbitrary athlete ID. It returns only
 `asOf`, `windowStart` (30 days), `activeProgramAssignments`, and
 `completedProgramWorkouts30d`, using the same definitions as `overview`

@@ -70,7 +70,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
 
       userIds.push(athlete.id);
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId: trainer.id,
           athleteId: athlete.id,
@@ -161,7 +161,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.delete({
+        await prisma.trainerAthleteRelationship.delete({
           where: { id: relationshipId },
         });
       }
@@ -200,7 +200,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       });
       userIds.push(athlete.id);
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId: trainer.id,
           athleteId: athlete.id,
@@ -285,7 +285,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
           expect(observedBlocking).toBe(true);
 
           // A terminates the relationship while holding the lock.
-          await tx.trainerAthlete.update({
+          await tx.trainerAthleteRelationship.update({
             where: { id: relationship.id },
             data: {
               status: 'TERMINATED',
@@ -302,7 +302,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
 
       expect(result).toBeNull();
 
-      const persistedRelationship = await prisma.trainerAthlete.findUniqueOrThrow({
+      const persistedRelationship = await prisma.trainerAthleteRelationship.findUniqueOrThrow({
         where: { id: relationship.id },
         select: { status: true },
       });
@@ -334,7 +334,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.delete({
+        await prisma.trainerAthleteRelationship.delete({
           where: { id: relationshipId },
         });
       }
@@ -376,7 +376,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       });
       userIds.push(athlete.id);
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId: trainer.id,
           athleteId: athlete.id,
@@ -483,7 +483,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
         relationship: { id: relationship.id, status: 'TERMINATED' },
       });
 
-      const persistedRelationship = await prisma.trainerAthlete.findUniqueOrThrow({
+      const persistedRelationship = await prisma.trainerAthleteRelationship.findUniqueOrThrow({
         where: { id: relationship.id },
         select: {
           status: true,
@@ -551,7 +551,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.delete({
+        await prisma.trainerAthleteRelationship.delete({
           where: { id: relationshipId },
         });
       }
@@ -590,7 +590,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       });
       userIds.push(athlete.id);
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId: trainer.id,
           athleteId: athlete.id,
@@ -656,7 +656,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
         relationship: { id: relationship.id, status: 'TERMINATED' },
       });
 
-      const persistedRelationship = await prisma.trainerAthlete.findUniqueOrThrow({
+      const persistedRelationship = await prisma.trainerAthleteRelationship.findUniqueOrThrow({
         where: { id: relationship.id },
         select: { status: true },
       });
@@ -714,7 +714,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.delete({
+        await prisma.trainerAthleteRelationship.delete({
           where: { id: relationshipId },
         });
       }
@@ -755,7 +755,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       });
       userIds.push(athlete.id);
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId: trainer.id,
           athleteId: athlete.id,
@@ -815,7 +815,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       expect(countAfterFailure).toBe(0);
 
       // The failed transaction must not alter the relationship.
-      const persistedRelationship = await prisma.trainerAthlete.findUniqueOrThrow({
+      const persistedRelationship = await prisma.trainerAthleteRelationship.findUniqueOrThrow({
         where: { id: relationship.id },
         select: { status: true },
       });
@@ -861,7 +861,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.delete({
+        await prisma.trainerAthleteRelationship.delete({
           where: { id: relationshipId },
         });
       }
@@ -902,7 +902,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       });
       userIds.push(athlete.id);
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId: trainer.id,
           athleteId: athlete.id,
@@ -978,7 +978,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
             await callback(tx);
 
             // Verify that both updates happened inside the transaction.
-            const updatedRelationship = await tx.trainerAthlete.findUniqueOrThrow({
+            const updatedRelationship = await tx.trainerAthleteRelationship.findUniqueOrThrow({
               where: { id: relationship.id },
               select: { status: true },
             });
@@ -1033,7 +1033,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       expect(observedUpdatesInsideTransaction).toBe(true);
 
       // Verify the persisted state after the rollback.
-      const persistedRelationship = await prisma.trainerAthlete.findUniqueOrThrow({
+      const persistedRelationship = await prisma.trainerAthleteRelationship.findUniqueOrThrow({
         where: { id: relationship.id },
         select: {
           status: true,
@@ -1104,7 +1104,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -1163,7 +1163,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       });
       userIds.push(athlete.id);
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId: trainer.id,
           athleteId: athlete.id,
@@ -1253,7 +1253,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       expect(copiesAfterRetry[0]?.id).toBe(firstCopies[0]?.id);
 
       // Original termination metadata remains unchanged
-      const persistedRelationship = await prisma.trainerAthlete.findUniqueOrThrow({
+      const persistedRelationship = await prisma.trainerAthleteRelationship.findUniqueOrThrow({
         where: { id: relationship.id },
         select: {
           status: true,
@@ -1283,7 +1283,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -1337,7 +1337,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       sourceExerciseId = exercise.id;
 
       // First collaboration
-      const firstRelationship = await prisma.trainerAthlete.create({
+      const firstRelationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId: trainer.id,
           athleteId: athlete.id,
@@ -1387,7 +1387,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       });
 
       // Second collaboration between the same users.
-      const secondRelationship = await prisma.trainerAthlete.create({
+      const secondRelationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId: trainer.id,
           athleteId: athlete.id,
@@ -1439,7 +1439,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       expect(copiesAfterSecondTermination[0]?.id).toBe(originalCopyId);
 
       // Verify both relationships were terminated.
-      const relationships = await prisma.trainerAthlete.findMany({
+      const relationships = await prisma.trainerAthleteRelationship.findMany({
         where: {
           id: { in: relationshipIds },
         },
@@ -1483,7 +1483,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       }
 
       if (relationshipIds.length > 0) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: {
             id: { in: relationshipIds },
           },
@@ -1528,7 +1528,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       });
       userIds.push(athlete.id);
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId: trainer.id,
           athleteId: athlete.id,
@@ -1613,7 +1613,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.delete({
+        await prisma.trainerAthleteRelationship.delete({
           where: { id: relationshipId },
         });
       }
@@ -1656,7 +1656,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
 
       userIds.push(athlete.id);
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId: trainer.id,
           athleteId: athlete.id,
@@ -1798,7 +1798,7 @@ describe('TrainingProgramAssignmentRepository integration (e2e)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.delete({
+        await prisma.trainerAthleteRelationship.delete({
           where: { id: relationshipId },
         });
       }

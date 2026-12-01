@@ -85,7 +85,7 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
     otherTrainerId = otherTrainer.id;
     outsiderId = outsider.id;
 
-    const relationship = await prisma.trainerAthlete.create({
+    const relationship = await prisma.trainerAthleteRelationship.create({
       data: {
         trainerId,
         athleteId: ownerId,
@@ -128,7 +128,7 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
       where: { id: sharedId },
       data: { visibility: 'SELECTED_TRAINERS', isArchived: false },
     });
-    await prisma.trainerAthlete.update({
+    await prisma.trainerAthleteRelationship.update({
       where: { id: relationshipId },
       data: { status: 'ACTIVE', endedAt: null, endedById: null },
     });
@@ -146,7 +146,7 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
           await prisma.exercise.deleteMany({ where: { id: { in: exerciseIds } } });
         }
         if (relationshipId) {
-          await prisma.trainerAthlete.delete({ where: { id: relationshipId } });
+          await prisma.trainerAthleteRelationship.delete({ where: { id: relationshipId } });
         }
         if (ids.length) await prisma.user.deleteMany({ where: { id: { in: ids } } });
       }

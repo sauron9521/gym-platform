@@ -78,7 +78,7 @@ describe('TrainingProgramAssignmentRepository eligibility (PostgreSQL)', () => {
     });
     reviewerId = reviewer.id;
 
-    const relationship = await prisma.trainerAthlete.create({
+    const relationship = await prisma.trainerAthleteRelationship.create({
       data: {
         trainerId,
         athleteId,
@@ -164,7 +164,7 @@ describe('TrainingProgramAssignmentRepository eligibility (PostgreSQL)', () => {
       await prisma.exercise.delete({ where: { id: exerciseId } });
     }
     if (relationshipId) {
-      await prisma.trainerAthlete.delete({
+      await prisma.trainerAthleteRelationship.delete({
         where: { id: relationshipId },
       });
     }
@@ -371,7 +371,7 @@ describe('TrainingProgramAssignmentRepository eligibility (PostgreSQL)', () => {
   it('does not cancel an ended trainer-athlete collaboration', async () => {
     const assignment = await createAssignment();
     expect(assignment).not.toBeNull();
-    await prisma.trainerAthlete.update({
+    await prisma.trainerAthleteRelationship.update({
       where: { id: relationshipId },
       data: { status: 'TERMINATED' },
     });
@@ -391,7 +391,7 @@ describe('TrainingProgramAssignmentRepository eligibility (PostgreSQL)', () => {
         }),
       ).toMatchObject({ status: 'ACTIVE' });
     } finally {
-      await prisma.trainerAthlete.update({
+      await prisma.trainerAthleteRelationship.update({
         where: { id: relationshipId },
         data: { status: 'ACTIVE' },
       });

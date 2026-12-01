@@ -14,7 +14,7 @@ vi.mock('../repositories/publish-relationship-transition.js', () => ({
 
 describe('TrainerAthleteTerminationService', () => {
   const tx = {
-    trainerAthlete: {
+    trainerAthleteRelationship: {
       findFirst: vi.fn(),
       updateMany: vi.fn(),
       findUnique: vi.fn(),
@@ -44,9 +44,9 @@ describe('TrainerAthleteTerminationService', () => {
     prisma.$transaction.mockImplementation(async (cb: (client: typeof tx) => Promise<unknown>) =>
       cb(tx),
     );
-    tx.trainerAthlete.findFirst.mockResolvedValue(relationship);
-    tx.trainerAthlete.updateMany.mockResolvedValue({ count: 1 });
-    tx.trainerAthlete.findUnique.mockResolvedValue({
+    tx.trainerAthleteRelationship.findFirst.mockResolvedValue(relationship);
+    tx.trainerAthleteRelationship.updateMany.mockResolvedValue({ count: 1 });
+    tx.trainerAthleteRelationship.findUnique.mockResolvedValue({
       ...relationship,
       status: 'TERMINATED',
     });
@@ -116,26 +116,26 @@ describe('TrainerAthleteTerminationService', () => {
     });
     expect(tx.exerciseAthleteAssignment.updateMany).toHaveBeenCalledOnce();
     expect(tx.exerciseTrainerAccess.updateMany).toHaveBeenCalledOnce();
-    expect(tx.trainerAthlete.findUnique).toHaveBeenCalledWith({
+    expect(tx.trainerAthleteRelationship.findUnique).toHaveBeenCalledWith({
       where: { id: relationship.id },
       select: trainerAthleteHistoricalSelect,
     });
   });
 
   it('reports a changed state without side effects when the relationship is no longer active', async () => {
-    tx.trainerAthlete.findFirst.mockResolvedValue(null);
+    tx.trainerAthleteRelationship.findFirst.mockResolvedValue(null);
     const result = await service.terminateWithExerciseCopies({
       id: relationship.id,
       actorId: relationship.athleteId,
       redactForTrainer: false,
     });
     expect(result).toEqual({ status: 'STATE_CHANGED' });
-    expect(tx.trainerAthlete.updateMany).not.toHaveBeenCalled();
+    expect(tx.trainerAthleteRelationship.updateMany).not.toHaveBeenCalled();
     expect(exerciseCopyService.copyRelevantExercises).not.toHaveBeenCalled();
   });
 
   it('does not copy exercises or revoke access when the transition was lost', async () => {
-    tx.trainerAthlete.updateMany.mockResolvedValue({ count: 0 });
+    tx.trainerAthleteRelationship.updateMany.mockResolvedValue({ count: 0 });
     expect(
       await service.terminateWithExerciseCopies({
         id: relationship.id,
@@ -162,7 +162,10 @@ describe('TrainerAthleteTerminationService', () => {
   });
 
   it('uses full response only for an athlete and falls back to relationship creation date', async () => {
-    tx.trainerAthlete.findFirst.mockResolvedValue({ ...relationship, respondedAt: null });
+    tx.trainerAthleteRelationship.findFirst.mockResolvedValue({
+      ...relationship,
+      respondedAt: null,
+    });
     await service.terminateWithExerciseCopies({
       id: relationship.id,
       actorId: relationship.athleteId,
@@ -174,7 +177,7 @@ describe('TrainerAthleteTerminationService', () => {
       relationship.createdAt,
       [],
     );
-    expect(tx.trainerAthlete.findUnique).toHaveBeenCalledWith({
+    expect(tx.trainerAthleteRelationship.findUnique).toHaveBeenCalledWith({
       where: { id: relationship.id },
       select: trainerAthleteSelect,
     });

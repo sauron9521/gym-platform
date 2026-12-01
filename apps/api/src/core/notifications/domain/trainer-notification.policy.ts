@@ -1,7 +1,7 @@
-import type { Prisma, TrainerAthleteStatus } from '#prisma/client';
+import type { Prisma, TrainerAthleteRelationshipStatus } from '#prisma/client';
 import { trainerEventTypes, type TrainerEventType } from './outbox-event.policy.js';
 
-const statuses: Record<TrainerEventType, TrainerAthleteStatus> = {
+const statuses: Record<TrainerEventType, TrainerAthleteRelationshipStatus> = {
   'trainer.invitation.created': 'PENDING',
   'trainer.invitation.accepted': 'ACTIVE',
   'trainer.invitation.declined': 'DECLINED',
@@ -27,10 +27,10 @@ const trainer: Prisma.UserWhereInput = {
 export function trainerNotificationSourceWhere(
   type: TrainerEventType,
   recipientId: string,
-): Prisma.TrainerAthleteWhereInput {
+): Prisma.TrainerAthleteRelationshipWhereInput {
   const status = statuses[type];
   const open = status === 'PENDING' || status === 'ACTIVE';
-  const routing: Prisma.TrainerAthleteWhereInput =
+  const routing: Prisma.TrainerAthleteRelationshipWhereInput =
     type === 'trainer.invitation.accepted' || type === 'trainer.invitation.declined'
       ? { initiatedById: recipientId }
       : type === 'trainer.relationship.terminated'

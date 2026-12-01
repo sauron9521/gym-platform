@@ -125,7 +125,7 @@ describe('Trainer-athlete exercise copies (HTTP + PostgreSQL)', () => {
   }) {
     const [relationship, programAssignment, exerciseAssignment, trainerAccess, copies] =
       await Promise.all([
-        prisma.trainerAthlete.findUniqueOrThrow({ where: { id: relationshipId } }),
+        prisma.trainerAthleteRelationship.findUniqueOrThrow({ where: { id: relationshipId } }),
         prisma.trainingProgramAssignment.findUniqueOrThrow({ where: { id: assignmentId } }),
         prisma.exerciseAthleteAssignment.findUniqueOrThrow({
           where: { exerciseId_athleteId: { exerciseId: assignedExerciseId, athleteId } },
@@ -298,7 +298,7 @@ describe('Trainer-athlete exercise copies (HTTP + PostgreSQL)', () => {
         await prisma.trainingProgram.delete({ where: { id: programId } });
       }
 
-      await prisma.trainerAthlete.deleteMany({
+      await prisma.trainerAthleteRelationship.deleteMany({
         where: {
           OR: [{ trainerId }, { athleteId }],
         },

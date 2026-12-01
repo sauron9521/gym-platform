@@ -105,7 +105,7 @@ export class TrainerAthletesService {
       throw new ForbiddenException('Current trainer approval is required');
     }
 
-    const where: Prisma.TrainerAthleteWhereInput = {
+    const where: Prisma.TrainerAthleteRelationshipWhereInput = {
       ...(query.scope === 'trainer'
         ? { trainerId: actor.id }
         : { OR: [{ trainerId: actor.id }, { athleteId: actor.id }] }),

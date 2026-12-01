@@ -11,8 +11,8 @@ import type { Prisma } from '#prisma/client';
 export function fullRelationshipReadWhere(
   actorId: string,
   hasTrainerCapability: boolean,
-): Prisma.TrainerAthleteWhereInput {
-  const allowed: Prisma.TrainerAthleteWhereInput[] = [
+): Prisma.TrainerAthleteRelationshipWhereInput {
+  const allowed: Prisma.TrainerAthleteRelationshipWhereInput[] = [
     {
       athleteId: actorId,
       athlete: { is: { deletedAt: null, role: { not: 'ADMIN' } } },

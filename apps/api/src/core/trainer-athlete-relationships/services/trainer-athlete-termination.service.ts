@@ -15,8 +15,8 @@ import {
 } from '../selects/trainer-athlete.select.js';
 
 type RelationshipProjection =
-  | Prisma.TrainerAthleteGetPayload<{ select: typeof trainerAthleteSelect }>
-  | Prisma.TrainerAthleteGetPayload<{ select: typeof trainerAthleteHistoricalSelect }>;
+  | Prisma.TrainerAthleteRelationshipGetPayload<{ select: typeof trainerAthleteSelect }>
+  | Prisma.TrainerAthleteRelationshipGetPayload<{ select: typeof trainerAthleteHistoricalSelect }>;
 
 /**
  * Coordinates relationship termination, copies, assignment termination and
@@ -37,7 +37,7 @@ export class TrainerAthleteTerminationService {
     return this.prisma.$transaction(async (tx) => {
       // 1. Verify that the relationship is still active
       // and that the actor is one of its participants.
-      const relationship = await tx.trainerAthlete.findFirst({
+      const relationship = await tx.trainerAthleteRelationship.findFirst({
         where: {
           id: input.id,
           status: 'ACTIVE',
@@ -57,7 +57,7 @@ export class TrainerAthleteTerminationService {
       }
 
       // 2. Claim the transition. Only one concurrent request can win.
-      const transition = await tx.trainerAthlete.updateMany({
+      const transition = await tx.trainerAthleteRelationship.updateMany({
         where: {
           id: input.id,
           status: 'ACTIVE',
@@ -177,7 +177,7 @@ export class TrainerAthleteTerminationService {
       });
 
       // 8. Return the terminated relationship.
-      const terminated = await tx.trainerAthlete.findUnique({
+      const terminated = await tx.trainerAthleteRelationship.findUnique({
         where: {
           id: relationship.id,
         },

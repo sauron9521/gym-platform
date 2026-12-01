@@ -1229,3 +1229,26 @@ test('SA03a preserves existing shared imports but rejects broader imports in the
     assert.match(check().join(' '), /clean architecture domain import/);
   });
 });
+
+test('NM08.4 preserves the exact trainer notification domain type-only allowance', () => {
+  fixture(({ module, source, check }) => {
+    module('notifications');
+    const file = 'domain/trainer-notification.policy.ts';
+    const allowed =
+      "import type { Prisma, TrainerAthleteRelationshipStatus } from '#prisma/client';";
+    source('notifications', file, allowed);
+    assert.deepEqual(check(), []);
+    for (const statement of [
+      allowed + '\n' + allowed,
+      "import type { Prisma, TrainerAthleteStatus } from '#prisma/client';",
+      "import type { Prisma, TrainerAthleteRelationshipStatus, Role } from '#prisma/client';",
+      "import { Prisma, TrainerAthleteRelationshipStatus } from '#prisma/client';",
+    ]) {
+      source('notifications', file, statement);
+      assert.match(check().join(' '), /clean architecture domain import/);
+    }
+    source('notifications', file, allowed);
+    source('notifications', 'domain/new.ts', allowed);
+    assert.match(check().join(' '), /clean architecture domain import/);
+  });
+});
