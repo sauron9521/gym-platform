@@ -436,3 +436,62 @@ private-path denials passed, including spoofed forwarding/Access
 headers, 0200 socket mode, mismatched SNI/Host, untrusted CA and a
 production hostname rejection. The real Caddy service remained inactive.
 This is a local smoke observation, not a Cloudflare or host acceptance.
+
+## HST06b — Access audit and host isolation candidates
+
+The [Access audit](../../scripts/staging-home-access.mjs) implements
+read-only HTTPS GET requests to the fixed Cloudflare API. An operator
+must supply independently reviewed account, tunnel, team, audiences and
+exact per-host email allowlists privately; a scoped read-only API token
+is passed in memory, never a URL, CLI argument or Git file. There is
+no default credential, live CLI or automatic cloud change. The audit
+requires the exact HST06a tunnel configuration, complete paginated
+application and policy inventory, five distinct whole-host applications,
+and one allow policy per host containing exactly the approved email
+addresses. It rejects overlapping wildcard/path applications, destination
+overrides, preflight bypass, service-token or bypass policies, shared
+audiences and broad selectors. This deliberately narrow subset is not a
+general Cloudflare policy evaluator. Unsupported provider shapes fail
+closed. Review identity-provider/MFA settings, zone-scoped apps, DNS,
+cache rules, and actual denied/allowed requests independently; the
+account-scoped API inventory alone is not complete external evidence.
+
+API references: [list applications](https://developers.cloudflare.com/api/resources/zero_trust/subresources/access/subresources/applications/methods/list/),
+[list policies](https://developers.cloudflare.com/api/resources/zero_trust/subresources/access/subresources/applications/subresources/policies/methods/list/),
+[get tunnel configuration](https://developers.cloudflare.com/api/resources/zero_trust/subresources/tunnels/subresources/cloudflared/subresources/configurations/methods/get/).
+The auditor does not open ingress or grant deployment permission.
+
+The [host filter candidate](../../scripts/staging-home-filter.mjs)
+renders a separate inet nftables table, not a replacement for the
+current firewall. It restricts local destination TCP ports 3000–3004
+before destination NAT, restricts direct host access to the verified
+staging bridge after NAT, and denies forwarding into that bridge from
+other interfaces. Only root and the dedicated Caddy UID are permitted
+host callers; root/Docker administrators and trusted containers remain
+inside the trust boundary. The actual bridge name must match the
+accepted default bridge derived from its full network ID. A custom or
+unexpected bridge, additional attachment, privileged untrusted process,
+host networking or unverified firewall backend is a NO-GO.
+
+Do not install the filter while Dev uses the reserved ports. Before
+application, independently verify the actual Docker bridge, Caddy UID,
+existing firewall/Docker rules, NAT priority, local routes and recovery
+console; run syntax and isolated runtime tests using nftables and
+network namespaces. Verify denial from ordinary host users and foreign
+containers, allowed Caddy traffic, preservation of Dev and SSH, reboot
+persistence, and removal of the exact candidate table only. Do not flush
+the global ruleset. Install and verify the guard before the app listeners
+are created; a separate trusted activation mechanism must keep ingress
+closed on any failure. The current laptop does not have nft installed,
+so no actual firewall parser or enforcement test has been performed.
+
+Offline tests:
+
+```sh
+pnpm test:tooling scripts/staging-home-access.test.mjs scripts/staging-home-filter.test.mjs
+```
+
+All HTTP tests use synthetic responses. No real token, Cloudflare
+configuration or nftables rule is installed. Live audit, firewall
+enforcement and the remaining trusted deployment/recovery integration
+are mandatory before HST07 external acceptance.
