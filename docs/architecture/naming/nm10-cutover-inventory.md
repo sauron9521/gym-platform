@@ -109,6 +109,20 @@ An authenticated package listing found eight public legacy packages linked to re
 
 Owner-authorized Project readback confirmed the new private delivery board linked to the same repository. All 97 selected issues were present and the four intended layouts were created. #1165 corrected the live GitHub layout enum values. The private comparison baseline remains owner-controlled.
 
+## NM10.3h — Integration and artifact retention baseline
+
+Reviewed main [8dab0627](https://github.com/sauron9521/gym-platform/commit/8dab0627) after #1166. Authenticated repository readback confirmed active ruleset 27157247 with zero bypass actors. Actions is enabled, allows all actions under the repository policy, and defaults to read-only workflow token permissions with workflow approval of pull requests disabled. Repository endpoints listed zero hooks, one deploy key and zero environments. The Pages endpoint returned HTTP 404. The user installations endpoint requires a GitHub App-authorized access token and returned HTTP 403 with the current CLI credential. Installed-app grants and external consumers remain unverified.
+
+| Evidence                                               | Actions artifact IDs     | Observed expiration (UTC) |
+| ------------------------------------------------------ | ------------------------ | ------------------------- |
+| API-only signed build archives with original manifests | 15509093785, 15511402278 | 2026-12-08                |
+| API-only digest receipts                               | 15510844832, 15513096849 | 2026-12-31                |
+| API-only publication security evidence                 | 15510448235, 15511557883 | 2026-12-31                |
+| API-only isolated rehearsal evidence                   | 15512572975              | 2026-12-31                |
+| Full-stack digest receipts with original manifests     | 15262376121, 15280429706 | 2026-12-28                |
+
+The authenticated artifact listings supplied a SHA-256 per API-only ZIP. The two API-only build archives are the first to expire. Before their deadline, retain the original signed builder manifests (preserving exact bytes), their attestation bundles, the original digest receipts and the sanitized rollback evidence in the approved owner-controlled location. Retain the API-only build ZIPs if archive replay is required. Verify a readback against the captured hashes. This inventory records Actions retention metadata. Durable preservation and independent readback remain open.
+
 ## Evidence required for owner review
 
 1. Capture sanitized current repository settings and the exact green main SHA. Record effective rules, bypass actors, Actions access, installed apps, hooks, deploy keys, Pages, environments and external consumers. Record credential references and owners without collecting credential values.
@@ -116,4 +130,4 @@ Owner-authorized Project readback confirmed the new private delivery board linke
 3. Inventory the eight old and candidate package pairs from [NM10.1](nm10-repository-rename-readiness.md). Record existence, visibility, repository linkage, Actions access and staging/rollback pull permissions for each relevant package. Preserve original receipts and the rollback evidence in approved storage and verify both independently by immutable digest.
 4. Confirm the publication freeze, operator ownership and post-rename checks for immutable repository and Project identity, protected main, PR history, required checks, GitHub Actions and the GitHub connector. Plan the separate legacy-to-canonical staging rehearsal with rollback to the previous signed digest.
 
-**Disposition: NO_GO for repository rename and canonical publication.** The public inventory, historical full-stack rehearsal, signed receipt readback, OCI attestation verification and full anonymous blob retrieval are recorded. The authenticated delivery Project and package readback and API-only rehearsal are recorded above. Remaining integration inventory, external operator pulls, durable evidence retention and separate owner GO remain open. NM10.4 and NM10.5 retain separate approvals.
+**Disposition: NO_GO for repository rename and canonical publication.** The public inventory, historical full-stack rehearsal, signed receipt readback, OCI attestation verification and full anonymous blob retrieval are recorded. The authenticated delivery Project and package readback and API-only rehearsal are recorded above. Remaining installed-app and external-consumer inventory, external operator pulls, durable evidence retention and separate owner GO remain open. NM10.4 and NM10.5 retain separate approvals.
