@@ -152,3 +152,103 @@ model-level; actual host port availability, internal-network loopback
 reachability, reboot ordering, durable secret mounts, signed inputs,
 backup/restore and first deployment remain unverified host gates.
 Do not execute the candidate with Compose up. No deployment is authorized.
+
+## HST03 — private input candidate
+
+The offline input tool reuses the synthetic staging environment contract
+and generates a single exclusive, caller-owned bundle under an existing
+canonical private (0700) parent. It never replaces an existing bundle,
+starts services or reads development credentials. Keep this candidate
+outside Git. No operator credential or real user data is needed.
+
+| File           | Mode | Purpose                                                                  |
+| -------------- | ---- | ------------------------------------------------------------------------ |
+| .env.staging   | 0600 | Independent database, Redis, JWT and SMTPS inputs; fixed staging origins |
+| .env.bootstrap | 0600 | Independent PostgreSQL initialization credential                         |
+| users.acl      | 0444 | Redis ACL with SHA-256 password hash, not plaintext                      |
+| smtp.auth      | 0444 | Mailpit-only synthetic account                                           |
+| smtp.crt       | 0444 | Private Mailpit trust certificate                                        |
+| smtp.key       | 0444 | Mailpit private key                                                      |
+
+The individually mounted read-only files must be readable by the
+nonroot container users. The 0444 modes rely on a private parent on the
+host; they are not acceptable outside that boundary. Host activation
+must verify ownership, parent traversal permissions, container
+identity and read-only mount scope. A Docker administrator remains
+privileged. The intended active path is a separate root-controlled
+configuration tree, not the user-writable staging preparation checkout.
+Do not run a user-writable script as root.
+
+To test the candidate from the repository root:
+
+```sh
+pnpm test:tooling scripts/staging-home-inputs.test.mjs
+```
+
+The tests use only temporary directories. The candidate CLI supports
+init-candidate and check-candidate with an absolute new/existing bundle
+path respectively; it prints fixed redacted messages. The check validates
+literal env syntax, distinct credentials, exact ACL/auth correspondence,
+private modes and ownership, certificate/key match, Mailpit SAN and
+at least 14 days of certificate validity. The candidate certificate is
+valid for 90 days, requiring a later reviewed renewal procedure.
+An existing bundle is never regenerated as a repair or rotation step.
+
+Actual staging credential provisioning, root-owned installation,
+encrypted off-host recovery, certificate renewal, rotation, Docker
+volume/data-root filesystem verification and runtime access tests remain
+host gates. The signed loader must consume the exact validated bundle
+without shell sourcing, keep credentials out of logs and explicitly
+verify that the fixed project and its named volumes are staging-only.
+No real secrets, service activation or deployment authorization here.
+
+Before activation, record the actual Docker data-root and mount identity
+with privileged read-only inspection. The proposed location is the dedicated
+/srv ext4 filesystem; do not migrate an existing Docker data-root or move
+Dev volumes as part of staging. Require the three fixed staging volume
+identities and sufficient headroom for data, backups and two releases.
+Mailpit capture is test-only and is not durable application state.
+
+## HST04 — signed release preparation candidate
+
+The [home release planner](../../scripts/staging-home-release.mjs)
+binds the fixed home project to an explicit preparation request, previous
+and target artifact identities, and an exact rollback workflow run
+and attempt. The target must use the canonical OVRANTO artifact namespace.
+It reuses the existing [signed verifier](staging-release-verification.md)
+and [release pair](staging-release-pair.md) contracts, including forward
+lineage, CI, signed manifests/receipts, OCI attestations and digest checks.
+
+A successful rollback workflow alone is insufficient: GitHub run metadata
+does not bind the dispatch inputs to the proposed pair. An independently
+reviewed collector must establish the exact previous and target source,
+builder and publisher identities for that run attempt. The candidate
+requires a collector adapter; there is no default collector, live CLI,
+automatic release trigger or host executor. Synthetic tests cannot
+establish real rollback evidence, and arbitrary operator assertions
+or copied JSON are not acceptable substitutes.
+
+Preparation returns an ordered inactive plan only. It explicitly denies
+deployment authorization, automatic rollback and restore. Host activation
+requires root-controlled execution, validated private inputs and the
+effective Compose model, project identity, backup and recovery evidence,
+and separate explicit approval. Pull pinned dependencies, start only
+dependencies, run one explicit forward migration, check API and SMTPS,
+then start and probe web services. Never seed, downgrade the DB, remove
+volumes or automatically continue after failure. Use the existing
+[recovery policy](staging-deployment-recovery.md).
+
+Run the offline tests from the repository root:
+
+```sh
+pnpm test:tooling scripts/staging-home-release.test.mjs
+```
+
+Tests cover refusal before external calls, rollback run identity and
+exact binding, lineage and verification ordering, failures and immutable
+image identity. They do not pull images or start containers. The current
+successful disposable rollback run is historical evidence only; its
+specific pair and current artifact availability must be independently
+verified before a home deployment. A real collector, trusted command
+environment, actual port and state preflight, backup/restore and host
+activation remain separate work. No DNS, deployment or production GO.
