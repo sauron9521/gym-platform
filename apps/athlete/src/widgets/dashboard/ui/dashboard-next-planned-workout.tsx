@@ -9,8 +9,7 @@ import { Button } from '@ovranto/ui-web';
 
 import { getDashboardWorkoutErrorKey } from '../lib/dashboard-workout-error';
 
-import { nextPlannedWorkoutQueryOptions } from '@features/workouts/api/next-planned-workout-query';
-import { WorkoutListRequestError } from '@features/workouts/api/workouts-list-query';
+import { nextPlannedWorkoutQueryOptions, WorkoutListRequestError } from '@features/workouts/client';
 import { useAuthFailure } from '@shared/api/use-auth-failure';
 
 /** Mounted only when the athlete has no IN_PROGRESS workouts. */

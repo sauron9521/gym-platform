@@ -19,7 +19,7 @@ vi.mock('@shared/api/use-auth-failure', () => ({
   useAuthFailure: () => onAuthFailure,
 }));
 
-import { WorkoutListRequestError } from '@features/workouts/api/workouts-list-query';
+import { WorkoutListRequestError } from '@features/workouts/client';
 import { DashboardNextPlannedWorkout } from '@widgets/dashboard/ui/dashboard-next-planned-workout';
 
 const scheduled = {

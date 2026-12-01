@@ -18,7 +18,7 @@ vi.mock('@shared/api/use-auth-failure', () => ({
   useAuthFailure: () => onAuthFailure,
 }));
 
-import { WorkoutListRequestError } from '@features/workouts/api/workouts-list-query';
+import { WorkoutListRequestError } from '@features/workouts/client';
 import { DashboardCompletedSessions } from '@widgets/dashboard/ui/dashboard-completed-sessions';
 
 const completed = [

@@ -27,6 +27,8 @@ This index separates dated observations from current operating procedures. Revie
 
 [Athlete Exercises public entrypoint pilot (F01.4)](athlete-exercises-public-entrypoint-pilot-2026-12-01.md) — public imports, shadow findings and build comparison.
 
+[Athlete Workouts public entrypoints (F01.5a)](athlete-workouts-public-entrypoints-2026-12-01.md) — Workouts and Dashboard consumer migration with cumulative shadow evidence.
+
 ## Living guides and evidence in owning domains
 
 - [Development tooling diagnostics and follow-up runs](../development/tooling-audit.md) — repeatable commands and subsequent Knip/Turbo evidence; kept with the development workflow rather than duplicated here.
