@@ -11,6 +11,13 @@ import { makeFixtureEnv } from './staging-env-fixture.mjs';
 import { readPrivateStagingEnv } from './staging-env-preflight.mjs';
 import { createMailOverlay } from './full-stack-staging-mail.mjs';
 import { identity, targets } from './full-stack-release.mjs';
+import { legacyRepository, canonicalRepository } from './repository-identity.mjs';
+import {
+  fullStackServices,
+  validateFullStackDigests,
+  identifyFullStackDigests,
+  validateForwardDigestPair,
+} from './full-stack-digest-identity.mjs';
 import { validateStagingDigestModel } from './staging-digest-fixture.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -106,14 +113,14 @@ function checkIntegration(model, baseline, state, mail, project, values, cert) {
 // The alternate model must differ only in the six immutable application image refs.
 export function validateImageOnlyChange(previous, target, refs) {
   const normalized = structuredClone(target);
-  const mapping = {
-    api: 'runtime',
-    migrate: 'migrate',
-    landing: 'landing',
-    web: 'web',
-    trainer: 'trainer',
-    admin: 'admin',
-  };
+  const mapping = fullStackServices;
+  const previousRefs = Object.fromEntries(
+    Object.entries(mapping).map(([service, component]) => [
+      component,
+      previous.services[service].image,
+    ]),
+  );
+  validateForwardDigestPair(previousRefs, refs);
   for (const [service, component] of Object.entries(mapping)) {
     assert.equal(normalized.services[service].image, refs[component]);
     assert.notEqual(previous.services[service].image, refs[component]);
@@ -123,6 +130,14 @@ export function validateImageOnlyChange(previous, target, refs) {
 }
 
 export async function withStagingIntegration(images, useModel) {
+  // The executable rehearsal remains legacy-only. Candidate namespace support
+  // below is private to the render-only CI fixture.
+  validateFullStackDigests(images, legacyRepository);
+  return withIntegrationModel(images, useModel, false);
+}
+
+async function withIntegrationModel(images, useModel, renderOnly) {
+  identifyFullStackDigests(images);
   const directory = await mkdtemp(join(tmpdir(), 'ovranto-integrated-'));
   try {
     const path = join(directory, '.env.staging');
@@ -170,17 +185,24 @@ export async function withStagingIntegration(images, useModel) {
       ...files.flatMap((file) => ['-f', directoryPrefix + file]),
       ...profiles.flatMap((profile) => ['--profile', profile]),
     ];
-    const execute = (environment, ...args) =>
-      execFileSync('docker', args, {
+    const execute = (environment, ...args) => {
+      if (renderOnly) {
+        assert.equal(args[0], 'compose');
+        assert.deepEqual(args.slice(-3), ['config', '--format', 'json']);
+      }
+      return execFileSync('docker', args, {
         cwd: root,
         env: environment,
         encoding: 'utf8',
         timeout: 180_000,
         stdio: ['ignore', 'pipe', 'pipe'],
       }).trim();
+    };
     const files = [...appFiles, stateFile, mailFile, integrationFile];
     const profiles = ['staging-candidate', 'ops', 'stateful-candidate', 'mail-candidate'];
     function variant(refs) {
+      const { repository } = identifyFullStackDigests(refs);
+      if (!renderOnly) validateFullStackDigests(refs, legacyRepository);
       const environment = {
         ...env,
         ...Object.fromEntries(
@@ -195,7 +217,7 @@ export async function withStagingIntegration(images, useModel) {
         JSON.parse(docker(...composeArgs(selected, enabled), 'config', '--format', 'json'));
       const compose = (...args) => docker(...composeArgs(files, profiles), ...args);
       const baseline = render(appFiles, ['staging-candidate', 'ops']);
-      validateStagingDigestModel(baseline, project, refs, values);
+      validateStagingDigestModel(baseline, project, refs, values, repository);
       const state = render([stateFile], ['stateful-candidate']);
       const mail = render([mailFile], ['mail-candidate']);
       const model = render(files, profiles);
@@ -218,87 +240,119 @@ export async function withStagingIntegration(images, useModel) {
   }
 }
 
-async function main() {
+async function verifyFixture(repository, targetRepository) {
   const images = Object.fromEntries(
-    Object.entries(targets(identity('sauron9521/gym-platform', 'a'.repeat(40), '1'))).map(
+    Object.entries(targets(identity(repository, 'a'.repeat(40), '1'))).map(
       ([component, tag], i) => [
         component,
         tag.split(':')[0] + '@sha256:' + String(i + 1).repeat(64),
       ],
     ),
   );
-  await withStagingIntegration(images, ({ model, validate, renderAlternate }) => {
-    const alternateRefs = Object.fromEntries(
-      Object.entries(images).map(([component, ref], i) => [
-        component,
-        ref.split('@')[0] + '@sha256:' + (i + 7).toString(16).repeat(64),
-      ]),
-    );
-    const alternate = renderAlternate(alternateRefs);
-    for (const mutate of [
-      (m) => {
-        m.services.api.environment.JWT_SECRET = 'changed';
-      },
-      (m) => {
-        m.services.postgres.image = 'postgres:latest';
-      },
-      (m) => {
-        m.volumes['staging-db'].name = 'other-db';
-      },
-      (m) => {
-        m.networks.default.name = 'other-network';
-      },
-    ]) {
-      const invalid = structuredClone(alternate.model);
-      mutate(invalid);
-      assert.throws(() => validateImageOnlyChange(model, invalid, alternateRefs));
-    }
-    console.log(
-      'Two-release Compose render PASS: only six image references changed; four state/config drift cases rejected.',
-    );
+  await withIntegrationModel(
+    images,
+    ({ model, validate, renderAlternate, compose, docker }) => {
+      assert.throws(() => compose('up'));
+      assert.throws(() => docker('pull', images.runtime));
+      const alternateRefs = Object.fromEntries(
+        Object.entries(images).map(([component, ref], i) => [
+          component,
+          ref.split('@')[0].replace(repository, targetRepository) +
+            '@sha256:' +
+            (i + 7).toString(16).repeat(64),
+        ]),
+      );
+      const alternate = renderAlternate(alternateRefs);
+      for (const mutate of [
+        (refs) => {
+          refs.admin = refs.admin.replace(
+            targetRepository,
+            targetRepository === legacyRepository ? canonicalRepository : legacyRepository,
+          );
+        },
+        (refs) => {
+          refs.runtime = refs.runtime.split('@')[0] + '@' + images.runtime.split('@')[1];
+        },
+        (refs) => {
+          refs.admin = 'latest';
+        },
+      ]) {
+        const invalid = structuredClone(alternateRefs);
+        mutate(invalid);
+        assert.throws(() => renderAlternate(invalid));
+      }
+      for (const mutate of [
+        (m) => {
+          m.services.api.environment.JWT_SECRET = 'changed';
+        },
+        (m) => {
+          m.services.postgres.image = 'postgres:latest';
+        },
+        (m) => {
+          m.volumes['staging-db'].name = 'other-db';
+        },
+        (m) => {
+          m.networks.default.name = 'other-network';
+        },
+      ]) {
+        const invalid = structuredClone(alternate.model);
+        mutate(invalid);
+        assert.throws(() => validateImageOnlyChange(model, invalid, alternateRefs));
+      }
+      console.log(
+        'Two-release Compose render PASS (' +
+          repository +
+          ' -> ' +
+          targetRepository +
+          '): only six image references changed; four state/config drift and three digest cases rejected.',
+      );
 
-    for (const mutate of [
-      (m) => {
-        m.services.api.depends_on.migrate = {
-          condition: 'service_completed_successfully',
-          required: true,
-        };
-      },
-      (m) => {
-        delete m.services.api.depends_on.redis;
-      },
-      (m) => {
-        m.services.api.environment.NODE_EXTRA_CA_CERTS = '/wrong.crt';
-      },
-      (m) => {
-        m.services.web.environment.JWT_SECRET = 'synthetic-exposure';
-      },
-      (m) => {
-        m.services.postgres.ports = [{ host_ip: '0.0.0.0', published: '5432', target: 5432 }];
-      },
-      (m) => {
-        m.networks.default.internal = false;
-      },
-      (m) => {
-        m.volumes['staging-db'].external = true;
-      },
-      (m) => {
-        m.services.migrate.build = { context: '.' };
-      },
-    ]) {
-      const invalid = structuredClone(model);
-      mutate(invalid);
-      assert.throws(() => validate(invalid));
-    }
-    console.log(
-      'Integrated staging model PASS: nine services, healthy dependencies, explicit migration, private CA and no published ports; eight negative cases rejected.',
-    );
-  });
+      for (const mutate of [
+        (m) => {
+          m.services.api.depends_on.migrate = {
+            condition: 'service_completed_successfully',
+            required: true,
+          };
+        },
+        (m) => {
+          delete m.services.api.depends_on.redis;
+        },
+        (m) => {
+          m.services.api.environment.NODE_EXTRA_CA_CERTS = '/wrong.crt';
+        },
+        (m) => {
+          m.services.web.environment.JWT_SECRET = 'synthetic-exposure';
+        },
+        (m) => {
+          m.services.postgres.ports = [{ host_ip: '0.0.0.0', published: '5432', target: 5432 }];
+        },
+        (m) => {
+          m.networks.default.internal = false;
+        },
+        (m) => {
+          m.volumes['staging-db'].external = true;
+        },
+        (m) => {
+          m.services.migrate.build = { context: '.' };
+        },
+      ]) {
+        const invalid = structuredClone(model);
+        mutate(invalid);
+        assert.throws(() => validate(invalid));
+      }
+      console.log(
+        'Integrated staging model PASS: nine services, healthy dependencies, explicit migration, private CA and no published ports; eight negative cases rejected.',
+      );
+    },
+    true,
+  );
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    await main();
+    await verifyFixture(legacyRepository, legacyRepository);
+    await verifyFixture(legacyRepository, canonicalRepository);
+    await verifyFixture(canonicalRepository, canonicalRepository);
   } catch {
     process.stderr.write('Integrated staging model rejected.\n');
     process.exitCode = 1;
