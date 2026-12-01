@@ -1,5 +1,12 @@
 import {
   adminUserDetailResponseSchema,
+  bodyMeasurementResponseSchema,
+  bodyMeasurementListResponseSchema,
+  sessionListResponseSchema,
+  avatarUploadResponseSchema,
+  avatarDeleteResponseSchema,
+  emailVerificationResponseSchema,
+  healthResponseSchema,
   archivedExerciseResponseSchema,
   registrationResponseSchema,
   sessionSignInResponseSchema,
@@ -27,6 +34,7 @@ import {
   workoutSetResponseSchema,
   type ResponseSchema,
 } from '../response-contracts.js';
+import { bodyMeasurementSelect } from '#core/body-measurements/selects/body-measurement.select';
 import { exerciseSelect } from '#core/exercises/selects/exercise.select';
 import { adminUserDetailSelect, userSelect } from '#core/accounts/selects/user.select';
 import {
@@ -68,6 +76,56 @@ function assertMatchesSelect(schema: ResponseSchema, select: Record<string, unkn
 }
 
 describe('OpenAPI response projections vs Prisma selects', () => {
+  it('documents numeric body metrics, exact public fields and pagination without ownership metadata', () => {
+    assertMatchesSelect(bodyMeasurementResponseSchema, bodyMeasurementSelect);
+    expect(bodyMeasurementResponseSchema.required).toEqual(
+      Object.keys(bodyMeasurementResponseSchema.properties!),
+    );
+    for (const metric of [
+      'weightKg',
+      'bodyFatPct',
+      'chestCm',
+      'waistCm',
+      'hipsCm',
+      'armCm',
+      'thighCm',
+    ]) {
+      expect(bodyMeasurementResponseSchema.properties?.[metric]).toEqual({
+        type: 'number',
+        nullable: true,
+      });
+    }
+    expect(bodyMeasurementResponseSchema.properties).not.toHaveProperty('userId');
+    expect(bodyMeasurementListResponseSchema.properties?.data?.items).toEqual(
+      bodyMeasurementResponseSchema,
+    );
+    expect(
+      Object.keys(bodyMeasurementListResponseSchema.properties?.meta?.properties ?? {}).sort(),
+    ).toEqual(['skip', 'take', 'total', 'totalPages']);
+  });
+
+  it('documents only public session, avatar, verification and health projections', () => {
+    expect(sessionListResponseSchema.items?.required).toEqual([
+      'id',
+      'createdAt',
+      'lastActiveAt',
+      'userAgent',
+      'current',
+    ]);
+    expect(sessionListResponseSchema.items?.properties?.id).toEqual({ type: 'string' });
+    expect(sessionListResponseSchema.items?.properties?.userAgent).toEqual({
+      type: 'string',
+      nullable: true,
+    });
+    expect(sessionListResponseSchema.items?.additionalProperties).toBe(false);
+    expect(avatarUploadResponseSchema.properties).toEqual({ avatarUrl: { type: 'string' } });
+    expect(avatarDeleteResponseSchema.properties).toEqual({
+      avatarUrl: { type: 'string', nullable: true },
+    });
+    expect(emailVerificationResponseSchema.required).toEqual(['email', 'emailVerified']);
+    expect(healthResponseSchema.properties?.status?.enum).toEqual(['ok']);
+  });
+
   it('matches the privileged account detail select without extra fields', () => {
     const expected = Object.keys(adminUserDetailSelect).sort();
     expect(Object.keys(adminUserDetailResponseSchema.properties ?? {}).sort()).toEqual(expected);

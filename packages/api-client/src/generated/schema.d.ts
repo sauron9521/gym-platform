@@ -1545,11 +1545,17 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
+      /** @description Healthy. */
       200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'ok';
+          };
+        };
       };
     };
   };
@@ -1562,11 +1568,17 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
+      /** @description Healthy. */
       200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'ok';
+          };
+        };
       };
     };
   };
@@ -2221,11 +2233,40 @@ export interface operations {
       };
     };
     responses: {
+      /** @description Authenticated account and nullable profile. Never includes credentials. */
       200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: email */
+            email: string;
+            emailVerified: boolean;
+            /** @enum {string} */
+            role: 'ATHLETE' | 'TRAINER' | 'ADMIN';
+            /** @enum {string|null} */
+            preferredLocale: 'uk' | 'en' | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            profile: {
+              name?: string | null;
+              firstName?: string | null;
+              lastName?: string | null;
+              displayName?: string | null;
+              avatarUrl?: string | null;
+              timezone?: string;
+              /** Format: date */
+              birthday?: string | null;
+              height?: number | null;
+              weight?: number | null;
+            } | null;
+          };
+        };
       };
     };
   };
@@ -2398,11 +2439,16 @@ export interface operations {
       };
     };
     responses: {
+      /** @description Stored API-relative avatar URL. */
       200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': {
+            avatarUrl: string;
+          };
+        };
       };
     };
   };
@@ -2415,11 +2461,16 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
+      /** @description Avatar removed; avatarUrl is null. */
       200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': {
+            avatarUrl: string | null;
+          };
+        };
       };
     };
   };
@@ -2432,6 +2483,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
+      /** @description Verification email request accepted; no response body. */
       202: {
         headers: {
           [name: string]: unknown;
@@ -2449,11 +2501,22 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
+      /** @description Safe session list, excluding credential and private metadata. */
       200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': {
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastActiveAt: string;
+            userAgent: string | null;
+            current: boolean;
+          }[];
+        };
       };
     };
   };
@@ -4724,11 +4787,16 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
+      /** @description Current public avatar image. */
       200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'image/png': string;
+          'image/jpeg': string;
+          'image/webp': string;
+        };
       };
     };
   };
@@ -4747,6 +4815,7 @@ export interface operations {
       };
     };
     responses: {
+      /** @description Password reset request accepted; no response body. */
       202: {
         headers: {
           [name: string]: unknown;
@@ -4771,11 +4840,16 @@ export interface operations {
       };
     };
     responses: {
+      /** @description Password reset completed; reports session MFA state. */
       200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': {
+            mfaRequired: boolean;
+          };
+        };
       };
     };
   };
@@ -4877,11 +4951,18 @@ export interface operations {
       };
     };
     responses: {
+      /** @description Verified email address. */
       200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': {
+            /** Format: email */
+            email: string;
+            emailVerified: boolean;
+          };
+        };
       };
     };
   };
@@ -5033,11 +5114,39 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
+      /** @description Paginated body measurement history. */
       200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': {
+            data: {
+              /** Format: uuid */
+              id: string;
+              weightKg: number | null;
+              bodyFatPct: number | null;
+              chestCm: number | null;
+              waistCm: number | null;
+              hipsCm: number | null;
+              armCm: number | null;
+              thighCm: number | null;
+              notes: string | null;
+              /** Format: date-time */
+              measuredAt: string;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            meta: {
+              total: number;
+              skip: number;
+              take: number;
+              totalPages: number;
+            };
+          };
+        };
       };
     };
   };
@@ -5065,11 +5174,31 @@ export interface operations {
       };
     };
     responses: {
+      /** @description Created body measurement; metrics are numbers or null. */
       201: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            weightKg: number | null;
+            bodyFatPct: number | null;
+            chestCm: number | null;
+            waistCm: number | null;
+            hipsCm: number | null;
+            armCm: number | null;
+            thighCm: number | null;
+            notes: string | null;
+            /** Format: date-time */
+            measuredAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
       };
     };
   };
@@ -5146,11 +5275,31 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
+      /** @description Body measurement. */
       200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            weightKg: number | null;
+            bodyFatPct: number | null;
+            chestCm: number | null;
+            waistCm: number | null;
+            hipsCm: number | null;
+            armCm: number | null;
+            thighCm: number | null;
+            notes: string | null;
+            /** Format: date-time */
+            measuredAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
       };
     };
   };
@@ -5199,11 +5348,31 @@ export interface operations {
       };
     };
     responses: {
+      /** @description Updated body measurement. */
       200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            weightKg: number | null;
+            bodyFatPct: number | null;
+            chestCm: number | null;
+            waistCm: number | null;
+            hipsCm: number | null;
+            armCm: number | null;
+            thighCm: number | null;
+            notes: string | null;
+            /** Format: date-time */
+            measuredAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
       };
     };
   };

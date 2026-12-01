@@ -14,6 +14,7 @@ import {
   type VerificationResendActor,
   VerificationResendRateLimitGuard,
 } from '#core/authentication/public-api';
+import { ApiAcceptedResponse } from '@nestjs/swagger';
 import { StableHttpOperation } from '#common/http/stable-http-operation.decorator';
 
 @UseInterceptors(AuthNoStoreInterceptor)
@@ -30,6 +31,7 @@ export class EmailVerificationResendController {
     ttl: 60_000,
   })
   @Post('verification')
+  @ApiAcceptedResponse({ description: 'Verification email request accepted; no response body.' })
   @HttpCode(202)
   async resend(@CurrentUser() user: VerificationResendActor): Promise<void> {
     if (user.emailVerified) {

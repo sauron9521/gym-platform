@@ -12,6 +12,8 @@ import {
   verificationTokenSchema,
   type VerificationTokenInput,
 } from '#core/authentication/public-api';
+import { ApiOkResponse } from '@nestjs/swagger';
+import { emailVerificationResponseSchema } from '#infra/openapi/response-contracts';
 import { StableHttpOperation } from '#common/http/stable-http-operation.decorator';
 
 @UseInterceptors(AuthNoStoreInterceptor)
@@ -25,6 +27,10 @@ export class EmailVerificationController {
     ttl: 60_000,
   })
   @Post('verify')
+  @ApiOkResponse({
+    description: 'Verified email address.',
+    schema: emailVerificationResponseSchema,
+  })
   @HttpCode(200)
   async verifyEmail(@Body({ schema: verificationTokenSchema }) body: VerificationTokenInput) {
     const verified = await this.emailVerificationService.verify(body.token);

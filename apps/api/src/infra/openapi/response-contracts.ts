@@ -112,6 +112,44 @@ export const tokenPairResponseSchema = objectSchema({
   expiresIn: integerSchema,
 });
 
+/** Explicit HTTP projections: these mappers serialize metric decimals as numbers. */
+export const bodyMeasurementResponseSchema = objectSchema({
+  id: uuidSchema,
+  weightKg: nullable({ type: 'number' }),
+  bodyFatPct: nullable({ type: 'number' }),
+  chestCm: nullable({ type: 'number' }),
+  waistCm: nullable({ type: 'number' }),
+  hipsCm: nullable({ type: 'number' }),
+  armCm: nullable({ type: 'number' }),
+  thighCm: nullable({ type: 'number' }),
+  notes: nullable(stringSchema),
+  measuredAt: dateTimeSchema,
+  createdAt: dateTimeSchema,
+  updatedAt: dateTimeSchema,
+});
+
+export const bodyMeasurementListResponseSchema = paginatedSchema(bodyMeasurementResponseSchema);
+
+/** Session identifiers are opaque strings, not UUIDs or cookie tokens. */
+export const sessionListResponseSchema = arraySchema(
+  objectSchema({
+    id: stringSchema,
+    createdAt: dateTimeSchema,
+    lastActiveAt: dateTimeSchema,
+    userAgent: nullable(stringSchema),
+    current: booleanSchema,
+  }),
+);
+
+export const emailVerificationResponseSchema = objectSchema({
+  email: { type: 'string', format: 'email' },
+  emailVerified: { type: 'boolean' },
+});
+
+export const avatarUploadResponseSchema = objectSchema({ avatarUrl: stringSchema });
+export const avatarDeleteResponseSchema = objectSchema({ avatarUrl: nullable(stringSchema) });
+export const healthResponseSchema = objectSchema({ status: enumSchema(['ok']) });
+
 const exerciseTypes = enumSchema(['STRENGTH', 'CARDIO', 'MOBILITY', 'PLYOMETRIC', 'OTHER']);
 const setTypes = enumSchema(['WARMUP', 'WORKING', 'DROP_SET', 'AMRAP']);
 

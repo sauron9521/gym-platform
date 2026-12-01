@@ -1,7 +1,9 @@
 import { Public } from '@nestjs/authentication';
 import { Controller, Get, ServiceUnavailableException, type OnModuleDestroy } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+
+import { healthResponseSchema } from '../openapi/response-contracts.js';
 
 import { PrismaService } from '#infra/database/index';
 import { DistributedThrottlerStorage } from '#common/rate-limit/distributed-throttler.storage';
@@ -25,6 +27,7 @@ export class HealthController implements OnModuleDestroy {
   ) {}
 
   @Get('live')
+  @ApiOkResponse({ description: 'Healthy.', schema: healthResponseSchema })
   liveness() {
     return { status: 'ok' as const };
   }
@@ -59,6 +62,7 @@ export class HealthController implements OnModuleDestroy {
   }
 
   @Get('ready')
+  @ApiOkResponse({ description: 'Healthy.', schema: healthResponseSchema })
   async readiness() {
     if (this.draining) throw new ServiceUnavailableException('Service unavailable');
     try {
