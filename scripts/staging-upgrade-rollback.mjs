@@ -7,10 +7,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { verifyPulledImage, verifyHealthResponse } from './staging-smoke.mjs';
+import { validateApiForwardPair } from './api-digest-identity.mjs';
 
-const RUNTIME = /^ghcr\.io\/sauron9521\/gym-platform@sha256:[a-f0-9]{64}$/;
-const MIGRATE = /^ghcr\.io\/sauron9521\/gym-platform-migrate@sha256:[a-f0-9]{64}$/;
-const SHA = /^[a-f0-9]{40}$/;
 const RUN_ID = /^[1-9][0-9]{0,15}$/;
 const STATE = 'staging/upgrade-phase-state.json';
 const EVIDENCE = 'staging/upgrade-evidence.json';
@@ -39,30 +37,12 @@ export function validateUpgradeRequest(env) {
     const migrate = env[prefix + '_MIGRATE_IMAGE'];
     const sourceSha = env[prefix + '_SOURCE_SHA'];
     const publishSha = env[prefix + '_PUBLISH_SHA'];
-    assert.match(runtime ?? '', RUNTIME, 'Invalid signed runtime image');
-    assert.match(migrate ?? '', MIGRATE, 'Invalid signed migration image');
-    assert.match(sourceSha ?? '', SHA, 'Invalid signed source SHA');
-    assert.match(publishSha ?? '', SHA, 'Invalid signer SHA');
     return { runtime, migrate, sourceSha, publishSha };
   }
 
   const previous = pair('PREVIOUS');
   const target = pair('TARGET');
-  assert.notEqual(
-    previous.sourceSha,
-    target.sourceSha,
-    'Upgrade must use two distinct signed source commits',
-  );
-  assert.notEqual(
-    previous.runtime,
-    target.runtime,
-    'Upgrade must use two different runtime digests',
-  );
-  assert.notEqual(
-    previous.migrate,
-    target.migrate,
-    'Upgrade must use two different migration digests',
-  );
+  validateApiForwardPair(previous, target);
   return {
     runId: String(env.GITHUB_RUN_ID),
     previous,

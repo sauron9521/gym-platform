@@ -5,30 +5,12 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateApiHostCandidate, validateApiDigest } from './api-digest-identity.mjs';
 
-const SHA = /^[a-f0-9]{40}$/;
 const ID = /^sha256:[a-f0-9]{64}$/;
-const RUNTIME = /^ghcr\.io\/sauron9521\/gym-platform@sha256:[a-f0-9]{64}$/;
-const MIGRATE = /^ghcr\.io\/sauron9521\/gym-platform-migrate@sha256:[a-f0-9]{64}$/;
 
 export function validateIdentity(input) {
-  const id = {
-    runtime: input?.DEPLOY_RUNTIME_IMAGE,
-    migrate: input?.DEPLOY_MIGRATE_IMAGE,
-    sourceSha: input?.SOURCE_SHA,
-    publisherSha: input?.PUBLISH_SHA,
-    previous: input?.EXPECTED_CURRENT_IMAGE,
-  };
-  assert.match(id.runtime ?? '', RUNTIME, 'Runtime ref must be a verified GHCR digest');
-  assert.match(id.migrate ?? '', MIGRATE, 'Migrate ref must be a verified GHCR digest');
-  assert.match(id.sourceSha ?? '', SHA, 'Source SHA required');
-  assert.match(id.publisherSha ?? '', SHA, 'Publisher signer SHA required');
-  assert.ok(
-    id.previous === 'none' || RUNTIME.test(id.previous ?? ''),
-    'Exact expected currently running image required (or none for first deploy)',
-  );
-  assert.notEqual(id.previous, id.runtime, 'New runtime already deployed');
-  return id;
+  return validateApiHostCandidate(input);
 }
 
 export function validateCompose(config, id) {
@@ -87,7 +69,7 @@ export function validatePulled(image, ref, sourceSha) {
 }
 
 export function validateCurrent(actual, expected) {
-  assert.ok(expected === 'none' || RUNTIME.test(expected ?? ''));
+  if (expected !== 'none') validateApiDigest(expected, 'runtime');
   assert.equal(
     actual || 'none',
     expected,

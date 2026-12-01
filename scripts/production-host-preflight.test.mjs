@@ -199,3 +199,27 @@ test('operator shell preflight is read-only, opt-in and refuses GitHub Actions',
   );
   assert.ok(!shell.includes('production-digest-deploy.sh'));
 });
+
+test('historical previous release evidence must have two exact distinct legacy digests and source identity', () => {
+  for (const edit of [
+    (r) => {
+      r.previous.runtime += '@sha256:' + 'a'.repeat(64);
+    },
+    (r) => {
+      r.previous.migrate = r.previous.migrate.replace('gym-platform', 'ovranto');
+    },
+    (r) => {
+      r.previous.migrate = r.previous.migrate.split('@')[0] + '@' + r.runtime.split('@')[1];
+    },
+    (r) => {
+      delete r.previous.migrate;
+    },
+    (r) => {
+      r.previous.sourceSha = r.sourceSha;
+    },
+  ]) {
+    const r = receipt();
+    edit(r);
+    assert.throws(() => validateReleaseReport(r, env, now));
+  }
+});

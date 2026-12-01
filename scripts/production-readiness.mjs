@@ -7,14 +7,13 @@ import { lstat, readFile, mkdir, writeFile } from 'node:fs/promises';
 import { isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PHASES } from './staging-upgrade-rollback.mjs';
+import { validateApiForwardPair, validateApiHostCandidate } from './api-digest-identity.mjs';
 
 import {
   assertRepository,
   matchesRepository,
   legacyRepository as REPO,
 } from './repository-identity.mjs';
-const RUNTIME = /^ghcr\.io\/sauron9521\/gym-platform@sha256:[a-f0-9]{64}$/;
-const MIGRATE = /^ghcr\.io\/sauron9521\/gym-platform-migrate@sha256:[a-f0-9]{64}$/;
 const SHA = /^[a-f0-9]{40}$/;
 const ID = /^[1-9][0-9]{0,15}$/;
 const EVIDENCE_ID = /^[A-Za-z0-9][A-Za-z0-9._:/-]{7,127}$/;
@@ -51,13 +50,6 @@ function requireRun(value, id, name, path) {
   assert.match(value?.head_sha ?? '', SHA);
   assert.match(value?.created_at ?? '', /^\d{4}-\d{2}-\d{2}T/);
   assert.ok(Number.isFinite(Date.parse(value.created_at)), 'Invalid run timestamp');
-}
-
-function requirePair(pair) {
-  assert.match(pair?.runtime ?? '', RUNTIME);
-  assert.match(pair?.migrate ?? '', MIGRATE);
-  assert.match(pair?.sourceSha ?? '', SHA);
-  assert.match(pair?.publishSha ?? '', SHA);
 }
 
 export function validateReadOnlyRequest(env) {
@@ -135,11 +127,7 @@ export function verifyReleaseEvidence(input) {
   assert.equal(stagingReceipt?.kind, 'disposable-two-signed-release-upgrade-rollback');
   assert.equal(stagingReceipt?.result, 'passed', 'Staging result failed');
   assert.equal(stagingReceipt?.runId, stagingRunId);
-  requirePair(stagingReceipt?.previous);
-  requirePair(stagingReceipt?.target);
-  assert.notEqual(stagingReceipt.previous.runtime, stagingReceipt.target.runtime);
-  assert.notEqual(stagingReceipt.previous.migrate, stagingReceipt.target.migrate);
-  assert.notEqual(stagingReceipt.previous.sourceSha, stagingReceipt.target.sourceSha);
+  validateApiForwardPair(stagingReceipt?.previous, stagingReceipt?.target);
   assert.deepEqual(
     stagingReceipt.checks,
     PHASES.map((stage) => ({ stage, result: 'passed' })),
@@ -235,24 +223,20 @@ export function evaluateOperatorApproval(releaseReport, approval, env, now = new
   ) {
     fail('Trusted release-evidence report missing or invalid');
   }
+  try {
+    validateApiHostCandidate(env);
+  } catch {
+    fail('Requested production digest or current image identity is invalid');
+  }
   if (
-    !RUNTIME.test(env?.DEPLOY_RUNTIME_IMAGE ?? '') ||
-    !MIGRATE.test(env?.DEPLOY_MIGRATE_IMAGE ?? '') ||
-    !SHA.test(env?.SOURCE_SHA ?? '') ||
-    !SHA.test(env?.PUBLISH_SHA ?? '') ||
-    !RUNTIME.test(releaseReport?.runtime ?? '') ||
-    !MIGRATE.test(releaseReport?.migrate ?? '') ||
-    env.DEPLOY_RUNTIME_IMAGE !== releaseReport.runtime ||
-    env.DEPLOY_MIGRATE_IMAGE !== releaseReport.migrate ||
-    env.SOURCE_SHA !== releaseReport.sourceSha ||
-    env.PUBLISH_SHA !== releaseReport.publisherSha
+    env?.DEPLOY_RUNTIME_IMAGE !== releaseReport?.runtime ||
+    env?.DEPLOY_MIGRATE_IMAGE !== releaseReport?.migrate ||
+    env?.SOURCE_SHA !== releaseReport?.sourceSha ||
+    env?.PUBLISH_SHA !== releaseReport?.publisherSha
   ) {
     fail('Requested production digest and source do not match verified release');
   }
   const expectedCurrent = env?.EXPECTED_CURRENT_IMAGE;
-  if (!(expectedCurrent === 'none' || RUNTIME.test(expectedCurrent ?? ''))) {
-    fail('Expected current image is missing or untrusted');
-  }
   if (approval?.schemaVersion !== 1 || approval?.kind !== 'private-production-change-approval') {
     fail('Private operator approval is absent');
   }
