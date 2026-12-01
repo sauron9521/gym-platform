@@ -21,6 +21,8 @@ This index separates dated observations from current operating procedures. Revie
 
 [Architecture baseline acceptance — 2026-11-30 (SA01e)](architecture-baseline-acceptance-2026-11-30.md) — cumulative SA01 evidence, scoped acceptance recommendation and ordered follow-ups.
 
+[Client import graph baseline — 2026-12-01 (F01.2)](client-import-graph-baseline-2026-12-01.md) — five client roots, profile-specific resolution and file-level cycle evidence.
+
 ## Living guides and evidence in owning domains
 
 - [Development tooling diagnostics and follow-up runs](../development/tooling-audit.md) — repeatable commands and subsequent Knip/Turbo evidence; kept with the development workflow rather than duplicated here.

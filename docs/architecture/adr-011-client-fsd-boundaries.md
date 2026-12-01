@@ -75,4 +75,4 @@ done
 
 Ran the existing workspace graph check and lint for all five clients on the pinned revision. They passed. Trainer reports two unused-argument warnings in `test/trainer-sign-in.test.ts`. The source inventory samples boundaries without establishing complete import resolution, cycle freedom, bundle isolation or native-device behavior.
 
-F01.2 will reproduce a resolver-aware import baseline for aliases and relative paths, classify unresolved edges and cycles by runtime and type-only relationship, and reconcile cross-workspace findings with ADR-006. F01.3 will compare tools in report-only mode before owner selection. The F01.4 pilot and later CI ratchet follow that evidence.
+The [F01.2 client import graph baseline](../audits/client-import-graph-baseline-2026-12-01.md) records a resolver-aware import baseline for aliases and relative paths, classifies unresolved edges and cycles by runtime and type-only relationship, and reconciles cross-workspace findings with ADR-006. F01.3 will compare tools in report-only mode before owner selection. The F01.4 pilot and later CI ratchet follow that evidence.
