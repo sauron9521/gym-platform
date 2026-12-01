@@ -10,8 +10,8 @@ model Profile {
   avatarKey   String?   @unique @map("avatar_key") @db.VarChar(48)
   timezone    String    @default("UTC") @db.VarChar(64)
   birthday    DateTime? @db.Date
-  height      Int?
-  weight      Decimal?  @db.Decimal(5, 2)
+  heightCm    Int?      @map("height")
+  weightKg    Decimal?  @map("weight") @db.Decimal(5, 2)
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt() @map("updated_at") @db.Timestamptz(3)

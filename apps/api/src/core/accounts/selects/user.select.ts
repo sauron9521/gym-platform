@@ -23,8 +23,8 @@ export const userWithProfileSelect = {
       avatarUrl: true,
       timezone: true,
       birthday: true,
-      height: true,
-      weight: true,
+      heightCm: true,
+      weightKg: true,
     },
   },
 } satisfies Prisma.UserSelect;

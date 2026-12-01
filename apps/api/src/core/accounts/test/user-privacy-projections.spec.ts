@@ -37,7 +37,8 @@ describe('Users public response Prisma projections', () => {
       displayName: true,
       avatarUrl: true,
       birthday: true,
-      weight: true,
+      heightCm: true,
+      weightKg: true,
       timezone: true,
     });
     expect(profile).not.toHaveProperty('avatarKey');

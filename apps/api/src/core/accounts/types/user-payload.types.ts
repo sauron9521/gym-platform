@@ -22,8 +22,12 @@ export type UserWithProfilePayload = Prisma.UserGetPayload<{
 /** The HTTP profile serializes PostgreSQL DATE and Decimal explicitly. */
 export type UserMeResponse = Omit<UserWithProfilePayload, 'profile'> & {
   profile:
-    | (Omit<NonNullable<UserWithProfilePayload['profile']>, 'birthday' | 'weight'> & {
+    | (Omit<
+        NonNullable<UserWithProfilePayload['profile']>,
+        'birthday' | 'heightCm' | 'weightKg'
+      > & {
         birthday: string | null;
+        height: number | null;
         weight: number | null;
       })
     | null;

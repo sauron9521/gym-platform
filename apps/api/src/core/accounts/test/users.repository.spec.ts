@@ -569,15 +569,15 @@ describe('UsersRepository', () => {
         avatarUrl: true,
         timezone: true,
         birthday: true,
-        height: true,
-        weight: true,
+        heightCm: true,
+        weightKg: true,
       });
       expect(userWithProfileSelect).not.toHaveProperty('passwordHash');
       expect(userWithProfileSelect.profile.select).not.toHaveProperty('userId');
     });
 
     it('upserts only profile fields on the authenticated user', async () => {
-      const data = { name: 'Athlete', height: 193 };
+      const data = { name: 'Athlete', heightCm: 193 };
       const user = { id: 'user-1', profile: data };
       prisma.user.update.mockResolvedValue(user);
 

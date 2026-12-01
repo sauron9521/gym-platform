@@ -93,7 +93,7 @@ describe('Body Measurements (HTTP + PostgreSQL)', () => {
     ).toBe(401);
   });
 
-  it('creates a precise record without changing Profile.weight', async () => {
+  it('creates a precise record without changing Profile.weightKg', async () => {
     const body = {
       weightKg: 81.25,
       bodyFatPct: 14.5,
@@ -338,7 +338,7 @@ describe('Body Measurements (HTTP + PostgreSQL)', () => {
       // The chart does not modify manually managed profile weight.
       const profile = await prisma.profile.findUnique({
         where: { userId: firstId },
-        select: { weight: true },
+        select: { weightKg: true },
       });
       expect(profile).toBeNull();
     } finally {
