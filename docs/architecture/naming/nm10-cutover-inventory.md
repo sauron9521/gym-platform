@@ -123,6 +123,14 @@ Reviewed main [8dab0627](https://github.com/sauron9521/gym-platform/commit/8dab0
 
 The authenticated artifact listings supplied a SHA-256 per API-only ZIP. The two API-only build archives are the first to expire. Before their deadline, retain the original signed builder manifests (preserving exact bytes), their attestation bundles, the original digest receipts and the sanitized rollback evidence in the approved owner-controlled location. Retain the API-only build ZIPs if archive replay is required. Verify a readback against the captured hashes. This inventory records Actions retention metadata. Durable preservation and independent readback remain open.
 
+## NM10.3i — Legacy evidence preservation and readback
+
+Reviewed main [07f3aa42](https://github.com/sauron9521/gym-platform/commit/07f3aa42) after #1167. Preserved nine original GitHub Actions ZIPs in a private directory on the owner workstation, outside the repository. The set includes both API-only build archives, both API-only publication receipts and security artifacts, the API-only rollback evidence, and both legacy full-stack receipt archives. Each ZIP was checked against the SHA-256 from its GitHub artifact record.
+
+The retained material includes the original API-only builder manifests extracted without modification, their GitHub attestation bundles, and bundles for the 16 OCI image digests and two signed full-stack receipts. GitHub CLI verified both original API-only manifests against the retained bundles, exact builder workflow, main ref and respective source commits. The final checksum manifest covers the retained archives, extracted files, bundles and verification output. A fresh readback passed for the complete set.
+
+The workstation copy is independent of Actions retention. An off-host copy has not been verified. External operator pulls, installed-app and external-consumer inventory, and the separate owner rename decision remain open.
+
 ## Evidence required for owner review
 
 1. Capture sanitized current repository settings and the exact green main SHA. Record effective rules, bypass actors, Actions access, installed apps, hooks, deploy keys, Pages, environments and external consumers. Record credential references and owners without collecting credential values.
@@ -130,4 +138,4 @@ The authenticated artifact listings supplied a SHA-256 per API-only ZIP. The two
 3. Inventory the eight old and candidate package pairs from [NM10.1](nm10-repository-rename-readiness.md). Record existence, visibility, repository linkage, Actions access and staging/rollback pull permissions for each relevant package. Preserve original receipts and the rollback evidence in approved storage and verify both independently by immutable digest.
 4. Confirm the publication freeze, operator ownership and post-rename checks for immutable repository and Project identity, protected main, PR history, required checks, GitHub Actions and the GitHub connector. Plan the separate legacy-to-canonical staging rehearsal with rollback to the previous signed digest.
 
-**Disposition: NO_GO for repository rename and canonical publication.** The public inventory, historical full-stack rehearsal, signed receipt readback, OCI attestation verification and full anonymous blob retrieval are recorded. The authenticated delivery Project and package readback and API-only rehearsal are recorded above. Remaining installed-app and external-consumer inventory, external operator pulls, durable evidence retention and separate owner GO remain open. NM10.4 and NM10.5 retain separate approvals.
+**Disposition: NO_GO for repository rename and canonical publication.** The public inventory, historical full-stack rehearsal, signed receipt readback, OCI attestation verification and full anonymous blob retrieval are recorded. The authenticated delivery Project and package readback and API-only rehearsal are recorded above. Remaining installed-app and external-consumer inventory, external operator pulls, off-host evidence backup verification and separate owner GO remain open. NM10.4 and NM10.5 retain separate approvals.
