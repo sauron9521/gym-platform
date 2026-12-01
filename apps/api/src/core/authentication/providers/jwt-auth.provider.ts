@@ -6,7 +6,7 @@ import type { UserResponse } from '#core/accounts/public-api';
 @Injectable()
 export class JwtAuth extends JwtBearerProvider<UserResponse> {
   constructor(
-    private readonly usersRepository: UsersAuthFacade,
+    private readonly usersAuthFacade: UsersAuthFacade,
     registry: AuthenticationRegistry,
   ) {
     super({ realm: 'store' });
@@ -14,6 +14,6 @@ export class JwtAuth extends JwtBearerProvider<UserResponse> {
   }
 
   validate({ sub, iat }: JwtClaims) {
-    return sub ? this.usersRepository.findUserForJwtAuth(sub, iat) : null;
+    return sub ? this.usersAuthFacade.findUserForJwtAuth(sub, iat) : null;
   }
 }

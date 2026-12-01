@@ -8,25 +8,25 @@ import type { UserResponse } from '#core/accounts/public-api';
 @Injectable()
 export class CredentialsService {
   constructor(
-    private readonly usersRepository: UsersAuthFacade,
+    private readonly usersAuthFacade: UsersAuthFacade,
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
   async register(dto: SignUpInput): Promise<UserResponse> {
-    await this.usersRepository.checkEmail(dto.email);
+    await this.usersAuthFacade.checkEmail(dto.email);
     const hashedPassword = await this.passwordHasher.hash(dto.password);
-    return this.usersRepository.create(dto.email, hashedPassword);
+    return this.usersAuthFacade.create(dto.email, hashedPassword);
   }
 
   async verify(email: string, password: string): Promise<UserResponse | null> {
-    const data = await this.usersRepository.findCredentials(email);
+    const data = await this.usersAuthFacade.findCredentials(email);
     const valid = await this.checkPassword(password, data?.passwordHash);
 
     if (!data || !valid) {
       return null;
     }
     if (this.passwordHasher.needsRehash(data.passwordHash)) {
-      await this.usersRepository.updatePassHash(data.id, await this.passwordHasher.hash(password));
+      await this.usersAuthFacade.updatePassHash(data.id, await this.passwordHasher.hash(password));
     }
 
     return toAuthenticatedUser(data);
