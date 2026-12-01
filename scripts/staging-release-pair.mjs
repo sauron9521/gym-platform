@@ -2,7 +2,11 @@
 // No CLI or deployment trigger; the future hosted runner owns authorization.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { canonicalRepository, legacyRepository } from './repository-identity.mjs';
+import {
+  assertRepositoryContext,
+  canonicalRepository,
+  legacyRepository,
+} from './repository-identity.mjs';
 import { components, publisher } from './full-stack-release.mjs';
 import {
   validateFullStackDigests,
@@ -10,6 +14,8 @@ import {
 } from './full-stack-digest-identity.mjs';
 import {
   verifySignedRelease,
+  verifyArtifactRelease,
+  executeSignedStagingCommand,
   validateRequest,
   validateArtifactRequest,
 } from './full-stack-signed-staging.mjs';
@@ -57,9 +63,9 @@ export function validateForwardLineage(comparison, previousSha, targetSha) {
   assert.notEqual(previousSha, targetSha);
 }
 
-function compare(previous, target) {
+function compare(previous, target, repository = repo) {
   return JSON.parse(
-    execFileSync('gh', ['api', 'repos/' + repo + '/compare/' + previous + '...' + target], {
+    execFileSync('gh', ['api', 'repos/' + repository + '/compare/' + previous + '...' + target], {
       encoding: 'utf8',
       timeout: 60_000,
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -141,4 +147,40 @@ export async function verifyReleasePair(
   const previous = releaseIdentity(await verify(request.previous), pair.previous);
   const target = releaseIdentity(await verify(request.target), pair.target);
   return distinctPair(previous, target);
+}
+
+export function crossEraPairRequests(env) {
+  const currentRepository = assertRepositoryContext(env);
+  assert.equal(currentRepository, canonicalRepository);
+  assert.equal(env.GITHUB_REF, 'refs/heads/main');
+  assert.equal(env.CONFIRM_ROLLBACK_REHEARSAL, 'REHEARSE_CROSS_ERA_FULL_STACK_ROLLBACK');
+  const request = (prefix, artifactRepository) => ({
+    currentRepository,
+    artifactRepository,
+    sourceSha: env[prefix + '_SOURCE_SHA'],
+    releaseRunId: env[prefix + '_RELEASE_RUN_ID'],
+    publishSha: env[prefix + '_PUBLISH_SHA'],
+    publishRun: env[prefix + '_PUBLISH_RUN_ID'],
+  });
+  const previous = request('PREVIOUS', legacyRepository);
+  const target = request('TARGET', canonicalRepository);
+  validateArtifactPairRequests(previous, target);
+  return { previous, target };
+}
+
+export async function verifyCrossEraReleasePair(
+  env,
+  execute = executeSignedStagingCommand,
+  compareCommits = compare,
+) {
+  const requests = crossEraPairRequests(env);
+  const comparison = await compareCommits(
+    requests.previous.sourceSha,
+    requests.target.sourceSha,
+    requests.target.currentRepository,
+  );
+  validateForwardLineage(comparison, requests.previous.sourceSha, requests.target.sourceSha);
+  const previous = await verifyArtifactRelease(requests.previous, execute);
+  const target = await verifyArtifactRelease(requests.target, execute);
+  return validateVerifiedArtifactPair(requests, comparison, { previous, target });
 }

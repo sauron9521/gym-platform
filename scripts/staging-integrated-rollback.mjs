@@ -2,7 +2,13 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pairRequests, verifyReleasePair } from './staging-release-pair.mjs';
+import {
+  crossEraPairRequests,
+  pairRequests,
+  verifyCrossEraReleasePair,
+  verifyReleasePair,
+} from './staging-release-pair.mjs';
+import { canonicalRepository, legacyRepository } from './repository-identity.mjs';
 import { withStagingIntegration, validateImageOnlyChange } from './staging-integration-fixture.mjs';
 import {
   createDataProbe,
@@ -24,9 +30,11 @@ export function validateRollbackRequest(env) {
   assert.equal(env.RUNNER_ENVIRONMENT, 'github-hosted');
   assert.equal(
     env.GITHUB_WORKFLOW_REF,
-    'sauron9521/gym-platform/.github/workflows/staging-integrated-rollback.yml@refs/heads/main',
+    env.GITHUB_REPOSITORY + '/.github/workflows/staging-integrated-rollback.yml@refs/heads/main',
   );
-  return pairRequests(env);
+  return env.GITHUB_REPOSITORY === canonicalRepository
+    ? crossEraPairRequests(env)
+    : pairRequests(env);
 }
 
 const runtime = ['api', 'landing', 'web', 'trainer', 'admin'];
@@ -206,16 +214,22 @@ export async function rehearseRollback(
 
 export async function runRollbackRehearsal(
   env,
-  verify = verifyReleasePair,
+  verify = env.GITHUB_REPOSITORY === canonicalRepository
+    ? verifyCrossEraReleasePair
+    : verifyReleasePair,
   withModel = withStagingIntegration,
   rehearse = rehearseRollback,
 ) {
   validateRollbackRequest(env);
   const pair = await verify(env);
-  await withModel(pair.previous.images, (previous) => {
-    const target = previous.renderAlternate(pair.target.images);
-    return rehearse(previous, target);
-  });
+  await withModel(
+    pair.previous.images,
+    (previous) => {
+      const target = previous.renderAlternate(pair.target.images);
+      return rehearse(previous, target);
+    },
+    env.GITHUB_REPOSITORY === canonicalRepository ? canonicalRepository : legacyRepository,
+  );
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

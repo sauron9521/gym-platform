@@ -53,7 +53,7 @@ export function validateRequest(env) {
   assert.notEqual(source.runId, env.PUBLISH_RUN_ID);
   return { source, publishSha: env.PUBLISH_SHA, publishRun: env.PUBLISH_RUN_ID };
 }
-const call = (command, args, cwd) => {
+export const executeSignedStagingCommand = (command, args, cwd) => {
   assert.ok(!process.env.GH_HOST || process.env.GH_HOST === 'github.com', 'Unexpected GitHub host');
   return execFileSync(command, args, {
     cwd,
@@ -64,9 +64,8 @@ const call = (command, args, cwd) => {
   }).trim();
 };
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
-// The hosted entry point remains legacy-only. No new workflow input or env
-// switch can activate a renamed repository or candidate artifact-era path.
-export async function verifySignedRelease(env, execute = call) {
+// The standalone signed staging entry point remains legacy-only.
+export async function verifySignedRelease(env, execute = executeSignedStagingCommand) {
   const { source, publishSha, publishRun } = validateRequest(env);
   return verifyArtifactRelease(
     {
@@ -92,8 +91,7 @@ export function validateArtifactRequest(request) {
   return { currentRepository, source, publishSha, publishRun };
 }
 
-// Explicit adapter is mandatory for the candidate cross-era verifier. This
-// module exposes no canonical hosted execution path until separately accepted.
+// The caller must provide the command adapter and enforce execution authorization.
 export async function verifyArtifactRelease(request, execute) {
   const { currentRepository, source, publishSha, publishRun } = validateArtifactRequest(request);
   assert.equal(typeof execute, 'function');
