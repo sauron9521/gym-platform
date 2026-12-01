@@ -185,6 +185,18 @@ The canonical signed receipt and original manifest are in Actions artifact `1552
 
 NM10.5f hosted full-stack acceptance: **PASS**. NM10.6 scoped final reconciliation, evidence retention, NM11/NM12 and independent production gates remain open. No production deployment, persistent-host activation, database downgrade, or legacy-package retirement authorized.
 
+## NM10.6a — Canonical evidence retention and active navigation
+
+Reviewed main `0f590d814bec5b6782d16a3e1242194e4efa4087` on 2026-12-01 after #1181. Authenticated readback confirmed the canonical repository name, immutable ID 1455816474, default main, active ruleset 27157247, no bypass actors, and all three required check contexts with strict up-to-date policy. The package inventory returned all sixteen expected public container packages (eight legacy and eight canonical) linked to the same repository ID. This listing proves metadata linkage, not persistent-host pull access.
+
+Preserved seven original canonical Actions ZIPs in an owner-controlled private workstation directory outside the repository. All seven matched the SHA-256 in their GitHub artifact records: API-only build, receipt, security and rollback evidence (`15521642188`, `15521832804`, `15522877726`, `15523462091`); full-stack build, receipt and security (`15525827656`, `15527530212`, `15526204011`). The full-stack build and receipt archives contain byte-identical original manifests. Retained the full-stack rehearsal run metadata and the five sanitized success log lines; the run did not publish a separate evidence artifact.
+
+Independently downloaded and verified nineteen canonical attestations with the exact signer workflow, source SHA, main ref, predicate and retained bundle: API-only builder manifest, full-stack builder manifest and receipt, and provenance plus SBOM for each of eight canonical OCI image digests. Transient local verifier failures were retried without relaxing trust settings. The API-only digest receipt is not independently signed; its published image attestations and original manifest retain their established verification contract.
+
+The checksum manifest covers 58 files, including the seven verified archives, original manifests, receipt, attestation bundles, verification output and sanitized rehearsal evidence. Fresh full checksum readback passed. SHA-256 of the checksum manifest: `983f94aa78f98907177895294a5686150b9bdf69f2dd2ad76ab5f530f9f8a27b`. The canonical evidence is now independent of Actions expiration on the workstation. Second-device copy and readback remain open; no SSH service was enabled and no credential or host configuration changed. Existing legacy two-device retention remains intact.
+
+Updated the current master-roadmap navigation in the delivery Project and milestone operator guides to the verified canonical issue #353. Historical links, original signer names, immutable artifact identifiers, production gates and compatibility paths remain unchanged. Final NM10.6 reconciliation requires the second-copy evidence and outstanding integration/owner dispositions; no new persistent staging or production approval follows from this slice.
+
 ## Evidence required for owner review
 
 1. Capture sanitized current repository settings and the exact green main SHA. Record effective rules, bypass actors, Actions access, installed apps, hooks, deploy keys, Pages, environments and external consumers. Record credential references and owners without collecting credential values.

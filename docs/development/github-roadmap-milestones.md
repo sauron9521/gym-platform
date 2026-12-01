@@ -1,6 +1,6 @@
 # GitHub Milestones — Gym Platform
 
-The canonical map is [master roadmap #353](https://github.com/sauron9521/gym-platform/issues/353).
+The canonical map is [master roadmap #353](https://github.com/sauron9521/ovranto/issues/353).
 Existing Issues use structured labels: type, priority, area, and phase M01–M08.
 
 ## One-time manual setup
