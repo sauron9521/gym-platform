@@ -45,6 +45,8 @@ Reuse [#380](https://github.com/sauron9521/gym-platform/issues/380) architecture
 | NM11          | Mobile, DNS, active resources and persisted identifiers assessment; separate owner GO per migration.                               |
 | NM12          | Shadow checks, ratchet, full-stack acceptance, exception and issue reconciliation.                                                 |
 
+The [NM06 follow-up review](nm06-follow-up-review.md) records the remaining backend work and the first NM07 slice.
+
 The earlier 41 work-package estimate is not a PR quota. N09 and N10 integrate into these stages rather than adding a parallel roadmap. Maintain green main after each merge, use an isolated worktree, verify local and required CI, and leave merge to the owner. Do not move historical evidence or change API/DB/runtime behavior as a cosmetic cleanup.
 
 ## Acceptance

@@ -2,6 +2,8 @@
 
 Reviewed main: [f073833f](https://github.com/sauron9521/gym-platform/commit/f073833f4cb70c37fcc6749158e1efbc64a1f788), 2026-11-30. This is a scoped N04/N09/N10 review, not a complete semantic or release certification. NR011 and the planned barrel retirement are accepted on the reviewed main. Internal semantic naming remains risk-based; the remaining actionable work below is not marked complete.
 
+See the [NM06 follow-up review](nm06-follow-up-review.md) for the merged residual slices and the NM07 handoff.
+
 ## Delivered slices
 
 All seven PRs are merged; both exact-head workflows were verified completed successfully through GitHub.
