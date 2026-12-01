@@ -6,6 +6,8 @@ See the [registry and glossary](registry.md) and [migration roadmap and acceptan
 
 See the [detailed naming and resolution inventory](inventory-2026-11-30.md) and [agent guidance](../../../AGENTS.md).
 
+The [NM06-R3 Accounts lookup audit](nm06-r3-account-lookup-audit.md) records the required reads and their consumers.
+
 ## N01 — Naming & brand identity
 
 | Rule | Standard                                           |
