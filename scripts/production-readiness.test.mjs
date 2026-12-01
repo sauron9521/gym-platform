@@ -475,3 +475,32 @@ test('production evidence rejects forged or absent numeric repository ID on each
     }
   }
 });
+
+test('readiness remains legacy-only and refuses mixed era or cross-component digest reuse', () => {
+  for (const change of [
+    (x) => {
+      x.stagingReceipt.target.runtime = x.stagingReceipt.target.runtime.replace(
+        'gym-platform',
+        'ovranto',
+      );
+      x.stagingReceipt.target.migrate = x.stagingReceipt.target.migrate.replace(
+        'gym-platform',
+        'ovranto',
+      );
+      x.publishDigests = {
+        runtime: x.stagingReceipt.target.runtime,
+        migrate: x.stagingReceipt.target.migrate,
+      };
+    },
+    (x) => {
+      x.stagingReceipt.previous.migrate =
+        x.stagingReceipt.previous.migrate.split('@')[0] +
+        '@' +
+        x.stagingReceipt.target.runtime.split('@')[1];
+    },
+  ]) {
+    const x = clone(candidate);
+    change(x);
+    assert.throws(() => verifyReleaseEvidence(x));
+  }
+});
