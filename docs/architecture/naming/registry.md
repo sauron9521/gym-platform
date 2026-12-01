@@ -21,6 +21,8 @@ The identifier table records the names at inventory time and their approved targ
 
 NR005–NR007 and NR010 are reconciled in the [NM05 backend acceptance record](nm05-backend-acceptance.md). NR011 is accepted on main f073833f after NM06.7. See the [NM06.8 acceptance record](nm06-backend-acceptance.md) for verified evidence and remaining risk-based internal naming work.
 
+NM08: the [REST/OpenAPI/Prisma naming audit](nm08-contract-database-naming-audit.md) records eleven candidate dispositions, including existing physical enum names, exercises."exerciseType", the historical CHECK name and offline logical rename probes. Preserve physical identifiers, enum values, routes and operationIds; no schema changes approved by this inventory.
+
 ## Business glossary
 
 | English                      | Ukrainian                  | Meaning                                  |
