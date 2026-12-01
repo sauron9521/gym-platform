@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { assertLegacyReleaseRepository, matchesRepository } from './repository-identity.mjs';
+import {
+  assertLegacyReleaseRepository,
+  assertRepositoryName,
+  matchesRepository,
+} from './repository-identity.mjs';
 
 /**
  * Validate the exact-commit, main-branch, push-triggered CI workflow.
@@ -10,6 +14,13 @@ import { assertLegacyReleaseRepository, matchesRepository } from './repository-i
  */
 export function requireGreenMainCi(payload, repository, sha) {
   assertLegacyReleaseRepository(repository);
+  return verifyRepositoryMainCi(payload, repository, sha);
+}
+
+// Verification-only consumer; does not grant publication permission.
+// The executable release gate above remains legacy-only.
+export function verifyRepositoryMainCi(payload, repository, sha) {
+  assertRepositoryName(repository);
   if (!/^[a-f0-9]{40}$/.test(sha) || !Array.isArray(payload?.workflow_runs)) {
     throw new Error('Invalid release CI identity or workflow response');
   }

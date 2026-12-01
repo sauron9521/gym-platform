@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { components } from './full-stack-release.mjs';
-import { pairRequests, verifyReleasePair } from './staging-release-pair.mjs';
+import { components, identity, publisher } from './full-stack-release.mjs';
+import {
+  pairRequests,
+  verifyReleasePair,
+  validateVerifiedArtifactPair,
+} from './staging-release-pair.mjs';
 
 const env = {
   GITHUB_REPOSITORY: 'sauron9521/gym-platform',
@@ -52,13 +56,15 @@ function fixture(failure) {
       ]),
     );
     const result = {
-      source: {
-        repository: request.GITHUB_REPOSITORY,
-        commit: request.SOURCE_SHA,
-        runId: request.RELEASE_RUN_ID,
-      },
+      source: identity(request.GITHUB_REPOSITORY, request.SOURCE_SHA, request.RELEASE_RUN_ID),
       receipt: {
-        publication: { commit: request.PUBLISH_SHA, runId: request.PUBLISH_RUN_ID },
+        source: identity(request.GITHUB_REPOSITORY, request.SOURCE_SHA, request.RELEASE_RUN_ID),
+        publication: {
+          commit: request.PUBLISH_SHA,
+          runId: request.PUBLISH_RUN_ID,
+          workflow: publisher,
+          ref: 'refs/heads/main',
+        },
         images,
       },
     };
@@ -159,5 +165,129 @@ test('rejects inconsistent verified result or reused image digest', async () => 
     const f = fixture(mutate);
     await assert.rejects(f.run());
     assert.deepEqual(f.events, ['compare', 'previous', 'target']);
+  }
+});
+
+const legacy = 'sauron9521/gym-platform';
+const canonical = 'sauron9521/ovranto';
+function candidate(previousEra, targetEra, currentRepository = canonical) {
+  const make = (era, prefix, previous) => {
+    const request = {
+      currentRepository,
+      artifactRepository: era,
+      sourceSha: env[prefix + '_SOURCE_SHA'],
+      releaseRunId: env[prefix + '_RELEASE_RUN_ID'],
+      publishSha: env[prefix + '_PUBLISH_SHA'],
+      publishRun: env[prefix + '_PUBLISH_RUN_ID'],
+    };
+    const source = identity(era, request.sourceSha, request.releaseRunId);
+    const verified = {
+      source,
+      receipt: {
+        source: structuredClone(source),
+        publication: {
+          commit: request.publishSha,
+          runId: request.publishRun,
+          workflow: publisher,
+          ref: 'refs/heads/main',
+        },
+        images: Object.fromEntries(
+          components.map((c, i) => [
+            c,
+            {
+              ref:
+                'ghcr.io/' +
+                era +
+                '-full-stack-' +
+                c +
+                '@sha256:' +
+                (i + (previous ? 1 : 7)).toString(16).repeat(64),
+            },
+          ]),
+        ),
+      },
+    };
+    return { request, verified };
+  };
+  const previous = make(previousEra, 'PREVIOUS', true);
+  const target = make(targetEra, 'TARGET', false);
+  const requests = { previous: previous.request, target: target.request };
+  const comparison = {
+    status: 'ahead',
+    base_commit: { sha: previous.request.sourceSha },
+    merge_base_commit: { sha: previous.request.sourceSha },
+    ahead_by: 1,
+    behind_by: 0,
+  };
+  const verified = { previous: previous.verified, target: target.verified };
+  return {
+    requests,
+    comparison,
+    verified,
+    validate: () => validateVerifiedArtifactPair(requests, comparison, verified),
+  };
+}
+
+test.each([
+  [legacy, legacy, legacy],
+  [legacy, legacy, canonical],
+  [legacy, canonical, canonical],
+  [canonical, canonical, canonical],
+])(
+  'candidate pair binds both exact artifact eras (%s -> %s) to verified refs under %s',
+  (a, b, current) => {
+    const f = candidate(a, b, current);
+    const result = f.validate();
+    for (const c of components) {
+      assert.ok(
+        result.previous.images[c].startsWith('ghcr.io/' + a + '-full-stack-' + c + '@sha256:'),
+      );
+      assert.ok(
+        result.target.images[c].startsWith('ghcr.io/' + b + '-full-stack-' + c + '@sha256:'),
+      );
+    }
+  },
+);
+
+test('candidate pair rejects reverse naming transition and premature canonical artifacts', () => {
+  assert.throws(candidate(canonical, legacy).validate);
+  assert.throws(candidate(legacy, canonical, legacy).validate);
+  assert.throws(() => pairRequests({ ...env, GITHUB_REPOSITORY: canonical }));
+});
+
+test('candidate pair rejects namespace-only digest reuse, mixed receipt, wrong lineage or requested identity', () => {
+  for (const mutate of [
+    (f) => {
+      f.verified.target.receipt.images.runtime.ref =
+        f.verified.target.receipt.images.runtime.ref.split('@')[0] +
+        '@' +
+        f.verified.previous.receipt.images.runtime.ref.split('@')[1];
+    },
+    (f) => {
+      f.verified.target.receipt.images.admin.ref =
+        f.verified.target.receipt.images.admin.ref.replace(canonical, legacy);
+    },
+    (f) => {
+      f.verified.target.receipt.images.admin.ref += '@sha256:' + 'a'.repeat(64);
+    },
+    (f) => {
+      f.verified.target.receipt.source.repository = legacy;
+    },
+    (f) => {
+      f.verified.target.receipt.publication.workflow = '.github/workflows/publish-ghcr.yml';
+    },
+    (f) => {
+      f.comparison.status = 'diverged';
+    },
+    (f) => {
+      f.requests.target.publishRun = f.requests.previous.publishRun;
+    },
+    (f) => {
+      f.requests.target.currentRepository = legacy;
+    },
+  ]) {
+    const f = candidate(legacy, canonical);
+    mutate(f);
+    assert.throws(f.validate);
   }
 });
