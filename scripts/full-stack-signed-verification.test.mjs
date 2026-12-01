@@ -75,7 +75,7 @@ function fixture(failure) {
   };
   const run = (id, sha, path) => ({
     id: Number(id),
-    repository: { full_name: repository },
+    repository: { id: 1455816474, full_name: repository },
     head_sha: sha,
     head_branch: 'main',
     event: 'workflow_dispatch',

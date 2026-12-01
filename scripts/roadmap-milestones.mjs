@@ -1,3 +1,4 @@
+import { assertRepository, assertRepositoryContext } from './repository-identity.mjs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -70,6 +71,7 @@ export function buildPlan(issues, existing, includeAi = false) {
 async function api(token, repo, method, path, payload) {
   const response = await fetch('https://api.github.com/repos/' + repo + path, {
     method,
+    redirect: 'error',
     headers: {
       Authorization: 'Bearer ' + token,
       Accept: 'application/vnd.github+json',
@@ -99,9 +101,7 @@ async function listAll(token, repo, path) {
 }
 
 export async function run(env = process.env) {
-  if (env.GITHUB_REPOSITORY !== 'sauron9521/gym-platform') {
-    throw new Error('Only the canonical Gym Platform repository is supported');
-  }
+  const repo = assertRepositoryContext(env);
   if (env.GITHUB_REF !== 'refs/heads/main') {
     throw new Error('Milestone sync requires main');
   }
@@ -112,8 +112,8 @@ export async function run(env = process.env) {
   }
   if (!env.GITHUB_TOKEN) throw new Error('Missing GitHub Actions token');
 
-  const repo = env.GITHUB_REPOSITORY;
   const token = env.GITHUB_TOKEN;
+  assertRepository(await api(token, repo, 'GET', ''), repo);
   const includeAi = env.ROADMAP_INCLUDE_AI === 'true';
   const [issues, existing] = await Promise.all([
     listAll(token, repo, '/issues?state=open'),

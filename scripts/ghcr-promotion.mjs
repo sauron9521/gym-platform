@@ -5,11 +5,11 @@ import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { matchesRepository, isRepositoryName, artifactIdentity } from './repository-identity.mjs';
 import { validateManifest } from './release-bundle.mjs';
 
 const SHA = /^[a-f0-9]{40}$/;
 const RUN_ID = /^[1-9][0-9]{0,15}$/;
-const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const DIGEST = /^sha256:[a-f0-9]{64}$/;
 const MODES = new Set(['validate-run', 'targets', 'preflight', 'verify-published']);
 
@@ -42,7 +42,7 @@ export function parsePromotionOptions(args) {
   if (
     Object.keys(values).length !== allowed.length ||
     !allowed.every((name) => Object.hasOwn(values, name)) ||
-    !REPO.test(values.repository) ||
+    !isRepositoryName(values.repository) ||
     !SHA.test(values['source-sha']) ||
     !RUN_ID.test(values['release-run-id'])
   ) {
@@ -60,7 +60,7 @@ export function validateReleaseRun(run, opts) {
     runPath === opts.repository + '/' + expectedPath + '@main';
   if (
     String(run?.id) !== opts['release-run-id'] ||
-    run.repository?.full_name !== opts.repository ||
+    !matchesRepository(run.repository, opts.repository) ||
     run.head_sha !== opts['source-sha'] ||
     run.head_branch !== 'main' ||
     run.event !== 'workflow_dispatch' ||
@@ -74,14 +74,14 @@ export function validateReleaseRun(run, opts) {
 }
 
 export function publicationTargets(repository, sha, releaseRunId) {
-  if (!REPO.test(repository) || !SHA.test(sha) || !RUN_ID.test(releaseRunId)) {
+  if (!isRepositoryName(repository) || !SHA.test(sha) || !RUN_ID.test(releaseRunId)) {
     throw new Error('Invalid publishing identity');
   }
-  const [owner, repo] = repository.toLowerCase().split('/');
+  const era = artifactIdentity(repository);
   const tag = 'sha-' + sha + '-run-' + releaseRunId;
   return {
-    runtime: 'ghcr.io/' + owner + '/' + repo + ':' + tag,
-    migrate: 'ghcr.io/' + owner + '/' + repo + '-migrate:' + tag,
+    runtime: era.runtime + ':' + tag,
+    migrate: era.migrate + ':' + tag,
   };
 }
 

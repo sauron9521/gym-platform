@@ -8,7 +8,11 @@ import { isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PHASES } from './staging-upgrade-rollback.mjs';
 
-const REPO = 'sauron9521/gym-platform';
+import {
+  assertRepository,
+  matchesRepository,
+  legacyRepository as REPO,
+} from './repository-identity.mjs';
 const RUNTIME = /^ghcr\.io\/sauron9521\/gym-platform@sha256:[a-f0-9]{64}$/;
 const MIGRATE = /^ghcr\.io\/sauron9521\/gym-platform-migrate@sha256:[a-f0-9]{64}$/;
 const SHA = /^[a-f0-9]{40}$/;
@@ -38,7 +42,7 @@ const HOST_REQUIRED = [
 
 function requireRun(value, id, name, path) {
   assert.equal(value?.id, Number(id), 'Wrong ' + name + ' run identity');
-  assert.equal(value?.repository?.full_name, REPO, 'Wrong repository');
+  assertRepository(value?.repository, REPO);
   assert.equal(value?.path, path, 'Untrusted workflow');
   assert.equal(value?.event, 'workflow_dispatch', 'Not manually dispatched');
   assert.equal(value?.head_branch, 'main', 'Not from main');
@@ -79,7 +83,7 @@ export function selectSuccessfulSourceCI(runs, sourceSha, publisher) {
   assert.equal(publisher?.status, 'completed');
   const candidates = runs.workflow_runs.filter(
     (run) =>
-      run?.repository?.full_name === REPO &&
+      matchesRepository(run?.repository, REPO) &&
       run?.path === '.github/workflows/ci.yml' &&
       run?.event === 'push' &&
       run?.head_branch === 'main' &&
@@ -97,7 +101,7 @@ export function selectSuccessfulSourceCI(runs, sourceSha, publisher) {
 }
 
 export function verifySourceCI(ciRun, ciJobs, sourceSha, publisher) {
-  assert.equal(ciRun?.repository?.full_name, REPO, 'Wrong CI repository');
+  assertRepository(ciRun?.repository, REPO);
   assert.equal(ciRun?.path, '.github/workflows/ci.yml', 'Wrong CI workflow');
   assert.equal(ciRun?.event, 'push', 'CI must run from a main push');
   assert.equal(ciRun?.head_branch, 'main', 'Wrong CI branch');

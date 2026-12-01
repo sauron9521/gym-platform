@@ -8,7 +8,7 @@ const repository = 'sauron9521/gym-platform';
 const sha = 'abcdef0123456789abcdef0123456789abcdef01';
 const good = {
   id: 123,
-  repository: { full_name: repository },
+  repository: { id: 1455816474, full_name: repository },
   head_sha: sha,
   head_branch: 'main',
   event: 'push',
@@ -26,7 +26,9 @@ test('release gate accepts exact-commit successful main push CI', () => {
 
 test('release gate rejects invalid or absent source-commit CI', () => {
   const changes = [
-    { repository: { full_name: 'another/repository' } },
+    { repository: { id: 1455816474, full_name: 'another/repository' } },
+    { repository: { id: 1, full_name: repository } },
+    { repository: { full_name: repository } },
     { head_sha: 'f'.repeat(40) },
     { head_branch: 'feature' },
     { event: 'workflow_dispatch' },

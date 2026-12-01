@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { assertLegacyReleaseRepository, matchesRepository } from './repository-identity.mjs';
 
 /**
  * Validate the exact-commit, main-branch, push-triggered CI workflow.
@@ -8,11 +9,8 @@ import { fileURLToPath } from 'node:url';
  * A previous green run cannot mask a more recent failed rerun.
  */
 export function requireGreenMainCi(payload, repository, sha) {
-  if (
-    !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository) ||
-    !/^[a-f0-9]{40}$/.test(sha) ||
-    !Array.isArray(payload?.workflow_runs)
-  ) {
+  assertLegacyReleaseRepository(repository);
+  if (!/^[a-f0-9]{40}$/.test(sha) || !Array.isArray(payload?.workflow_runs)) {
     throw new Error('Invalid release CI identity or workflow response');
   }
 
@@ -32,6 +30,10 @@ export function requireGreenMainCi(payload, repository, sha) {
     throw new Error('No main push CI workflow found for the exact commit');
   }
 
+  // Do not fall back to older green CI if a same-name newer run has a wrong ID.
+  if (!matching.every((run) => matchesRepository(run.repository, repository))) {
+    throw new Error('Untrusted GitHub CI repository identity');
+  }
   const latest = matching[0];
   if (latest.status !== 'completed' || latest.conclusion !== 'success') {
     throw new Error('Most recent main CI workflow did not complete successfully');

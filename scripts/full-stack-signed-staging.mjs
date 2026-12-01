@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { archiveFingerprint } from './release-bundle.mjs';
+import { assertRepository, assertLegacyReleaseRepository } from './repository-identity.mjs';
 import { requireGreenMainCi } from './release-ci-gate.mjs';
 import {
   components,
@@ -23,7 +24,7 @@ import { runFullStackRehearsal } from './full-stack-rehearsal.mjs';
 export function validatePublisherRun(run, repository, commit, id) {
   identity(repository, commit, id);
   assert.equal(String(run?.id), id);
-  assert.equal(run.repository?.full_name, repository);
+  assertRepository(run.repository, repository);
   assert.equal(run.head_sha, commit);
   assert.equal(run.head_branch, 'main');
   assert.equal(run.event, 'workflow_dispatch');
@@ -38,6 +39,7 @@ export function validatePublisherRun(run, repository, commit, id) {
   );
 }
 export function validateRequest(env) {
+  assertLegacyReleaseRepository(env.GITHUB_REPOSITORY);
   assert.equal(env.GITHUB_REF, 'refs/heads/main');
   assert.equal(env.CONFIRM_STAGING, 'RUN_SIGNED_FULL_STACK_REHEARSAL');
   const source = identity(env.GITHUB_REPOSITORY, env.SOURCE_SHA, env.RELEASE_RUN_ID);
