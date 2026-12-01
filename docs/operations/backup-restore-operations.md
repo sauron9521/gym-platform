@@ -171,3 +171,7 @@ unchanged. No deployment or timers are enabled.
 ## INF06a — native physical backup and WAL recovery
 
 The [isolated PostgreSQL PITR rehearsal](../../infra/recovery/README.md) supplements the logical dump drill with physical backup verification and named restore-point replay. It does not replace the current operator backup toolkit or establish encrypted off-host recovery.
+
+## Operational naming continuity
+
+The [NM09 operational continuity runbook](../architecture/naming/nm09-operational-continuity.md) records protected backup and storage identities and separately gated cutover/rollback prerequisites. Existing operator commands and identifiers remain authoritative; this record does not authorize changes on a live host.
