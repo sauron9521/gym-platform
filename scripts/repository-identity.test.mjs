@@ -235,7 +235,7 @@ test('release and publish workflows run the scoped execution gate before builds 
       'utf8',
     );
     assert.ok(source.includes('node scripts/release-ci-gate.mjs'));
-    assert.equal(source.includes('--api-release'), !name.includes('full-stack'));
+    assert.match(source, /node scripts\/release-ci-gate\.mjs .* --manual-release/);
     const gate = source.indexOf('node scripts/release-ci-gate.mjs');
     for (const action of ['docker build ', 'docker push ']) {
       const at = source.indexOf(action);
