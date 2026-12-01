@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Response } from 'express';
 
-import { AdminSessionFacade } from '../public-api.js';
+import { AdminSessionFacade } from '../services/admin-session.facade.js';
 import type { AdminCookieAuthService } from '../services/admin-cookie-auth.service.js';
 import type { PrismaSessionStore } from '../stores/prisma-session.store.js';
 
