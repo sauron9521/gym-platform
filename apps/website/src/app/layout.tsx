@@ -8,8 +8,8 @@ import { cookies } from 'next/headers';
 
 import { getSiteOrigin, isIndexingEnabled, siteDescription, siteName } from '@shared/lib/seo';
 import { parseThemePreference, THEME_COOKIE_NAME } from '@shared/lib/theme-preference';
-import { SiteFooter } from '@widgets/layout/ui/site-footer';
-import { SiteHeader } from '@widgets/layout/ui/site-header';
+import { SiteFooter } from '@widgets/layout/footer';
+import { SiteHeader } from '@widgets/layout';
 
 import './globals.css';
 

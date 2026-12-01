@@ -5,8 +5,8 @@ import { getLocale } from 'next-intl/server';
 
 import type { Locale } from '@ovranto/i18n';
 
-import { TrainerSignOutButton } from '@/features/auth/ui/trainer-sign-out-button';
-import { TrainerAssignVersionButton } from '@/features/training-programs/ui/trainer-assign-version-button';
+import { TrainerSignOutButton } from '@/features/auth/sign-out';
+import { TrainerAssignVersionButton } from '@/features/training-programs';
 import { verifyTrainerAccess } from '@/shared/api/server-capability';
 import { loadTrainerClientProgress } from '@/shared/api/trainer-client-progress';
 import {

@@ -8,7 +8,7 @@ import type { Locale } from '@ovranto/i18n';
 
 import { getTrainerCopy } from '@/shared/i18n/copy';
 import { parseThemePreference, THEME_COOKIE_NAME } from '@/shared/lib/theme-preference';
-import { TrainerShell } from '@/widgets/trainer-shell/ui/trainer-shell';
+import { TrainerShell } from '@/widgets/trainer-shell';
 
 import './globals.css';
 
