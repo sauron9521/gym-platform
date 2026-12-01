@@ -31,6 +31,8 @@ This index separates dated observations from current operating procedures. Revie
 
 [Athlete remaining feature entrypoints (F01.5b/c)](athlete-feature-entrypoints-2026-12-01.md) — cumulative eight-feature shadow coverage and remaining slice public APIs.
 
+[Trainer, Admin and Website slice entrypoints (F01.5d/e)](web-client-slice-entrypoints-2026-12-01.md) — web feature/widget boundaries and per-app resolver evidence.
+
 ## Living guides and evidence in owning domains
 
 - [Development tooling diagnostics and follow-up runs](../development/tooling-audit.md) — repeatable commands and subsequent Knip/Turbo evidence; kept with the development workflow rather than duplicated here.

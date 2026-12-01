@@ -1,5 +1,5 @@
 import { pageMetadata } from '@shared/lib/seo';
-import { ApplicationDetail } from '@widgets/applications/ui/application-detail';
+import { ApplicationDetail } from '@widgets/applications';
 
 export const metadata = pageMetadata({
   title: 'OVRANTO Athlete Web',

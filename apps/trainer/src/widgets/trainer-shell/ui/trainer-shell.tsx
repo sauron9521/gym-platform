@@ -8,8 +8,8 @@ import { useState, type ReactNode } from 'react';
 
 import { getTrainerCopy } from '@/shared/i18n/copy';
 import type { ThemePreference } from '@/shared/lib/theme-preference';
-import { TrainerInboxProvider } from '@/features/notifications/model/inbox-session';
-import { InboxBell } from '@/features/notifications/ui/inbox-bell';
+import { TrainerInboxProvider } from '@/features/notifications/session';
+import { InboxBell } from '@/features/notifications/bell';
 import { Preferences } from '@/shared/ui/preferences';
 
 type ShellProps = { children: ReactNode; locale: Locale; initialTheme: ThemePreference };

@@ -1,5 +1,5 @@
 import { pageMetadata } from '@shared/lib/seo';
-import { IntroPage } from '@widgets/content/ui/intro-page';
+import { IntroPage } from '@widgets/content';
 
 export const metadata = pageMetadata({
   title: 'Про проєкт',

@@ -3,7 +3,7 @@ import { defaultLocale, type Locale } from '@ovranto/i18n';
 import { BrandLogo } from '@ovranto/ui-web';
 
 import { getLandingNavigation } from '@shared/lib/landing-navigation';
-import { AnalyticsScript } from '@widgets/analytics/ui/analytics-script';
+import { AnalyticsScript } from '@widgets/analytics';
 
 export function SiteFooter({ locale = defaultLocale }: { locale?: Locale } = {}) {
   const { main, applications, productDirectoryLabel, shell } = getLandingNavigation(locale);
