@@ -75,7 +75,7 @@ The earlier public inventory reported zero runs for `publish-ghcr.yml`. A fresh 
 3. If a complete pair cannot be recovered, request separate approval for legacy API-only publication and a disposable rehearsal. Follow the existing [API rollback runbook](../../operations/staging-two-release-rollback.md). For two distinct, ordered, green main source commits, capture each release candidate while its exact commit is main, then publish it using the successful release run ID and full source SHA. The publisher's workflow commit may differ from the built source commit. Capture the original artifacts within their retention windows.
 4. Run the manual two-release staging workflow with the previous and target runtime and migrate digests, source SHAs and publisher SHAs. Record a successful exact run whose evidence shows previous runtime compatibility after forward migrations, target runtime smoke and previous runtime recovery on the migrated database. Keep the API-only evidence distinct from the earlier integrated full-stack rehearsal.
 
-**API-only remains NO_GO.** Authenticated readback or a separately approved legacy rehearsal is required before using this evidence for cutover. No publishing workflow, package mutation or staging rehearsal was initiated during this audit.
+At the NM10.3e snapshot the API-only evidence gap remained open. NM10.3g below records the separately approved legacy publications and successful rehearsal.
 
 ## NM10.3f — Owner readback and continuity record
 
@@ -94,6 +94,21 @@ The Project preview reports the Project URL and Issue counts. Capture stable fie
 
 If evidence is incomplete or a comparison differs unexpectedly, record the field and observed value and stop the cutover. An owner can complete this worksheet through an existing authorized session. The worksheet itself supplies no access grant or rename decision.
 
+## NM10.3g — API-only rollback and owner readback
+
+Reviewed main [98bf0c92](https://github.com/sauron9521/gym-platform/commit/98bf0c92) after #1165. Both [CI](https://github.com/sauron9521/gym-platform/actions/runs/46691735595) and [Web / Integration E2E](https://github.com/sauron9521/gym-platform/actions/runs/46691735055) passed on that commit.
+
+| API-only release | Builder and publisher SHA                  | Signed build                                                                       | GHCR publication                                                                   |
+| ---------------- | ------------------------------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Previous         | `170f1c08130dc850e6afd330976ad10d03fc449b` | [46689186906](https://github.com/sauron9521/gym-platform/actions/runs/46689186906) | [46689776138](https://github.com/sauron9521/gym-platform/actions/runs/46689776138) |
+| Target           | `98bf0c92f959c0f0971f33f8e71c89b6b6707707` | [46693138362](https://github.com/sauron9521/gym-platform/actions/runs/46693138362) | [46693725823](https://github.com/sauron9521/gym-platform/actions/runs/46693725823) |
+
+The [API-only rollback run](https://github.com/sauron9521/gym-platform/actions/runs/46694788004) verified SLSA and SPDX attestations and pulled all four immutable GHCR digests. All seven compatibility gates passed on disposable PostgreSQL and Redis. The previous API authenticated after forward migrations, the target API passed health and account checks, and the previous API authenticated again after runtime-only rollback on the migrated schema. The workflow deleted the synthetic credentials and private backup, and retained sanitized evidence as artifact `15512572975` through 2026-12-31 UTC.
+
+An authenticated package listing found eight public legacy packages linked to repository ID `1455816474` (six full-stack and two API-only). The listing showed no canonical packages at the snapshot. The API-only rehearsal verifies Actions-runner pulls. External staging and rollback operator access and post-rename continuity remain separate checks.
+
+Owner-authorized Project readback confirmed the new private delivery board linked to the same repository. All 97 selected issues were present and the four intended layouts were created. #1165 corrected the live GitHub layout enum values. The private comparison baseline remains owner-controlled.
+
 ## Evidence required for owner review
 
 1. Capture sanitized current repository settings and the exact green main SHA. Record effective rules, bypass actors, Actions access, installed apps, hooks, deploy keys, Pages, environments and external consumers. Record credential references and owners without collecting credential values.
@@ -101,4 +116,4 @@ If evidence is incomplete or a comparison differs unexpectedly, record the field
 3. Inventory the eight old and candidate package pairs from [NM10.1](nm10-repository-rename-readiness.md). Record existence, visibility, repository linkage, Actions access and staging/rollback pull permissions for each relevant package. Preserve original receipts and the rollback evidence in approved storage and verify both independently by immutable digest.
 4. Confirm the publication freeze, operator ownership and post-rename checks for immutable repository and Project identity, protected main, PR history, required checks, GitHub Actions and the GitHub connector. Plan the separate legacy-to-canonical staging rehearsal with rollback to the previous signed digest.
 
-**Disposition: NO_GO for repository rename and canonical publication.** The public inventory, historical full-stack rehearsal, signed receipt readback, OCI attestation verification and full anonymous blob retrieval are recorded. Authenticated integration and Project inventory, operator image pulls, package settings, API-only evidence and the separate owner GO remain open. NM10.4 and NM10.5 retain separate approvals.
+**Disposition: NO_GO for repository rename and canonical publication.** The public inventory, historical full-stack rehearsal, signed receipt readback, OCI attestation verification and full anonymous blob retrieval are recorded. The authenticated delivery Project and package readback and API-only rehearsal are recorded above. Remaining integration inventory, external operator pulls, durable evidence retention and separate owner GO remain open. NM10.4 and NM10.5 retain separate approvals.
