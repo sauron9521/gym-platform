@@ -1,9 +1,9 @@
 // Verification-only preparation for a disposable two-release rehearsal.
 // No CLI or deployment trigger; the future hosted runner owns authorization.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import {
   assertRepositoryContext,
+  assertRepositoryName,
   canonicalRepository,
   legacyRepository,
 } from './repository-identity.mjs';
@@ -63,13 +63,25 @@ export function validateForwardLineage(comparison, previousSha, targetSha) {
   assert.notEqual(previousSha, targetSha);
 }
 
-function compare(previous, target, repository = repo) {
+// Project only the ancestry fields before stdout reaches the Node process.
+// Large release intervals may contain megabytes of commit and file patches.
+export function compareReleaseLineage(
+  previous,
+  target,
+  repository = repo,
+  execute = executeSignedStagingCommand,
+) {
+  assertRepositoryName(repository);
+  assert.match(previous, /^[a-f0-9]{40}$/);
+  assert.match(target, /^[a-f0-9]{40}$/);
+  assert.notEqual(previous, target);
   return JSON.parse(
-    execFileSync('gh', ['api', 'repos/' + repository + '/compare/' + previous + '...' + target], {
-      encoding: 'utf8',
-      timeout: 60_000,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    }),
+    execute('gh', [
+      'api',
+      'repos/' + repository + '/compare/' + previous + '...' + target,
+      '--jq',
+      '{status, base_commit: {sha: .base_commit.sha}, merge_base_commit: {sha: .merge_base_commit.sha}, ahead_by, behind_by}',
+    ]),
   );
 }
 
@@ -132,7 +144,7 @@ export function validateVerifiedArtifactPair(requests, comparison, verified) {
 export async function verifyReleasePair(
   env,
   verify = verifySignedRelease,
-  compareCommits = compare,
+  compareCommits = compareReleaseLineage,
 ) {
   const request = pairRequests(env);
   const pair = validateArtifactPairRequests(
@@ -171,7 +183,7 @@ export function crossEraPairRequests(env) {
 export async function verifyCrossEraReleasePair(
   env,
   execute = executeSignedStagingCommand,
-  compareCommits = compare,
+  compareCommits = compareReleaseLineage,
 ) {
   const requests = crossEraPairRequests(env);
   const comparison = await compareCommits(

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { components, identity, publisher } from './full-stack-release.mjs';
 import {
+  compareReleaseLineage,
+  validateForwardLineage,
   pairRequests,
   verifyReleasePair,
   validateVerifiedArtifactPair,
@@ -290,4 +292,48 @@ test('candidate pair rejects namespace-only digest reuse, mixed receipt, wrong l
     mutate(f);
     assert.throws(f.validate);
   }
+});
+
+test('comparison projects only bounded ancestry metadata from the exact repository and SHA pair', () => {
+  const f = fixture();
+  const result = compareReleaseLineage(
+    env.PREVIOUS_SOURCE_SHA,
+    env.TARGET_SOURCE_SHA,
+    canonical,
+    (command, args) => {
+      assert.equal(command, 'gh');
+      assert.deepEqual(args, [
+        'api',
+        'repos/' +
+          canonical +
+          '/compare/' +
+          env.PREVIOUS_SOURCE_SHA +
+          '...' +
+          env.TARGET_SOURCE_SHA,
+        '--jq',
+        '{status, base_commit: {sha: .base_commit.sha}, merge_base_commit: {sha: .merge_base_commit.sha}, ahead_by, behind_by}',
+      ]);
+      return JSON.stringify({ ...f.comparison, ahead_by: 125 });
+    },
+  );
+  validateForwardLineage(result, env.PREVIOUS_SOURCE_SHA, env.TARGET_SOURCE_SHA);
+  assert.equal(result.ahead_by, 125);
+});
+
+test('comparison rejects invalid repository or SHA before executing gh', () => {
+  let called = false;
+  const execute = () => {
+    called = true;
+    throw new Error('unexpected gh');
+  };
+  for (const [a, b, repository] of [
+    ['main', env.TARGET_SOURCE_SHA, canonical],
+    [env.PREVIOUS_SOURCE_SHA, 'latest', canonical],
+    [env.PREVIOUS_SOURCE_SHA, env.PREVIOUS_SOURCE_SHA, canonical],
+    [env.PREVIOUS_SOURCE_SHA, env.TARGET_SOURCE_SHA, 'other/repo'],
+  ])
+    assert.throws(() => compareReleaseLineage(a, b, repository, execute), {
+      name: 'AssertionError',
+    });
+  assert.equal(called, false);
 });
