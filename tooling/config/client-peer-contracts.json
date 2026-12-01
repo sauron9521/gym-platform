@@ -1,0 +1,278 @@
+[
+  {
+    "from": "apps/athlete/src/features/notifications/model/inbox-session.tsx",
+    "to": "apps/athlete/src/features/profile/client.ts",
+    "kind": "value",
+    "reason": "verified-profile"
+  },
+  {
+    "from": "apps/athlete/src/features/training-programs/ui/add-program-exercise-form.tsx",
+    "to": "apps/athlete/src/features/exercises/client.ts",
+    "kind": "value",
+    "reason": "exercise-catalog"
+  },
+  {
+    "from": "apps/athlete/src/features/workouts/ui/workout-exercise-picker.tsx",
+    "to": "apps/athlete/src/features/exercises/client.ts",
+    "kind": "value",
+    "reason": "exercise-catalog"
+  },
+  {
+    "from": "apps/mobile/src/features/app-settings/model/app-settings-context.tsx",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/app-settings/model/app-settings-context.tsx",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/exercises/model/exercises-query.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/notifications/lib/notification-open.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "type",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/notifications/lib/notification-open.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/notifications/model/inbox-query.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/notifications/model/inbox-query.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/notifications/model/prepare-local-reminders.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/notifications/model/reminder-lifecycle.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/notifications/model/reminder-lifecycle.ts",
+    "to": "apps/mobile/src/features/auth/lifecycle.ts",
+    "kind": "type",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/notifications/services/inbox-api.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "type",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/notifications/services/reminder-snapshot.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/notifications/ui/notification-settings-panel.tsx",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/notifications/ui/notification-settings-panel.tsx",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/profile/model/account-query.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/profile/model/edit-profile-mutation.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/profile/ui/account-locale-picker.tsx",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/profile/ui/account-locale-sync.tsx",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/programs/model/program-assignments-query.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/programs/model/program-assignments-query.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/progress/model/exercise-progress-query.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/progress/model/exercise-progress-query.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/progress/model/workout-summary-query.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/progress/model/workout-summary-query.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/trainer-athletes/model/trainer-athletes-query.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/trainer-athletes/model/trainer-athletes-query.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/offline-draft-lifecycle.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/offline-draft-lifecycle.ts",
+    "to": "apps/mobile/src/features/auth/lifecycle.ts",
+    "kind": "type",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/previous-set-hints-query.ts",
+    "to": "apps/mobile/src/features/app-settings/index.ts",
+    "kind": "value",
+    "reason": "workout-preference"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/previous-set-hints-query.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/previous-set-hints-query.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/use-reviewed-draft-submission.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/use-reviewed-draft-submission.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/workout-calendar-query.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/workout-calendar-query.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/workout-create.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/workout-create.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/workout-details-query.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/workout-edit.ts",
+    "to": "apps/mobile/src/features/auth/capabilities.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/workout-edit.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/workout-set-mutation.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/mobile/src/features/workouts/model/workouts-query.ts",
+    "to": "apps/mobile/src/features/auth/index.ts",
+    "kind": "value",
+    "reason": "verified-session"
+  },
+  {
+    "from": "apps/website/src/widgets/layout/ui/site-footer.tsx",
+    "to": "apps/website/src/widgets/analytics/index.ts",
+    "kind": "value",
+    "reason": "site-analytics"
+  }
+]
