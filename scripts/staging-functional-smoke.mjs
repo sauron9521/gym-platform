@@ -275,13 +275,16 @@ async function main() {
   try {
     const [mode, context] = process.argv.slice(2);
     let artifactRepository;
-    if (context === 'upgrade-target' && mode === 'verify-data') {
-      const { target } = validateUpgradeRequest(process.env);
-      assert.equal(process.env.DEPLOY_RUNTIME_IMAGE, target.runtime);
-      assert.equal(process.env.DEPLOY_MIGRATE_IMAGE, target.migrate);
-      assert.equal(process.env.SOURCE_SHA, target.sourceSha);
-      assert.equal(process.env.PUBLISH_SHA, target.publishSha);
-      artifactRepository = identifyApiDigest(target.runtime, 'runtime').repository;
+    if (context !== undefined) {
+      assert.ok(context === 'upgrade-previous' || context === 'upgrade-target');
+      const phase = context === 'upgrade-previous' ? 'previous' : 'target';
+      assert.ok(mode === 'verify-data' || (phase === 'previous' && mode === 'exercise'));
+      const release = validateUpgradeRequest(process.env)[phase];
+      assert.equal(process.env.DEPLOY_RUNTIME_IMAGE, release.runtime);
+      assert.equal(process.env.DEPLOY_MIGRATE_IMAGE, release.migrate);
+      assert.equal(process.env.SOURCE_SHA, release.sourceSha);
+      assert.equal(process.env.PUBLISH_SHA, release.publishSha);
+      artifactRepository = identifyApiDigest(release.runtime, 'runtime').repository;
     }
     const id = validateStagingRequest(process.env, artifactRepository);
     if (mode === 'exercise') {
