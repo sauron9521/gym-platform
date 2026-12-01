@@ -50,7 +50,7 @@ export class UsersService implements AccountCapabilitiesReader {
     return deriveAccountCapabilities(account);
   }
 
-  async findMe(userId: string) {
+  async getMyAccount(userId: string) {
     const user = await this.usersRepository.findMe(userId);
     if (!user) {
       throw new NotFoundException('User not found');
@@ -64,7 +64,7 @@ export class UsersService implements AccountCapabilitiesReader {
     return mapUserWithProfile(user);
   }
 
-  async findMyWorkoutPreferences(userId: string) {
+  async getMyWorkoutPreferences(userId: string) {
     const preferences = await this.usersRepository.findMyWorkoutPreferences(userId);
     if (!preferences) throw new NotFoundException('User not found');
     return preferences;
