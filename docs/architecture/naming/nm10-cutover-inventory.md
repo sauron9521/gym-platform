@@ -32,9 +32,22 @@ Reviewed main [657093fc](https://github.com/sauron9521/gym-platform/commit/65709
 
 For each receipt, the public GitHub attestation endpoint returned one bundle for its exact SHA-256. GitHub CLI verified each bundle against the downloaded receipt bytes with repository `sauron9521/gym-platform`, signer workflow `.github/workflows/publish-full-stack-ghcr.yml`, source ref `refs/heads/main` and the corresponding full publication commit as `--source-digest`. Both verifications returned one matching SLSA provenance result.
 
-GHCR granted anonymous pull tokens for the six legacy package names. GET by the exact digest from each signed receipt returned HTTP 200 for all 12 component manifests. SHA-256 of each response body matched its signed digest reference. This readback covers registry manifests at the audit time. Full image layer pulls using staging and rollback identities, fresh OCI provenance and SPDX verification for the individual images, durable receipt retention, and post-rename access remain open.
+GHCR granted anonymous pull tokens for the six legacy package names. GET by the exact digest from each signed receipt returned HTTP 200 for all 12 component manifests. SHA-256 of each response body matched its signed digest reference. This readback covers registry manifests at the audit time. NM10.3c below records fresh OCI provenance and SPDX verification. Full image layer pulls using staging and rollback identities, durable receipt retention, and post-rename access remain open.
 
 The successful legacy full-stack rollback run remains historical evidence. API-only publication and rollback, authenticated GitHub Project and integration settings, GHCR private access and linkage, and the owner's separate cutover approval remain open.
+
+## NM10.3c — Full-stack OCI attestation readback
+
+Reviewed main [4762bdec](https://github.com/sauron9521/gym-platform/commit/4762bdec) on 2026-12-01. Reused the exact OCI references from both signed receipts above. For each digest, fetched the GitHub attestation bundles from the repository's public attestation endpoint and verified the OCI reference with GitHub CLI. Each verification pinned the repository, exact publisher workflow `.github/workflows/publish-full-stack-ghcr.yml`, source ref `refs/heads/main`, and the full publication commit for that receipt.
+
+| Publication run                                                                    | Publication commit                         | Components                                     | SLSA provenance v1 | SPDX Document v2.3 |
+| ---------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------- | ------------------ | ------------------ |
+| [46141639696](https://github.com/sauron9521/gym-platform/actions/runs/46141639696) | `7831bc6d264c8d951d2d7be50a2c3d9b78ffc7eb` | runtime, migrate, landing, web, trainer, admin | 6/6                | 6/6                |
+| [46188810511](https://github.com/sauron9521/gym-platform/actions/runs/46188810511) | `d74e670fb0577592cec96fbd19e57872548a5db7` | runtime, migrate, landing, web, trainer, admin | 6/6                | 6/6                |
+
+Each of the 24 predicate checks returned one matching attestation. Two provenance checks for the second release initially failed during Sigstore public verifier initialization under concurrent execution. Both passed on sequential retries with the same bundles and verification flags.
+
+This establishes current signature and subject verification using GitHub-hosted bundles for the two legacy full-stack releases. Full layer pulls using staging and rollback identities, post-rename bundle and package access, durable receipt retention, and API-only evidence remain open.
 
 ## Evidence required for owner review
 
@@ -43,4 +56,4 @@ The successful legacy full-stack rollback run remains historical evidence. API-o
 3. Inventory the eight old and candidate package pairs from [NM10.1](nm10-repository-rename-readiness.md). Record existence, visibility, repository linkage, Actions access and staging/rollback pull permissions for each relevant package. Preserve original receipts and the rollback evidence in approved storage and verify both independently by immutable digest.
 4. Confirm the publication freeze, operator ownership and post-rename checks for immutable repository and Project identity, protected main, PR history, required checks, GitHub Actions and the GitHub connector. Plan the separate legacy-to-canonical staging rehearsal with rollback to the previous signed digest.
 
-**Disposition: NO_GO for repository rename and canonical publication.** The public inventory, historical full-stack rehearsal and signed receipt readback are recorded. Authenticated integration and Project inventory, operator image pulls, package settings, API-only evidence and the separate owner GO remain open. NM10.4 and NM10.5 retain separate approvals.
+**Disposition: NO_GO for repository rename and canonical publication.** The public inventory, historical full-stack rehearsal, signed receipt readback and OCI attestation verification are recorded. Authenticated integration and Project inventory, operator image pulls, package settings, API-only evidence and the separate owner GO remain open. NM10.4 and NM10.5 retain separate approvals.
