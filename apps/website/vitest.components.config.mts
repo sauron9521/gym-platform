@@ -1,5 +1,4 @@
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { reactDomTestAliases } from '../../tooling/vitest/react-dom.mjs';
 
@@ -9,10 +8,7 @@ const rendererPath = createRequire(import.meta.url).resolve('@testing-library/re
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-      ...reactDomTestAliases(rendererPath),
-    },
+    alias: reactDomTestAliases(rendererPath),
   },
   esbuild: { jsx: 'automatic' },
   test: {

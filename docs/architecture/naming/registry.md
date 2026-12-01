@@ -4,20 +4,20 @@ The identifier table records the names at inventory time and their approved targ
 
 ## Approved identifiers
 
-| ID    | Inventory name        | Target                                              | Stage     | Status                                |
-| ----- | --------------------- | --------------------------------------------------- | --------- | ------------------------------------- |
-| NR001 | gym-platform          | ovranto (repository/root workspace)                 | NM04/NM10 | Root migrated; repository approved    |
-| NR002 | @gym/*                | @ovranto/*                                          | NM04      | Migrated                              |
-| NR003 | apps/web              | apps/athlete                                        | NM03      | Migrated                              |
-| NR004 | apps/landing          | apps/website                                        | NM03      | Migrated                              |
-| NR005 | core/auth             | core/authentication                                 | NM05.1    | Migrated                              |
-| NR006 | core/users            | core/accounts                                       | NM05.2    | Migrated                              |
-| NR007 | core/trainer-athletes | core/trainer-athlete-relationships                  | NM05.3    | Migrated                              |
-| NR008 | Gym API               | OVRANTO API                                         | NM02      | Approved                              |
-| NR009 | GYM_API_INTERNAL_URL  | OVRANTO_API_INTERNAL_URL                            | NM09      | Approved target                       |
-| NR010 | apps/api/src/api      | apps/api/src/interfaces                             | NM05.0    | Migrated                              |
-| NR011 | #src/*                | `#core/*`, `#interfaces/*`, `#common/*`, `#infra/*` | NM05/NM06 | Accepted on reviewed main             |
-| NR012 | @/*                   | FSD layer aliases                                   | NM03/NM07 | Partial; compatibility review pending |
+| ID    | Inventory name        | Target                                              | Stage     | Status                                                  |
+| ----- | --------------------- | --------------------------------------------------- | --------- | ------------------------------------------------------- |
+| NR001 | gym-platform          | ovranto (repository/root workspace)                 | NM04/NM10 | Root migrated; repository approved                      |
+| NR002 | @gym/*                | @ovranto/*                                          | NM04      | Migrated                                                |
+| NR003 | apps/web              | apps/athlete                                        | NM03      | Migrated                                                |
+| NR004 | apps/landing          | apps/website                                        | NM03      | Migrated                                                |
+| NR005 | core/auth             | core/authentication                                 | NM05.1    | Migrated                                                |
+| NR006 | core/users            | core/accounts                                       | NM05.2    | Migrated                                                |
+| NR007 | core/trainer-athletes | core/trainer-athlete-relationships                  | NM05.3    | Migrated                                                |
+| NR008 | Gym API               | OVRANTO API                                         | NM02      | Approved                                                |
+| NR009 | GYM_API_INTERNAL_URL  | OVRANTO_API_INTERNAL_URL                            | NM09      | Approved target                                         |
+| NR010 | apps/api/src/api      | apps/api/src/interfaces                             | NM05.0    | Migrated                                                |
+| NR011 | #src/*                | `#core/*`, `#interfaces/*`, `#common/*`, `#infra/*` | NM05/NM06 | Accepted on reviewed main                               |
+| NR012 | @/*                   | FSD layer aliases                                   | NM03/NM07 | Athlete/Website retirement pending merge; others active |
 
 NR005–NR007 and NR010 are reconciled in the [NM05 backend acceptance record](nm05-backend-acceptance.md). NR011 is accepted on main f073833f after NM06.7. See the [NM06.8 acceptance record](nm06-backend-acceptance.md) for verified evidence and remaining risk-based internal naming work.
 
@@ -65,7 +65,7 @@ Prefer Trainer over Coach, Athlete over Client in the coaching context, distingu
 | #mail/*                                                                          | Candidate     | Review ownership before adding                              |
 | Mobile slug/scheme, bundle/application IDs, DNS, database/Redis/volumes, secrets | External      | Separate GO and migration assessment                        |
 
-NR012: see the [NM07 client acceptance](nm07-client-acceptance.md) for the current alias inventory and bounded compatibility retirement review. The required client gate verifies both alias and relative resolution; it does not retire an alias by itself.
+NR012: the [NM07 client acceptance](nm07-client-acceptance.md) records the baseline. The [Athlete and Website retirement review](nr012-web-alias-retirement.md) removes their unused TypeScript/Vitest catch-all mappings and extends the required graph gate to reject retired original specifiers. Trainer, Admin and Mobile retain active root aliases until their own bounded migration; global NR012 remains partial.
 
 Temporary exceptions require a review condition and linked owning issue; do not treat a temporary alias as permanent permission to bypass a boundary.
 
