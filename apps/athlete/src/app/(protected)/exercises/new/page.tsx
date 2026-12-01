@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { CreateExerciseForm } from '@features/exercises/ui/create-exercise-form';
+import { CreateExerciseForm } from '@features/exercises/create';
 import { verifyServerSession } from '@shared/api/server-session';
 
 export const metadata: Metadata = {

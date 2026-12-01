@@ -25,6 +25,8 @@ This index separates dated observations from current operating procedures. Revie
 
 [Client FSD tooling evaluation — 2026-12-01 (F01.3)](client-fsd-tooling-evaluation-2026-12-01.md) — measured tool comparison, runtime limits and proposed Athlete Exercises pilot.
 
+[Athlete Exercises public entrypoint pilot (F01.4)](athlete-exercises-public-entrypoint-pilot-2026-12-01.md) — public imports, shadow findings and build comparison.
+
 ## Living guides and evidence in owning domains
 
 - [Development tooling diagnostics and follow-up runs](../development/tooling-audit.md) — repeatable commands and subsequent Knip/Turbo evidence; kept with the development workflow rather than duplicated here.

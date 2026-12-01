@@ -23,3 +23,5 @@ this guard alone does not prove full FSD compliance.
 Athlete (`apps/athlete`) uses `@app/*`, `@features/*`, `@i18n/*`, `@shared/*` and `@widgets/*`. The legacy `@/*` mapping is temporarily retained; both spellings are subject to the same existing ESLint restrictions. Full slice entrypoint adoption and relative-import parity remain NM07 work.
 
 Website (`apps/website`) uses `@app/*`, `@i18n/*`, `@shared/*` and `@widgets/*` with the same restrictions and temporary legacy `@/*` mapping.
+
+[The Athlete Exercises pilot](../audits/athlete-exercises-public-entrypoint-pilot-2026-12-01.md) documents the first public slice boundary and its on-demand Dependency Cruiser check.

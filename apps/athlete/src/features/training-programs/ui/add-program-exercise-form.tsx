@@ -6,10 +6,7 @@ import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
-import {
-  exerciseListQueryOptions,
-  ExerciseListRequestError,
-} from '../../exercises/api/exercise-list-query';
+import { exerciseListQueryOptions, ExerciseListRequestError } from '@features/exercises/client';
 import { Button } from '@shared/ui/button';
 import { useAddProgramExerciseMutation } from '../api/add-program-exercise-mutation';
 import type { ProgramVersionWithWorkouts } from '../lib/create-program-workout';
