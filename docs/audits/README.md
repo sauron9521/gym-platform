@@ -23,6 +23,8 @@ This index separates dated observations from current operating procedures. Revie
 
 [Client import graph baseline — 2026-12-01 (F01.2)](client-import-graph-baseline-2026-12-01.md) — five client roots, profile-specific resolution and file-level cycle evidence.
 
+[Client FSD tooling evaluation — 2026-12-01 (F01.3)](client-fsd-tooling-evaluation-2026-12-01.md) — measured tool comparison, runtime limits and proposed Athlete Exercises pilot.
+
 ## Living guides and evidence in owning domains
 
 - [Development tooling diagnostics and follow-up runs](../development/tooling-audit.md) — repeatable commands and subsequent Knip/Turbo evidence; kept with the development workflow rather than duplicated here.
