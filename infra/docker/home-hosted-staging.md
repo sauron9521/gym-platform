@@ -599,3 +599,39 @@ HST07b.2 still needs the trusted signed-release/rollback evidence adapter,
 root-controlled installation and credential flow, actual isolation and
 recovery gates, health probes and durable acceptance integration.
 No live authorization or production/ staging activation follows.
+
+## HST07b.2 — signed rollback evidence binding
+
+The canonical cross-era disposable rollback workflow now emits
+`rollback-evidence.json` only after the verified two-release rehearsal
+and cleanup succeed. It binds both exact source/builder/publisher
+identities, both six-component immutable digest sets, repository ID,
+workflow SHA, run ID and attempt. The rehearsal job retains its
+read-only registry and attestation permissions. A separate dependent
+GitHub-hosted job signs the successful same-attempt evidence with
+GitHub artifact provenance, then uploads it under the exact run/attempt
+name. Only this second job receives evidence-signing permissions.
+No live host credentials or data appear in the evidence.
+
+The [evidence collector](../../scripts/staging-home-rollback-evidence.mjs)
+downloads only the exact signed artifact, rejects unexpected files,
+verifies its SLSA provenance and the verified certificate's stable
+repository ID, signer, source SHA, ref, run ID and attempt, and
+validates the exact requested pair. It independently verifies both
+signed releases using the existing verifier, requiring the same
+immutable digest sets as the rehearsal. A green workflow alone,
+a previous attempt, an expired/missing artifact or a local JSON file
+cannot satisfy the gate. Older successful runs without this evidence
+must be rehearsed again using a reviewed workflow commit containing
+the new producer. Rerun all jobs if the signing job fails; rerunning
+only failed jobs cannot reuse a prior attempt's unsigned artifact.
+
+The collector plugs into HST07a's release-verification adapter.
+It still requires a trusted command environment for the existing
+GitHub CLI and immutable image pulls. The privileged credential
+installation, exact host command adapter, live recovery and isolation
+are separate prerequisites. Offline tests simulate GitHub artifacts and
+verified certificates; they do not mint real attestations. After merge,
+a fresh manual rollback workflow on main and live evidence verification
+are required before installation. No deployment or public ingress is
+authorized by this change.
