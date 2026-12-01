@@ -1,6 +1,6 @@
 import { queryOptions, useQueries, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
-import { useAppSettings } from '@/features/app-settings/model/app-settings-context';
+import { useAppSettings } from '@/features/app-settings';
 import { useAuth } from '@/features/auth';
 import { hasAthleteAccess } from '@/features/auth/capabilities';
 import { accountQueryKeys } from '@/shared/api/query-client';

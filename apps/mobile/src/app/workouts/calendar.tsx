@@ -1,6 +1,6 @@
 import { useAuth } from '@/features/auth';
 import { hasAthleteAccess } from '@/features/auth/capabilities';
-import { WorkoutCalendarScreen } from '@/screens/workouts/ui/workout-calendar-screen';
+import { WorkoutCalendarScreen } from '@/screens/workouts/calendar';
 
 export default function WorkoutCalendarRoute() {
   const { account, capabilities } = useAuth();

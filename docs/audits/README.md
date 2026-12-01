@@ -37,6 +37,8 @@ This index separates dated observations from current operating procedures. Revie
 
 [Mobile Workouts and Programs entrypoints (F01.5g)](mobile-workouts-programs-entrypoints-2026-12-01.md) — draft/timer public contracts and platform resolver parity.
 
+[Mobile remaining slice entrypoints (F01.5h)](mobile-remaining-slice-entrypoints-2026-12-01.md) — complete Mobile feature and screen public boundaries.
+
 ## Living guides and evidence in owning domains
 
 - [Development tooling diagnostics and follow-up runs](../development/tooling-audit.md) — repeatable commands and subsequent Knip/Turbo evidence; kept with the development workflow rather than duplicated here.

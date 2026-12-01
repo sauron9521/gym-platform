@@ -1,6 +1,6 @@
 import { useAuth } from '@/features/auth';
 import { hasAthleteAccess } from '@/features/auth/capabilities';
-import { InboxScreen } from '@/features/notifications/ui/inbox-screen';
+import { InboxScreen } from '@/features/notifications';
 
 export default function NotificationsRoute() {
   const { account, capabilities } = useAuth();

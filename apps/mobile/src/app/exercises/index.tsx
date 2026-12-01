@@ -1,4 +1,4 @@
-import { ExercisesScreen } from '@/screens/exercises/ui/exercises-screen';
+import { ExercisesScreen } from '@/screens/exercises';
 
 export default function ExercisesRoute() {
   return <ExercisesScreen />;

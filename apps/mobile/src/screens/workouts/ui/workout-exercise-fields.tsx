@@ -1,6 +1,6 @@
 import { Controller, useFieldArray, useFormContext, useWatch, type Control } from 'react-hook-form';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { ExercisePicker } from '@/features/exercises/ui/exercise-picker';
+import { ExercisePicker } from '@/features/exercises/picker';
 import type { MobileMultiWorkoutForm } from '@/features/workouts/create-schema';
 import { useMobileTheme } from '@/shared/config/theme-provider';
 import { useWorkoutFormStyles } from './create-workout-form-styles';

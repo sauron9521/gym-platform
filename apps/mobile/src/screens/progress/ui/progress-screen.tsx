@@ -3,12 +3,9 @@ import { useRouter } from 'expo-router';
 import { useIntl } from 'react-intl';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { ExercisePicker } from '@/features/exercises/ui/exercise-picker';
-import { strengthVolumeHeights } from '@/features/progress/lib/chart';
-import {
-  useWorkoutSummary,
-  type ProgressRange,
-} from '@/features/progress/model/workout-summary-query';
+import { ExercisePicker } from '@/features/exercises/picker';
+import { strengthVolumeHeights } from '@/features/progress/chart';
+import { useWorkoutSummary, type ProgressRange } from '@/features/progress';
 import { createThemedStyles } from '@/shared/config/theme-provider';
 
 const periods: ProgressRange[] = ['7d', '30d', '90d'];

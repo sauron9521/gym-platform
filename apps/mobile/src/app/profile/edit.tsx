@@ -1,4 +1,4 @@
-import { EditProfileScreen } from '@/screens/profile/ui/edit-profile-screen';
+import { EditProfileScreen } from '@/screens/profile/edit';
 
 export default function EditProfileRoute() {
   return <EditProfileScreen />;

@@ -1,5 +1,5 @@
-import { NotificationSettingsPanel } from '@/features/notifications/ui/notification-settings-panel';
-import { AppSettingsScreen } from '@/screens/profile/ui/app-settings-screen';
+import { NotificationSettingsPanel } from '@/features/notifications/settings';
+import { AppSettingsScreen } from '@/screens/profile/settings';
 
 export default function AppSettingsRoute() {
   return (

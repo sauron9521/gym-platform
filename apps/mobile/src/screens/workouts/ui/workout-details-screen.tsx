@@ -19,7 +19,7 @@ import { previousSetHint } from '@/features/workouts/previous-sets';
 import { RestTimer } from '@/features/workouts/timer-view';
 import { useWorkoutDetails } from '../model/use-workout-details';
 import { createThemedStyles } from '@/shared/config/theme-provider';
-import { useAppSettings } from '@/features/app-settings/model/app-settings-context';
+import { useAppSettings } from '@/features/app-settings';
 import { WorkoutExerciseCard } from './workout-exercise-card';
 import { WorkoutSetRow } from './workout-set-row';
 
