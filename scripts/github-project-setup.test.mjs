@@ -93,10 +93,10 @@ const connection = (nodes) => ({
   pageInfo: { hasNextPage: false, endCursor: null },
 });
 const views = [
-  { name: 'Delivery Board', layout: 'BOARD' },
-  { name: 'Milestones', layout: 'TABLE' },
-  { name: 'Priority', layout: 'TABLE' },
-  { name: 'Areas', layout: 'TABLE' },
+  { name: 'Delivery Board', layout: 'BOARD_LAYOUT' },
+  { name: 'Milestones', layout: 'TABLE_LAYOUT' },
+  { name: 'Priority', layout: 'TABLE_LAYOUT' },
+  { name: 'Areas', layout: 'TABLE_LAYOUT' },
 ];
 function fixture(repository = canonical, failure, initial = [item(289)]) {
   const repo = { id: 1455816474, full_name: repository, node_id: 'R_trusted', owner };
@@ -117,7 +117,7 @@ function fixture(repository = canonical, failure, initial = [item(289)]) {
       id: 'PVTSSF_status',
       options: STAGES.map(([name], i) => ({ id: 'status_' + i, name })),
     },
-    views: connection(views),
+    views: connection(failure === 'missing-views' ? [] : views),
     repositories: connection([repoNode(legacy)]),
   };
   let board = structuredClone(initial);
@@ -223,6 +223,12 @@ function fixture(repository = canonical, failure, initial = [item(289)]) {
         project.repositories = connection([repoNode(repository)]);
         data = { linkProjectV2ToRepository: { repository: { id: 'R_trusted' } } };
         failure = undefined;
+      } else if (query.includes('createProjectV2View')) {
+        const { name, layout, projectId } = variables.input;
+        assert.equal(projectId, project.id);
+        assert.equal(layout, views.find((view) => view.name === name)?.layout);
+        project.views = connection([...project.views.nodes, { name, layout }]);
+        data = { createProjectV2View: { projectV2View: { id: 'PVTV_created', name } } };
       } else if (query.includes('addProjectV2ItemById')) {
         assert.deepEqual(variables.input, { projectId: project.id, contentId: 'I_290' });
         const added = item(290, repository);
@@ -311,6 +317,11 @@ describe('Repository rename continuity', () => {
     f.writes.length = 0;
     assert.equal(run(['apply', 'APPLY_PROJECT'], f.execute).toImport, 0);
     assert.equal(f.writes.length, 0);
+  });
+  it('creates missing views using the live GitHub layout enum values', () => {
+    const f = fixture(legacy, 'missing-views');
+    assert.equal(run(['apply', 'APPLY_PROJECT'], f.execute).verified, 2);
+    assert.equal(f.writes.filter((write) => write.query.includes('createProjectV2View')).length, 4);
   });
   it('links only the trusted repository by node ID if absent', () => {
     const f = fixture(canonical, 'missing-link');
