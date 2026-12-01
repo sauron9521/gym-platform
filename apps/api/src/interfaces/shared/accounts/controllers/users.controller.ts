@@ -83,7 +83,7 @@ export class UsersController {
     },
   })
   myCapabilities(@CurrentUser() user: UserActor) {
-    return this.usersService.findMyCapabilities(user.id);
+    return this.usersService.getAccountCapabilities(user.id);
   }
 
   @Get('me')

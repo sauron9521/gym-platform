@@ -4,7 +4,7 @@ import type { UsersService, AvatarSelfFacade } from '#core/accounts/public-api';
 describe('UsersController', () => {
   const usersService = {
     getMyAccount: vi.fn(),
-    findMyCapabilities: vi.fn(),
+    getAccountCapabilities: vi.fn(),
     updateMe: vi.fn(),
     updateMyPreferences: vi.fn(),
     getMyWorkoutPreferences: vi.fn(),
@@ -28,9 +28,9 @@ describe('UsersController', () => {
 
   it('reads only the session owner capabilities, without a user-provided ID', async () => {
     const grants = { athlete: true, trainer: false, admin: false };
-    usersService.findMyCapabilities.mockResolvedValue(grants);
+    usersService.getAccountCapabilities.mockResolvedValue(grants);
     await expect(controller.myCapabilities(actor)).resolves.toBe(grants);
-    expect(usersService.findMyCapabilities).toHaveBeenCalledExactlyOnceWith(actor.id);
+    expect(usersService.getAccountCapabilities).toHaveBeenCalledExactlyOnceWith(actor.id);
   });
 
   it('reads the authenticated user profile without a client-provided user ID', async () => {

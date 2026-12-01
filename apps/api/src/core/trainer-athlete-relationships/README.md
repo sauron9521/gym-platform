@@ -5,7 +5,7 @@ inside the existing NestJS TrainerAthletes module; no additional User identity,
 database table, or duplicated TrainerAthlete/TrainingProgram business services.
 
 Access requires the existing session-cookie or bearer authentication, plus a
-**current server-side trainer capability** from `UsersService.findMyCapabilities`.
+**current server-side trainer capability** from `UsersService.getAccountCapabilities`.
 ATHLETE-only, ADMIN, pending and revoked trainers receive **403**; anonymous
 requests receive **401**. An ATHLETE-role account with an approved active
 TrainerProfile is allowed.

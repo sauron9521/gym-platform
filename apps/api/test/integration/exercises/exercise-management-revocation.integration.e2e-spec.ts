@@ -104,7 +104,7 @@ describe('Exercise management revocation races (PostgreSQL)', () => {
       try {
         await held;
         // READ COMMITTED still exposes Admin status until moderation commits.
-        expect((await users.findMyCapabilities(adminId)).admin).toBe(true);
+        expect((await users.getAccountCapabilities(adminId)).admin).toBe(true);
 
         const actor = { id: adminId, role: 'ADMIN' as const };
         pending = (

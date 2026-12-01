@@ -37,7 +37,7 @@ export class ExercisesService {
   async create(actor: ExerciseActor, input: CreateExerciseInput) {
     const source = resolveExerciseSource(
       actor,
-      await this.usersService.findMyCapabilities(actor.id),
+      await this.usersService.getAccountCapabilities(actor.id),
       input.creationScope,
     );
 
@@ -78,7 +78,7 @@ export class ExercisesService {
     return this.exercisesRepository.create(data, async (tx) => {
       const currentSource = resolveExerciseSource(
         actor,
-        await this.usersService.findMyCapabilitiesForWrite(tx, actor.id),
+        await this.usersService.getAccountCapabilitiesForWrite(tx, actor.id),
         input.creationScope,
       );
 
@@ -329,7 +329,7 @@ export class ExercisesService {
     tx: Prisma.TransactionClient,
     actor: ExerciseActor,
   ) {
-    const current = await this.usersService.findMyCapabilitiesForWrite(tx, actor.id);
+    const current = await this.usersService.getAccountCapabilitiesForWrite(tx, actor.id);
     if (actor.role === 'ADMIN' ? !current.admin : !current.athlete || current.admin) {
       throw new ForbiddenException('Exercise management capability changed');
     }

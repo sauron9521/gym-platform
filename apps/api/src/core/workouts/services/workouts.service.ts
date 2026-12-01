@@ -52,7 +52,7 @@ export class WorkoutsService {
 
   // CREATE
   async create(actor: WorkoutActor, input: CreateWorkoutInput, idempotencyKey?: string) {
-    assertWorkoutAthlete(await this.accountCapabilities.findMyCapabilities(actor.id));
+    assertWorkoutAthlete(await this.accountCapabilities.getAccountCapabilities(actor.id));
     const idempotency = workoutIdempotency(idempotencyKey, 'manual', input);
 
     return this.createIdempotently(actor.id, idempotency, async () => {
@@ -144,7 +144,7 @@ export class WorkoutsService {
         exerciseIds,
         async (tx) => {
           assertWorkoutAthlete(
-            await this.accountCapabilities.findMyCapabilitiesForWrite(tx, actor.id),
+            await this.accountCapabilities.getAccountCapabilitiesForWrite(tx, actor.id),
           );
         },
       );
@@ -157,7 +157,7 @@ export class WorkoutsService {
     input: CreateWorkoutFromProgramInput,
     idempotencyKey?: string,
   ) {
-    assertWorkoutAthlete(await this.accountCapabilities.findMyCapabilities(actor.id));
+    assertWorkoutAthlete(await this.accountCapabilities.getAccountCapabilities(actor.id));
     const idempotency = workoutIdempotency(idempotencyKey, 'from-program', input);
 
     return this.createIdempotently(actor.id, idempotency, async () => {
@@ -179,7 +179,7 @@ export class WorkoutsService {
 
   // FIND MANY
   async findMany(actor: WorkoutActor, query: WorkoutListQuery) {
-    assertWorkoutAthlete(await this.accountCapabilities.findMyCapabilities(actor.id));
+    assertWorkoutAthlete(await this.accountCapabilities.getAccountCapabilities(actor.id));
     validateWorkoutPagination(query);
 
     if (query.scheduledFrom && query.scheduledTo && query.scheduledFrom > query.scheduledTo) {
@@ -238,7 +238,7 @@ export class WorkoutsService {
 
   // FIND ONE
   async findOne(id: string, actor: WorkoutActor) {
-    assertWorkoutAthlete(await this.accountCapabilities.findMyCapabilities(actor.id));
+    assertWorkoutAthlete(await this.accountCapabilities.getAccountCapabilities(actor.id));
 
     const workout = await this.workoutsRepository.findById(id, {
       athleteId: actor.id,
@@ -252,7 +252,7 @@ export class WorkoutsService {
   }
 
   async exportCompleted(id: string, actor: WorkoutActor, { locale }: WorkoutExportQuery) {
-    assertWorkoutAthlete(await this.accountCapabilities.findMyCapabilities(actor.id));
+    assertWorkoutAthlete(await this.accountCapabilities.getAccountCapabilities(actor.id));
 
     const workout = await this.workoutsRepository.findCompletedExport(id, actor.id);
     if (!workout) {
@@ -359,7 +359,7 @@ export class WorkoutsService {
         athleteId: actor.id,
         authorize: async (tx) => {
           assertWorkoutAthlete(
-            await this.accountCapabilities.findMyCapabilitiesForWrite(tx, actor.id),
+            await this.accountCapabilities.getAccountCapabilitiesForWrite(tx, actor.id),
           );
         },
       });
@@ -502,7 +502,7 @@ export class WorkoutsService {
     try {
       return await this.workoutsRepository.update(where, data, async (tx) => {
         assertWorkoutAthlete(
-          await this.accountCapabilities.findMyCapabilitiesForWrite(tx, athleteId),
+          await this.accountCapabilities.getAccountCapabilitiesForWrite(tx, athleteId),
         );
       });
     } catch (error) {

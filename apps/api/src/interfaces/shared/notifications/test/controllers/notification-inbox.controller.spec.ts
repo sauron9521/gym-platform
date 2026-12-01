@@ -10,7 +10,7 @@ describe('NotificationInboxController', () => {
     markRead: vi.fn(),
     markAllRead: vi.fn(),
   };
-  const users = { findMyCapabilities: vi.fn() };
+  const users = { getAccountCapabilities: vi.fn() };
   const controller = new NotificationInboxController(
     service as unknown as NotificationInboxService,
     users as unknown as UsersService,
@@ -71,7 +71,7 @@ describe('NotificationInboxController', () => {
     for (const fn of Object.values(service)) expect(fn).not.toHaveBeenCalled();
   });
   it('checks current trainer grant for every opt-in audience operation, without changing the recipient', async () => {
-    users.findMyCapabilities.mockResolvedValue({ athlete: true, trainer: false, admin: false });
+    users.getAccountCapabilities.mockResolvedValue({ athlete: true, trainer: false, admin: false });
     const requests = [
       () => controller.list(actor, {}, actor, 'trainer'),
       () => controller.unreadCount(actor, {}, actor, 'trainer'),
@@ -82,7 +82,7 @@ describe('NotificationInboxController', () => {
     for (const request of requests)
       await expect(request()).rejects.toThrow('Current trainer approval is required');
     for (const fn of Object.values(service)) expect(fn).not.toHaveBeenCalled();
-    users.findMyCapabilities.mockResolvedValue({ athlete: true, trainer: true, admin: false });
+    users.getAccountCapabilities.mockResolvedValue({ athlete: true, trainer: true, admin: false });
     await Promise.all(requests.map((request) => request()));
     expect(service.list).toHaveBeenCalledWith(actor, {});
     expect(service.markRead).toHaveBeenCalledWith(actor, id);
