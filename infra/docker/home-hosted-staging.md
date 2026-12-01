@@ -152,3 +152,59 @@ model-level; actual host port availability, internal-network loopback
 reachability, reboot ordering, durable secret mounts, signed inputs,
 backup/restore and first deployment remain unverified host gates.
 Do not execute the candidate with Compose up. No deployment is authorized.
+
+## HST03 — private input candidate
+
+The offline input tool reuses the synthetic staging environment contract
+and generates a single exclusive, caller-owned bundle under an existing
+canonical private (0700) parent. It never replaces an existing bundle,
+starts services or reads development credentials. Keep this candidate
+outside Git. No operator credential or real user data is needed.
+
+| File           | Mode | Purpose                                                                  |
+| -------------- | ---- | ------------------------------------------------------------------------ |
+| .env.staging   | 0600 | Independent database, Redis, JWT and SMTPS inputs; fixed staging origins |
+| .env.bootstrap | 0600 | Independent PostgreSQL initialization credential                         |
+| users.acl      | 0444 | Redis ACL with SHA-256 password hash, not plaintext                      |
+| smtp.auth      | 0444 | Mailpit-only synthetic account                                           |
+| smtp.crt       | 0444 | Private Mailpit trust certificate                                        |
+| smtp.key       | 0444 | Mailpit private key                                                      |
+
+The individually mounted read-only files must be readable by the
+nonroot container users. The 0444 modes rely on a private parent on the
+host; they are not acceptable outside that boundary. Host activation
+must verify ownership, parent traversal permissions, container
+identity and read-only mount scope. A Docker administrator remains
+privileged. The intended active path is a separate root-controlled
+configuration tree, not the user-writable staging preparation checkout.
+Do not run a user-writable script as root.
+
+To test the candidate from the repository root:
+
+```sh
+pnpm test:tooling scripts/staging-home-inputs.test.mjs
+```
+
+The tests use only temporary directories. The candidate CLI supports
+init-candidate and check-candidate with an absolute new/existing bundle
+path respectively; it prints fixed redacted messages. The check validates
+literal env syntax, distinct credentials, exact ACL/auth correspondence,
+private modes and ownership, certificate/key match, Mailpit SAN and
+at least 14 days of certificate validity. The candidate certificate is
+valid for 90 days, requiring a later reviewed renewal procedure.
+An existing bundle is never regenerated as a repair or rotation step.
+
+Actual staging credential provisioning, root-owned installation,
+encrypted off-host recovery, certificate renewal, rotation, Docker
+volume/data-root filesystem verification and runtime access tests remain
+host gates. The signed loader must consume the exact validated bundle
+without shell sourcing, keep credentials out of logs and explicitly
+verify that the fixed project and its named volumes are staging-only.
+No real secrets, service activation or deployment authorization here.
+
+Before activation, record the actual Docker data-root and mount identity
+with privileged read-only inspection. The proposed location is the dedicated
+/srv ext4 filesystem; do not migrate an existing Docker data-root or move
+Dev volumes as part of staging. Require the three fixed staging volume
+identities and sufficient headroom for data, backups and two releases.
+Mailpit capture is test-only and is not durable application state.
