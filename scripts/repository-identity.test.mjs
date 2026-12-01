@@ -242,3 +242,17 @@ test('all four release/publish workflows retain the legacy execution gate before
     }
   }
 });
+
+test('offline six-image archive fixture uses the shared trusted name without a synthetic repository exception', async () => {
+  const fixture = await readFile(
+    new URL('../infra/release/verify-archive.sh', import.meta.url),
+    'utf8',
+  );
+  assert.match(
+    fixture,
+    /import \{ legacyRepository \} from "\.\/scripts\/repository-identity\.mjs"/,
+  );
+  assert.match(fixture, /console\.log\(legacyRepository\)/);
+  assert.doesNotMatch(fixture, /repo=fixture\/|repo=.*GITHUB_REPOSITORY/);
+  assert.throws(() => identity('fixture/inf08-archive', sha, id));
+});
