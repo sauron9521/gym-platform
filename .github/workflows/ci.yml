@@ -129,6 +129,10 @@ jobs:
         if: needs.changes.outputs.full == 'true'
         run: node scripts/staging-integration-fixture.mjs
 
+      - name: Verify inactive persistent home staging Compose model
+        if: needs.changes.outputs.full == 'true'
+        run: node scripts/staging-home-fixture.mjs
+
       - name: Rehearse disposable database and data continuity
         if: needs.changes.outputs.full == 'true'
         run: node scripts/staging-data-continuity-fixture.mjs
