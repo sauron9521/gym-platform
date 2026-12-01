@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { QueryClientProvider, QueryObserver, onlineManager } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useAuth } from '@/features/auth/model/auth-context';
+import { useAuth } from '@/features/auth';
 import {
   useWorkoutSetMutation,
   WorkoutSetOutcomeUnknownError,
@@ -11,7 +11,7 @@ import {
 } from '@/features/workouts/model/workout-set-mutation';
 import { accountQueryKeys, createMobileQueryClient } from '@/shared/api/query-client';
 
-vi.mock('@/features/auth/model/auth-context', () => ({ useAuth: vi.fn() }));
+vi.mock('@/features/auth', () => ({ useAuth: vi.fn() }));
 
 const patch = vi.fn();
 const signOut = vi.fn();

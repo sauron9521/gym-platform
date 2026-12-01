@@ -6,7 +6,7 @@ import { IntlProvider } from 'react-intl';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { accountQueryKeys, createMobileQueryClient } from '@/shared/api/query-client';
 import { NotificationSettingsPanel } from '@/features/notifications/ui/notification-settings-panel';
-import { useAuth } from '@/features/auth/model/auth-context';
+import { useAuth } from '@/features/auth';
 import type {
   NotificationSettings,
   SettingsPatch,
@@ -34,7 +34,7 @@ vi.mock('@/features/notifications/lib/reminder-qa-mode', () => ({
     return mocks.qaEnabled;
   },
 }));
-vi.mock('@/features/auth/model/auth-context', () => ({ useAuth: vi.fn() }));
+vi.mock('@/features/auth', () => ({ useAuth: vi.fn() }));
 vi.mock('expo-router', () => ({
   useFocusEffect: (callback: () => void | (() => void)) => useEffect(callback, [callback]),
 }));

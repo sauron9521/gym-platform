@@ -3,8 +3,8 @@ import { Text } from 'react-native';
 import { useIntl } from 'react-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AccountLocalePicker } from '@/features/profile/ui/account-locale-picker';
-import { AccountLocaleSync } from '@/features/profile/ui/account-locale-sync';
+import { AccountLocalePicker } from '@/features/profile/locale-picker';
+import { AccountLocaleSync } from '@/features/profile/locale-sync';
 import { LocalePicker } from '@/shared/i18n/locale-picker';
 import { LocaleProvider } from '@/shared/i18n/locale-provider';
 
@@ -19,7 +19,7 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
   default: { getItem: state.getItem, setItem: state.setItem },
 }));
 
-vi.mock('@/features/auth/model/auth-context', () => ({
+vi.mock('@/features/auth', () => ({
   useAuth: () => ({ account: state.account, getApi: () => ({ PATCH: state.patch }) }),
 }));
 

@@ -1,5 +1,5 @@
-import { useAuth } from '@/features/auth/model/auth-context';
-import { hasAthleteAccess } from '@/features/auth/model/account-capabilities';
+import { useAuth } from '@/features/auth';
+import { hasAthleteAccess } from '@/features/auth/capabilities';
 import { InboxScreen } from '@/features/notifications/ui/inbox-screen';
 
 export default function NotificationsRoute() {

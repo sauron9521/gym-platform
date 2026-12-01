@@ -2,7 +2,7 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import type { ReactNode } from 'react';
 import { useIntl } from 'react-intl';
 
-import { AccountLocalePicker } from '@/features/profile/ui/account-locale-picker';
+import { AccountLocalePicker } from '@/features/profile/locale-picker';
 import { ThemePicker } from '@/shared/ui/theme-picker';
 import { useAppSettings } from '@/features/app-settings/model/app-settings-context';
 import { restDurationPresets } from '@/shared/config/rest-duration';

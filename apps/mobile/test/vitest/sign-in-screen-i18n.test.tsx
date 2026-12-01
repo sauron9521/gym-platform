@@ -4,10 +4,10 @@ import { getMobileMessages } from '@/shared/i18n/mobile-messages';
 import { IntlProvider } from 'react-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useAuth } from '@/features/auth/model/auth-context';
+import { useAuth } from '@/features/auth';
 import { SignInScreen } from '@/screens/sign-in/ui/sign-in-screen';
 
-vi.mock('@/features/auth/model/auth-context', () => ({ useAuth: vi.fn() }));
+vi.mock('@/features/auth', () => ({ useAuth: vi.fn() }));
 
 const signIn = vi.fn();
 const retryVerification = vi.fn();

@@ -7,10 +7,10 @@ import {
   useWorkoutTransition,
   type WorkoutDetails,
 } from '@/features/workouts/model/workout-details-query';
-import { useAuth } from '@/features/auth/model/auth-context';
+import { useAuth } from '@/features/auth';
 import { accountQueryKeys } from '@/shared/api/query-client';
 
-vi.mock('@/features/auth/model/auth-context', () => ({ useAuth: vi.fn() }));
+vi.mock('@/features/auth', () => ({ useAuth: vi.fn() }));
 const accountId = 'athlete-a';
 const workoutId = 'workout-a';
 const markerKey = accountQueryKeys.me(accountId);

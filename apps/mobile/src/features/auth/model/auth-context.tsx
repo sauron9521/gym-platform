@@ -7,7 +7,6 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react';
-import type { paths } from '@ovranto/api-client';
 import { useQueryClient } from '@tanstack/react-query';
 
 import type { MobileAuthErrorCode } from '@/shared/i18n/mobile-messages';
@@ -27,8 +26,8 @@ import { MobileTokenSession } from './mobile-token-session';
 import { refreshTokenStore } from './refresh-token-store';
 import { useAuthBootstrap, useAuthForeground } from './use-auth-lifecycle';
 import { noPrivateDataLifecycle, type PrivateDataLifecycle } from './private-data-lifecycle';
+import type { Account } from './account';
 
-export type Account = paths['/users/me']['get']['responses'][200]['content']['application/json'];
 type Result = { success: true } | { success: false; code: MobileAuthErrorCode };
 type AuthValue = {
   account: Account | null;

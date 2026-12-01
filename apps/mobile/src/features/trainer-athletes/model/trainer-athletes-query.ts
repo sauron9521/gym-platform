@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 
-import { useAuth } from '@/features/auth/model/auth-context';
-import { hasTrainerAccess } from '@/features/auth/model/account-capabilities';
+import { useAuth } from '@/features/auth';
+import { hasTrainerAccess } from '@/features/auth/capabilities';
 import {
   isSessionExpired,
   mobileReadError,

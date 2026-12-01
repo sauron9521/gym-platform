@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { useAuth } from '@/features/auth/model/auth-context';
-import { hasAthleteAccess } from '@/features/auth/model/account-capabilities';
+import { useAuth } from '@/features/auth';
+import { hasAthleteAccess } from '@/features/auth/capabilities';
 import type { ProgressRange } from '@/features/progress/model/workout-summary-query';
 import { accountQueryKeys } from '@/shared/api/query-client';
 

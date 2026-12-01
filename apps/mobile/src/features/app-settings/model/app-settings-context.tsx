@@ -8,9 +8,9 @@ import {
 } from 'react';
 import { useStore } from 'zustand';
 import { useQueryClient } from '@tanstack/react-query';
-import { hasMobileAccess } from '@/features/auth/model/account-capabilities';
+import { hasMobileAccess } from '@/features/auth/capabilities';
 
-import { useAuth } from '@/features/auth/model/auth-context';
+import { useAuth } from '@/features/auth';
 import {
   createAppSettingsStore,
   type AppSettingsState,

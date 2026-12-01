@@ -2,9 +2,9 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { useRouter } from 'expo-router';
 import { useIntl } from 'react-intl';
 
-import { useAuth } from '@/features/auth/model/auth-context';
-import { hasTrainerAccess } from '@/features/auth/model/account-capabilities';
-import { useAccountQuery } from '@/features/profile/model/account-query';
+import { useAuth } from '@/features/auth';
+import { hasTrainerAccess } from '@/features/auth/capabilities';
+import { useAccountQuery } from '@/features/profile';
 import { createThemedStyles, useMobileTheme } from '@/shared/config/theme-provider';
 
 export function ProfileScreen() {

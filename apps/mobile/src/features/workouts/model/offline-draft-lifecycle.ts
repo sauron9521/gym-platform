@@ -1,10 +1,7 @@
 import { AppState } from 'react-native';
 import { z } from 'zod';
-import {
-  hasAthleteAccess,
-  type AccountCapabilities,
-} from '@/features/auth/model/account-capabilities';
-import type { PrivateDataLifecycle } from '@/features/auth/model/private-data-lifecycle';
+import { hasAthleteAccess, type AccountCapabilities } from '@/features/auth/capabilities';
+import type { PrivateDataLifecycle } from '@/features/auth/lifecycle';
 import type { PendingWorkoutDraft } from '../lib/offline-workout-draft';
 import type { MobileMultiWorkoutForm } from '../lib/create-workout-schema';
 import type { EncryptedOfflineDraftStorage } from './encrypted-draft-storage';

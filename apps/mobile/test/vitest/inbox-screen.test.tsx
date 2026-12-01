@@ -8,7 +8,7 @@ import { accountQueryKeys, createMobileQueryClient } from '@/shared/api/query-cl
 import { InboxScreen } from '@/features/notifications/ui/inbox-screen';
 import { InboxBell } from '@/features/notifications/ui/inbox-bell';
 import { inboxKeys, useInboxCount } from '@/features/notifications/model/inbox-query';
-import { useAuth } from '@/features/auth/model/auth-context';
+import { useAuth } from '@/features/auth';
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   signOut: vi.fn(),
 }));
-vi.mock('@/features/auth/model/auth-context', () => ({ useAuth: vi.fn() }));
+vi.mock('@/features/auth', () => ({ useAuth: vi.fn() }));
 const router = { push: mocks.push };
 vi.mock('expo-router', () => ({
   useRouter: () => router,

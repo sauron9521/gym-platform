@@ -1,8 +1,8 @@
 import { Tabs } from 'expo-router';
 import { useIntl } from 'react-intl';
 
-import { useAuth } from '@/features/auth/model/auth-context';
-import { hasAthleteAccess } from '@/features/auth/model/account-capabilities';
+import { useAuth } from '@/features/auth';
+import { hasAthleteAccess } from '@/features/auth/capabilities';
 import { useInboxCount } from '@/features/notifications/model/inbox-query';
 import { InboxBell } from '@/features/notifications/ui/inbox-bell';
 import { TabIcon } from '@/shared/ui/tab-icon';

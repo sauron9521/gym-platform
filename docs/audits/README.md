@@ -33,6 +33,8 @@ This index separates dated observations from current operating procedures. Revie
 
 [Trainer, Admin and Website slice entrypoints (F01.5d/e)](web-client-slice-entrypoints-2026-12-01.md) — web feature/widget boundaries and per-app resolver evidence.
 
+[Mobile Auth and Profile entrypoints (F01.5f)](mobile-auth-profile-entrypoints-2026-12-01.md) — explicit session contracts and native/web resolver evidence.
+
 ## Living guides and evidence in owning domains
 
 - [Development tooling diagnostics and follow-up runs](../development/tooling-audit.md) — repeatable commands and subsequent Knip/Turbo evidence; kept with the development workflow rather than duplicated here.

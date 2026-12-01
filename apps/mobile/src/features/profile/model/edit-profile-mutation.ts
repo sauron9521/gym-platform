@@ -1,6 +1,6 @@
 import { onlineManager, useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { useAuth } from '@/features/auth/model/auth-context';
+import { useAuth } from '@/features/auth';
 import { accountQueryKeys } from '@/shared/api/query-client';
 import { profilePatch, type EditProfileValues } from '../lib/edit-profile-schema';
 

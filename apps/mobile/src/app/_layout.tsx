@@ -1,7 +1,7 @@
 import '../../global.css';
 
 import { useMemo } from 'react';
-import { combinePrivateDataLifecycles } from '@/features/auth/model/private-data-lifecycle';
+import { combinePrivateDataLifecycles } from '@/features/auth/lifecycle';
 import { offlineDraftLifecycle } from '@/features/workouts/model/offline-draft-lifecycle';
 
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
@@ -11,12 +11,8 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AuthProvider, useAuth } from '@/features/auth/model/auth-context';
-import {
-  hasAthleteAccess,
-  hasTrainerAccess,
-  hasMobileAccess,
-} from '@/features/auth/model/account-capabilities';
+import { AuthProvider, useAuth } from '@/features/auth';
+import { hasAthleteAccess, hasTrainerAccess, hasMobileAccess } from '@/features/auth/capabilities';
 import { GluestackUIProvider } from '@/shared/ui/gluestack/gluestack-ui-provider';
 import { MobileQueryProvider } from '@/shared/api/query-provider';
 import {
@@ -37,7 +33,7 @@ import {
   ReminderRuntime,
   useReminderLifecycle,
 } from '@/features/notifications/model/reminder-runtime';
-import { AccountLocaleSync } from '@/features/profile/ui/account-locale-sync';
+import { AccountLocaleSync } from '@/features/profile/locale-sync';
 
 function Navigation() {
   const styles = useStyles();

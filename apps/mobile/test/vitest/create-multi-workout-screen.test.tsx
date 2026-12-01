@@ -16,7 +16,7 @@ const back = vi.hoisted(() => vi.fn());
 const post = vi.hoisted(() => vi.fn());
 const scoped = vi.hoisted(() => vi.fn());
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' }));
-vi.mock('@/features/auth/model/auth-context', () => ({
+vi.mock('@/features/auth', () => ({
   useAuth: () => ({
     account: { id: '22222222-2222-4222-8222-222222222222' },
     capabilities: { athlete: true, trainer: false, admin: false },
