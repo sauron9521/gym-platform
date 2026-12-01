@@ -546,3 +546,56 @@ approval follows from these tests. Before local activation, complete
 the trusted adapters and review the precise signed release pair,
 install/test nftables, and verify storage and recovery. External
 acceptance remains a distinct gate after local acceptance.
+
+## HST07b.1 — trusted host command boundary
+
+The [trusted executor](../../scripts/staging-home-executor.mjs)
+implements the real local Docker command adapter, exclusive operation
+lock, exact short-lived owner approval and installed-path checks for
+HST07a. The proposed installed code path is `/opt/ovranto/staging-home`;
+private state, input bundle and the dedicated Docker configuration are
+under `/etc/ovranto/staging-home`. All path ancestors must be root-owned,
+non-group/world-writable and nonsymlinked. The private directories are 0700. The reviewed Docker, Compose plugin and Node executables must
+be root-owned regular executable files. Installation must independently
+verify the entire reviewed code tree before any privileged Node import;
+runtime checks cannot make a user-controlled checkout safe.
+
+The executor uses a local exclusive 0700 lock directory. Concurrent
+operations fail rather than waiting or breaking the lock. A crash can
+leave it behind; examine the actual runtime and recovery evidence before
+manual removal. Approval is an independently created root-owned 0600
+JSON record binding the exact first-install request, project and a
+canonical UTC issue/expiry interval of no more than 24 hours. Under the
+lock, a valid `install-approved.json` is renamed to
+`install-consumed.json` before any installation command. Never create
+approval automatically, overwrite a consumed record or retry an
+interrupted first installation without review. This is an operator
+authorization boundary, not a cryptographic release proof.
+
+The adapter invokes only `/usr/bin/docker` with explicit local Unix
+socket, fixed Compose files, exact profiles and project. It permits
+five read-only render variants, three pinned dependency pulls, explicit
+ordered service groups and the one-shot migration command. Everything
+else is rejected. No shell, arbitrary Docker subcommands, dev project,
+image build, volume deletion or broad Compose up/down. It uses a minimal
+explicit environment, validates canonical component digests, and requires
+a private Docker configuration directory containing only an empty
+`config.json` (empty object followed by newline). The installed system
+CLI plugin search paths remain within the independently reviewed host
+trust boundary. No user-specific plugins or credential helpers are used.
+Subprocess failures are redacted rather than logging raw Compose output.
+
+Run offline checks:
+
+```sh
+pnpm test:tooling scripts/staging-home-executor.test.mjs
+```
+
+The tests include real Compose rendering through the allowlists with
+synthetic inputs and a temporary Docker configuration; no daemon
+mutation is performed. The real privileged adapter is not installed
+or invoked on the laptop. This is not a complete first-install CLI:
+HST07b.2 still needs the trusted signed-release/rollback evidence adapter,
+root-controlled installation and credential flow, actual isolation and
+recovery gates, health probes and durable acceptance integration.
+No live authorization or production/ staging activation follows.
