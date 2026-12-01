@@ -252,3 +252,63 @@ specific pair and current artifact availability must be independently
 verified before a home deployment. A real collector, trusted command
 environment, actual port and state preflight, backup/restore and host
 activation remain separate work. No DNS, deployment or production GO.
+
+## HST05a — first-install host inventory and lifecycle boundary
+
+The [read-only host inventory](../../scripts/staging-home-host.mjs)
+queries the local Unix Docker socket explicitly, without inherited
+Docker context or Compose settings. It checks Docker activation,
+the exact /srv/docker data-root, canonical paths, the dedicated ext4
+mount for data and staging, and at least 40 GiB of available space.
+The 40 GiB floor is a conservative candidate for this laptop, not a
+capacity guarantee; assess realistic image and restore sizes separately.
+
+The first-install check refuses any listener on ports 80, 443 or
+3000–3004, including wildcard and IPv6 listeners. It rejects existing
+container, volume or network names with the home project prefix and
+resources bearing its Compose project label, even under another name.
+Existing Dev resources are not touched. A preexisting home project
+requires a separate identity/recovery review, not deletion or reuse.
+No socket permission changes, image pulls, daemon updates, migrations,
+service starts/stops or filesystem mutations occur.
+
+Run the offline tests:
+
+```sh
+pnpm test:tooling scripts/staging-home-host.test.mjs
+```
+
+The read-only CLI is `node scripts/staging-home-host.mjs first-install`.
+If Docker administrator privileges are required, use only an installed,
+reviewed root-controlled tree and trusted Node binary; never elevate a
+user-writable checkout. The CLI emits a fixed result and no resource
+names, secret values or exception output. A failed Docker query is a
+failure, not proof that the project is absent. The inventory is a
+point-in-time observation; repeat under the deployment lock before
+activation. It cannot prove trusted input ownership, backup sufficiency
+or availability of UDP routes.
+
+### Persistent lifecycle and recovery
+
+- First activation remains separately authorized, using the signed
+  release plan and explicit dependency/migration/API/web ordering.
+- For ordinary restart of an already accepted release, use the exact
+  existing project and container identities. Start only existing
+  long-lived containers; do not use blanket Compose up, recreate,
+  build, pull, migration, seed or volume deletion as a reboot action.
+- For controlled maintenance, stop ingress before stopping web/API
+  and then dependencies if required. Preserve all three durable volumes.
+  Resume in dependency/API/web order and recheck readiness before ingress.
+- The HST02 restart policy can restart already created containers when
+  Docker returns. It does not prove ordering, readiness or an authorized
+  release. A reviewed systemd readiness/edge guard and tested boot
+  behavior are still needed; do not enable a migration-bearing unit.
+- Reuse the existing [backup/recovery candidates](../recovery/README.md):
+  encrypted off-host DB/WAL and media, Redis security-state recovery,
+  separately managed keys, isolated restore and measured RPO/RTO.
+  Local copies on the same disk and a synthetic restore are insufficient.
+
+No systemd unit is installed by this slice. HST05b must bind the actual
+verified persistent deployment, trusted configuration and backup
+evidence before installing any restart/maintenance orchestration.
+No real host acceptance or deployment authorization is implied.
