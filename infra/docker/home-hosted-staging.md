@@ -366,3 +366,132 @@ restore using the existing recovery candidates. HST02's Docker restart
 policy may start containers before this orchestration; it must never
 implicitly open the edge. No services, systemd units, timers, backups
 or public routes are installed or activated by HST05b.
+
+## HST06a — private tunnel origin candidate
+
+The [home Caddy candidate](../proxy/Caddyfile.staging-home) keeps the
+five exact staging hosts and upstream ports, but uses a TLS Unix
+domain socket instead of a TCP edge listener. Caddy's private local CA
+must be trusted only by the connector; automatic host trust installation,
+public ACME, redirects, HTTP/3 and the admin API are disabled. The
+socket is owner-write-only (0200) inside an independently reviewed
+restricted runtime directory. Strict SNI/Host matching and internal
+route denial remain in force. The proxy discards or overwrites recognized forwarding
+and Cloudflare identity headers. It intentionally uses a fixed proxy
+address, not an asserted end-user IP; rate limiting and peer trust
+require a separate application review.
+
+The [tunnel configuration contract](../../scripts/staging-home-tunnel.mjs)
+models five exact hostname rules, each with its own reviewed Access
+application audience, explicit origin SNI/Host, private CA bundle
+and TLS verification. The final rule is HTTP 404. No wildcard, path
+exception, bypass, direct app port or production hostname is allowed.
+Cloudflared must validate the Access JWT before proxying, not just
+check for a header. The actual remotely managed configuration and
+Access policies must be collected independently from Cloudflare;
+the candidate generator is not an API client or an authorization gate.
+References:
+[Cloudflare tunnel protocols](https://developers.cloudflare.com/tunnel/concepts/routing/),
+[origin parameters](https://developers.cloudflare.com/tunnel/reference/origin-parameters/),
+[Caddy socket binding](https://caddyserver.com/docs/caddyfile/directives/bind).
+
+Before activation:
+
+- Verify connector version and effective service identity. The proposed
+  restricted socket directory must be accessible only to the reviewed
+  Caddy identity and privileged connector, not ordinary local processes.
+  Verify actual socket mode, owner, TLS chain/SNI and rejection of an
+  unknown host. Never disable TLS verification or export the CA private key.
+- Verify Access policy default deny, exact test identities, no bypass,
+  distinct audiences and connector token validation for every route.
+  Use whole-host applications, with admin application authorization
+  and step-up still enforced. Review native access separately; do not
+  embed service credentials in clients.
+- The application listeners still use loopback TCP ports. A private
+  edge socket does not prevent a local process from calling those
+  upstreams directly. Independently enforce the local caller boundary
+  or redesign the upstream transport before external activation;
+  do not claim Access protects the entire origin based on socket mode.
+- Bind actual runtime acceptance, closed-ingress maintenance policy,
+  DNS records, certificate renewal, cache bypass for authenticated
+  content and external denial/authorized probes before publishing.
+  No origin bypass, secret or token output, production DNS change,
+  public listener or tunnel route is authorized by this candidate.
+
+Offline contract tests:
+
+```sh
+pnpm test:tooling scripts/staging-home-tunnel.test.mjs
+```
+
+The tests do not contact Cloudflare. The original local-CA staging edge
+and production proxy remain unchanged. Actual connector compatibility
+with the socket, Access policy verification, host isolation and external
+acceptance remain HST06b/HST07 gates.
+
+Local development-host smoke on 2026-12-01 used Caddy 2.11.9, a
+short-lived private socket and temporary loopback synthetic upstreams
+with dynamically allocated ports. All five HTTPS routes and twenty
+private-path denials passed, including spoofed forwarding/Access
+headers, 0200 socket mode, mismatched SNI/Host, untrusted CA and a
+production hostname rejection. The real Caddy service remained inactive.
+This is a local smoke observation, not a Cloudflare or host acceptance.
+
+## HST06b — Access audit and host isolation candidates
+
+The [Access audit](../../scripts/staging-home-access.mjs) implements
+read-only HTTPS GET requests to the fixed Cloudflare API. An operator
+must supply independently reviewed account, tunnel, team, audiences and
+exact per-host email allowlists privately; a scoped read-only API token
+is passed in memory, never a URL, CLI argument or Git file. There is
+no default credential, live CLI or automatic cloud change. The audit
+requires the exact HST06a tunnel configuration, complete paginated
+application and policy inventory, five distinct whole-host applications,
+and one allow policy per host containing exactly the approved email
+addresses. It rejects overlapping wildcard/path applications, destination
+overrides, preflight bypass, service-token or bypass policies, shared
+audiences and broad selectors. This deliberately narrow subset is not a
+general Cloudflare policy evaluator. Unsupported provider shapes fail
+closed. Review identity-provider/MFA settings, zone-scoped apps, DNS,
+cache rules, and actual denied/allowed requests independently; the
+account-scoped API inventory alone is not complete external evidence.
+
+API references: [list applications](https://developers.cloudflare.com/api/resources/zero_trust/subresources/access/subresources/applications/methods/list/),
+[list policies](https://developers.cloudflare.com/api/resources/zero_trust/subresources/access/subresources/applications/subresources/policies/methods/list/),
+[get tunnel configuration](https://developers.cloudflare.com/api/resources/zero_trust/subresources/tunnels/subresources/cloudflared/subresources/configurations/methods/get/).
+The auditor does not open ingress or grant deployment permission.
+
+The [host filter candidate](../../scripts/staging-home-filter.mjs)
+renders a separate inet nftables table, not a replacement for the
+current firewall. It restricts local destination TCP ports 3000–3004
+before destination NAT, restricts direct host access to the verified
+staging bridge after NAT, and denies forwarding into that bridge from
+other interfaces. Only root and the dedicated Caddy UID are permitted
+host callers; root/Docker administrators and trusted containers remain
+inside the trust boundary. The actual bridge name must match the
+accepted default bridge derived from its full network ID. A custom or
+unexpected bridge, additional attachment, privileged untrusted process,
+host networking or unverified firewall backend is a NO-GO.
+
+Do not install the filter while Dev uses the reserved ports. Before
+application, independently verify the actual Docker bridge, Caddy UID,
+existing firewall/Docker rules, NAT priority, local routes and recovery
+console; run syntax and isolated runtime tests using nftables and
+network namespaces. Verify denial from ordinary host users and foreign
+containers, allowed Caddy traffic, preservation of Dev and SSH, reboot
+persistence, and removal of the exact candidate table only. Do not flush
+the global ruleset. Install and verify the guard before the app listeners
+are created; a separate trusted activation mechanism must keep ingress
+closed on any failure. The current laptop does not have nft installed,
+so no actual firewall parser or enforcement test has been performed.
+
+Offline tests:
+
+```sh
+pnpm test:tooling scripts/staging-home-access.test.mjs scripts/staging-home-filter.test.mjs
+```
+
+All HTTP tests use synthetic responses. No real token, Cloudflare
+configuration or nftables rule is installed. Live audit, firewall
+enforcement and the remaining trusted deployment/recovery integration
+are mandatory before HST07 external acceptance.
