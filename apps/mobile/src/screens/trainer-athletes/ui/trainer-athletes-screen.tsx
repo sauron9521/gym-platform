@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useIntl } from 'react-intl';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { useTrainerAthletes } from '@/features/trainer-athletes/model/trainer-athletes-query';
+import { useTrainerAthletes } from '@/features/trainer-athletes';
 import { createThemedStyles } from '@/shared/config/theme-provider';
 
 export function TrainerAthletesScreen() {

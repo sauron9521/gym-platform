@@ -1,4 +1,4 @@
-import { ProgressScreen } from '@/screens/progress/ui/progress-screen';
+import { ProgressScreen } from '@/screens/progress';
 
 export default function ProgressRoute() {
   return <ProgressScreen />;

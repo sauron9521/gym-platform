@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '@/features/auth';
 import { hasAthleteAccess } from '@/features/auth/capabilities';
-import type { ProgressRange } from '@/features/progress/model/workout-summary-query';
+import type { ProgressRange } from './workout-summary-query';
 import { accountQueryKeys } from '@/shared/api/query-client';
 
 class SessionExpiredError extends Error {}

@@ -4,7 +4,7 @@ import { useStore } from 'zustand';
 import { Alert } from 'react-native';
 import { focusManager, onlineManager } from '@tanstack/react-query';
 import { canCompleteWorkout, workoutSetProgress } from '@ovranto/domain';
-import { useAppSettings } from '@/features/app-settings/model/app-settings-context';
+import { useAppSettings } from '@/features/app-settings';
 import { useCancelWorkout, useUpdateWorkoutTitle } from '@/features/workouts/edit';
 import {
   useWorkoutDetailsQuery,

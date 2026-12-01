@@ -7,7 +7,7 @@ import { useAuth } from '@/features/auth';
 import { hasAthleteAccess } from '@/features/auth/capabilities';
 import { useAccountQuery } from '@/features/profile';
 import { useProgramAssignments } from '@/features/programs';
-import { useWorkoutSummary } from '@/features/progress/model/workout-summary-query';
+import { useWorkoutSummary } from '@/features/progress';
 import { workoutStatusLabel } from '@/features/workouts/presentation';
 import { useWorkoutsQuery } from '@/features/workouts';
 import { accountQueryKeys } from '@/shared/api/query-client';

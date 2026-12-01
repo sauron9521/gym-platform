@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMobileTheme } from '@/shared/config/theme-provider';
 
-import { WorkoutDetailsScreen } from '@/screens/workouts/ui/workout-details-screen';
+import { WorkoutDetailsScreen } from '@/screens/workouts/details';
 
 export default function WorkoutDetailsRoute() {
   const { palette } = useMobileTheme();

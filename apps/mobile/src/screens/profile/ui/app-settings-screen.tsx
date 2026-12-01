@@ -4,7 +4,7 @@ import { useIntl } from 'react-intl';
 
 import { AccountLocalePicker } from '@/features/profile/locale-picker';
 import { ThemePicker } from '@/shared/ui/theme-picker';
-import { useAppSettings } from '@/features/app-settings/model/app-settings-context';
+import { useAppSettings } from '@/features/app-settings';
 import { restDurationPresets } from '@/shared/config/rest-duration';
 import { createThemedStyles, useMobileTheme } from '@/shared/config/theme-provider';
 

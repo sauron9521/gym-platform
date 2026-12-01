@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { useExerciseFilters, useExercisesQuery } from '@/features/exercises/model/exercises-query';
+import { useExerciseFilters, useExercisesQuery } from '@/features/exercises';
 import { createThemedStyles, useMobileTheme } from '@/shared/config/theme-provider';
 
 export function ExercisesScreen() {

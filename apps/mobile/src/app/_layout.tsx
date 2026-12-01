@@ -24,15 +24,9 @@ import { OfflineBanner } from '@/shared/ui/offline-banner';
 import { MobileErrorBoundary } from '@/shared/ui/mobile-error-boundary';
 import { LocaleProvider } from '@/shared/i18n/locale-provider';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  AppSettingsProvider,
-  useAppSettings,
-} from '@/features/app-settings/model/app-settings-context';
+import { AppSettingsProvider, useAppSettings } from '@/features/app-settings';
 import { RestTimerProvider } from '@/features/workouts/timer';
-import {
-  ReminderRuntime,
-  useReminderLifecycle,
-} from '@/features/notifications/model/reminder-runtime';
+import { ReminderRuntime, useReminderLifecycle } from '@/features/notifications/runtime';
 import { AccountLocaleSync } from '@/features/profile/locale-sync';
 
 function Navigation() {
