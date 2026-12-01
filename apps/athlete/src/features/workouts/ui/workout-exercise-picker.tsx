@@ -4,10 +4,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuthFailure } from '@shared/api/use-auth-failure';
-import {
-  exerciseListQueryOptions,
-  ExerciseListRequestError,
-} from '@features/exercises/api/exercise-list-query';
+import { exerciseListQueryOptions, ExerciseListRequestError } from '@features/exercises/client';
 import { Button } from '@shared/ui/button';
 import type { ExerciseListItem } from '../lib/create-workout';
 

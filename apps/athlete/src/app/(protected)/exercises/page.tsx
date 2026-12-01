@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
-import { ExerciseCatalog } from '@features/exercises/ui/exercise-catalog';
+import { ExerciseCatalog } from '@features/exercises';
 import { verifyServerSession } from '@shared/api/server-session';
 
 export async function generateMetadata(): Promise<Metadata> {
