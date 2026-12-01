@@ -17,6 +17,8 @@ const targetRuntime = 'ghcr.io/sauron9521/gym-platform@sha256:' + 'c'.repeat(64)
 const targetMigrate = 'ghcr.io/sauron9521/gym-platform-migrate@sha256:' + 'd'.repeat(64);
 const env = {
   GITHUB_REF: 'refs/heads/main',
+  GITHUB_REPOSITORY: 'sauron9521/gym-platform',
+  GITHUB_REPOSITORY_ID: '1455816474',
   GITHUB_RUN_ID: '1234567890',
   CONFIRM_UPGRADE: 'REHEARSE_SIGNED_UPGRADE_ROLLBACK',
   PREVIOUS_RUNTIME_IMAGE: previousRuntime,
@@ -52,6 +54,23 @@ test('manual guard enforces trusted main and four exact distinct signed image di
     { TARGET_PUBLISH_SHA: '' },
   ])
     assert.throws(() => validateUpgradeRequest({ ...env, ...changed }));
+});
+
+test('renamed repository admits a forward cross-era pair with exact context', () => {
+  const candidate = {
+    ...env,
+    GITHUB_REPOSITORY: 'sauron9521/ovranto',
+    TARGET_RUNTIME_IMAGE: targetRuntime.replace('gym-platform', 'ovranto'),
+    TARGET_MIGRATE_IMAGE: targetMigrate.replace('gym-platform', 'ovranto'),
+  };
+  assert.equal(validateUpgradeRequest(candidate).target.runtime, candidate.TARGET_RUNTIME_IMAGE);
+  assert.throws(() => validateUpgradeRequest({ ...candidate, GITHUB_REPOSITORY_ID: '1' }));
+  assert.throws(() =>
+    validateUpgradeRequest({ ...candidate, GITHUB_REPOSITORY: env.GITHUB_REPOSITORY }),
+  );
+  assert.throws(() =>
+    validateUpgradeRequest({ ...candidate, TARGET_MIGRATE_IMAGE: targetMigrate }),
+  );
 });
 
 test('strict ordered seven-phase progress rejects skips, duplicates and changed identities', () => {
@@ -125,10 +144,7 @@ test('manual workflow verifies all four attestations and uses only ephemeral tar
   assert.doesNotMatch(wf, /^\s+(push|pull_request|schedule|workflow_run):/m);
   assert.match(wf, /if: github\.ref == 'refs\/heads\/main'/);
   assert.match(wf, /REHEARSE_SIGNED_UPGRADE_ROLLBACK/);
-  assert.match(
-    wf,
-    /--signer-workflow "\$GITHUB_REPOSITORY\/\.github\/workflows\/publish-ghcr\.yml"/,
-  );
+  assert.match(wf, /--signer-workflow "\$signer_repo\/\.github\/workflows\/publish-ghcr\.yml"/);
   assert.match(wf, /--predicate-type "\$predicate"/);
   assert.match(wf, /--source-digest "\$publisher"/);
   assert.match(wf, /compare\/\$PREVIOUS_SOURCE_SHA\.\.\.\$TARGET_SOURCE_SHA/);
