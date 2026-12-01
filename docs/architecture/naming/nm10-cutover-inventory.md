@@ -62,6 +62,21 @@ Streamed each selected image's config and all compressed layers through SHA-256 
 
 This establishes current anonymous retrieval of the complete Linux/amd64 image content before the rename. Actual staging and rollback identity pulls, unpack/runtime acceptance, package linkage and ACLs, durable receipt retention, and post-rename access remain open.
 
+## NM10.3e — API-only evidence disposition
+
+Reviewed main [595f0d03](https://github.com/sauron9521/gym-platform/commit/595f0d03) on 2026-12-01. Anonymous GHCR tag-list probes returned HTTP 403 for the legacy API-only packages `gym-platform` and `gym-platform-migrate` and both candidate names `ovranto` and `ovranto-migrate`. The same probe against `gym-platform-full-stack-runtime` returned HTTP 200. The API-only package existence, visibility and permissions remain unverified.
+
+The earlier public inventory reported zero runs for `publish-ghcr.yml`. A fresh workflow-list query exhausted the anonymous GitHub API limit. The authenticated jobs endpoint returned no jobs on the latest attempts of the two previously observed failed runs, [43608041478](https://github.com/sauron9521/gym-platform/actions/runs/43608041478) and [43607593623](https://github.com/sauron9521/gym-platform/actions/runs/43607593623). These runs provide no executable rollback proof. A search of the available evidence did not establish a successful signed API-only pair or its rehearsal.
+
+### Evidence acquisition order
+
+1. With authorized repository and package read access, inventory existing API-only build, publication and rehearsal runs. Prefer reusing a complete legacy pair. Record exact builder and publisher SHAs, run IDs and attempts, package linkage, and whether the required read identities can retrieve each original artifact.
+2. For each release, preserve the original builder manifest and its provenance, the publisher's `ghcr-digests-SOURCE_SHA-RELEASE_RUN_ID` digest-only receipt, and SLSA and SPDX attestations for both image digests. Verify the receipt-to-run binding and signed image identities using [the API artifact-era contract](nm10-api-signed-artifact-era.md). The digest-only receipt is evidence of the publisher's recorded refs. Provenance comes from the signed builder manifest and OCI attestations.
+3. If a complete pair cannot be recovered, request separate approval for legacy API-only publication and a disposable rehearsal. Follow the existing [API rollback runbook](../../operations/staging-two-release-rollback.md). For two distinct, ordered, green main source commits, capture each release candidate while its exact commit is main, then publish it using the successful release run ID and full source SHA. The publisher's workflow commit may differ from the built source commit. Capture the original artifacts within their retention windows.
+4. Run the manual two-release staging workflow with the previous and target runtime and migrate digests, source SHAs and publisher SHAs. Record a successful exact run whose evidence shows previous runtime compatibility after forward migrations, target runtime smoke and previous runtime recovery on the migrated database. Keep the API-only evidence distinct from the earlier integrated full-stack rehearsal.
+
+**API-only remains NO_GO.** Authenticated readback or a separately approved legacy rehearsal is required before using this evidence for cutover. No publishing workflow, package mutation or staging rehearsal was initiated during this audit.
+
 ## Evidence required for owner review
 
 1. Capture sanitized current repository settings and the exact green main SHA. Record effective rules, bypass actors, Actions access, installed apps, hooks, deploy keys, Pages, environments and external consumers. Record credential references and owners without collecting credential values.
