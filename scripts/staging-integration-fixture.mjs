@@ -129,14 +129,17 @@ export function validateImageOnlyChange(previous, target, refs) {
   assert.deepEqual(normalized, previous);
 }
 
-export async function withStagingIntegration(images, useModel) {
-  // The executable rehearsal remains legacy-only. Candidate namespace support
-  // below is private to the render-only CI fixture.
+export async function withStagingIntegration(
+  images,
+  useModel,
+  targetRepository = legacyRepository,
+) {
+  assert.ok([legacyRepository, canonicalRepository].includes(targetRepository));
   validateFullStackDigests(images, legacyRepository);
-  return withIntegrationModel(images, useModel, false);
+  return withIntegrationModel(images, useModel, false, targetRepository);
 }
 
-async function withIntegrationModel(images, useModel, renderOnly) {
+async function withIntegrationModel(images, useModel, renderOnly, targetRepository) {
   identifyFullStackDigests(images);
   const directory = await mkdtemp(join(tmpdir(), 'ovranto-integrated-'));
   try {
@@ -202,7 +205,6 @@ async function withIntegrationModel(images, useModel, renderOnly) {
     const profiles = ['staging-candidate', 'ops', 'stateful-candidate', 'mail-candidate'];
     function variant(refs) {
       const { repository } = identifyFullStackDigests(refs);
-      if (!renderOnly) validateFullStackDigests(refs, legacyRepository);
       const environment = {
         ...env,
         ...Object.fromEntries(
@@ -230,6 +232,7 @@ async function withIntegrationModel(images, useModel, renderOnly) {
     return await useModel({
       ...initial,
       renderAlternate: (refs) => {
+        if (!renderOnly) validateFullStackDigests(refs, targetRepository);
         const alternate = variant(refs);
         validateImageOnlyChange(initial.model, alternate.model, refs);
         return alternate;

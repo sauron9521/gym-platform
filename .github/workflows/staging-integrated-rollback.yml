@@ -42,6 +42,7 @@ on:
         options:
           - NO_ROLLBACK_REHEARSAL
           - REHEARSE_SIGNED_FULL_STACK_ROLLBACK
+          - REHEARSE_CROSS_ERA_FULL_STACK_ROLLBACK
 permissions:
   contents: read
 jobs:
