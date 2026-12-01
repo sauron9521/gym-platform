@@ -56,10 +56,10 @@ model User {
   createdWorkouts Workout[] @relation("WorkoutCreator")
 
   // Trainer - Athlete relationships
-  trainerRelationships             TrainerAthlete[] @relation("TrainerAthleteTrainer")
-  athleteRelationships             TrainerAthlete[] @relation("TrainerAthleteAthlete")
-  initiatedTrainerAthleteRequests  TrainerAthlete[] @relation("TrainerAthleteInitiator")
-  endedTrainerAthleteRelationships TrainerAthlete[] @relation("TrainerAthleteEndedBy")
+  trainerRelationships             TrainerAthleteRelationship[] @relation("TrainerAthleteTrainer")
+  athleteRelationships             TrainerAthleteRelationship[] @relation("TrainerAthleteAthlete")
+  initiatedTrainerAthleteRequests  TrainerAthleteRelationship[] @relation("TrainerAthleteInitiator")
+  endedTrainerAthleteRelationships TrainerAthleteRelationship[] @relation("TrainerAthleteEndedBy")
 
   // Training Programs
   createdTrainingPrograms TrainingProgram[] @relation("TrainingProgramTrainer")

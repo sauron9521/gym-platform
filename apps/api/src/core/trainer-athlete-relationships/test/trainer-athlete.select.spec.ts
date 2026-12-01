@@ -5,7 +5,7 @@ import {
   trainerAthleteSelect,
 } from '../selects/trainer-athlete.select.js';
 
-describe('TrainerAthlete Prisma projections', () => {
+describe('TrainerAthleteRelationship Prisma projections', () => {
   const participants = ['trainer', 'athlete', 'initiatedBy', 'endedBy'] as const;
 
   it('does not select email of any related user for historical trainer records', () => {

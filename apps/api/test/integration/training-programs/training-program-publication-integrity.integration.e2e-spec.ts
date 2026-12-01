@@ -171,7 +171,7 @@ describe('Published training program integrity (PostgreSQL)', () => {
         });
       }
       if (cleanup.relationshipIds.length > 0) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: { in: cleanup.relationshipIds } },
         });
       }
@@ -301,7 +301,7 @@ describe('Published training program integrity (PostgreSQL)', () => {
 
       // A valid published version remains assignable and its immutable
       // exercise snapshot is copied into a fresh planned workout.
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId: data.trainerId,
           athleteId: data.athleteId,

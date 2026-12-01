@@ -80,7 +80,7 @@ describe('Notification retention (PostgreSQL)', () => {
     await prisma.trainingProgramAssignment.deleteMany({ where: { athleteId: athlete } });
     await prisma.trainingProgramVersion.deleteMany({ where: { program: { trainerId: trainer } } });
     await prisma.trainingProgram.deleteMany({ where: { trainerId: trainer } });
-    await prisma.trainerAthlete.deleteMany({ where: { athleteId: athlete } });
+    await prisma.trainerAthleteRelationship.deleteMany({ where: { athleteId: athlete } });
     await prisma.notificationPreference.deleteMany({ where: { userId: athlete } });
     await prisma.notificationSettings.deleteMany({ where: { userId: athlete } });
   }
@@ -118,7 +118,7 @@ describe('Notification retention (PostgreSQL)', () => {
     return { event, notification: historical, input };
   }
   async function relationship() {
-    const relation = await prisma.trainerAthlete.create({
+    const relation = await prisma.trainerAthleteRelationship.create({
       data: {
         trainerId: trainer,
         athleteId: athlete,
@@ -144,7 +144,7 @@ describe('Notification retention (PostgreSQL)', () => {
     };
   }
   async function assignment() {
-    const relation = await prisma.trainerAthlete.create({
+    const relation = await prisma.trainerAthleteRelationship.create({
       data: {
         trainerId: trainer,
         athleteId: athlete,
@@ -272,9 +272,9 @@ describe('Notification retention (PostgreSQL)', () => {
       expect(await replay(item.event.id)).toBe('skipped');
       expect(await prisma.notification.count({ where: { eventId: item.event.id } })).toBe(0);
     }
-    expect(await prisma.trainerAthlete.findUnique({ where: { id: a.relation.id } })).toEqual(
-      a.relation,
-    );
+    expect(
+      await prisma.trainerAthleteRelationship.findUnique({ where: { id: a.relation.id } }),
+    ).toEqual(a.relation);
     expect(
       await prisma.trainingProgramAssignment.findUnique({ where: { id: b.source.id } }),
     ).toEqual(b.source);
@@ -465,7 +465,7 @@ describe('Notification retention (PostgreSQL)', () => {
 
   it('bounds preview and apply to a batch per channel', async () => {
     for (let i = 0; i < RETENTION_BATCH_LIMIT + 1; i++) {
-      const relation = await prisma.trainerAthlete.create({
+      const relation = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId: trainer,
           athleteId: athlete,

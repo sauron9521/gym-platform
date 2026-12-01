@@ -52,7 +52,7 @@ describe('Trainer relationship notification transitions (PostgreSQL)', () => {
       where: { recipientId: { in: [trainerId, athleteId, stranger] } },
     });
     await prisma.outboxEvent.deleteMany({ where: { actorUserId: { in: [trainerId, athleteId] } } });
-    await prisma.trainerAthlete.deleteMany({ where: { trainerId } });
+    await prisma.trainerAthleteRelationship.deleteMany({ where: { trainerId } });
     await prisma.trainerProfile.updateMany({
       where: { userId: trainerId },
       data: { isActive: true },
@@ -206,9 +206,9 @@ describe('Trainer relationship notification transitions (PostgreSQL)', () => {
         redactForTrainer: true,
       }),
     ).rejects.toThrow('copy failed');
-    expect((await prisma.trainerAthlete.findUniqueOrThrow({ where: { id: row.id } })).status).toBe(
-      'ACTIVE',
-    );
+    expect(
+      (await prisma.trainerAthleteRelationship.findUniqueOrThrow({ where: { id: row.id } })).status,
+    ).toBe('ACTIVE');
     expect(
       await prisma.outboxEvent.count({
         where: { type: 'trainer.relationship.terminated', actorUserId: trainerId },

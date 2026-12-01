@@ -32,7 +32,7 @@ export class TrainerAthletesRepository {
     orderBy = [{ createdAt: 'desc' }, { id: 'desc' }],
   }: FindManyTrainerAthletesParams) {
     const [data, total] = await this.prisma.$transaction([
-      this.prisma.trainerAthlete.findMany({
+      this.prisma.trainerAthleteRelationship.findMany({
         where,
         skip,
         take,
@@ -40,7 +40,7 @@ export class TrainerAthletesRepository {
         select: trainerAthleteSelect,
       }),
 
-      this.prisma.trainerAthlete.count({ where }),
+      this.prisma.trainerAthleteRelationship.count({ where }),
     ]);
 
     return {
@@ -55,8 +55,8 @@ export class TrainerAthletesRepository {
   }
 
   // FIND BY ID
-  async findById(id: string, where: Prisma.TrainerAthleteWhereInput = {}) {
-    return this.prisma.trainerAthlete.findFirst({
+  async findById(id: string, where: Prisma.TrainerAthleteRelationshipWhereInput = {}) {
+    return this.prisma.trainerAthleteRelationship.findFirst({
       where: {
         AND: [{ id }, where],
       },
@@ -66,7 +66,7 @@ export class TrainerAthletesRepository {
 
   // FIND OPEN RELATIONSHIP
   async findOpenByPair(trainerId: string, athleteId: string) {
-    return this.prisma.trainerAthlete.findFirst({
+    return this.prisma.trainerAthleteRelationship.findFirst({
       where: {
         trainerId,
         athleteId,
@@ -154,7 +154,7 @@ export class TrainerAthletesRepository {
         throw new ConflictException('Relationship participants are no longer eligible');
       }
 
-      const relationship = await tx.trainerAthlete.create({
+      const relationship = await tx.trainerAthleteRelationship.create({
         data: {
           trainer: { connect: { id: trainerId } },
           athlete: { connect: { id: athleteId } },
@@ -208,13 +208,13 @@ export class TrainerAthletesRepository {
   }
 
   private async updatePendingInvitation(
-    where: Prisma.TrainerAthleteWhereUniqueInput & { status: 'PENDING' },
-    data: Prisma.TrainerAthleteUpdateInput,
+    where: Prisma.TrainerAthleteRelationshipWhereUniqueInput & { status: 'PENDING' },
+    data: Prisma.TrainerAthleteRelationshipUpdateInput,
     redactForTrainer = false,
   ) {
     try {
       return await this.prisma.$transaction(async (tx) => {
-        const relationship = await tx.trainerAthlete.update({
+        const relationship = await tx.trainerAthleteRelationship.update({
           where,
           data,
           select: redactForTrainer ? trainerAthleteHistoricalSelect : trainerAthleteSelect,
@@ -232,7 +232,7 @@ export class TrainerAthletesRepository {
 
   // ACTIVE TRAINERS FOR ATHLETE
   async findActiveTrainerIdsForAthlete(athleteId: string): Promise<string[]> {
-    const relationships = await this.prisma.trainerAthlete.findMany({
+    const relationships = await this.prisma.trainerAthleteRelationship.findMany({
       where: {
         athleteId,
         status: 'ACTIVE',
@@ -247,7 +247,7 @@ export class TrainerAthletesRepository {
 
   // ACTIVE ATHLETES FOR TRAINER
   async findActiveAthleteIdsForTrainer(trainerId: string): Promise<string[]> {
-    const relationships = await this.prisma.trainerAthlete.findMany({
+    const relationships = await this.prisma.trainerAthleteRelationship.findMany({
       where: {
         trainerId,
         status: 'ACTIVE',
@@ -276,14 +276,14 @@ export class TrainerAthletesRepository {
     hasTrainerCapability: boolean,
   ) {
     const [historical, total] = await this.prisma.$transaction([
-      this.prisma.trainerAthlete.findMany({
+      this.prisma.trainerAthleteRelationship.findMany({
         where,
         skip,
         take,
         orderBy,
         select: trainerAthleteHistoricalSelect,
       }),
-      this.prisma.trainerAthlete.count({ where }),
+      this.prisma.trainerAthleteRelationship.count({ where }),
     ]);
 
     const fullIds = historical
@@ -295,7 +295,7 @@ export class TrainerAthletesRepository {
       .map((item) => item.id);
 
     const fullRelationships = fullIds.length
-      ? await this.prisma.trainerAthlete.findMany({
+      ? await this.prisma.trainerAthleteRelationship.findMany({
           where: {
             AND: [
               where,
@@ -322,8 +322,8 @@ export class TrainerAthletesRepository {
     };
   }
 
-  async findRestrictedById(id: string, where: Prisma.TrainerAthleteWhereInput) {
-    return this.prisma.trainerAthlete.findFirst({
+  async findRestrictedById(id: string, where: Prisma.TrainerAthleteRelationshipWhereInput) {
+    return this.prisma.trainerAthleteRelationship.findFirst({
       where: { AND: [{ id }, where] },
       select: trainerAthleteHistoricalSelect,
     });

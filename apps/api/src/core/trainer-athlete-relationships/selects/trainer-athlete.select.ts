@@ -47,7 +47,7 @@ export const trainerAthleteSelect = {
 
   createdAt: true,
   updatedAt: true,
-} satisfies Prisma.TrainerAthleteSelect;
+} satisfies Prisma.TrainerAthleteRelationshipSelect;
 
 /** Restricted projection for a former trainer: excludes account email. */
 export const trainerAthleteHistoricalSelect = {
@@ -91,4 +91,4 @@ export const trainerAthleteHistoricalSelect = {
 
   createdAt: true,
   updatedAt: true,
-} satisfies Prisma.TrainerAthleteSelect;
+} satisfies Prisma.TrainerAthleteRelationshipSelect;

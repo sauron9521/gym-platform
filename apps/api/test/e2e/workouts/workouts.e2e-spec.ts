@@ -189,7 +189,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       select: { id: true },
     });
 
-    const trainerAthlete = await prisma.trainerAthlete.create({
+    const trainerAthlete = await prisma.trainerAthleteRelationship.create({
       data: {
         trainerId,
         athleteId: ownerId,
@@ -345,7 +345,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
         }
 
         if (trainerAthleteIds.length > 0) {
-          await prisma.trainerAthlete.deleteMany({
+          await prisma.trainerAthleteRelationship.deleteMany({
             where: {
               id: { in: trainerAthleteIds },
             },
@@ -514,7 +514,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       const athleteCookie = await login(athlete.email);
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -768,7 +768,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       // Starting a new relationship with the same trainer must NOT restore
       // access to the terminated assignment's historical private fields.
-      const renewed = await prisma.trainerAthlete.create({
+      const renewed = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -812,11 +812,13 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (renewedRelationshipId) {
-        await prisma.trainerAthlete.deleteMany({ where: { id: renewedRelationshipId } });
+        await prisma.trainerAthleteRelationship.deleteMany({
+          where: { id: renewedRelationshipId },
+        });
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -869,7 +871,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
         createdUserIds.push(athlete.id);
 
-        const relationship = await prisma.trainerAthlete.create({
+        const relationship = await prisma.trainerAthleteRelationship.create({
           data: {
             trainerId,
             athleteId: athlete.id,
@@ -937,7 +939,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
         where: { id: { in: createdAssignmentIds } },
       });
 
-      await prisma.trainerAthlete.deleteMany({
+      await prisma.trainerAthleteRelationship.deleteMany({
         where: { id: { in: createdRelationshipIds } },
       });
 
@@ -972,7 +974,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       athleteId = athlete.id;
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -1045,7 +1047,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       expect(['Cancellation A', 'Cancellation B']).toContain(persisted.endReason);
 
       // Cancelling a program must not terminate collaboration.
-      const persistedRelationship = await prisma.trainerAthlete.findUniqueOrThrow({
+      const persistedRelationship = await prisma.trainerAthleteRelationship.findUniqueOrThrow({
         where: { id: relationship.id },
         select: { status: true },
       });
@@ -1059,7 +1061,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -1097,7 +1099,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       athleteId = athlete.id;
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -1158,7 +1160,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
           },
         }),
 
-        prisma.trainerAthlete.findUniqueOrThrow({
+        prisma.trainerAthleteRelationship.findUniqueOrThrow({
           where: { id: relationship.id },
           select: {
             status: true,
@@ -1198,7 +1200,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -1236,7 +1238,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       athleteId = athlete.id;
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -1304,7 +1306,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
           },
         }),
 
-        prisma.trainerAthlete.findUniqueOrThrow({
+        prisma.trainerAthleteRelationship.findUniqueOrThrow({
           where: { id: relationship.id },
           select: {
             status: true,
@@ -1357,7 +1359,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -1390,7 +1392,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       athleteId = athlete.id;
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -1511,7 +1513,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       // The trainer-athlete relationship itself remains active.
-      const persistedRelationship = await prisma.trainerAthlete.findUniqueOrThrow({
+      const persistedRelationship = await prisma.trainerAthleteRelationship.findUniqueOrThrow({
         where: { id: relationship.id },
         select: { status: true },
       });
@@ -1530,7 +1532,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -1565,7 +1567,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       athleteId = athlete.id;
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -1699,7 +1701,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       expect(retryResponse.status).toBe(404);
 
       // Cancelling the assignment does not terminate collaboration.
-      const persistedRelationship = await prisma.trainerAthlete.findUniqueOrThrow({
+      const persistedRelationship = await prisma.trainerAthleteRelationship.findUniqueOrThrow({
         where: { id: relationship.id },
         select: { status: true },
       });
@@ -1717,7 +1719,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -1752,7 +1754,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       athleteId = athlete.id;
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -1811,7 +1813,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       expect([201, 404]).toContain(createResponse.status);
 
       const [persistedRelationship, persistedAssignment, workouts] = await Promise.all([
-        prisma.trainerAthlete.findUniqueOrThrow({
+        prisma.trainerAthleteRelationship.findUniqueOrThrow({
           where: { id: relationship.id },
           select: {
             status: true,
@@ -1906,7 +1908,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -2011,7 +2013,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       });
 
       // 3. Create an active trainer-athlete relationship.
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -2069,7 +2071,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
           select: { status: true },
         }),
 
-        prisma.trainerAthlete.findUniqueOrThrow({
+        prisma.trainerAthleteRelationship.findUniqueOrThrow({
           where: { id: relationship.id },
           select: { status: true },
         }),
@@ -2196,7 +2198,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -2323,7 +2325,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
         },
       });
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -2528,7 +2530,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -2591,7 +2593,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       athleteId = athlete.id;
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -2665,7 +2667,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       expect.soft(JSON.stringify(historicalItem)).not.toContain(athlete.email);
     } finally {
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }

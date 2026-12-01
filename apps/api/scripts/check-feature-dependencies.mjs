@@ -92,7 +92,7 @@ const legacyInnerImports = new Map([
   ['notifications/domain/review-notification.policy.ts', [['#prisma/client', 'type { Prisma }']]],
   [
     'notifications/domain/trainer-notification.policy.ts',
-    [['#prisma/client', 'type { Prisma, TrainerAthleteStatus }']],
+    [['#prisma/client', 'type { Prisma, TrainerAthleteRelationshipStatus }']],
   ],
   [
     'trainer-onboarding/domain/trainer-application.lifecycle.ts',

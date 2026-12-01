@@ -150,8 +150,8 @@ model TrainingProgramAssignment {
   endedById String?   @map("ended_by_id")
   endReason String?   @map("end_reason") @db.VarChar(500)
 
-  version        TrainingProgramVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
-  trainerAthlete TrainerAthlete         @relation(fields: [trainerAthleteId], references: [id], onDelete: Restrict)
+  version        TrainingProgramVersion     @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  trainerAthlete TrainerAthleteRelationship @relation(fields: [trainerAthleteId], references: [id], onDelete: Restrict)
 
   athlete    User  @relation("ProgramAssignmentAthlete", fields: [athleteId], references: [id], onDelete: Restrict)
   assignedBy User  @relation("ProgramAssignmentAssignedBy", fields: [assignedById], references: [id], onDelete: Restrict)

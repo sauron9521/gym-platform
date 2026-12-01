@@ -54,7 +54,7 @@ describe('WorkoutsRepository.createFromProgram integration (e2e)', () => {
 
     cleanup.userIds.push(athlete.id);
 
-    const trainerAthlete = await prisma.trainerAthlete.create({
+    const trainerAthlete = await prisma.trainerAthleteRelationship.create({
       data: {
         trainerId: trainer.id,
         athleteId: athlete.id,
@@ -245,7 +245,7 @@ describe('WorkoutsRepository.createFromProgram integration (e2e)', () => {
       }
 
       if (cleanup.trainerAthleteIds.length > 0) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: {
             id: { in: cleanup.trainerAthleteIds },
           },
@@ -982,7 +982,7 @@ describe('WorkoutsRepository.createFromProgram integration (e2e)', () => {
         }
 
         // A commits revocation while B is blocked. B must then revalidate.
-        await tx.trainerAthlete.update({
+        await tx.trainerAthleteRelationship.update({
           where: { id: fixture.trainerAthleteId },
           data: { status: 'TERMINATED', endedAt: new Date(), endedById: fixture.trainerId },
         });
@@ -1040,7 +1040,7 @@ describe('WorkoutsRepository.createFromProgram integration (e2e)', () => {
           await new Promise<void>((resolve) => setTimeout(resolve, 50));
         }
 
-        await tx.trainerAthlete.update({
+        await tx.trainerAthleteRelationship.update({
           where: { id: fixture.trainerAthleteId },
           data: { status: 'TERMINATED', endedAt: new Date(), endedById: fixture.trainerId },
         });
@@ -1119,7 +1119,7 @@ describe('WorkoutsRepository.createFromProgram integration (e2e)', () => {
   it('refuses a previously planned trainer workout after collaboration ends without deleting its history', async () => {
     const fixture = await createFixture();
     const manual = await createManualTrainerWorkout(fixture);
-    await prisma.trainerAthlete.update({
+    await prisma.trainerAthleteRelationship.update({
       where: { id: fixture.trainerAthleteId },
       data: { status: 'TERMINATED', endedAt: new Date(), endedById: fixture.trainerId },
     });
@@ -1212,7 +1212,7 @@ describe('WorkoutsRepository.createFromProgram integration (e2e)', () => {
           }
           await new Promise<void>((resolve) => setTimeout(resolve, 50));
         }
-        await tx.trainerAthlete.update({
+        await tx.trainerAthleteRelationship.update({
           where: { id: fixture.trainerAthleteId },
           data: { status: 'TERMINATED', endedAt: new Date(), endedById: fixture.trainerId },
         });
@@ -1238,7 +1238,7 @@ describe('WorkoutsRepository.createFromProgram integration (e2e)', () => {
     });
     expect(workout).not.toBeNull();
 
-    await prisma.trainerAthlete.update({
+    await prisma.trainerAthleteRelationship.update({
       where: { id: fixture.trainerAthleteId },
       data: { status: 'TERMINATED', endedAt: new Date(), endedById: fixture.trainerId },
     });
@@ -1301,7 +1301,7 @@ describe('WorkoutsRepository.createFromProgram integration (e2e)', () => {
           }
           await new Promise<void>((resolve) => setTimeout(resolve, 50));
         }
-        await tx.trainerAthlete.update({
+        await tx.trainerAthleteRelationship.update({
           where: { id: fixture.trainerAthleteId },
           data: { status: 'TERMINATED', endedAt: new Date(), endedById: fixture.trainerId },
         });
