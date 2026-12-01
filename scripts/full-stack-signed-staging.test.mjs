@@ -16,7 +16,7 @@ const env = {
 };
 const run = {
   id: 456,
-  repository: { full_name: env.GITHUB_REPOSITORY },
+  repository: { id: 1455816474, full_name: env.GITHUB_REPOSITORY },
   head_sha: env.PUBLISH_SHA,
   head_branch: 'main',
   event: 'workflow_dispatch',
@@ -36,6 +36,8 @@ test('signed staging requires explicit authorization and distinct successful sou
     { PUBLISH_RUN_ID: '123' },
     { PUBLISH_SHA: 'bad' },
     { RELEASE_RUN_ID: '0' },
+    { GITHUB_REPOSITORY: 'sauron9521/ovranto' },
+    { GITHUB_REPOSITORY: 'other/repo' },
   ])
     assert.throws(() => validateRequest({ ...env, ...change }));
   validatePublisherRun(run, env.GITHUB_REPOSITORY, env.PUBLISH_SHA, '456');
@@ -47,7 +49,9 @@ test('signed staging requires explicit authorization and distinct successful sou
     { status: 'in_progress' },
     { conclusion: 'failure' },
     { path: '.github/workflows/publish-ghcr.yml' },
-    { repository: { full_name: 'other/repo' } },
+    { repository: { id: 1455816474, full_name: 'other/repo' } },
+    { repository: { id: 1, full_name: env.GITHUB_REPOSITORY } },
+    { repository: { full_name: env.GITHUB_REPOSITORY } },
   ])
     assert.throws(() =>
       validatePublisherRun({ ...run, ...change }, env.GITHUB_REPOSITORY, env.PUBLISH_SHA, '456'),

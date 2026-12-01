@@ -154,7 +154,7 @@ test('receipt binds all exact registry namespaces, image IDs, manifest hash and 
 test('only completed manual full-stack main release run is eligible', () => {
   const r = {
     id: 123,
-    repository: { full_name: source.repository },
+    repository: { id: 1455816474, full_name: source.repository },
     head_sha: source.commit,
     head_branch: 'main',
     event: 'workflow_dispatch',
@@ -169,6 +169,8 @@ test('only completed manual full-stack main release run is eligible', () => {
     { ...r, conclusion: 'failure' },
     { ...r, event: 'push' },
     { ...r, id: 456 },
+    { ...r, repository: { id: 1, full_name: source.repository } },
+    { ...r, repository: { full_name: source.repository } },
   ])
     assert.throws(() => validateRun(bad, source));
 });

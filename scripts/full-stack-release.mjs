@@ -5,6 +5,11 @@ import { execFileSync } from 'node:child_process';
 import { readFile, writeFile, appendFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  assertRepositoryName,
+  assertRepository,
+  artifactIdentity,
+} from './repository-identity.mjs';
 import { archiveFingerprint } from './release-bundle.mjs';
 import { targetAbsent, verifyRemoteImage } from './ghcr-promotion.mjs';
 import { validateSpdx, validateGrype } from './release-supply-chain.mjs';
@@ -19,10 +24,9 @@ export const baseImage =
 const sha = /^[a-f0-9]{40}$/;
 const digest = /^sha256:[a-f0-9]{64}$/;
 const runId = /^[1-9][0-9]{0,15}$/;
-const repo = /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/;
 const exact = (obj, keys) => assert.deepEqual(Object.keys(obj).sort(), [...keys].sort());
 export function identity(repository, commit, run) {
-  assert.match(repository, repo);
+  assertRepositoryName(repository);
   assert.match(commit, sha);
   assert.match(run, runId);
   return { repository, commit, runId: run, ref: 'refs/heads/main', workflow: builder };
@@ -39,9 +43,7 @@ export function targets(source) {
   return Object.fromEntries(
     components.map((c) => [
       c,
-      'ghcr.io/' +
-        source.repository.toLowerCase() +
-        '-full-stack-' +
+      artifactIdentity(source.repository).fullStackPrefix +
         c +
         ':sha-' +
         source.commit +
@@ -52,7 +54,7 @@ export function targets(source) {
 }
 export function validateRun(run, source) {
   assert.equal(String(run?.id), source.runId);
-  assert.equal(run.repository?.full_name, source.repository);
+  assertRepository(run.repository, source.repository);
   assert.equal(run.head_sha, source.commit);
   assert.equal(run.head_branch, 'main');
   assert.equal(run.event, 'workflow_dispatch');

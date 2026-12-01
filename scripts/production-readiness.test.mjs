@@ -21,7 +21,7 @@ const publisherSha = 'f'.repeat(40);
 const olderSha = '1'.repeat(40);
 const olderPublisher = '2'.repeat(40);
 const request = { publisherRunId: '43280626086', stagingRunId: '43285235000' };
-const repository = { full_name: 'sauron9521/gym-platform' };
+const repository = { id: 1455816474, full_name: 'sauron9521/gym-platform' };
 const run = {
   repository,
   event: 'workflow_dispatch',
@@ -463,5 +463,15 @@ test('exact CI gate list reflects nine blocking monorepo jobs, not standalone CI
     'API Observability / HTTP, Redis and Docker',
   ]) {
     assert.ok(workflow.includes('name: ' + name), 'Missing monorepo CI gate: ' + name);
+  }
+});
+
+test('production evidence rejects forged or absent numeric repository ID on each trusted run', () => {
+  for (const field of ['publisher', 'staging', 'ciRun']) {
+    for (const id of [undefined, 1, '1455816474']) {
+      const x = clone(candidate);
+      x[field].repository = { id, full_name: repository.full_name };
+      assert.throws(() => verifyReleaseEvidence(x));
+    }
   }
 });
