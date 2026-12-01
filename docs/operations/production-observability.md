@@ -649,3 +649,7 @@ and independent external monitoring remain under #351 before Beta GO.
 ## INF07 — isolated alert delivery
 
 The [Alertmanager delivery rehearsal](../../ops/monitoring/alert-delivery/README.md) exercises existing Prometheus rules through actual Alertmanager to two synthetic local receivers, including a receiver failure, retry and resolution. It does not establish independent human alert delivery or activate any production services.
+
+## Operational naming continuity
+
+The [NM09 operational continuity runbook](../architecture/naming/nm09-operational-continuity.md) records protected metric and systemd identities and separately gated cutover/rollback prerequisites. Existing operator commands and identifiers remain authoritative; this record does not authorize changes on a live host.
