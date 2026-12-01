@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
-import { TrainerProgramDetails } from '@features/training-programs/ui/trainer-program-details';
+import { TrainerProgramDetails } from '@features/training-programs/details';
 import { verifyServerCapability } from '@shared/api/server-session';
 
 export const metadata: Metadata = {

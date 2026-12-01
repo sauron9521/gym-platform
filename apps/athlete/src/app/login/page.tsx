@@ -6,7 +6,7 @@ import { BrandLogo } from '@ovranto/ui-web';
 
 import { LocaleSwitcher } from '@shared/ui/locale-switcher';
 
-import { SignInForm } from '@features/auth/ui/sign-in-form';
+import { SignInForm } from '@features/auth';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('web.login');

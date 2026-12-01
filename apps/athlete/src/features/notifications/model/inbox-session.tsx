@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthFailure } from '@shared/api/use-auth-failure';
-import { profileQueryOptions, ProfileRequestError } from '@features/profile/api/profile-query';
+import { profileQueryOptions, ProfileRequestError } from '@features/profile/client';
 import { InboxRequestError } from '../api/inbox';
 
 export const inboxKeys = {

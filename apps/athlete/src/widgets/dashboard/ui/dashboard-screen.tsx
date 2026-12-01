@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { classifySessionCheck } from '@features/auth/lib/auth-flow';
+import { classifySessionCheck } from '@features/auth/session';
 import { webApi } from '@shared/api/client';
 import { Button } from '@shared/ui/button';
 import { DashboardHome } from './dashboard-home';

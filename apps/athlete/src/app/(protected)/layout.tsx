@@ -4,8 +4,8 @@ import { cookies } from 'next/headers';
 
 import { parseSidebarCollapsed, SIDEBAR_COOKIE_NAME } from '@shared/lib/sidebar-preference';
 import { parseThemePreference, THEME_COOKIE_NAME } from '@shared/lib/theme-preference';
-import { InboxSessionBoundary } from '@features/notifications/model/inbox-session';
-import { InboxBell } from '@features/notifications/ui/inbox-bell';
+import { InboxSessionBoundary } from '@features/notifications/session';
+import { InboxBell } from '@features/notifications/bell';
 import { AthleteShell } from '@widgets/athlete-shell/ui/athlete-shell';
 
 /**

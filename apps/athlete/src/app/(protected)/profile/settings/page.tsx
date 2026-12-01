@@ -3,8 +3,8 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
-import { NotificationSettingsPanel } from '@features/notifications/ui/notification-settings-panel';
-import { WorkoutPreferencesSettings } from '@features/app-settings/ui/workout-preferences-settings';
+import { NotificationSettingsPanel } from '@features/notifications/settings';
+import { WorkoutPreferencesSettings } from '@features/app-settings';
 import { verifyServerSession } from '@shared/api/server-session';
 
 export const dynamic = 'force-dynamic';

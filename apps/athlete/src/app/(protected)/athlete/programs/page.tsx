@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { AthleteProgramsList } from '@features/training-programs/ui/athlete-programs-list';
+import { AthleteProgramsList } from '@features/training-programs/athlete';
 import { verifyServerCapability } from '@shared/api/server-session';
 
 export const metadata: Metadata = {

@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { BrandLogo } from '@ovranto/ui-web';
 
-import { ResendVerificationForm } from '@features/auth/ui/resend-verification-form';
+import { ResendVerificationForm } from '@features/auth/resend-verification';
 import { LocaleSwitcher } from '@shared/ui/locale-switcher';
 
 export async function generateMetadata(): Promise<Metadata> {
