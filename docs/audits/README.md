@@ -35,6 +35,8 @@ This index separates dated observations from current operating procedures. Revie
 
 [Mobile Auth and Profile entrypoints (F01.5f)](mobile-auth-profile-entrypoints-2026-12-01.md) — explicit session contracts and native/web resolver evidence.
 
+[Mobile Workouts and Programs entrypoints (F01.5g)](mobile-workouts-programs-entrypoints-2026-12-01.md) — draft/timer public contracts and platform resolver parity.
+
 ## Living guides and evidence in owning domains
 
 - [Development tooling diagnostics and follow-up runs](../development/tooling-audit.md) — repeatable commands and subsequent Knip/Turbo evidence; kept with the development workflow rather than duplicated here.

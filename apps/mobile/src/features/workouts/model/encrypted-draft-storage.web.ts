@@ -1,4 +1,4 @@
-import type { EncryptedOfflineDraftStorage } from './encrypted-draft-storage';
+import type { EncryptedOfflineDraftStorage } from './encrypted-draft-storage-contract';
 
 const unsupported = async (): Promise<never> => {
   throw new Error('encrypted-draft-storage-unavailable');

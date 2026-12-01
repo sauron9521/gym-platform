@@ -2,10 +2,7 @@ import { useRef } from 'react';
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import {
-  useCreateWorkoutFromProgram,
-  useProgramAssignment,
-} from '@/features/programs/model/program-assignments-query';
+import { useCreateWorkoutFromProgram, useProgramAssignment } from '@/features/programs';
 import { createThemedStyles } from '@/shared/config/theme-provider';
 
 export function ProgramDetailsScreen({ id }: { id: string }) {

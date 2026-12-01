@@ -4,7 +4,7 @@ import { hasAthleteAccess, type AccountCapabilities } from '@/features/auth/capa
 import type { PrivateDataLifecycle } from '@/features/auth/lifecycle';
 import type { PendingWorkoutDraft } from '../lib/offline-workout-draft';
 import type { MobileMultiWorkoutForm } from '../lib/create-workout-schema';
-import type { EncryptedOfflineDraftStorage } from './encrypted-draft-storage';
+import type { EncryptedOfflineDraftStorage } from './encrypted-draft-storage-contract';
 import { OfflineDraftRepository } from './offline-draft-repository';
 
 export type DraftLifecycleState =

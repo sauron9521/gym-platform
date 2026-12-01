@@ -4,17 +4,14 @@ import type { UseFormReturn } from 'react-hook-form';
 import {
   mobileMultiWorkoutFormSchema,
   type MobileMultiWorkoutForm,
-} from '@/features/workouts/lib/create-workout-schema';
+} from '@/features/workouts/create-schema';
 import {
   offlineDraftLifecycle,
   type OfflineDraftLifecycle,
-} from '@/features/workouts/model/offline-draft-lifecycle';
+} from '@/features/workouts/draft-lifecycle';
 
-import {
-  draftBodyJson,
-  type PersistedWorkoutDraft,
-} from '@/features/workouts/lib/offline-workout-draft';
-import { useReviewedDraftSubmission } from '@/features/workouts/model/use-reviewed-draft-submission';
+import { draftBodyJson, type PersistedWorkoutDraft } from '@/features/workouts/draft-contract';
+import { useReviewedDraftSubmission } from '@/features/workouts/draft-submission';
 
 type DraftPresence =
   'checking' | 'none' | 'exists' | 'error' | 'submission-pending' | 'acknowledged';

@@ -3,8 +3,8 @@ import { useRouter } from 'expo-router';
 import { useIntl } from 'react-intl';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { uniqueAssignments } from '@/features/programs/lib/assignment-pagination';
-import { useProgramAssignments } from '@/features/programs/model/program-assignments-query';
+import { uniqueAssignments } from '@/features/programs/pagination';
+import { useProgramAssignments } from '@/features/programs';
 import { createThemedStyles } from '@/shared/config/theme-provider';
 import { AsyncResourceState } from '@/shared/ui/async-resource-state';
 

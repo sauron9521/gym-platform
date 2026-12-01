@@ -1,12 +1,9 @@
 import { useIntl } from 'react-intl';
-import type { PreviousSetHint } from '@/features/workouts/lib/previous-set-hints';
+import type { PreviousSetHint } from '@/features/workouts/previous-sets';
 import { Controller } from 'react-hook-form';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import {
-  useWorkoutSetRow,
-  type WorkoutSetRowOptions,
-} from '@/features/workouts/model/use-workout-set-row';
+import { useWorkoutSetRow, type WorkoutSetRowOptions } from '@/features/workouts/set-row';
 import { createThemedStyles } from '@/shared/config/theme-provider';
 
 function HistoricalSetHint({ hint, setId }: { hint: PreviousSetHint; setId: string }) {

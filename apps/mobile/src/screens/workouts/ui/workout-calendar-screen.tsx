@@ -21,10 +21,7 @@ import {
   monthOf,
   shiftCalendarMonth,
 } from '@ovranto/datetime';
-import {
-  CalendarDataError,
-  useWorkoutCalendarQuery,
-} from '@/features/workouts/model/workout-calendar-query';
+import { CalendarDataError, useWorkoutCalendarQuery } from '@/features/workouts/calendar';
 
 const weekdays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 const statusKeys = {
