@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { CreateWorkoutForm } from '@features/workouts/ui/create-workout-form';
+import { CreateWorkoutForm } from '@features/workouts/create';
 import { verifyServerSession } from '@shared/api/server-session';
 
 export const metadata: Metadata = {

@@ -10,10 +10,7 @@ import { Button } from '@ovranto/ui-web';
 import { DashboardNextPlannedWorkout } from './dashboard-next-planned-workout';
 import { getDashboardWorkoutErrorKey } from '../lib/dashboard-workout-error';
 
-import {
-  WorkoutListRequestError,
-  workoutListQueryOptions,
-} from '@features/workouts/api/workouts-list-query';
+import { WorkoutListRequestError, workoutListQueryOptions } from '@features/workouts/client';
 import { useAuthFailure } from '@shared/api/use-auth-failure';
 
 /**

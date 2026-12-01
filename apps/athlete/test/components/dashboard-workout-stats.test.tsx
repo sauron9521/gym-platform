@@ -23,7 +23,7 @@ vi.mock('@widgets/dashboard/ui/dashboard-personal-records', () => ({
   DashboardPersonalRecords: () => <div data-testid="personal-records-kpi" />,
 }));
 
-import { WorkoutListRequestError } from '@features/workouts/api/workouts-list-query';
+import { WorkoutListRequestError } from '@features/workouts/client';
 import { DashboardWorkoutStats } from '@widgets/dashboard/ui/dashboard-workout-stats';
 
 type Status = 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED';

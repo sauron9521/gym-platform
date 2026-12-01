@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { WorkoutDetails } from '@features/workouts/ui/workout-details';
+import { WorkoutDetails } from '@features/workouts/details';
 import { verifyServerSession } from '@shared/api/server-session';
 
 export const metadata: Metadata = {

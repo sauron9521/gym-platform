@@ -9,11 +9,9 @@ import { Button, Card, CardContent } from '@ovranto/ui-web';
 import {
   WorkoutListRequestError,
   workoutListQueryOptions,
-} from '@features/workouts/api/workouts-list-query';
-import {
   formatWorkoutDate,
   getWorkoutListErrorMessage,
-} from '@features/workouts/lib/workouts-list';
+} from '@features/workouts/client';
 import { useAuthFailure } from '@shared/api/use-auth-failure';
 
 /**
