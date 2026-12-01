@@ -1,0 +1,63 @@
+{
+	admin off
+	local_certs
+	skip_install_trust
+	auto_https disable_redirects
+	default_bind unix//run/ovranto-staging-home-edge/origin.sock|0200
+	servers {
+		protocols h1 h2
+		strict_sni_host on
+	}
+}
+
+# Inactive candidate: private socket and verified TLS, never a public TCP listener.
+# Only an independently verified Access-enforcing connector may reach this socket.
+(home_upstream) {
+	@private path_regexp private (?i)^/+(backend/+)?internal(/|$)
+	respond @private 404
+	@metrics path /metrics /backend/metrics
+	respond @metrics 404
+	reverse_proxy 127.0.0.1:{args[0]} {
+		header_up -Forwarded
+		header_up -CF-*
+		header_up -True-Client-IP
+		header_up -X-Real-IP
+		header_up -X-Forwarded-Port
+		header_up -X-Forwarded-Server
+		header_up -X-Forwarded-Ssl
+		header_up -X-Forwarded-Prefix
+		header_up X-Forwarded-For 127.0.0.1
+		header_up X-Forwarded-Proto https
+		header_up X-Forwarded-Host {host}
+	}
+}
+
+staging.ovranto.com {
+	route {
+		import home_upstream 3002
+	}
+}
+
+app-staging.ovranto.com {
+	route {
+		import home_upstream 3000
+	}
+}
+
+coach-staging.ovranto.com {
+	route {
+		import home_upstream 3004
+	}
+}
+
+admin-staging.ovranto.com {
+	route {
+		import home_upstream 3003
+	}
+}
+
+api-staging.ovranto.com {
+	route {
+		import home_upstream 3001
+	}
+}
