@@ -20,7 +20,7 @@ This is an incremental rule, **not** a complete dependency graph validator.
 Relative traversals and cross-feature imports need a later resolver-aware rule;
 this guard alone does not prove full FSD compliance.
 
-Athlete (`apps/athlete`) uses `@app/*`, `@features/*`, `@i18n/*`, `@shared/*` and `@widgets/*`. The legacy `@/*` mapping is temporarily retained; both spellings are subject to the same existing ESLint restrictions. Full slice entrypoint adoption and relative-import parity remain NM07 work.
+Athlete (`apps/athlete`) uses `@app/*`, `@features/*`, `@i18n/*`, `@shared/*` and `@widgets/*`. The legacy `@/*` mapping is temporarily retained; both spellings are subject to the same existing ESLint restrictions. Registered slice entrypoint adoption and relative-import parity are now verified by F01.6; the legacy mapping remains a separate NR012 review.
 
 Website (`apps/website`) uses `@app/*`, `@i18n/*`, `@shared/*` and `@widgets/*` with the same restrictions and temporary legacy `@/*` mapping.
 
@@ -29,3 +29,5 @@ Website (`apps/website`) uses `@app/*`, `@i18n/*`, `@shared/*` and `@widgets/*` 
 ## Required resolver-aware client gate
 
 F01.6 adds `pnpm architecture:cruise:clients` to the existing required tooling-contracts CI job. It runs ten profiles across the five clients and enforces registered public entrypoints, internal barrel restrictions, layer direction, resolution, cycles and exact peer contracts. The [promotion evidence and peer review policy](../audits/client-boundary-enforcement-2026-12-01.md) describe its scope and limitations. The earlier ESLint rules remain in force; historical shadow profiles remain available for focused diagnostics.
+
+The [NM07 acceptance record](../architecture/naming/nm07-client-acceptance.md) reconciles the completed boundary migration and its residual alias and semantic naming work.
