@@ -1,10 +1,12 @@
 # FSD shared-layer import boundaries
 
-Frontend ESLint checks enforce a one-way boundary for absolute `@/` imports and, in Athlete, the new layer-specific aliases
-from `src/shared`:
+The [client FSD ADR](../architecture/adr-011-client-fsd-boundaries.md) records the target slice boundaries and the inventory for all five clients.
 
-- Next Web, Landing and Admin: shared cannot import `entities`, `features`,
-  `widgets`, `pages` or `app`.
+Frontend ESLint checks enforce a one-way boundary from `src/shared` for absolute
+`@/` imports and covered layer-specific alias spellings:
+
+- Next Athlete, Trainer, Admin and Website: shared cannot import `entities`,
+  `features`, `widgets`, `pages` or `app`.
 - Expo Mobile: shared cannot import `entities`, `features`, `widgets`,
   `screens` or `app`.
 
