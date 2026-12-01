@@ -9,26 +9,28 @@ import { fileURLToPath } from 'node:url';
 import { makeFixtureEnv } from './staging-env-fixture.mjs';
 import { readPrivateStagingEnv } from './staging-env-preflight.mjs';
 import { identity, targets } from './full-stack-release.mjs';
+import { legacyRepository, canonicalRepository } from './repository-identity.mjs';
+import {
+  fullStackServices as services,
+  validateFullStackDigests,
+} from './full-stack-digest-identity.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const services = {
-  api: 'runtime',
-  migrate: 'migrate',
-  landing: 'landing',
-  web: 'web',
-  trainer: 'trainer',
-  admin: 'admin',
-};
 const ports = { api: '3001', web: '3000', landing: '3002', admin: '3003', trainer: '3004' };
 
-export function validateStagingDigestModel(model, project, images, values) {
+export function validateStagingDigestModel(
+  model,
+  project,
+  images,
+  values,
+  repository = legacyRepository,
+) {
+  validateFullStackDigests(images, repository);
   assert.equal(model.name, project);
   assert.deepEqual(Object.keys(model.services).sort(), Object.keys(services).sort());
   for (const [name, component] of Object.entries(services)) {
     const service = model.services[name];
     const ref = images[component];
-    assert.match(ref, /^ghcr\.io\/sauron9521\/gym-platform-full-stack-[a-z]+@sha256:[a-f0-9]{64}$/);
-    assert.equal(ref.split('@')[0], 'ghcr.io/sauron9521/gym-platform-full-stack-' + component);
     assert.equal(service.image, ref);
     assert.ok(!service.build);
     assert.equal(service.pull_policy, 'never');
@@ -58,7 +60,6 @@ export function validateStagingDigestModel(model, project, images, values) {
       }
     }
   }
-  assert.equal(new Set(Object.values(images).map((ref) => ref.split('@')[1])).size, 6);
   const api = model.services.api.environment;
   for (const key of [
     'DATABASE_URL',
@@ -92,13 +93,13 @@ export function validateStagingDigestModel(model, project, images, values) {
   assert.ok(!model.networks.default.external);
 }
 
-async function main() {
+async function verifyFixture(repository) {
   const directory = await mkdtemp(join(tmpdir(), 'ovranto-staging-digests-'));
   try {
     const path = join(directory, '.env.staging');
     await writeFile(path, await makeFixtureEnv(), { mode: 0o600, flag: 'wx' });
     const values = await readPrivateStagingEnv(directory);
-    const source = identity('sauron9521/gym-platform', 'a'.repeat(40), '1');
+    const source = identity(repository, 'a'.repeat(40), '1');
     const imageTargets = targets(source);
     // Deliberately nonexistent synthetic digest values; not registry evidence.
     const images = Object.fromEntries(
@@ -148,16 +149,16 @@ async function main() {
         stdio: ['ignore', 'pipe', 'pipe'],
       }),
     );
-    validateStagingDigestModel(model, project, images, values);
+    validateStagingDigestModel(model, project, images, values, repository);
     const invalid = structuredClone(model);
     invalid.services.api.image = 'gym-platform-api:latest';
-    assert.throws(() => validateStagingDigestModel(invalid, project, images, values));
+    assert.throws(() => validateStagingDigestModel(invalid, project, images, values, repository));
     const build = structuredClone(model);
     build.services.web.build = { context: '.' };
-    assert.throws(() => validateStagingDigestModel(build, project, images, values));
+    assert.throws(() => validateStagingDigestModel(build, project, images, values, repository));
     const exposure = structuredClone(model);
     exposure.services.api.ports[0].host_ip = '0.0.0.0';
-    assert.throws(() => validateStagingDigestModel(exposure, project, images, values));
+    assert.throws(() => validateStagingDigestModel(exposure, project, images, values, repository));
     const missing = { ...env };
     delete missing.STAGING_RUNTIME_IMAGE;
     assert.throws(() =>
@@ -169,7 +170,29 @@ async function main() {
         stdio: ['ignore', 'pipe', 'pipe'],
       }),
     );
-    console.log('Staging digest-only Compose fixture PASS; no image pull or deployment.');
+    for (const mutate of [
+      (refs) => {
+        refs.admin = refs.admin.replace(
+          repository,
+          repository === legacyRepository ? canonicalRepository : legacyRepository,
+        );
+      },
+      (refs) => {
+        refs.extra = refs.web;
+      },
+      (refs) => {
+        refs.admin = refs.admin.split('@')[0] + '@' + refs.web.split('@')[1];
+      },
+    ]) {
+      const refs = structuredClone(images);
+      mutate(refs);
+      assert.throws(() => validateStagingDigestModel(model, project, refs, values, repository));
+    }
+    console.log(
+      'Staging digest-only Compose fixture PASS for ' +
+        repository +
+        '; no image pull or deployment.',
+    );
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
@@ -177,7 +200,8 @@ async function main() {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   try {
-    await main();
+    await verifyFixture(legacyRepository);
+    await verifyFixture(canonicalRepository);
   } catch {
     process.stderr.write('Staging digest-only Compose fixture rejected.\n');
     process.exitCode = 1;

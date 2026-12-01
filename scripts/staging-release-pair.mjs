@@ -2,8 +2,12 @@
 // No CLI or deployment trigger; the future hosted runner owns authorization.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { artifactIdentity, canonicalRepository, legacyRepository } from './repository-identity.mjs';
+import { canonicalRepository, legacyRepository } from './repository-identity.mjs';
 import { components, publisher } from './full-stack-release.mjs';
+import {
+  validateFullStackDigests,
+  validateForwardDigestPair,
+} from './full-stack-digest-identity.mjs';
 import {
   verifySignedRelease,
   validateRequest,
@@ -99,27 +103,12 @@ function releaseIdentity(verified, request) {
   });
   assert.deepEqual(Object.keys(verified.receipt.images).sort(), [...components].sort());
   const images = Object.fromEntries(components.map((c) => [c, verified.receipt.images[c].ref]));
-  const prefix = artifactIdentity(request.source.repository).fullStackPrefix;
-  for (const c of components) {
-    const [name, digest, ...rest] = images[c].split('@');
-    assert.equal(name, prefix + c);
-    assert.match(digest ?? '', /^sha256:[a-f0-9]{64}$/);
-    assert.equal(rest.length, 0);
-  }
-  assert.equal(
-    new Set(Object.values(images).map((ref) => ref.split('@')[1])).size,
-    components.length,
-  );
+  validateFullStackDigests(images, request.source.repository);
   return { sourceSha: verified.source.commit, images };
 }
 
 function distinctPair(previous, target) {
-  // Changing a package path cannot disguise a reused digest. Component identities
-  // and source revisions are distinct, so no digest may appear in both releases.
-  const digests = [...Object.values(previous.images), ...Object.values(target.images)].map(
-    (ref) => ref.split('@')[1],
-  );
-  assert.equal(new Set(digests).size, components.length * 2);
+  validateForwardDigestPair(previous.images, target.images);
   return { previous, target };
 }
 

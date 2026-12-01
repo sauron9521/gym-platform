@@ -186,3 +186,35 @@ test('owner approval is explicit and never grants deployment authority', () => {
   for (const ownerApproved of [undefined, false, 'true', 1])
     check({ ...fixture(), ownerApproved }, 'await-owner', 'runtime-only-rollback-review-required');
 });
+
+test('cross-era recovery review requires explicit current identity and matching evidence, never automatic rollback', () => {
+  const canonical = 'sauron9521/ovranto';
+  const change = (r) =>
+    Object.fromEntries(
+      Object.entries(r.images).map(([c, ref]) => [
+        c,
+        ref.replace('sauron9521/gym-platform', canonical),
+      ]),
+    );
+  for (const previousCanonical of [false, true]) {
+    const x = fixture();
+    x.target.images = change(x.target);
+    if (previousCanonical) x.previous.images = change(x.previous);
+    x.compatibility.previous = structuredClone(x.previous);
+    x.compatibility.target = structuredClone(x.target);
+    check(x, 'freeze', 'invalid-release-pair');
+    x.currentRepository = canonical;
+    check(x, 'freeze', 'missing-or-mismatched-compatibility-evidence');
+    x.compatibility.currentRepository = canonical;
+    check(x, 'review-runtime-only-rollback', 'exact-compatible-pair-and-owner-review');
+    check({ ...x, ownerApproved: false }, 'await-owner', 'runtime-only-rollback-review-required');
+    x.target.images.admin =
+      x.target.images.admin.split('@')[0] + '@' + x.previous.images.runtime.split('@')[1];
+    x.compatibility.target = structuredClone(x.target);
+    check(x, 'freeze', 'invalid-release-pair');
+  }
+  const x = fixture();
+  x.currentRepository = canonical;
+  x.previous.images = change(x.previous);
+  check(x, 'freeze', 'invalid-release-pair');
+});

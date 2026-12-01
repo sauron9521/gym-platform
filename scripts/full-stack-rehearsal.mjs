@@ -10,8 +10,18 @@ import { probeConnectionBudget } from './full-stack-connection-budget.mjs';
 import { probeFullStackReplicas } from './full-stack-replicas.mjs';
 import { probeFullStackRecovery } from './full-stack-recovery.mjs';
 import { probeStagingEdge } from './full-stack-staging-edge.mjs';
+import { validateFullStackDigests } from './full-stack-digest-identity.mjs';
+import { legacyRepository } from './repository-identity.mjs';
 
 export async function runFullStackRehearsal({ signedImages, loadProfile = false } = {}) {
+  if (signedImages) {
+    validateFullStackDigests(
+      Object.fromEntries(
+        Object.entries(signedImages).map(([component, image]) => [component, image.ref]),
+      ),
+      legacyRepository,
+    );
+  }
   const root = fileURLToPath(new URL('../', import.meta.url));
   const project = 'ovranto-rehearsal-' + randomBytes(8).toString('hex');
   const directory = mkdtempSync(join(tmpdir(), 'ovranto-rehearsal-'));

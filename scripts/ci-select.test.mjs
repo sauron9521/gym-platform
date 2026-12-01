@@ -725,6 +725,8 @@ test('dependency-security job is an enforced prerequisite of the protected Quali
   assert.match(quality, /if: always\(\)/);
   const tooling = yaml.split('  tooling-contracts:\n')[1]?.split('\n  prepush-windows:\n')[0];
   assert.ok(tooling, 'Root Vitest contract job must exist');
+  assert.match(tooling, /^    timeout-minutes: 30$/m);
+  assert.doesNotMatch(tooling, /continue-on-error:/);
   assert.match(tooling, /pnpm install --frozen-lockfile/);
   assert.match(tooling, /run: pnpm test:tooling/);
   assert.match(quality, /TOOLING_CONTRACTS_RESULT:/);

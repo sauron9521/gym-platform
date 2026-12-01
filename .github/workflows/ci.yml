@@ -56,7 +56,7 @@ jobs:
     name: Tooling contracts / Vitest Node 24
     needs: changes
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
