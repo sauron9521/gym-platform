@@ -7,7 +7,22 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Healthy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["ok"]
+                    }
+                  },
+                  "required": ["status"],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "tags": ["Health"]
@@ -19,7 +34,22 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Healthy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["ok"]
+                    }
+                  },
+                  "required": ["status"],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "tags": ["Health"]
@@ -1389,7 +1419,96 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "Authenticated account and nullable profile. Never includes credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "email",
+                    "emailVerified",
+                    "role",
+                    "preferredLocale",
+                    "createdAt",
+                    "updatedAt",
+                    "profile"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "email": {
+                      "type": "string",
+                      "format": "email"
+                    },
+                    "emailVerified": {
+                      "type": "boolean"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": ["ATHLETE", "TRAINER", "ADMIN"]
+                    },
+                    "preferredLocale": {
+                      "type": "string",
+                      "enum": ["uk", "en"],
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "profile": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "firstName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "lastName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "avatarUrl": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "timezone": {
+                          "type": "string"
+                        },
+                        "birthday": {
+                          "type": "string",
+                          "format": "date",
+                          "nullable": true
+                        },
+                        "height": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "weight": {
+                          "type": "number",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1750,7 +1869,21 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "Stored API-relative avatar URL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "avatarUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["avatarUrl"],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1768,7 +1901,22 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Avatar removed; avatarUrl is null.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "avatarUrl": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": ["avatarUrl"],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1788,7 +1936,7 @@
         "parameters": [],
         "responses": {
           "202": {
-            "description": ""
+            "description": "Verification email request accepted; no response body."
           }
         },
         "tags": ["EmailVerification"]
@@ -1800,7 +1948,39 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Safe session list, excluding credential and private metadata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "lastActiveAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "userAgent": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "current": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["id", "createdAt", "lastActiveAt", "userAgent", "current"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
           }
         },
         "tags": ["Sessions"]
@@ -7473,7 +7653,27 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Current public avatar image.",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           }
         },
         "tags": ["AvatarPublic"]
@@ -7502,7 +7702,7 @@
         },
         "responses": {
           "202": {
-            "description": ""
+            "description": "Password reset request accepted; no response body."
           }
         },
         "tags": ["PasswordReset"]
@@ -7556,7 +7756,21 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "Password reset completed; reports session MFA state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mfaRequired": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["mfaRequired"],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "tags": ["PasswordReset"]
@@ -7726,7 +7940,25 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "Verified email address.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "format": "email"
+                    },
+                    "emailVerified": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["email", "emailVerified"],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "tags": ["EmailVerification"]
@@ -8045,7 +8277,79 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "Created body measurement; metrics are numbers or null.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "weightKg": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "bodyFatPct": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "chestCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "waistCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "hipsCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "armCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "thighCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "notes": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "measuredAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "weightKg",
+                    "bodyFatPct",
+                    "chestCm",
+                    "waistCm",
+                    "hipsCm",
+                    "armCm",
+                    "thighCm",
+                    "notes",
+                    "measuredAt",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "security": [
@@ -8106,7 +8410,108 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Paginated body measurement history.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "weightKg": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "bodyFatPct": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "chestCm": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "waistCm": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "hipsCm": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "armCm": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "thighCm": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "notes": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "measuredAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "weightKg",
+                          "bodyFatPct",
+                          "chestCm",
+                          "waistCm",
+                          "hipsCm",
+                          "armCm",
+                          "thighCm",
+                          "notes",
+                          "measuredAt",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "skip": {
+                          "type": "integer"
+                        },
+                        "take": {
+                          "type": "integer"
+                        },
+                        "totalPages": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["total", "skip", "take", "totalPages"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["data", "meta"],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "security": [
@@ -8283,7 +8688,79 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Body measurement.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "weightKg": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "bodyFatPct": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "chestCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "waistCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "hipsCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "armCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "thighCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "notes": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "measuredAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "weightKg",
+                    "bodyFatPct",
+                    "chestCm",
+                    "waistCm",
+                    "hipsCm",
+                    "armCm",
+                    "thighCm",
+                    "notes",
+                    "measuredAt",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "security": [
@@ -8385,7 +8862,79 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "Updated body measurement.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "weightKg": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "bodyFatPct": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "chestCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "waistCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "hipsCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "armCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "thighCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "notes": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "measuredAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "weightKg",
+                    "bodyFatPct",
+                    "chestCm",
+                    "waistCm",
+                    "hipsCm",
+                    "armCm",
+                    "thighCm",
+                    "notes",
+                    "measuredAt",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "security": [
