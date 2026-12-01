@@ -312,3 +312,57 @@ No systemd unit is installed by this slice. HST05b must bind the actual
 verified persistent deployment, trusted configuration and backup
 evidence before installing any restart/maintenance orchestration.
 No real host acceptance or deployment authorization is implied.
+
+## HST05b — accepted runtime lifecycle candidate
+
+The [existing-container lifecycle](../../scripts/staging-home-lifecycle.mjs)
+provides explicit maintenance and resume orchestration for an already
+accepted canonical-era release. It is not a first-install deployer.
+It checks exact container IDs, image IDs and immutable refs, Compose
+configuration hashes, project/service labels, three volume identities,
+and the private network identity against trusted acceptance evidence.
+The accepted record must be collected independently during activation,
+not reconstructed from the current state after drift.
+
+A trusted caller must supply the exclusive host lock, independent
+acceptance and recovery verification, projected Docker inspection,
+ingress closure, restricted Docker execution, bounded health waits and
+runtime probes. There is no default live adapter, CLI or systemd unit.
+The Docker command builder accepts only container start/stop by full
+immutable container ID on the local Unix socket. No Compose up/down,
+migration, build, image pull, container recreation, seed, volume
+deletion, automatic rollback or restore is part of this lifecycle.
+
+Both maintenance and resume close ingress before runtime changes.
+Maintenance stops web services, then API, then dependencies. Resume
+starts dependencies, API and web services in order, requiring healthy
+state at each step, then probes application readiness. Already-running
+healthy containers are not restarted; already-stopped containers are
+not stopped again. The project identity is rechecked before and after
+every container operation. Any exception aborts further operations
+without automatic rollback or restore. Ingress stays closed; HST06
+must independently approve opening it again. A partial transition is
+not repaired by blindly rerunning or replacing containers.
+
+Run the offline tests:
+
+```sh
+pnpm test:tooling scripts/staging-home-lifecycle.test.mjs
+```
+
+The tests use synthetic accepted/observed metadata and fake command
+adapters. They do not prove actual Docker or systemd behavior. The
+trusted host adapter must inspect the complete effective configuration,
+mounts, published bindings, volume labels and attachment identity,
+and verify accepted state from root-controlled storage. The projected
+contract cannot establish these facts by itself; no unsigned local
+record or caller-supplied assertion authorizes execution. The lock
+must cover activation, maintenance and recovery; Docker administrators
+can still change state outside it.
+
+Before any boot or systemd integration, prove actual restart ordering,
+readiness, ingress closure, encrypted off-host backup and isolated
+restore using the existing recovery candidates. HST02's Docker restart
+policy may start containers before this orchestration; it must never
+implicitly open the edge. No services, systemd units, timers, backups
+or public routes are installed or activated by HST05b.
