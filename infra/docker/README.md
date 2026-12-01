@@ -117,3 +117,9 @@ before cleanup. No production authorization. See the
 See [Caddy edge pilot](../proxy/README.md) for the fixed host routes,
 offline TLS smoke and separate production environment template. No public
 proxy is started by Compose or CI.
+
+## Home-hosted staging candidate
+
+See the [home-hosted staging architecture](home-hosted-staging.md) for
+the proposed isolated persistent deployment and tunnel acceptance sequence.
+The existing disposable runners and production gates remain unchanged.
