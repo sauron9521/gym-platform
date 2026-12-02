@@ -24,6 +24,19 @@ function context(
 }
 
 describe('Admin permission registry', () => {
+  it('retains the existing permission vocabulary', () => {
+    expect(ADMIN_PERMISSIONS).toEqual([
+      'admin.console.read',
+      'admin.metrics.read',
+      'admin.exercises.manage',
+      'admin.categories.manage',
+      'admin.accounts.read',
+      'admin.accounts.manage',
+      'admin.roles.assign',
+      'admin.audit.read',
+    ]);
+  });
+
   it('explicitly denies elevated operations to every current role', () => {
     for (const permission of ADMIN_PERMISSIONS) {
       expect(hasAdminPermission('ATHLETE', permission)).toBe(false);
