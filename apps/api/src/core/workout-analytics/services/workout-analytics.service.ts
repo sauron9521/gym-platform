@@ -1,6 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 
-import { UsersService } from '#core/accounts/public-api';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
+} from '#core/accounts/public-api';
 
 import { assertWorkoutAthlete, type WorkoutActor } from '#core/workouts/public-api';
 
@@ -18,11 +21,12 @@ const round2 = (value: number): number => Number(value.toFixed(2));
 export class WorkoutAnalyticsService {
   constructor(
     private readonly repository: WorkoutAnalyticsRepository,
-    private readonly usersService: UsersService,
+    @Inject(ACCOUNT_CAPABILITIES_READER)
+    private readonly accountCapabilities: Pick<AccountCapabilitiesReader, 'getAccountCapabilities'>,
   ) {}
 
   async summary(actor: WorkoutActor, query: WorkoutAnalyticsQuery) {
-    assertWorkoutAthlete(await this.usersService.getAccountCapabilities(actor.id));
+    assertWorkoutAthlete(await this.accountCapabilities.getAccountCapabilities(actor.id));
     const asOf = new Date();
     const from = workoutAnalyticsWindow(asOf, workoutAnalyticsRangeDays[query.range]);
     const rows = await this.repository.readSummary(actor.id, from, asOf);
@@ -47,14 +51,14 @@ export class WorkoutAnalyticsService {
 
   /** Count one verified external-load best per distinct exercise over completed history. */
   async personalRecords(actor: WorkoutActor) {
-    assertWorkoutAthlete(await this.usersService.getAccountCapabilities(actor.id));
+    assertWorkoutAthlete(await this.accountCapabilities.getAccountCapabilities(actor.id));
     const asOf = new Date();
     const rows = await this.repository.readPersonalRecords(actor.id, asOf);
     return { asOf, exerciseCount: rows[0]?.exerciseCount ?? 0 };
   }
 
   async previousSets(actor: WorkoutActor, exerciseId: string) {
-    assertWorkoutAthlete(await this.usersService.getAccountCapabilities(actor.id));
+    assertWorkoutAthlete(await this.accountCapabilities.getAccountCapabilities(actor.id));
     const asOf = new Date();
     const from = workoutAnalyticsWindow(asOf, workoutAnalyticsRangeDays['90d']);
     const rows = await this.repository.readPreviousSets(actor.id, exerciseId, from, asOf);
@@ -71,7 +75,7 @@ export class WorkoutAnalyticsService {
   }
 
   async exercise(actor: WorkoutActor, exerciseId: string, query: WorkoutAnalyticsQuery) {
-    assertWorkoutAthlete(await this.usersService.getAccountCapabilities(actor.id));
+    assertWorkoutAthlete(await this.accountCapabilities.getAccountCapabilities(actor.id));
     const asOf = new Date();
     const from = workoutAnalyticsWindow(asOf, workoutAnalyticsRangeDays[query.range]);
     const result = await this.repository.readExercise(actor.id, exerciseId, from, asOf);

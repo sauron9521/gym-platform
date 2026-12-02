@@ -55,3 +55,5 @@ Use the [development and CI guides](../development/README.md), [database migrati
 Preserve original measurements, SHAs, run IDs, dates and caveats when relocating reports. Record later findings with their own evidence and distinguish superseded recommendations from still-applicable constraints. Former root paths retain compatibility notices; new links should use the canonical paths.
 
 [Architecture Governance acceptance reconciliation — 2026-12-02 (AAR15.1)](architecture-governance-acceptance-reconciliation-2026-12-02.md) — 100 work-group dispositions, 15 acceptance gates and existing issue ownership; final owner acceptance remains pending.
+
+[AAR15.2a — Public contract and boundary reconciliation](architecture-public-contracts-reconciliation-2026-12-02.md) — scoped Analytics capability-reader migration, graph enforcement and actual shared-package consumers.

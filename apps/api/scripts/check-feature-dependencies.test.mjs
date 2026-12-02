@@ -1252,3 +1252,58 @@ test('NM08.4 preserves the exact trainer notification domain type-only allowance
     assert.match(check().join(' '), /clean architecture domain import/);
   });
 });
+
+test('AAR15.2 Analytics accepts the capability token and rejects broad Accounts runtime imports', () => {
+  fixture(({ module, source, check }) => {
+    module(
+      'accounts',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER, UsersService] }) export class AccountsModule {}',
+    );
+    module('workout-analytics', "import { AccountsModule } from '#core/accounts/accounts.module';");
+    const file = 'services/workout-analytics.service.ts';
+    for (const allowed of [
+      "import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '#core/accounts/public-api';",
+      "import type { AccountCapabilitiesReader } from '#core/accounts/public-api';",
+    ]) {
+      source('workout-analytics', file, allowed);
+      assert.deepEqual(check(), []);
+    }
+    for (const forbidden of [
+      "import { UsersService as Broad } from '#core/accounts/public-api';",
+      "import * as accounts from '#core/accounts/public-api';",
+      "import broad, { ACCOUNT_CAPABILITIES_READER } from '#core/accounts/public-api';",
+      "const accounts = import('#core/accounts/public-api');",
+      "export * from '#core/accounts/public-api';",
+    ]) {
+      source('workout-analytics', file, forbidden);
+      assert.match(check().join(' '), /WorkoutAnalytics-to-Accounts must import only/);
+    }
+    for (const forbidden of [
+      "import { UsersService } from '#core/accounts/services/users.service';",
+      "import type { AccountCapabilitiesReader } from '#core/accounts/types/account-capabilities.contract';",
+    ]) {
+      source('workout-analytics', file, forbidden);
+      assert.match(check().join(' '), /WorkoutAnalytics-to-Accounts must use public-api/);
+    }
+  });
+});
+
+test('AAR15.2 Analytics token requires AccountsModule import and export', () => {
+  fixture(({ module, source, check }) => {
+    module('accounts');
+    module('workout-analytics');
+    source(
+      'workout-analytics',
+      'services/workout-analytics.service.ts',
+      "import { ACCOUNT_CAPABILITIES_READER } from '#core/accounts/public-api';",
+    );
+    assert.match(check().join(' '), /requires AccountsModule in workout-analytics.module.ts/);
+    assert.match(check().join(' '), /must be exported by accounts.module.ts/);
+    module(
+      'accounts',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER] }) export class AccountsModule {}',
+    );
+    module('workout-analytics', "import { AccountsModule } from '#core/accounts/accounts.module';");
+    assert.deepEqual(check(), []);
+  });
+});
