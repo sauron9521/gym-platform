@@ -90,3 +90,29 @@ test('API mutable image tags are aligned with CI and source Compose without chan
   );
   assert.match(read('infra/docker/compose.yaml'), /^name: gym-platform-local$/m);
 });
+
+test('staging project identities remain distinct from local and production resources', () => {
+  const projects = {
+    candidate: 'ovranto-staging',
+    integration: 'ovranto-staging-integration',
+    mail: 'ovranto-staging-mail',
+    stateful: 'ovranto-staging-state',
+    home: 'ovranto-staging-home',
+  };
+  for (const [overlay, project] of Object.entries(projects)) {
+    const compose = read('infra/docker/compose.staging.' + overlay + '.yaml');
+    assert.deepEqual(
+      [...compose.matchAll(/^name: (.+)$/gm)].map((match) => match[1]),
+      [project],
+    );
+  }
+
+  // Existing local project labels determine actual persisted volume discovery.
+  const local = read('infra/docker/compose.yaml');
+  assert.match(local, /^name: gym-platform-local$/m);
+  const volumes = local.split(/^volumes:\s*$/m)[1];
+  assert.ok(volumes);
+  for (const volume of ['postgres_data', 'redis_data', 'mailpit_data']) {
+    assert.match(volumes, new RegExp('^  ' + volume + ':$', 'm'));
+  }
+});
