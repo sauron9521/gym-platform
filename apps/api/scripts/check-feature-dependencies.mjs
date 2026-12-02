@@ -345,7 +345,7 @@ export function checkFeatureDependencies(repositoryRoot) {
       const display = relative(resolve(repositoryRoot), file).split(sep).join('/');
       const imports = parseModuleImports(readFileSync(file, 'utf8'), file, {
         checkComputedRequire: cleanFiles.has(file),
-        includeImportClause: cleanFiles.has(file),
+        includeImportClause: cleanFiles.has(file) || name === 'workout-analytics',
       });
       const usedLegacyImports = new Set();
       for (const imported of imports) {
@@ -467,20 +467,39 @@ export function checkFeatureDependencies(repositoryRoot) {
               }
             }
           }
-          // SA02a: Workouts consumes the narrow account capability contract.
-          if (name === 'workouts' && targetFeature === 'accounts') {
+          // SA02a / AAR15.2: workouts and analytics consume the existing narrow account contract.
+          if (['workouts', 'workout-analytics'].includes(name) && targetFeature === 'accounts') {
+            const consumer = name === 'workouts' ? 'Workouts' : 'WorkoutAnalytics';
             if (!isModule && !isPublicContract) {
               errors.push(
                 display +
-                  ": Workouts-to-Accounts must use public-api or AccountsModule: '" +
+                  ': ' +
+                  consumer +
+                  "-to-Accounts must use public-api or AccountsModule: '" +
                   imported.path +
                   "'",
+              );
+            }
+            if (
+              name === 'workout-analytics' &&
+              isPublicContract &&
+              !imported.typeOnly &&
+              (imported.kind !== 'static-import' ||
+                !imported.clause?.startsWith('{') ||
+                imported.symbols.length !== 1 ||
+                imported.symbols[0] !== 'ACCOUNT_CAPABILITIES_READER')
+            ) {
+              errors.push(
+                display +
+                  ': WorkoutAnalytics-to-Accounts must import only ACCOUNT_CAPABILITIES_READER as a named value',
               );
             }
             if (isPublicContract && imported.symbols.includes('UsersService')) {
               errors.push(
                 display +
-                  ': Workouts-to-Accounts must inject ACCOUNT_CAPABILITIES_READER, not UsersService',
+                  ': ' +
+                  consumer +
+                  '-to-Accounts must inject ACCOUNT_CAPABILITIES_READER, not UsersService',
               );
             }
             if (isPublicContract && imported.symbols.includes('ACCOUNT_CAPABILITIES_READER')) {
@@ -494,7 +513,9 @@ export function checkFeatureDependencies(repositoryRoot) {
               ) {
                 errors.push(
                   display +
-                    ': ACCOUNT_CAPABILITIES_READER requires AccountsModule in workouts.module.ts',
+                    ': ACCOUNT_CAPABILITIES_READER requires AccountsModule in ' +
+                    name +
+                    '.module.ts',
                 );
               }
               if (!moduleMetadata.get(targetFeature).exports.has('ACCOUNT_CAPABILITIES_READER')) {

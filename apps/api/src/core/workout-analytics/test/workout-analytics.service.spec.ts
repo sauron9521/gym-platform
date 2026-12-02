@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { WorkoutActor } from '#core/workouts/public-api';
 
-import type { UsersService } from '#core/accounts/public-api';
 import { WorkoutAnalyticsRepository } from '../repositories/workout-analytics.repository.js';
 import { WorkoutAnalyticsService } from '../services/workout-analytics.service.js';
 
@@ -20,7 +19,7 @@ describe('WorkoutAnalyticsService', () => {
   };
   const service = new WorkoutAnalyticsService(
     repository as unknown as WorkoutAnalyticsRepository,
-    users as unknown as UsersService,
+    users,
   );
 
   beforeEach(() => {

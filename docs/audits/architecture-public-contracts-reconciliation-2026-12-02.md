@@ -1,0 +1,35 @@
+# AAR15.2a — Narrow Analytics account contract and boundary reconciliation
+
+Reviewed main [c29222c6](https://github.com/sauron9521/ovranto/commit/c29222c618e903698ddc9868b149dc495cd11e67), 2026-12-02, after #1213. Scope: one #919 consumer/provider pair, corresponding #920 regression enforcement, and bounded #370 consumer readback. This is not a blanket AAR06–AAR10 acceptance or authorization to deploy.
+
+## Chosen pair
+
+Workout Analytics formerly injected the broad UsersService but all four methods used only getAccountCapabilities(actor.id). Reuse the existing ACCOUNT_CAPABILITIES_READER token and narrow its consumer type to Pick<AccountCapabilitiesReader, 'getAccountCapabilities'>. AccountsModule already exports the token as useExisting: UsersService; Analytics already imports AccountsModule. No duplicate provider or new facade. Keep the same authoritative database read, assertWorkoutAthlete policy, actor scope, error order, time windows, repository and SQL. No change to HTTP contracts, data model or transactions.
+
+The existing AST feature guard now covers the Analytics-to-Accounts pair as well as the prior Workouts pair. For Analytics, runtime public-api imports must be named imports of the existing token alone; deep/relative imports, broad runtime service imports, namespace/default/dynamic imports and re-exports fail. Type-only public contracts remain permitted. Token value imports require the AccountsModule import and owner token export. Existing Workouts/Auth rules, legacy allowances and client peer ratchet are unchanged. The guard does not prove every possible runtime DI expression; actual Nest composition and HTTP tests remain required.
+
+## Shared package consumer reconciliation
+
+Current tracked source import readback (literal from imports in app/package src, plus CSS imports) confirms actual consumers for all six shared packages. This complements, not replaces, the declared consumer matrix in [ADR-006](../architecture/adr-006-shared-package-boundaries.md).
+
+| Package       | Observed consumers                                                            |
+| ------------- | ----------------------------------------------------------------------------- |
+| api-client    | Admin, Athlete, Mobile, Trainer                                               |
+| datetime      | API, Athlete, Mobile, Trainer, domain                                         |
+| domain        | API, Athlete, Mobile                                                          |
+| i18n          | Admin, Athlete, Mobile, Trainer, Website (including approved public subpaths) |
+| design-tokens | Admin, Athlete, Trainer, Website CSS; Mobile ovranto-native                   |
+| ui-web        | Admin, Athlete, Trainer, Website (including Athlete utils)                    |
+
+All six have multiple real source consumers. The required workspace named/relative graph check passed. This lexical inventory is not a full import-kind or runtime-compatibility inventory. Do not add a duplicate package or extract code merely for symmetry; keep #370 open for independent runtime/public-surface review.
+
+## Verification and residuals
+
+- API structural and dependency checks passed; 131 architecture fixture tests passed, including two new Analytics guard fixtures.
+- All 27 existing Core Analytics unit/contract tests passed, including stale admin-session denial before repository access.
+- Fresh isolated PostgreSQL 17 container with dedicated database ending _test: all existing migrations applied; 73 Nest composition tests and nine Analytics HTTP/PostgreSQL tests passed. The disposable container was removed by its scoped cleanup; no existing database was used.
+- API e2e typecheck and workspace boundary check passed. Required CI remains independent.
+- Other broad Accounts consumers in Exercises, Trainer Relationships/Dashboard and Training Programs remain candidate #919 pairs, not proven policy violations. Review actual methods and write-transaction ownership separately, rather than applying mechanical global replacements.
+- API shadow classification parity, broader inner-layer coverage and full shared package runtime evidence remain open under #920/#370. Keep existing enforced guards, no new exception or dependency. No issue closure, release, production or Beta GO.
+
+Next AAR15.2b: inspect remaining Accounts consumer/provider pairs and current public contract/DI evidence, prioritize actual risk, and choose another bounded slice only if justified. [AAR15.1](architecture-governance-acceptance-reconciliation-2026-12-02.md) remains the historical registry baseline.
