@@ -10,6 +10,8 @@ import { homeComposePrefix, appFiles, integrationFiles, project } from './stagin
 import { validateHomeReleaseRequest } from './staging-home-release.mjs';
 import { validateFullStackDigests } from './full-stack-digest-identity.mjs';
 import { canonicalRepository } from './repository-identity.mjs';
+import { createHomeHealth, validateHomeProbeCommand } from './staging-home-health.mjs';
+import { verifyHomeRecoveryReview } from './staging-home-recovery-gate.mjs';
 import { createTrustedReleaseAdapter } from './staging-home-release-commands.mjs';
 import {
   createHomeIsolation,
@@ -204,6 +206,8 @@ export function validateHomeCommand(args, mode, directory = hostPaths.inputs) {
       variants.some((prefix) => same(args, [...prefix, 'config', '--format', 'json'])),
       'Unapproved render command',
     );
+  } else if (mode === 'probe') {
+    validateHomeProbeCommand(args, homeComposePrefix(directory));
   } else {
     assert.equal(mode, 'install');
     const pull = pinnedDependencies.some((ref) =>
@@ -271,6 +275,8 @@ export function createTrustedHomeCommands() {
   let approved = false;
   let approvedRequest;
   let isolation;
+  let health;
+  let recoveryReviewed = false;
   const guard = () => {
     assert.ok(locked && approved, 'Active lock and consumed approval required');
     verifyTrustedHomePaths();
@@ -312,6 +318,8 @@ export function createTrustedHomeCommands() {
           approved = false;
           approvedRequest = undefined;
           isolation = undefined;
+          health = undefined;
+          recoveryReviewed = false;
           locked = false;
         }
       });
@@ -322,10 +330,20 @@ export function createTrustedHomeCommands() {
     },
     prepareIsolation: (prefix, model, environment) => {
       guard();
+      assert.ok(recoveryReviewed, 'Missing recovery review');
       assert.equal(isolation, undefined);
       isolation = createHomeIsolation({
         ...createTrustedIsolationCommands({ guard, verifyPath: verifyOwnedPath, paths: hostPaths }),
         createDependencies: () => run([...prefix, ...dependencyCreate], environment, 'install'),
+      });
+      health = createHomeHealth({
+        guard: async () => {
+          guard();
+          await isolation.check();
+        },
+        execute: (args, env) => run(args, env, 'probe'),
+        prefix,
+        environment,
       });
       return isolation.prepare(model);
     },
@@ -333,6 +351,27 @@ export function createTrustedHomeCommands() {
       guard();
       assert.ok(isolation, 'Missing prepared isolation');
       return isolation.check();
+    },
+    verifyRecovery: (request) => {
+      guard();
+      assert.ok(same(approvedRequest.release, request));
+      const result = verifyHomeRecoveryReview(request, {
+        guard,
+        verifyPath: verifyOwnedPath,
+        privateDirectory: hostPaths.private,
+      });
+      recoveryReviewed = true;
+      return result;
+    },
+    probeApi: () => {
+      guard();
+      assert.ok(health);
+      return health.probeApi();
+    },
+    probeWeb: () => {
+      guard();
+      assert.ok(health);
+      return health.probeWeb();
     },
     verifyRelease: (request) =>
       createTrustedReleaseAdapter(request, {
