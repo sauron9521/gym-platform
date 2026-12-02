@@ -59,7 +59,7 @@
     "@types/node": "^24.0.0",
     "@types/pg": "8.23.1",
     "@types/supertest": "^7.0.0",
-    "@vitest/coverage-v8": "^5.1.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "dotenv": "^18.0.9",
     "oxlint": "^1.94.0",
     "oxlint-tsgolint": "^7.0.2008",
@@ -68,7 +68,7 @@
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vite": "^8.3.6",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "imports": {
     "#interfaces/*": {
