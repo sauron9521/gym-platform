@@ -29,7 +29,7 @@ The tracked source contains concrete legacy preference and installation keys. Th
 ## Proposed delivery order
 
 1. [NM11.2](nm11-client-persistence.md): mobile identity and client persistence review. Inventory every reader/writer of PI01–PI08, confirm actual installation identity with the owner, document retained identifiers and candidate migrations. Prefer stable storage keys; use existing native smoke/upgrade evidence gates for any approved change.
-2. NM11.3: API/data and external contract reconciliation for PI09–PI11; map existing schema, event, permission, error and idempotency registries and tests. Preserve persisted values and API compatibility; separate functional migrations from cosmetic names.
+2. [NM11.3](nm11-api-data-contracts.md): API/data and external contract reconciliation for PI09–PI11; map existing schema, event, permission, error and idempotency registries and tests. Preserve persisted values and API compatibility; separate functional migrations from cosmetic names.
 3. NM11.4: infrastructure/DNS and active resources reconciliation for PI12–PI15. Coordinate with HST and INF acceptance; reuse current resource/backup/monitoring gates rather than inventing parallel cutovers. Source review does not imply a live change.
 4. NM11.5: scoped acceptance and residual-risk register. Each identity must be retained with rationale, deferred with accountable follow-up, or migrated with separately authorized evidence. Do not mark an unverified external identity as accepted or a deferred migration as completed. Feed NM12 acceptance and existing issues.
 

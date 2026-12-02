@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Prisma } from '#prisma/client';
 import { publishOutboxEvent, type OutboxEventInput } from '../public-api.js';
+import { outboxEventKey, outboxEventSchema } from '../domain/outbox-event.policy.js';
 
 function input(): Extract<OutboxEventInput, { type: 'account.security.changed' }> {
   const userId = randomUUID();
@@ -52,5 +53,62 @@ describe('publishOutboxEvent', () => {
       'Invalid outbox event',
     );
     expect(createMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('retained version-one outbox identities', () => {
+  const id = 'a382ec23-2681-4d5f-9697-c71e21636ed6';
+  const families = [
+    [
+      'TrainerAthlete',
+      'trainer-relationship',
+      [
+        'trainer.invitation.created',
+        'trainer.invitation.accepted',
+        'trainer.invitation.declined',
+        'trainer.invitation.cancelled',
+        'trainer.relationship.terminated',
+      ],
+    ],
+    [
+      'TrainingProgramAssignment',
+      'program-assignment',
+      [
+        'program.assigned',
+        'program.assignment.cancelled',
+        'program.assignment.terminated',
+        'program.assignment.completed',
+      ],
+    ],
+    [
+      'TrainerApplication',
+      'trainer-application',
+      [
+        'trainer.application.reviewed',
+        'trainer.application.revoked',
+        'admin.trainer.review.required',
+      ],
+    ],
+  ] as const;
+
+  it('preserves legacy aggregate kinds and deduplication keys for all current families', () => {
+    const account = input();
+    account.payload.aggregate.id = id;
+    expect(outboxEventKey(outboxEventSchema.parse(account))).toBe('mfa-lifecycle:' + id + ':v1');
+    for (const [kind, prefix, types] of families) {
+      for (const type of types) {
+        const event = {
+          type,
+          schemaVersion: 1,
+          occurredAt: new Date('2026-01-01T00:00:00Z'),
+          actorUserId: id,
+          payload: { aggregate: { kind, id } },
+        };
+        expect(outboxEventKey(outboxEventSchema.parse(event))).toBe(
+          prefix + ':' + id + ':' + type + ':v1',
+        );
+        expect(outboxEventSchema.safeParse({ ...event, schemaVersion: 2 }).success).toBe(false);
+      }
+    }
   });
 });

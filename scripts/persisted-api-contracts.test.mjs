@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'vitest';
+
+const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const schema = (name) => read('apps/api/prisma/schemas/' + name + '.prisma');
+const openapi = JSON.parse(read('apps/api/openapi/openapi.json'));
+
+// Retained physical identities; logical Prisma names may evolve independently.
+// This is a bounded naming guard, not a replacement for migration diff or DB tests.
+test('legacy relationship and durable deduplication identities remain mapped', () => {
+  const relationship = schema('trainer-athletes');
+  assert.match(relationship, /@@map\("TrainerAthleteStatus"\)/);
+  assert.match(relationship, /@@map\("trainer_athletes"\)/);
+  assert.match(
+    relationship,
+    /@@unique\(\[trainerId, athleteId\], map: "trainer_athletes_open_pair_key", where: raw\(/,
+  );
+  const workouts = schema('workouts');
+  assert.match(
+    workouts,
+    /idempotencyKey\s+String\?\s+@map\("idempotency_key"\)\s+@db.VarChar\(128\)/,
+  );
+  assert.match(
+    workouts,
+    /idempotencyFingerprint\s+String\?\s+@map\("idempotency_fingerprint"\)\s+@db.VarChar\(64\)/,
+  );
+  assert.match(workouts, /@@unique\(\[athleteId, idempotencyKey\]\)/);
+  assert.match(workouts, /@@map\("workouts"\)/);
+  const notifications = schema('notifications');
+  assert.match(notifications, /eventKey\s+String\s+@unique\s+@map\("event_key"\)/);
+  assert.match(notifications, /schemaVersion\s+Int\s+@map\("schema_version"\)/);
+  assert.match(notifications, /@@unique\(\[eventId, recipientId, scope\]\)/);
+  assert.match(notifications, /@@id\(\[userId, category, channel\]\)/);
+  assert.match(
+    notifications,
+    /@@unique\(\[notificationId, channel, destinationKey\], map: "notification_deliveries_destination_key"\)/,
+  );
+  for (const table of [
+    'outbox_events',
+    'notification_settings',
+    'notification_preferences',
+    'notifications',
+    'notification_deliveries',
+  ]) {
+    assert.ok(notifications.includes('@@map("' + table + '")'), table);
+  }
+});
+
+test('existing notification enum values remain readable', () => {
+  const notifications = schema('notifications');
+  const retained = {
+    OutboxEventStatus: ['PENDING', 'PROCESSING', 'PROCESSED', 'DEAD_LETTER'],
+    NotificationCategory: ['TRAINER', 'PROGRAM', 'WORKOUT', 'ACCOUNT'],
+    NotificationChannel: ['MOBILE_PUSH', 'LOCAL_REMINDER', 'EMAIL'],
+    NotificationScope: ['USER', 'ADMIN'],
+    NotificationDeliveryChannel: ['EMAIL', 'MOBILE_PUSH'],
+    NotificationDeliveryStatus: [
+      'PENDING',
+      'CLAIMED',
+      'SENDING',
+      'SENT',
+      'CANCELLED',
+      'DEAD_LETTER',
+      'UNKNOWN',
+    ],
+  };
+  for (const [name, values] of Object.entries(retained)) {
+    const block = notifications.match(new RegExp('enum ' + name + ' \\{([^}]+)\\}'))?.[1];
+    assert.ok(block, name);
+    for (const value of values) assert.match(block, new RegExp('^\\s*' + value + '\\s*$', 'm'));
+  }
+});
+
+test('external routes, operation IDs, authentication realms and retry headers stay compatible', () => {
+  const schemes = openapi.components.securitySchemes;
+  assert.deepEqual(schemes.accessToken, { scheme: 'bearer', bearerFormat: 'JWT', type: 'http' });
+  assert.deepEqual(schemes.sessionCookie, { type: 'apiKey', in: 'cookie', name: '__Host-sid' });
+  assert.deepEqual(schemes.adminSessionCookie, {
+    type: 'apiKey',
+    in: 'cookie',
+    name: '__Host-admin-sid',
+  });
+  const retained = [
+    ['/trainer-athletes', 'post', 'TrainerAthletesController_create', []],
+    ['/trainer-athletes', 'get', 'TrainerAthletesController_findMany', []],
+    ['/trainer-athletes/{id}/accept', 'post', 'TrainerAthletesController_accept', []],
+    ['/workouts', 'post', 'WorkoutsController_create', ['Idempotency-Key']],
+    ['/workouts/from-program', 'post', 'WorkoutsController_createFromProgram', ['Idempotency-Key']],
+    [
+      '/notifications',
+      'get',
+      'NotificationInboxController_list',
+      ['x-inbox-owner', 'x-inbox-audience'],
+    ],
+    ['/admin/notifications', 'get', 'AdminNotificationInboxController_list', ['x-inbox-owner']],
+    [
+      '/users/me/notification-settings',
+      'get',
+      'NotificationSettingsController_get',
+      ['x-notification-owner'],
+    ],
+    [
+      '/users/me/notification-settings',
+      'patch',
+      'NotificationSettingsController_patch',
+      ['x-notification-owner'],
+    ],
+  ];
+  for (const [path, method, operationId, headers] of retained) {
+    const operation = openapi.paths[path]?.[method];
+    assert.ok(operation, method + ' ' + path);
+    assert.equal(operation.operationId, operationId);
+    assert.deepEqual(
+      operation.security,
+      path.startsWith('/admin/')
+        ? [{ adminSessionCookie: [] }]
+        : [{ accessToken: [] }, { sessionCookie: [] }],
+    );
+    for (const name of headers) {
+      const header = operation.parameters?.find((p) => p.in === 'header' && p.name === name);
+      assert.ok(header, name);
+      assert.equal(header.required, false);
+    }
+  }
+});
