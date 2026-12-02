@@ -159,3 +159,8 @@ updates:
       time: '09:30'
       timezone: 'Europe/Kyiv'
     open-pull-requests-limit: 3
+    # Database major upgrades require a reviewed data migration, not a tag bump.
+    # Keep same-major maintenance and digest updates eligible for review.
+    ignore:
+      - dependency-name: 'postgres'
+        update-types: ['version-update:semver-major']
