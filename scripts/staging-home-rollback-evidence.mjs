@@ -128,7 +128,7 @@ export function collectSignedRollbackEvidence(run, request, execute) {
 
 // Plugs into installHomeCandidate's verifyRelease adapter. The caller must
 // provide an independently trusted command environment; no live CLI here.
-export function homeReleaseEvidenceAdapter(request, execute) {
+export function homeReleaseEvidenceAdapter(request, execute, onVerifiedEvidence = () => {}) {
   validateHomeReleaseRequest(request);
   assert.equal(typeof execute, 'function');
   let evidence;
@@ -136,6 +136,7 @@ export function homeReleaseEvidenceAdapter(request, execute) {
     execute,
     async collectRollbackBinding(run) {
       evidence = collectSignedRollbackEvidence(run, request, execute);
+      onVerifiedEvidence(evidence);
       return evidence.binding;
     },
     async verify(release) {

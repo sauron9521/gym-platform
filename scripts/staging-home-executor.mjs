@@ -10,6 +10,7 @@ import { homeComposePrefix, appFiles, integrationFiles, project } from './stagin
 import { validateHomeReleaseRequest } from './staging-home-release.mjs';
 import { validateFullStackDigests } from './full-stack-digest-identity.mjs';
 import { canonicalRepository } from './repository-identity.mjs';
+import { createTrustedReleaseAdapter } from './staging-home-release-commands.mjs';
 
 export const hostPaths = Object.freeze({
   code: '/opt/ovranto/staging-home',
@@ -262,6 +263,7 @@ export function createTrustedHomeCommands() {
   verifyTrustedHomePaths();
   let locked = false;
   let approved = false;
+  let approvedRequest;
   function run(args, environment, mode) {
     try {
       assert.ok(locked && approved, 'Operation requires an active lock and consumed approval');
@@ -297,6 +299,7 @@ export function createTrustedHomeCommands() {
           return await callback();
         } finally {
           approved = false;
+          approvedRequest = undefined;
           locked = false;
         }
       });
@@ -305,9 +308,20 @@ export function createTrustedHomeCommands() {
       assert.equal(directory, hostPaths.inputs);
       verifyTrustedHomePaths();
     },
+    verifyRelease: (request) =>
+      createTrustedReleaseAdapter(request, {
+        guard: () => {
+          assert.ok(locked && approved && same(approvedRequest.release, request));
+          verifyTrustedHomePaths();
+        },
+        verifyPath: verifyOwnedPath,
+        privateDirectory: hostPaths.private,
+        codeDirectory: hostPaths.code,
+      }),
     verifyOwnerApproval: async (request) => {
       assert.ok(locked && !approved);
       await claimHomeApproval(request);
+      approvedRequest = structuredClone(request);
       approved = true;
     },
   };

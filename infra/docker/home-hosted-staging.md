@@ -635,3 +635,52 @@ verified certificates; they do not mint real attestations. After merge,
 a fresh manual rollback workflow on main and live evidence verification
 are required before installation. No deployment or public ingress is
 authorized by this change.
+
+## HST07b.3 — trusted GitHub and GHCR release commands
+
+The [release command adapter](../../scripts/staging-home-release-commands.mjs)
+connects the existing signed evidence collector to the trusted host
+executor. It requires the active exclusive lock and consumed approval
+for the exact release request. The adapter invokes only the reviewed
+system GitHub CLI and Docker binaries without a shell or inherited
+user configuration. It allows exact read-only metadata/CI/lineage
+queries, run-scoped artifact downloads, provenance/SBOM verification,
+and local-socket pulls and inspection of immutable release images.
+No image pull is allowed before the signed rollback evidence is
+verified; subsequent OCI commands are limited to its digest set.
+The existing verifier still independently checks each signed receipt,
+attestation and pulled image. No arbitrary GH command, publish,
+container launch, repository mutation or registry push is allowed.
+
+Credential provisioning remains an explicit operator step. Create
+separate least-privilege credentials, scoped to reading the required
+repository, Actions artifacts, attestations and GHCR packages. The
+reviewed root-controlled `release-credentials` directory under
+`/etc/ovranto/staging-home` must be 0700 and contain a root-owned
+0600 `github-token` file and 0600 `registry.json` file with exactly
+`username` and `token` fields. Do not reuse personal Dev credentials,
+place tokens in command arguments, or commit them. Token permission
+scope and lifetime must be independently reviewed; validating token
+syntax does not establish its permissions. No real tokens are issued
+or installed by this change.
+
+Each subprocess uses a private temporary HOME, isolated GH config,
+and a temporary Docker config containing only GHCR authentication.
+The GitHub token is supplied only to the GH subprocess environment.
+Registry authorization is base64-encoded, not encrypted, and is
+protected by the root-owned private directory. Normal completion and
+failure remove temporary credential directories; a crash can leave
+one behind, requiring reviewed cleanup and credential rotation if
+exposure is suspected. Temporary verifier workspaces must be private,
+owned by the invoking user, canonical and below the expected `/tmp`
+paths. Errors are redacted at the command boundary. The installed code
+and root command environment remain part of the trust boundary.
+
+Offline tests cover exact command shapes across artifact eras,
+credential/environment isolation and rejection of unapproved images,
+unsafe flags, alternate repositories and missing owner approval. No
+live privileged adapter, real pull, token scope verification or signed
+rollback execution is performed. A new successful rollback workflow
+with its signed artifact, actual credential acceptance, firewall,
+recovery, health checks and installed runtime remain required before
+local activation.
