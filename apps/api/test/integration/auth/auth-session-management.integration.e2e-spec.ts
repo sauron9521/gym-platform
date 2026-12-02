@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
-import { PasswordHasher } from '@nestjs/authentication';
+import { AuthenticationEvents, PasswordHasher, SessionService } from '@nestjs/authentication';
 import { Test } from '@nestjs/testing';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import request from 'supertest';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { PrismaSessionStore } from '../../../src/core/authentication/stores/prisma-session.store.js';
@@ -397,6 +397,63 @@ describe('Auth session management isolation (HTTP + PostgreSQL)', () => {
     expect(await prisma.session.count({ where: { userId: firstUserId } })).toBe(1);
     expect(await prisma.session.count({ where: { userId: secondUserId } })).toBe(1);
   });
+
+  it.each(['sign-out', 'revoke'] as const)(
+    'reports a lost %s race without ending the rotated session or emitting a sign-out',
+    async (operation) => {
+      const oldCookie = await login(firstEmail);
+      const otherCookie = await login(firstEmail);
+      const sessions = app.get(SessionService);
+      const store = app.get(PrismaSessionStore);
+      const record = await sessions.validate(oldCookie.slice('__Host-sid='.length));
+      if (!record) throw new Error('Expected a live session');
+      let rotated: Awaited<ReturnType<SessionService['rotate']>> = null;
+      const emit = vi.spyOn(app.get(AuthenticationEvents), 'emit');
+      const originalDelete = store.deleteSession.bind(store);
+      // Deterministic interleaving at the actual store deletion: a real rotation
+      // writes its replacement and deletes the old row before this request does.
+      const deletion = vi.spyOn(store, 'deleteSession').mockImplementationOnce(async (id) => {
+        expect(id).toBe(record.id);
+        rotated = await sessions.rotate(record);
+        expect(rotated).not.toBeNull();
+        return originalDelete(id);
+      });
+      try {
+        const response =
+          operation === 'sign-out'
+            ? await request(app.getHttpServer())
+                .post('/auth/sign-out')
+                .set('Cookie', oldCookie)
+                .expect(401)
+            : await request(app.getHttpServer())
+                .delete(`/auth/sessions/${record.id}`)
+                .set('Cookie', otherCookie)
+                .expect(404);
+        expect(deletion).toHaveBeenCalled();
+        expect(emit).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'sign-out' }));
+        if (operation === 'sign-out') {
+          expect(response.headers['set-cookie']).toEqual(
+            expect.arrayContaining([expect.stringContaining('__Host-sid=;')]),
+          );
+        }
+        const replacement = rotated as Awaited<ReturnType<SessionService['rotate']>>;
+        if (!replacement) throw new Error('Expected rotation to win');
+        const newCookie = `__Host-sid=${replacement.token}`;
+        await request(app.getHttpServer()).get('/users/me').set('Cookie', oldCookie).expect(401);
+        await request(app.getHttpServer()).get('/users/me').set('Cookie', newCookie).expect(200);
+        await request(app.getHttpServer()).get('/users/me').set('Cookie', otherCookie).expect(200);
+        await request(app.getHttpServer())
+          .post('/auth/sign-out-everywhere')
+          .set('Cookie', otherCookie)
+          .expect(204);
+        await request(app.getHttpServer()).get('/users/me').set('Cookie', newCookie).expect(401);
+        expect(await prisma.session.count({ where: { userId: firstUserId } })).toBe(0);
+      } finally {
+        deletion.mockRestore();
+        emit.mockRestore();
+      }
+    },
+  );
 
   it('signs out all of the current user sessions without affecting another user', async () => {
     const firstCookie = await login(firstEmail);

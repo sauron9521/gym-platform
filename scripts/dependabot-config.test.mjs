@@ -38,3 +38,15 @@ test('Dependabot groups apply to version updates and leave major updates for ind
     }
   }
 });
+
+test('PostgreSQL Compose major upgrades require manual migration review', () => {
+  const compose = config.updates.find(
+    (entry) =>
+      entry['package-ecosystem'] === 'docker-compose' && entry.directory === '/infra/docker',
+  );
+  assert.ok(compose);
+  const postgres = compose.ignore?.filter((entry) => entry['dependency-name'] === 'postgres');
+  assert.deepEqual(postgres, [
+    { 'dependency-name': 'postgres', 'update-types': ['version-update:semver-major'] },
+  ]);
+});
