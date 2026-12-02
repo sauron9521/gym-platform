@@ -20,7 +20,7 @@ concurrency:
 jobs:
   changes:
     name: CI / Determine affected workspaces
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       full: ${{ steps.select.outputs.full }}
@@ -44,6 +44,12 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
       - name: Classify changed files
         id: select
         env:
@@ -55,7 +61,7 @@ jobs:
   tooling-contracts:
     name: Tooling contracts / Vitest Node 24
     needs: changes
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 30
 
     steps:
@@ -234,7 +240,7 @@ jobs:
       matrix:
         shard: [1, 2]
     # Reuse the version-matched image validated by Web integration E2E.
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-24.04' }}
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
     timeout-minutes: 20
@@ -289,7 +295,7 @@ jobs:
     name: Admin / Browser Cookie & Proxy E2E (Chromium)
     needs: changes
     if: needs.changes.outputs.admin_browser == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-24.04' }}
     container:
       # Reuse the version-pinned image used for existing browser tests.
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
@@ -359,7 +365,7 @@ jobs:
     name: Landing / Browser E2E (Chromium)
     needs: changes
     if: needs.changes.outputs.landing == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-24.04' }}
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
     timeout-minutes: 15
@@ -391,7 +397,7 @@ jobs:
     name: Landing Docker / Node 24
     needs: changes
     if: needs.changes.outputs.landing == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -409,7 +415,7 @@ jobs:
     name: Athlete Web Docker / Node 24
     needs: changes
     if: needs.changes.outputs.web == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -427,7 +433,7 @@ jobs:
     name: Trainer Web Docker / Node 24
     needs: changes
     if: needs.changes.outputs.trainer == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -445,7 +451,7 @@ jobs:
     name: Admin Web Docker / Node 24
     needs: changes
     if: needs.changes.outputs.admin == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -463,7 +469,7 @@ jobs:
     name: Quality workspaces / Node 24
     needs: changes
     if: needs.changes.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 20
     env:
       # Build-time fixture only. Production deployment must supply the real API origin.
@@ -617,7 +623,7 @@ jobs:
     name: Monitoring shadow / Offline validation
     needs: changes
     if: needs.changes.outputs.monitoring_shadow == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 10
     env:
       ALLOY_IMAGE: grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189
@@ -666,7 +672,7 @@ jobs:
       - monitoring-shadow
       - api-docker
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 5
 
     steps:
@@ -782,7 +788,7 @@ jobs:
     name: API Coverage / Critical modules
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 25
 
     steps:
@@ -839,7 +845,7 @@ jobs:
   dependency-security:
     name: Dependency vulnerability audit
     # Fresh advisory data is required even for source-only and docs-only PRs.
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 15
 
     steps:
@@ -868,7 +874,7 @@ jobs:
     name: API Operations / Backup and monitoring
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 20
 
     steps:
@@ -940,7 +946,7 @@ jobs:
     name: API Staging / Signed GHCR offline contracts
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 15
 
     steps:
@@ -962,7 +968,7 @@ jobs:
     name: API Readiness / Verified release NO-GO
     needs: [changes, tooling-contracts]
     if: needs.changes.outputs.api == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 15
 
     steps:
@@ -985,7 +991,7 @@ jobs:
     name: API Migration / Source inventory and cutover NO-GO
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 15
 
     steps:
@@ -1016,7 +1022,7 @@ jobs:
     name: API Observability / HTTP, Redis and Docker
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 25
 
     steps:
@@ -1063,7 +1069,7 @@ jobs:
     name: API Docker / Node 24
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 35
 
     steps:
@@ -1143,7 +1149,7 @@ jobs:
     name: API e2e suite / PostgreSQL 17
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 35
     # Independent runners provide separate PostgreSQL test databases.
     # The Vitest E2E sequencer balances test durations across these two jobs.
@@ -1314,7 +1320,7 @@ jobs:
     name: API e2e / PostgreSQL 17
     needs: [changes, api-e2e-suite, api-coverage]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 5
 
     steps:
