@@ -53,3 +53,5 @@ This index separates dated observations from current operating procedures. Revie
 Use the [development and CI guides](../development/README.md), [database migration policy](../database-baseline-reset.md), [migration quality gates](../migration-quality-gates.md), [operations runbooks](../operations/README.md), [security index](../security/README.md) and [Beta evidence gates](../beta-readiness-gates.md) for current procedures and requirements. These remain independent of an audit snapshot. Follow current issue/PR evidence before changing status.
 
 Preserve original measurements, SHAs, run IDs, dates and caveats when relocating reports. Record later findings with their own evidence and distinguish superseded recommendations from still-applicable constraints. Former root paths retain compatibility notices; new links should use the canonical paths.
+
+[Architecture Governance acceptance reconciliation — 2026-12-02 (AAR15.1)](architecture-governance-acceptance-reconciliation-2026-12-02.md) — 100 work-group dispositions, 15 acceptance gates and existing issue ownership; final owner acceptance remains pending.
