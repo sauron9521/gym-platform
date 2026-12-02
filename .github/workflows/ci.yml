@@ -70,6 +70,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Configure persistent self-hosted package caches
+        if: runner.environment == 'self-hosted'
+        run: bash scripts/ci-local-cache.sh pnpm
+
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
 
@@ -77,7 +81,8 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: pnpm
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+          package-manager-cache: false
           cache-dependency-path: pnpm-lock.yaml
 
       - name: Install frozen dependencies
@@ -254,6 +259,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Configure persistent self-hosted package caches
+        if: runner.environment == 'self-hosted'
+        run: bash scripts/ci-local-cache.sh pnpm
+
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
 
@@ -261,7 +270,8 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: pnpm
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+          package-manager-cache: false
           cache-dependency-path: pnpm-lock.yaml
 
       - name: Install locked dependencies
@@ -325,11 +335,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Configure persistent self-hosted package caches
+        if: runner.environment == 'self-hosted'
+        run: bash scripts/ci-local-cache.sh pnpm
+
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: pnpm
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+          package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - name: Admin browser cookie and Next proxy smoke
         run: pnpm --filter @ovranto/admin test:e2e
@@ -373,11 +388,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Configure persistent self-hosted package caches
+        if: runner.environment == 'self-hosted'
+        run: bash scripts/ci-local-cache.sh pnpm
+
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: pnpm
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+          package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       # Browser and OS dependencies are supplied by the pinned container.
       - name: Browser checks against the real public Next.js app
@@ -481,6 +501,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Configure persistent self-hosted package caches
+        if: runner.environment == 'self-hosted'
+        run: bash scripts/ci-local-cache.sh pnpm
+
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
 
@@ -488,7 +512,8 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: pnpm
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+          package-manager-cache: false
           cache-dependency-path: pnpm-lock.yaml
 
       # Dependency downloads already use the pnpm store cache above.
@@ -497,7 +522,7 @@ jobs:
       # across manifest, lockfile and Turborepo config changes.
       # Turbo hashes and Next.js internally validate cached build inputs.
       - name: Restore Turborepo and Next.js incremental build caches
-        if: needs.changes.outputs.workspaces == 'true'
+        if: needs.changes.outputs.workspaces == 'true' && runner.environment == 'github-hosted'
         id: incremental-build-cache
         uses: actions/cache@v6
         with:
@@ -513,7 +538,7 @@ jobs:
             ${{ runner.os }}-node24-build-
 
       - name: Report incremental build cache restore
-        if: needs.changes.outputs.workspaces == 'true'
+        if: needs.changes.outputs.workspaces == 'true' && runner.environment == 'github-hosted'
         env:
           CACHE_HIT: ${{ steps.incremental-build-cache.outputs.cache-hit }}
         run: |
@@ -529,6 +554,11 @@ jobs:
             apps/trainer/.next/cache; do
             if [ -d "$dir" ]; then du -sh "$dir"; fi
           done
+
+      - name: Restore persistent local build caches
+        if: needs.changes.outputs.workspaces == 'true' && runner.environment == 'self-hosted'
+        continue-on-error: true
+        run: bash scripts/ci-local-cache.sh restore-build
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -618,6 +648,11 @@ jobs:
             pnpm exec turbo run test "${test_filters[@]}"
           fi
           pnpm exec turbo run build "${filters[@]}"
+
+      - name: Save persistent local build caches
+        if: success() && needs.changes.outputs.workspaces == 'true' && runner.environment == 'self-hosted'
+        continue-on-error: true
+        run: bash scripts/ci-local-cache.sh save-build
 
   monitoring-shadow:
     name: Monitoring shadow / Offline validation
@@ -797,6 +832,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Configure persistent self-hosted package caches
+        if: runner.environment == 'self-hosted'
+        run: bash scripts/ci-local-cache.sh pnpm
+
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
 
@@ -804,7 +843,8 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: pnpm
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+          package-manager-cache: false
           cache-dependency-path: pnpm-lock.yaml
 
       - name: Install locked dependencies
@@ -853,6 +893,10 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - name: Configure persistent self-hosted package caches
+        if: runner.environment == 'self-hosted'
+        run: bash scripts/ci-local-cache.sh pnpm
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
@@ -1005,6 +1049,10 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Configure persistent self-hosted package caches
+        if: runner.environment == 'self-hosted'
+        run: bash scripts/ci-local-cache.sh pnpm
+
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
 
@@ -1077,6 +1125,10 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - name: Configure persistent self-hosted package caches
+        if: runner.environment == 'self-hosted'
+        run: bash scripts/ci-local-cache.sh pnpm
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
@@ -1200,6 +1252,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Configure persistent self-hosted package caches
+        if: runner.environment == 'self-hosted'
+        run: bash scripts/ci-local-cache.sh pnpm
+
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
 
@@ -1207,7 +1263,8 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: pnpm
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+          package-manager-cache: false
           cache-dependency-path: pnpm-lock.yaml
 
       - name: Install locked dependencies

@@ -80,11 +80,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Configure persistent self-hosted package caches
+        if: runner.environment == 'self-hosted'
+        run: bash scripts/ci-local-cache.sh pnpm
+
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: pnpm
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+          package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - name: Verify all specs are assigned to exactly one CI shard
         run: pnpm --filter @ovranto/athlete exec vitest run test/real-api-e2e-shards.test.mjs
