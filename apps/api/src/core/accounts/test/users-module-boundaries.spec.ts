@@ -15,6 +15,7 @@ import { AccountsModule } from '../accounts.module.js';
 import {
   ACCOUNT_CAPABILITIES_READER,
   type AccountCapabilitiesReader,
+  type AccountCapabilityChecks,
   UsersAuthFacade as PublicUsersAuthFacade,
   type UserResponse,
   type UserWithCredentialsPayload,
@@ -36,6 +37,10 @@ describe('AccountsModule public dependency boundary', () => {
       'getAccountCapabilities' | 'getAccountCapabilitiesForWrite'
     >();
     expectTypeOf<UsersService>().toExtend<AccountCapabilitiesReader>();
+    expectTypeOf<keyof AccountCapabilityChecks>().toEqualTypeOf<
+      keyof AccountCapabilitiesReader | 'hasTrainerCapability'
+    >();
+    expectTypeOf<UsersService>().toExtend<AccountCapabilityChecks>();
   });
 
   it('provides UsersRepository privately and exports only public services', () => {

@@ -33,3 +33,15 @@ All six have multiple real source consumers. The required workspace named/relati
 - API shadow classification parity, broader inner-layer coverage and full shared package runtime evidence remain open under #920/#370. Keep existing enforced guards, no new exception or dependency. No issue closure, release, production or Beta GO.
 
 Next AAR15.2b: inspect remaining Accounts consumer/provider pairs and current public contract/DI evidence, prioritize actual risk, and choose another bounded slice only if justified. [AAR15.1](architecture-governance-acceptance-reconciliation-2026-12-02.md) remains the historical registry baseline.
+
+## AAR15.2b — Exercises-to-Accounts
+
+Reviewed main [16703767](https://github.com/sauron9521/ovranto/commit/16703767eee3d7880cda0f81bcb1c3d93c444f3f), after merged #1214. All non-skipped checks of #1214 passed. Independent main checks were pending when work began.
+
+Exercises uses only getAccountCapabilities, getAccountCapabilitiesForWrite and hasTrainerCapability. Preserve all three methods and their distinct failure semantics: a missing account is denied by the boolean trainer check, while the required snapshot readers throw NotFoundException. The type-only AccountCapabilityChecks contract extends the existing two-operation AccountCapabilitiesReader without widening the latter or changing existing callers. The existing ACCOUNT_CAPABILITIES_READER token remains bound via useExisting: UsersService; no new provider, duplicate reads, copied authorization policy or transaction changes.
+
+The feature guard extends the same named-token restrictions to Exercises, including rejected namespace/default/dynamic imports, deep paths, re-exports, missing AccountsModule imports and missing token exports. Workouts and Analytics retain their existing contracts. No new exception.
+
+Local verification: 133 architecture tests and 244 targeted unit/contract tests passed; API e2e typecheck passed; OpenAPI/client regeneration produced zero diff. The first disposable PostgreSQL run omitted the normal CI taxonomy seed: five HTTP tests failed (exercise creation and four dependent operations), while 99 passed. A fresh disposable PostgreSQL 17 database with migrations and the normal seed passed all 104 tests across six suites (21 exercise HTTP, 10 integration and 73 composition tests), including transaction-scoped revocation checks. Both disposable containers were removed by scoped cleanup; no existing database was used. The pg concurrent-query deprecation warning is unrelated to this contract migration; no query rewrite was attempted.
+
+Next candidate: Trainer Relationships / Dashboard Accounts dependencies, after reviewing their actual methods and locked transaction semantics. Training Programs also remains open. Keep #919/#920/#370 open; AAR15, security, deployment and Beta acceptance are independent.

@@ -2,7 +2,6 @@ import { BadRequestException, ForbiddenException, NotFoundException } from '@nes
 
 import { ExercisesService } from '../services/exercises.service.js';
 import { ExercisesRepository } from '../repositories/exercises.repository.js';
-import { UsersService } from '#core/accounts/public-api';
 
 import type {
   CreateExerciseInput,
@@ -104,10 +103,7 @@ describe('ExercisesService', () => {
     usersService.getAccountCapabilitiesForWrite.mockImplementation(currentForWrite);
     usersService.hasTrainerCapability.mockImplementation(async (id: string) => id === trainer.id);
 
-    service = new ExercisesService(
-      repository as unknown as ExercisesRepository,
-      usersService as unknown as UsersService,
-    );
+    service = new ExercisesService(repository as unknown as ExercisesRepository, usersService);
   });
 
   describe('public taxonomy', () => {

@@ -10,4 +10,9 @@ export interface AccountCapabilitiesReader {
   ): Promise<AccountCapabilities>;
 }
 
+/** Extended read contract for callers that must treat a missing account as denied. */
+export interface AccountCapabilityChecks extends AccountCapabilitiesReader {
+  hasTrainerCapability(userId: string): Promise<boolean>;
+}
+
 export const ACCOUNT_CAPABILITIES_READER = Symbol('ACCOUNT_CAPABILITIES_READER');

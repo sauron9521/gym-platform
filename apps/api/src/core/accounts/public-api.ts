@@ -13,7 +13,10 @@ export type {
 
 // Injected capability reader: use the exported token, not the broad service.
 export { ACCOUNT_CAPABILITIES_READER } from './types/account-capabilities.contract.js';
-export type { AccountCapabilitiesReader } from './types/account-capabilities.contract.js';
+export type {
+  AccountCapabilitiesReader,
+  AccountCapabilityChecks,
+} from './types/account-capabilities.contract.js';
 
 // Authentication-only provider and credential projection types; no repository or select exports.
 export { UsersAuthFacade } from './services/users-auth.facade.js';
