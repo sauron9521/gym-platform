@@ -85,7 +85,7 @@ export async function installHomeCandidate(request, adapters) {
     // Recheck absence before creating the dedicated network. The trusted
     // adapter establishes the actual bridge and firewall without app ports.
     validateHomeHostInventory(await adapters.inventory());
-    await adapters.prepareIsolation(context.prefix, context.model);
+    await adapters.prepareIsolation(context.prefix, context.model, context.environment);
     await compose(...up(...dependencies));
     await compose('run', '--rm', '--no-deps', '--pull', 'never', 'migrate');
     await compose(...up('api'));
