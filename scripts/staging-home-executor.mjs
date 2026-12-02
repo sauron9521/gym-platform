@@ -10,6 +10,7 @@ import { homeComposePrefix, appFiles, integrationFiles, project } from './stagin
 import { validateHomeReleaseRequest } from './staging-home-release.mjs';
 import { validateFullStackDigests } from './full-stack-digest-identity.mjs';
 import { canonicalRepository } from './repository-identity.mjs';
+import { recordLocalAcceptance, projectRuntime } from './staging-home-acceptance.mjs';
 import { createHomeHealth, validateHomeProbeCommand } from './staging-home-health.mjs';
 import { verifyHomeRecoveryReview } from './staging-home-recovery-gate.mjs';
 import { createTrustedReleaseAdapter } from './staging-home-release-commands.mjs';
@@ -277,6 +278,8 @@ export function createTrustedHomeCommands() {
   let isolation;
   let health;
   let recoveryReviewed = false;
+  let isolationCommands;
+  let acceptedImages;
   const guard = () => {
     assert.ok(locked && approved, 'Active lock and consumed approval required');
     verifyTrustedHomePaths();
@@ -320,6 +323,8 @@ export function createTrustedHomeCommands() {
           isolation = undefined;
           health = undefined;
           recoveryReviewed = false;
+          isolationCommands = undefined;
+          acceptedImages = undefined;
           locked = false;
         }
       });
@@ -332,8 +337,23 @@ export function createTrustedHomeCommands() {
       guard();
       assert.ok(recoveryReviewed, 'Missing recovery review');
       assert.equal(isolation, undefined);
+      isolationCommands = createTrustedIsolationCommands({
+        guard,
+        verifyPath: verifyOwnedPath,
+        paths: hostPaths,
+      });
+      acceptedImages = Object.fromEntries(
+        Object.entries({
+          runtime: 'api',
+          migrate: 'migrate',
+          landing: 'landing',
+          web: 'web',
+          trainer: 'trainer',
+          admin: 'admin',
+        }).map(([key, service]) => [key, model.services[service].image]),
+      );
       isolation = createHomeIsolation({
-        ...createTrustedIsolationCommands({ guard, verifyPath: verifyOwnedPath, paths: hostPaths }),
+        ...isolationCommands,
         createDependencies: () => run([...prefix, ...dependencyCreate], environment, 'install'),
       });
       health = createHomeHealth({
@@ -372,6 +392,24 @@ export function createTrustedHomeCommands() {
       guard();
       assert.ok(health);
       return health.probeWeb();
+    },
+    recordAcceptance: (summary) => {
+      guard();
+      assert.ok(health && isolation && isolationCommands && recoveryReviewed);
+      return recordLocalAcceptance(summary, approvedRequest.release, {
+        guard,
+        verifyPath: verifyOwnedPath,
+        health,
+        isolation,
+        inspect: () =>
+          projectRuntime(
+            isolationCommands.network(),
+            isolationCommands.containers(),
+            isolationCommands.volumes(),
+          ),
+        readRules: isolationCommands.readRules,
+        expectedImages: acceptedImages,
+      });
     },
     verifyRelease: (request) =>
       createTrustedReleaseAdapter(request, {

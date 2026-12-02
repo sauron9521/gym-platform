@@ -784,3 +784,37 @@ Actual off-host storage, a realistic restore drill, runtime probes,
 durable acceptance recording, boot protection, fresh signed rollback
 evidence and the final installed executor remain pending. No Staging
 or Production GO follows from these tests.
+
+## HST07b.6 — durable local acceptance and systemd check
+
+The [acceptance collector](../../scripts/staging-home-acceptance.mjs)
+is integrated into the guarded first-install executor after both
+health stages and the final model/isolation checks. It records the
+exact approved release request and rollback attempt, container IDs,
+image IDs, Compose config hashes, network ID and stateless firewall
+digest. The existing lifecycle contract validates the complete eight
+healthy running services, pinned references and three owned volumes.
+Raw Docker environment, credentials, report contents and logs are
+not included. The root-owned 0600 receipt is published exclusively
+under the private root-controlled directory, with file and directory
+fsync. An existing receipt cannot be silently replaced.
+
+The [inactive systemd check](../services/ovranto-staging-home-check.service)
+verifies a running accepted runtime against the recorded identities
+and firewall digest. It neither starts containers nor creates or
+restores rules. It is explicitly local-only and has no install target.
+The receipt is not a boot or external ingress authorization. Runtime
+health snapshots are not substitutes for functional probes or recovery
+evidence. No receipt or systemd unit is installed on the host here.
+
+The local browser trial demonstrated that a sole internal Docker
+bridge did not publish its application ports on the tested rootless
+daemon. A separate temporary browser network restored reachability;
+that trial network is not the accepted home staging design. Resolve
+the canonical network and firewall contract before activation.
+Do not enable Docker automatic application restarts until a separately
+reviewed project-specific boot guard and verified firewall restoration
+are established. Avoid imposing a new dependency on the shared Dev
+Docker service. This slice intentionally does not implement or claim
+automatic reboot recovery. Actual systemd activation, firewall
+enforcement and the final lifecycle executor remain pending.
