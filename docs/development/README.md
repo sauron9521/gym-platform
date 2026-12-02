@@ -10,6 +10,7 @@ This is the canonical navigation for repository development and quality checks. 
 | [Dependency-cruiser boundaries](dependency-cruiser-pilot.md) | Workspace graph checks and import restrictions                         |
 | [Build-time environment](turbo-build-environment.md)         | Turborepo cache inputs and environment boundaries                      |
 | [Tooling diagnostic guide](tooling-audit.md)                 | Knip, Turbo and dependency-cruiser diagnostics and recorded findings   |
+| [Dependency update review](dependency-governance.md)          | Runtime compatibility, PostgreSQL upgrades and review requirements     |
 
 ## Frontend and delivery
 
