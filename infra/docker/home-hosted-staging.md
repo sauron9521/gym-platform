@@ -733,3 +733,54 @@ application containers. The HST02 restart policy is not a firewall
 boot dependency. Do not expose the origin until enforcement, reboot,
 recovery, health probes and Access acceptance pass independently.
 No firewall table, Docker network or runtime has been activated here.
+
+## HST07b.5 — recovery review and local health gates
+
+The [health adapter](../../scripts/staging-home-health.mjs) reuses the
+existing integrated rehearsal API readiness, compiled mail transport
+and four web application smoke probes. The trusted command executor
+allows only these exact Compose exec commands, with the approved
+project, profiles, file set and environment. It checks host isolation
+before each probe, requires API and authenticated SMTPS before web
+probes, and stops on the first failure. The mail probe sends one
+synthetic message to the approved Mailpit fixture address and checks
+To/CC/BCC denial. It is intentionally a first-install check against an
+empty fixture inbox, not a recurring production health probe. Never
+clear the inbox or retry blindly to force a passing result. All probes
+remain local; they do not authorize ingress or external acceptance.
+
+The [recovery gate](../../scripts/staging-home-recovery-gate.mjs)
+requires a separately performed and owner-reviewed isolated restore
+drill before the first-install executor can prepare isolation.
+It reuses the existing [INF06 recovery candidates](../recovery/README.md)
+rather than creating another backup engine. The proposed home pilot
+review freshness is seven days, with the approved one-hour RPO and
+four-hour RTO bounds measured during the drill. The exact release
+request, UTC chronology and SHA-256 hashes of three redacted original
+reports are checked. PostgreSQL, Redis security state and media must
+all be covered; the reviewed repository must be encrypted and
+independent of the laptop. A synthetic CI restore or local copy on
+the same SSD is insufficient.
+
+The proposed root-controlled evidence directory is
+`/etc/ovranto/staging-home/recovery-review`, mode 0700, containing
+exactly `review.json`, `postgres.report`, `redis.report` and
+`media.report`, each root-owned 0600. The review must describe the
+actual drill, not be generated automatically from a test fixture.
+The owner independently validates repository isolation, key recovery,
+the reports, realistic recovery-point and elapsed-time measurements,
+media consistency, Redis security-state continuity, and absence of
+live-target mutation. The adapter verifies the reviewed record's
+shape, freshness, release binding and file integrity; it cannot prove
+the truth of operator attestations or independently validate off-host
+storage. No evidence is created or approved by the executor. Missing,
+stale or mismatched evidence blocks the install. Re-review after any
+relevant release or recovery configuration change.
+
+Tests use synthetic evidence and command adapters. The existing
+Compose render remains a real local read-only check. No backup,
+restore, mail, migration or application is executed by this PR.
+Actual off-host storage, a realistic restore drill, runtime probes,
+durable acceptance recording, boot protection, fresh signed rollback
+evidence and the final installed executor remain pending. No Staging
+or Production GO follows from these tests.
