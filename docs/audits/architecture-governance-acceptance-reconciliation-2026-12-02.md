@@ -1,0 +1,204 @@
+# Architecture Governance acceptance reconciliation — AAR15.1
+
+Reviewed main [76e1d53f](https://github.com/sauron9521/ovranto/commit/76e1d53f5071a7d9ab2b18a5a0ce5aa9687ffa30), 2026-12-02. This is AGI03/04/05/06/07/08 evidence reconciliation, not final owner AAR15 acceptance. Preserve the [approved AG01–AG10 strategy](../product-strategy/architecture-governance-strategy-v1.md), existing issues, priorities and independent gates. No implementation, runtime mutation or issue closure.
+
+## Evidence index
+
+| ID  | Evidence and limits                                                                                                                                                                                                                                |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E1  | [AG01–AG10](../product-strategy/architecture-governance-strategy-v1.md), merged #1090; policy approval does not prove execution.                                                                                                                   |
+| E2  | [ABI08](../architecture/adr-010-abi08-final-acceptance.md), [ADR-007](../architecture/adr-007-pragmatic-clean-architecture.md), Core move #1084; #909 and #718 CLOSED at review; accepted scope only.                                              |
+| E3  | [NM12](../architecture/naming/nm12-final-acceptance.md), merged #1212; 129 backend/39 tooling tests, ten client profiles, 46 peer records, OpenAPI/client zero diff. NR009 and partial NR012 residuals retained.                                   |
+| E4  | [SA01](architecture-baseline-acceptance-2026-11-30.md), SA02a/b #1096/#1097 and SA03a–f #1098–#1103; bounded graph, contract and guard evidence, not whole-application runtime parity.                                                             |
+| E5  | [Client boundary enforcement](client-boundary-enforcement-2026-12-01.md), [ADR-006](../architecture/adr-006-shared-package-boundaries.md), [ADR-011](../architecture/adr-011-client-fsd-boundaries.md); actual native install/upgrade independent. |
+| E6  | [SA01 runtime inventory](architecture-runtime-inventory-2026-11-30.md), [NM11 persisted identities](../architecture/naming/nm11-scoped-acceptance.md); historical observations are not a current deployed environment inventory.                   |
+| E7  | [Home staging plan](../../infra/docker/home-hosted-staging.md), [Beta gates](../beta-readiness-gates.md); operational and horizontal acceptance remain independent.                                                                                |
+| E8  | [Root AGENTS.md](../../AGENTS.md), [documentation maintenance](../documentation-maintenance.md), [ADR register](../architecture/README.md); documentation checks verify tracked links/reachability, not all external URLs or ADR semantics.        |
+
+The preceding main e16d0977 CI and integration completed successfully ([CI](https://github.com/sauron9521/ovranto/actions/runs/46829738015), [E2E](https://github.com/sauron9521/ovranto/actions/runs/46829737991)). NM12 PR #1212 checks were successful for all non-skipped jobs. Reviewed main 76e1d53f [CI](https://github.com/sauron9521/ovranto/actions/runs/46830815480) and [integration](https://github.com/sauron9521/ovranto/actions/runs/46830815313) were running during review. Reuse exact-SHA NM12 tests; this PR changes documentation only, so no fresh full runtime suite is claimed.
+
+## Implementation registry — 100 logical groups
+
+Status definitions use the approved strategy vocabulary. Verified means concrete evidence for the stated bounded deliverable; Implemented means a source or policy artifact exists, not comprehensive behavioral acceptance; Partial means remaining implementation or evidence; Planned means outstanding without accepted evidence in this review; Continuous means recurring governance; Deferred means conditional or explicitly postponed work. Statuses are reviewer assessments, not GitHub issue state changes. For documentation introduced here, Implemented is conditional on this PR's merge. These are logical groups, not an implementation percentage. Evidence keys identify the source for each group; the last column names existing owner issues and limitations.
+
+### AG01 — AGF
+
+| Group | Scope                          | State       | Evidence | Disposition / owning issue                                                           |
+| ----- | ------------------------------ | ----------- | -------- | ------------------------------------------------------------------------------------ |
+| AGF01 | Decision inventory             | Verified    | E1/E2/E3 | Canonical strategy and approval register; #380                                       |
+| AGF02 | Principles registry            | Implemented | E1/E2/E3 | AP01–AP15 published; #380                                                            |
+| AGF03 | Decision hierarchy             | Implemented | E1/E2/E3 | GOV01–05 and AG01 published; #380                                                    |
+| AGF04 | ADR lifecycle                  | Partial     | E1/E2/E3 | ADR register exists; lifecycle metadata consistency review remains; #380             |
+| AGF05 | Decision classification        | Implemented | E1/E2/E3 | ADL01–05 published; #380                                                             |
+| AGF06 | Cross-strategy conflict review | Continuous  | E1/E2/E3 | Resolve conflicts per approved hierarchy; #380                                       |
+| AGF07 | Enforcement inventory          | Partial     | E1/E2/E3 | SA01/NM12 bounded coverage; shadow parity #918/#920                                  |
+| AGF08 | Review checklist               | Partial     | E1/E2/E3 | AGENTS.md guidance exists; systematic review checklist evidence pending; #380        |
+| AGF09 | Exceptions governance          | Partial     | E1/E2/E3 | Naming/architecture exceptions recorded; consolidated lifecycle review pending; #920 |
+| AGF10 | AG01 acceptance                | Partial     | E1/E2/E3 | AAR01–15 reconciliation; owner decision pending; #380                                |
+
+### AG02 — BM
+
+| Group | Scope                       | State       | Evidence | Disposition / owning issue                                                            |
+| ----- | --------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------- |
+| BM01  | Backend inventory           | Verified    | E2/E3/E4 | SA01 and NM12 bounded inventory; #918                                                 |
+| BM02  | Module profiles             | Implemented | E2/E3/E4 | MP01–04 defined; per-module review remains; #354                                      |
+| BM03  | Component responsibilities  | Implemented | E2/E3/E4 | ADR-007/010 and AG02; #354                                                            |
+| BM04  | Service/use-case selection  | Partial     | E2/E3/E4 | Accepted pragmatic pilots; further work risk-based; #919                              |
+| BM05  | Domain policy boundaries    | Partial     | E2/E3/E4 | Opt-in enforcement; legacy coverage limited; #920                                     |
+| BM06  | Repositories/ports/adapters | Partial     | E2/E3/E4 | Existing feature ownership; avatar storage gap #921                                   |
+| BM07  | Public contracts            | Partial     | E2/E3/E4 | 11 entrypoints; SA02a/b delivered, further consumer review #919                       |
+| BM08  | Transactions/DI             | Partial     | E2/E3/E4 | ABI08 scoped composition evidence; operation-specific runtime tests independent; #354 |
+| BM09  | Naming/templates            | Partial     | E2/E3/E4 | NM12 merged; scaffolding pilot #924 open                                              |
+| BM10  | Backend acceptance          | Partial     | E2/E3/E4 | ABI/CA accepted; AAR07/08 residuals remain; #380                                      |
+
+### AG03 — DCX
+
+| Group | Scope                         | State       | Evidence | Disposition / owning issue                                                    |
+| ----- | ----------------------------- | ----------- | -------- | ----------------------------------------------------------------------------- |
+| DCX01 | Domain dependency inventory   | Verified    | E2/E3/E4 | SA01 bounded inventory; #918                                                  |
+| DCX02 | Domain classification         | Implemented | E2/E3/E4 | DM01–04 published; #380                                                       |
+| DCX03 | Contexts/data ownership       | Partial     | E2/E3/E4 | AG03 logical map; detailed current map review; #354                           |
+| DCX04 | Public cross-domain contracts | Partial     | E2/E3/E4 | SA02a/b delivered; remaining review #919                                      |
+| DCX05 | Communication patterns        | Implemented | E2/E3/E4 | CM01–05 standard; operation-level verification independent; #354              |
+| DCX06 | Transaction ownership         | Partial     | E2/E3/E4 | Existing Prisma and outbox patterns; invariant audit per operation; #568/#288 |
+| DCX07 | Events/outbox                 | Partial     | E2/E3/E4 | Persisted v1 contracts and dispatcher source; delivery acceptance #568/#569   |
+| DCX08 | Consistency                   | Partial     | E2/E3/E4 | Critical operation/retry/security evidence remains; #288/#324                 |
+| DCX09 | Cycle prevention              | Partial     | E2/E3/E4 | Enforced scoped graph; API shadow gaps #920                                   |
+| DCX10 | Domain acceptance             | Partial     | E2/E3/E4 | AAR06/07 evidence incomplete beyond scoped baseline; #380                     |
+
+### AG04 — DME
+
+| Group | Scope                       | State       | Evidence | Disposition / owning issue                                 |
+| ----- | --------------------------- | ----------- | -------- | ---------------------------------------------------------- |
+| DME01 | Dependency inventory        | Verified    | E2/E3/E4 | SA01/NM12 exact scoped baselines; #918                     |
+| DME02 | Enforcement layers          | Implemented | E2/E3/E4 | AE01–06 approved; existing independent gates; #920         |
+| DME03 | Workspace boundaries        | Verified    | E2/E3/E4 | NM12 workspace import gate passed; #370                    |
+| DME04 | Backend feature rules       | Partial     | E2/E3/E4 | AST checks and SA03a opt-ins; broader legacy coverage #920 |
+| DME05 | Public API enforcement      | Partial     | E2/E3/E4 | Core contracts and narrow SA02 slices; #919                |
+| DME06 | Alias/type-only enforcement | Partial     | E2/E3/E4 | NR011 retired; NR012 partial; API shadow parity #920/#1006 |
+| DME07 | Cycle checks                | Partial     | E2/E3/E4 | Bounded enforced graphs; not all-file/runtime proof; #920  |
+| DME08 | Declarative migration       | Partial     | E2/E3/E4 | SA03b–f shadow; 77 raw classifications remain; #920        |
+| DME09 | Fitness/ratchet             | Partial     | E2/E3/E4 | Client exact peer ratchet verified; broader FF review #918 |
+| DME10 | Enforcement acceptance      | Partial     | E2/E3/E4 | No weakening; full parity remains open; #920               |
+
+### AG05 — APB
+
+| Group | Scope                       | State       | Evidence | Disposition / owning issue                                                         |
+| ----- | --------------------------- | ----------- | -------- | ---------------------------------------------------------------------------------- |
+| APB01 | App/package inventory       | Verified    | E1/E3/E5 | Six apps/six shared packages at NM12; #370                                         |
+| APB02 | App ownership matrix        | Implemented | E1/E3/E5 | AG05 and ADR-005/006; #354                                                         |
+| APB03 | FSD slice boundaries        | Verified    | E1/E3/E5 | F01.1–6; ten NM12 profiles zero errors; #1006                                      |
+| APB04 | Shared code classification  | Implemented | E1/E3/E5 | SH01–05 approved; #370                                                             |
+| APB05 | Extraction governance       | Continuous  | E1/E3/E5 | App-local first, review actual shared need; #370                                   |
+| APB06 | Runtime compatibility       | Partial     | E1/E3/E5 | Explicit exports/graph/build history; actual native behavior separate; #370/#352   |
+| APB07 | API client/state boundaries | Partial     | E1/E3/E5 | Generated contract reproducible; account-scoped state/native acceptance; #324      |
+| APB08 | Shared UI architecture      | Partial     | E1/E3/E5 | Tokens/web package present; cross-platform visual and a11y acceptance; #370        |
+| APB09 | Independent app lifecycle   | Partial     | E1/E3/E5 | Affected builds and signed six-image pilot; actual release gates independent; #351 |
+| APB10 | App/package acceptance      | Partial     | E1/E3/E5 | APA01–10 review in owning work; #370/#1006                                         |
+
+### AG06 — AEV
+
+| Group | Scope                     | State       | Evidence | Disposition / owning issue                                            |
+| ----- | ------------------------- | ----------- | -------- | --------------------------------------------------------------------- |
+| AEV01 | Debt inventory            | Partial     | E1/E3/E6 | SA01/NM12 residuals; consolidate current issue evidence; #380         |
+| AEV02 | Debt classification       | Implemented | E1/E3/E6 | TD01–10 and risk priorities defined; #380                             |
+| AEV03 | GitHub debt registry      | Partial     | E1/E3/E6 | Issues exist; consistent debt metadata/review triggers remain; #380   |
+| AEV04 | Refactoring framework     | Implemented | E1/E3/E6 | RF01–10 and scoped PR policy; #380                                    |
+| AEV05 | Legacy lifecycle          | Partial     | E1/E3/E6 | NM12 retention/retirement evidence; remaining compatibility #393/#920 |
+| AEV06 | Strangler approach        | Continuous  | E1/E3/E6 | Use only for justified scoped changes; #354                           |
+| AEV07 | Incremental migration     | Verified    | E1/E3/E6 | ABI/NM staged merges and evidence; #354                               |
+| AEV08 | Adaptive budget/economics | Continuous  | E1/E3/E6 | Guidance approved; validate against actual product capacity; #380     |
+| AEV09 | Exit criteria             | Partial     | E1/E3/E6 | AAR gate reconciliation, unresolved contract/coverage risk; #380      |
+| AEV10 | Evolution acceptance      | Partial     | E1/E3/E6 | Owner architecture decision not yet granted; #380                     |
+
+### AG07 — AOM
+
+| Group | Scope                     | State       | Evidence | Disposition / owning issue                                                |
+| ----- | ------------------------- | ----------- | -------- | ------------------------------------------------------------------------- |
+| AOM01 | Metric inventory          | Partial     | E1/E3/E4 | SA01/NM12 graph observations; complete FM coverage not established; #918  |
+| AOM02 | Fitness registry          | Implemented | E1/E3/E4 | FM01–15 and FF01–10 defined; #918                                         |
+| AOM03 | Dependency graphs         | Partial     | E1/E3/E4 | Bounded API/workspace/client graphs; resolution parity #920               |
+| AOM04 | Coupling/cohesion metrics | Planned     | E1/E3/E4 | Measure consistent fan-in/out only if justified; #918                     |
+| AOM05 | Complexity/change metrics | Planned     | E1/E3/E4 | No comparable fresh CX baseline in inspected evidence; #918/#335          |
+| AOM06 | Reproducible baseline     | Verified    | E1/E3/E4 | SA01 accepted scoped and NM12 refreshed; #918                             |
+| AOM07 | Regression/ratchet        | Partial     | E1/E3/E4 | Existing enforced guards and 46 peer records; wider metric baselines #920 |
+| AOM08 | Reporting                 | Partial     | E1/E3/E4 | Pinned audit reports; standardized periodic evidence remains; #918        |
+| AOM09 | Trends/health score       | Deferred    | E1/E3/E4 | Optional score deferred until credible measurements; #380                 |
+| AOM10 | Observability acceptance  | Partial     | E1/E3/E4 | Graph/fitness partial; no composite score; #380                           |
+
+### AG08 — ASE
+
+| Group | Scope                      | State       | Evidence    | Disposition / owning issue                                       |
+| ----- | -------------------------- | ----------- | ----------- | ---------------------------------------------------------------- |
+| ASE01 | Scalability baseline       | Verified    | E1/E2/E6/E7 | SA01c bounded source/runtime inventory; #918                     |
+| ASE02 | Maturity model             | Implemented | E1/E2/E6/E7 | SM01–06 published; deployment stage not inferred; #380           |
+| ASE03 | Stateless readiness        | Partial     | E1/E2/E6/E7 | Local avatars and distributed-job gaps; #921/#923                |
+| ASE04 | Multi-instance evidence    | Planned     | E1/E2/E6/E7 | No actual two-replica acceptance; #923                           |
+| ASE05 | Database connection budget | Partial     | E1/E2/E6/E7 | Existing Prisma pool configuration; aggregate measurement #922   |
+| ASE06 | Shared storage             | Partial     | E1/E2/E6/E7 | Local disk storage observed; narrow port/remote readiness #921   |
+| ASE07 | Independent workers        | Deferred    | E1/E2/E6/E7 | PostgreSQL outbox retained; measure before extraction; #568/#569 |
+| ASE08 | Extraction governance      | Continuous  | E1/E2/E6/E7 | SE/SEL standard; no service extraction authorized; #380          |
+| ASE09 | Kubernetes adoption        | Deferred    | E1/E2/E6/E7 | Compose-first; thresholds and owner GO required; #588            |
+| ASE10 | Scalability acceptance     | Partial     | E1/E2/E6/E7 | Separate from architecture, actual runtime evidence #923         |
+
+### AG09 — ADD
+
+| Group | Scope                       | State       | Evidence    | Disposition / owning issue                                                           |
+| ----- | --------------------------- | ----------- | ----------- | ------------------------------------------------------------------------------------ |
+| ADD01 | Documentation inventory     | Partial     | E1/E2/E3/E5 | Thematic indexes/SA01/NM01; full map inventory pending; #380                         |
+| ADD02 | Documentation structure     | Implemented | E1/E2/E3/E5 | Canonical indexes and maintenance standard; #380                                     |
+| ADD03 | C4 context/container maps   | Partial     | E1/E2/E3/E5 | Existing architecture diagrams/inventory; current C4 completeness not verified; #380 |
+| ADD04 | Architecture maps           | Partial     | E1/E2/E3/E5 | SA01 composition and logical ownership; AM01–10 reconciliation; #918                 |
+| ADD05 | ADR/module docs             | Partial     | E1/E2/E3/E5 | ADR register/feature inventories; risk-based current docs review; #380               |
+| ADD06 | Generated docs/contracts    | Verified    | E1/E2/E3/E5 | NM12 OpenAPI/client zero diff; #711                                                  |
+| ADD07 | Scaffolding                 | Planned     | E1/E2/E3/E5 | Existing #924 pilot not accepted; #924                                               |
+| ADD08 | Agent standards             | Implemented | E1/E2/E3/E5 | Root AGENTS.md delivered #1086; #380                                                 |
+| ADD09 | Documentation quality gates | Verified    | E1/E2/E3/E5 | docs:check and contract generation; #711                                             |
+| ADD10 | DX acceptance               | Partial     | E1/E2/E3/E5 | C4/maps/scaffolding scope remains; #380                                              |
+
+### AG10 — AGI
+
+| Group | Scope                      | State       | Evidence | Disposition / owning issue                                |
+| ----- | -------------------------- | ----------- | -------- | --------------------------------------------------------- |
+| AGI01 | Strategy consolidation     | Verified    | E1/E3/E8 | #1090 canonical AG01–10; #380                             |
+| AGI02 | Publication                | Verified    | E1/E3/E8 | Merged canonical strategy/indexes; #380                   |
+| AGI03 | Implementation registry    | Implemented | E1/E3/E8 | 100 group dispositions in this PR; #380                   |
+| AGI04 | Issue reconciliation       | Implemented | E1/E3/E8 | Current owner issue/milestone readback; #380              |
+| AGI05 | Core/naming reconciliation | Verified    | E1/E3/E8 | #1084 and #1212 merged; #354/#393                         |
+| AGI06 | Delivery roadmap           | Implemented | E1/E3/E8 | Eight approved phases, current sequence recorded; #380    |
+| AGI07 | Acceptance registry        | Implemented | E1/E3/E8 | AAR01–15 evidence matrix in this PR; #380                 |
+| AGI08 | Acceptance evidence        | Partial     | E1/E3/E8 | Scoped evidence linked; outstanding criteria remain; #380 |
+| AGI09 | Continuous governance      | Continuous  | E1/E3/E8 | Risk-based review cadence and evidence refresh; #380      |
+| AGI10 | Final owner acceptance     | Partial     | E1/E3/E8 | AAR15 not granted by registry PR; #380                    |
+
+Registry totals (bounded reviewer classification): 15 Verified, 20 Implemented, 52 Partial, 6 Continuous, 4 Planned, 3 Deferred. Do not aggregate these counts into a health score or treat Continuous/Deferred as failures or Verified as global acceptance.
+
+## AAR01–AAR15 acceptance matrix
+
+| Gate  | Disposition       | Evidence / remaining condition                                                                                                          |
+| ----- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| AAR01 | Verified          | AG01–10 published #1090 (E1).                                                                                                           |
+| AAR02 | Partial           | ADR register and historical reconciliation E2/E8; current decision/exception traceability review remains.                               |
+| AAR03 | Verified (scoped) | ABI01–08 accepted, #909 closed.                                                                                                         |
+| AAR04 | Verified (scoped) | Pragmatic Clean Architecture CA01–09 accepted, #718 closed.                                                                             |
+| AAR05 | Verified (scoped) | Core move #1084; NM12 #1212 merged, no new directory decision.                                                                          |
+| AAR06 | Partial           | Domain map/policies and scoped composition; actual ownership/transaction review #354/#919/#568.                                         |
+| AAR07 | Partial           | SA02a/b delivered; broader public contract and symbol/consumer review #919/#370.                                                        |
+| AAR08 | Partial           | Current enforced gates pass in NM12; 67 alias misclassifications and ten existing test edges remain advisory; #920.                     |
+| AAR09 | Verified (scoped) | Ten client graph profiles and app ownership; no claim of all F01–10 or device acceptance.                                               |
+| AAR10 | Partial           | Explicit exports/workspace boundary gate; consumer/runtime compatibility review #370.                                                   |
+| AAR11 | Verified (scoped) | SA01 baseline accepted, refreshed bounded evidence NM12; #918 remains open.                                                             |
+| AAR12 | Partial           | AGENTS/docs/contract checks; current C4/maps and ADR consistency review remains.                                                        |
+| AAR13 | Partial           | Prior required CI and runtime evidence linked; latest main pending at review; applicable remaining runtime evidence must be identified. |
+| AAR14 | Partial           | Registry above identifies residuals; debt review/stop conditions and owner disposition still required.                                  |
+| AAR15 | Not accepted      | Separate explicit owner decision only after applicable gates and residual scope review; no automatic GO from merge.                     |
+
+## Existing ownership and next work
+
+GitHub issue readback at review: #718 and #909 CLOSED; #353/#354/#380, #918–#924, #370/#711/#1006, #568/#569/#376, #288/#290/#293/#948/#324, #351/#352/#393/#588/#335/#316 OPEN. Current milestones: M01 #288/#290/#293/#948; M02 #393; M03 #370/#921/#922/#924/#335/#316; M05 #354/#918/#919/#920; M06 #324; M07 #923/#351/#352. No milestone/status/priority changes. #1053 remains an independent infrastructure PR, not a naming gate.
+
+Retain eight approved phases: publication, baseline, Core/naming reconciliation delivered within recorded scope; boundaries/contracts and observability/DX partially delivered; scalability separately gated; final acceptance pending; continuous evolution ongoing.
+
+Next bounded review (AAR15.2 candidate): reconcile remaining #919 cross-feature symbol/DI contracts, #920 inner-layer enforcement and resolver parity, and #370 shared package consumers against actual current source. Select only concrete material gaps and preserve existing guards; no automatic new refactor. Then review AAR12/AAR14 documentation/debt evidence and confirm applicable AAR13 checks. Preserve #921–#923 as independent horizontal readiness work, #924 as optional DX, and critical security #948/#288/#290/#293 plus #324 ahead of optional cleanup. Do not require K8s or service extraction to accept the modular-monolith baseline.
+
+**Disposition:** evidence reconciliation proposed; final Architecture Acceptance remains pending, Production/Beta NO_GO. Use owner review after green CI. No new approval, architecture issue closure, actual deployment, security or scalability acceptance is implied.

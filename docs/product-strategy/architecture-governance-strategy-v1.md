@@ -12,6 +12,8 @@ Reviewed main: [36c878eb](https://github.com/sauron9521/gym-platform/commit/36c8
 - Interpret historical path/namespace examples and earlier implementation observations in the approved records below at their recorded SHA. Current names and later approved decisions take precedence only for their explicit scope. Existing guards, security, privacy, contract compatibility and release gates remain in force.
 - [#918](https://github.com/sauron9521/gym-platform/issues/918) owns fresh baseline and evidence reconciliation. [#352](https://github.com/sauron9521/gym-platform/issues/352) remains independent `NO_GO`; no Beta or production approval.
 
+The later [AAR15.1 evidence reconciliation](../audits/architecture-governance-acceptance-reconciliation-2026-12-02.md) records the current scoped NM12 result, 100 implementation groups and AAR01–15 dispositions. Final owner acceptance remains independent. Preserve the historical observations above.
+
 ## Approval register
 
 - [AG01 — owner approval](https://github.com/sauron9521/gym-platform/issues/380#issuecomment-7259038349)
