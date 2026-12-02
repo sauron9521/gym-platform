@@ -33,7 +33,7 @@
   "dependencies": {
     "@ovranto/datetime": "workspace:*",
     "@ovranto/domain": "workspace:*",
-    "@nestjs/authentication": "^0.1.7",
+    "@nestjs/authentication": "^0.1.8",
     "@nestjs/common": "^12.6.3",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.6.3",
