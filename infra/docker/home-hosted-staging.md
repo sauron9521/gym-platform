@@ -684,3 +684,52 @@ rollback execution is performed. A new successful rollback workflow
 with its signed artifact, actual credential acceptance, firewall,
 recovery, health checks and installed runtime remain required before
 local activation.
+
+## HST07b.4 — first-install firewall integration
+
+The [isolation adapter](../../scripts/staging-home-isolation.mjs)
+connects the existing firewall candidate to the guarded first-install
+executor. It checks nftables availability and syntax, refuses an
+existing staging table, then creates only the three stopped dependency
+containers via the exact approved Compose command. No application
+listener or migration is started at this point. The initial creation
+uses Compose rather than manually creating a network with incompatible
+ownership labels or configuration hashes.
+
+It independently inspects the local Docker network, bridge interface,
+project/service labels, pinned image references and port bindings.
+Only the expected internal IPv4 bridge and staging containers are
+accepted. Published application ports must bind to IPv4 loopback;
+dependencies must have no published ports. Unexpected network members,
+privileged containers, custom bridge identities or additional network
+attachments fail the check. The three dependency container IDs and the
+network ID/interface index must remain unchanged during installation.
+
+The adapter submits the dedicated inet table as an exclusive creation
+transaction. It checks syntax before applying and reads back the
+stateless JSON ruleset, including chain hooks, priorities and policies.
+The table includes the previous output/forward restrictions and an
+input guard against non-loopback traffic to reserved application ports.
+Before each subsequent mutation the executor rechecks the exact table
+snapshot, network/container boundaries and Caddy UID. Drift stops the
+installation. There is no global flush, rule replacement, automatic
+network deletion or repair. Partial installation state remains for
+independent review. Existing Dev must not occupy the reserved ports.
+The root/Docker administrator and trusted application containers remain
+inside the trust boundary; this is not protection against privileged
+host administrators.
+
+The live adapter uses fixed absolute Docker, ip, id and nft binaries
+from the approved root-controlled environment, with no shell or user
+configuration. It is available only during the exact approved install
+under the exclusive lock. No standalone privileged CLI is provided.
+Tests exercise synthetic kernel/Docker observations and the exact
+command boundary, not kernel enforcement. nftables is absent on the
+current laptop. Before installing or starting real containers, review
+and test the actual nftables/Docker backend and NAT behavior in an
+isolated network namespace; confirm Dev, SSH and management connectivity,
+then establish firewall boot persistence before Docker can restart
+application containers. The HST02 restart policy is not a firewall
+boot dependency. Do not expose the origin until enforcement, reboot,
+recovery, health probes and Access acceptance pass independently.
+No firewall table, Docker network or runtime has been activated here.

@@ -11,6 +11,11 @@ import { validateHomeReleaseRequest } from './staging-home-release.mjs';
 import { validateFullStackDigests } from './full-stack-digest-identity.mjs';
 import { canonicalRepository } from './repository-identity.mjs';
 import { createTrustedReleaseAdapter } from './staging-home-release-commands.mjs';
+import {
+  createHomeIsolation,
+  createTrustedIsolationCommands,
+  dependencyCreate,
+} from './staging-home-isolation.mjs';
 
 export const hostPaths = Object.freeze({
   code: '/opt/ovranto/staging-home',
@@ -39,6 +44,7 @@ const up = (...services) => [
   ...services,
 ];
 const operations = [
+  dependencyCreate,
   up('postgres', 'redis', 'mailpit'),
   ['run', '--rm', '--no-deps', '--pull', 'never', 'migrate'],
   up('api'),
@@ -264,6 +270,11 @@ export function createTrustedHomeCommands() {
   let locked = false;
   let approved = false;
   let approvedRequest;
+  let isolation;
+  const guard = () => {
+    assert.ok(locked && approved, 'Active lock and consumed approval required');
+    verifyTrustedHomePaths();
+  };
   function run(args, environment, mode) {
     try {
       assert.ok(locked && approved, 'Operation requires an active lock and consumed approval');
@@ -300,6 +311,7 @@ export function createTrustedHomeCommands() {
         } finally {
           approved = false;
           approvedRequest = undefined;
+          isolation = undefined;
           locked = false;
         }
       });
@@ -307,6 +319,20 @@ export function createTrustedHomeCommands() {
     verifyTrustedPaths: (directory) => {
       assert.equal(directory, hostPaths.inputs);
       verifyTrustedHomePaths();
+    },
+    prepareIsolation: (prefix, model, environment) => {
+      guard();
+      assert.equal(isolation, undefined);
+      isolation = createHomeIsolation({
+        ...createTrustedIsolationCommands({ guard, verifyPath: verifyOwnedPath, paths: hostPaths }),
+        createDependencies: () => run([...prefix, ...dependencyCreate], environment, 'install'),
+      });
+      return isolation.prepare(model);
+    },
+    assertIsolation: () => {
+      guard();
+      assert.ok(isolation, 'Missing prepared isolation');
+      return isolation.check();
     },
     verifyRelease: (request) =>
       createTrustedReleaseAdapter(request, {
