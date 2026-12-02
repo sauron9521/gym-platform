@@ -16,6 +16,7 @@ import {
   ACCOUNT_CAPABILITIES_READER,
   type AccountCapabilitiesReader,
   type AccountCapabilityChecks,
+  type TrainerCapabilityWriteCheck,
   UsersAuthFacade as PublicUsersAuthFacade,
   type UserResponse,
   type UserWithCredentialsPayload,
@@ -41,6 +42,10 @@ describe('AccountsModule public dependency boundary', () => {
       keyof AccountCapabilitiesReader | 'hasTrainerCapability'
     >();
     expectTypeOf<UsersService>().toExtend<AccountCapabilityChecks>();
+    expectTypeOf<
+      keyof TrainerCapabilityWriteCheck
+    >().toEqualTypeOf<'assertTrainerCapabilityForWrite'>();
+    expectTypeOf<UsersService>().toExtend<TrainerCapabilityWriteCheck>();
   });
 
   it('provides UsersRepository privately and exports only public services', () => {

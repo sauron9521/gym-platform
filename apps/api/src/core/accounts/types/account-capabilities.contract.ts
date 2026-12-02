@@ -15,4 +15,9 @@ export interface AccountCapabilityChecks extends AccountCapabilitiesReader {
   hasTrainerCapability(userId: string): Promise<boolean>;
 }
 
+/** Checks trainer approval while holding the caller's transaction locks. */
+export interface TrainerCapabilityWriteCheck {
+  assertTrainerCapabilityForWrite(tx: Prisma.TransactionClient, userId: string): Promise<void>;
+}
+
 export const ACCOUNT_CAPABILITIES_READER = Symbol('ACCOUNT_CAPABILITIES_READER');

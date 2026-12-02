@@ -16,6 +16,7 @@ export { ACCOUNT_CAPABILITIES_READER } from './types/account-capabilities.contra
 export type {
   AccountCapabilitiesReader,
   AccountCapabilityChecks,
+  TrainerCapabilityWriteCheck,
 } from './types/account-capabilities.contract.js';
 
 // Authentication-only provider and credential projection types; no repository or select exports.

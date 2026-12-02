@@ -1367,32 +1367,44 @@ test('AAR15.2b Exercises token requires AccountsModule import and export', () =>
   });
 });
 
-test('Trainer Relationships allows the pure Accounts policy only in its locking repository', () => {
-  fixture(({ module, source, check }) => {
-    const feature = 'trainer-athlete-relationships';
-    const service = 'services/trainer-athletes.service.ts';
-    const policy = "import { deriveAccountCapabilities } from '#core/accounts/public-api';";
-    module(
-      'accounts',
-      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER] }) export class AccountsModule {}',
-    );
-    module(feature, "import { AccountsModule } from '#core/accounts/accounts.module';");
-    source(feature, 'repositories/trainer-athletes.repository.ts', policy);
-    source(
-      feature,
-      service,
-      "import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '#core/accounts/public-api';",
-    );
-    assert.deepEqual(check(), []);
-    source(feature, service, policy);
-    assert.match(check().join(' '), /TrainerAthleteRelationships-to-Accounts must import only/);
-    source(feature, service, "import { UsersService } from '#core/accounts/public-api';");
-    assert.match(check().join(' '), /must inject ACCOUNT_CAPABILITIES_READER/);
-    source(
-      feature,
-      service,
-      "import { UsersService } from '#core/accounts/services/users.service';",
-    );
-    assert.match(check().join(' '), /TrainerAthleteRelationships-to-Accounts must use public-api/);
-  });
-});
+test.each([
+  [
+    'trainer-athlete-relationships',
+    'services/trainer-athletes.service.ts',
+    'repositories/trainer-athletes.repository.ts',
+  ],
+  [
+    'training-programs',
+    'services/training-program-access.service.ts',
+    'repositories/training-program-assignment.repository.ts',
+  ],
+])(
+  '%s allows the pure Accounts policy only in its locking repository',
+  (feature, service, repository) => {
+    fixture(({ module, source, check }) => {
+      const policy = "import { deriveAccountCapabilities } from '#core/accounts/public-api';";
+      module(
+        'accounts',
+        '@Module({ exports: [ACCOUNT_CAPABILITIES_READER] }) export class AccountsModule {}',
+      );
+      module(feature, "import { AccountsModule } from '#core/accounts/accounts.module';");
+      source(feature, repository, policy);
+      source(
+        feature,
+        service,
+        "import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '#core/accounts/public-api';",
+      );
+      assert.deepEqual(check(), []);
+      source(feature, service, policy);
+      assert.match(check().join(' '), /-to-Accounts must import only/);
+      source(feature, service, "import { UsersService } from '#core/accounts/public-api';");
+      assert.match(check().join(' '), /must inject ACCOUNT_CAPABILITIES_READER/);
+      source(
+        feature,
+        service,
+        "import { UsersService } from '#core/accounts/services/users.service';",
+      );
+      assert.match(check().join(' '), /-to-Accounts must use public-api/);
+    });
+  },
+);

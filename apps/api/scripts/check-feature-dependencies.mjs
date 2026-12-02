@@ -12,12 +12,14 @@ import { sourceAliasPath } from './source-aliases.mjs';
 const strictCapabilityConsumers = new Map([
   ['workout-analytics', 'WorkoutAnalytics'],
   ['exercises', 'Exercises'],
+  ['training-programs', 'TrainingPrograms'],
   ['trainer-athlete-relationships', 'TrainerAthleteRelationships'],
 ]);
 
 // These repositories derive capabilities from snapshots already read under their own locks.
 const capabilityPolicyRepositories = new Set([
   'trainer-athlete-relationships/repositories/trainer-athletes.repository.ts',
+  'training-programs/repositories/training-program-assignment.repository.ts',
 ]);
 
 function walk(dir) {
