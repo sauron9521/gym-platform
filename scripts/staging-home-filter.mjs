@@ -17,6 +17,10 @@ export function homeFilterCandidate({ caddyUid, networkId }) {
     type filter hook output priority 0; policy accept;
     oifname "${bridge}" meta skuid != { 0, ${caddyUid} } counter reject
   }
+  chain input_guard {
+    type filter hook input priority -10; policy accept;
+    iifname != "lo" fib daddr type local tcp dport { 3000, 3001, 3002, 3003, 3004 } counter drop
+  }
   chain forwarded {
     type filter hook forward priority -10; policy accept;
     oifname "${bridge}" iifname != "${bridge}" counter drop

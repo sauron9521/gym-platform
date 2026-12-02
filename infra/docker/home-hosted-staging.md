@@ -495,3 +495,292 @@ All HTTP tests use synthetic responses. No real token, Cloudflare
 configuration or nftables rule is installed. Live audit, firewall
 enforcement and the remaining trusted deployment/recovery integration
 are mandatory before HST07 external acceptance.
+
+## HST07a — persistent model and first-install integration
+
+The [persistent model loader](../../scripts/staging-home-model.mjs)
+uses the existing private HST03 input bundle and the exact canonical
+six-component digest set. It renders all seven Compose layers using
+the local Unix socket and a minimal environment. It reuses both the
+integrated and home model validators, checks the state/mail overlays,
+and never generates replacement credentials or invokes a daemon
+mutation. The rendered model and environment contain secrets and must
+remain in trusted memory; do not log exception details or serialize them.
+
+The [first-install candidate](../../scripts/staging-home-install.mjs)
+joins the HST04 signed release preparation, host preflight and
+persistent model into a single ordered operation. It requires
+explicit owner approval, an exclusive lock, trusted installed paths,
+closed ingress, independent recovery and rollback evidence and a
+fresh empty host inventory. It caches exact dependency digests,
+rechecks the empty project, prepares the dedicated network and
+verified isolation before any application listener, starts authenticated
+dependencies, performs one explicit migration, and checks API/SMTP
+and web readiness. Each Compose mutation is preceded by revalidation
+of the private inputs, model and isolation. No implicit migrations,
+seed, build, mutable image, down, volume deletion or automatic recovery.
+An interrupted first installation requires independent assessment;
+never assume the DB is empty or retry automatically. Ingress remains
+closed even on success.
+
+The default Compose adapter supports **rendering only**. The executor
+requires trusted caller adapters for authorization, rollback evidence
+collection, root-controlled filesystem, host lock, live commands,
+bridge creation/firewall, health probes and durable acceptance
+collection. No privileged live CLI or systemd unit is provided yet.
+The actual trusted paths must be installed independently; never run
+this from a user-writable checkout with elevated privileges.
+The first-install recovery gate requires a separate restore drill
+and actual empty-target proof rather than a fictitious existing backup.
+
+Run the targeted tests:
+
+```sh
+pnpm test:tooling scripts/staging-home-model.test.mjs scripts/staging-home-install.test.mjs
+```
+
+The model test renders using Compose with synthetic private files
+and nonexistent digests; the installer tests mock external operations.
+No deployment, live image pull, migration, DNS route or production
+approval follows from these tests. Before local activation, complete
+the trusted adapters and review the precise signed release pair,
+install/test nftables, and verify storage and recovery. External
+acceptance remains a distinct gate after local acceptance.
+
+## HST07b.1 — trusted host command boundary
+
+The [trusted executor](../../scripts/staging-home-executor.mjs)
+implements the real local Docker command adapter, exclusive operation
+lock, exact short-lived owner approval and installed-path checks for
+HST07a. The proposed installed code path is `/opt/ovranto/staging-home`;
+private state, input bundle and the dedicated Docker configuration are
+under `/etc/ovranto/staging-home`. All path ancestors must be root-owned,
+non-group/world-writable and nonsymlinked. The private directories are 0700. The reviewed Docker, Compose plugin and Node executables must
+be root-owned regular executable files. Installation must independently
+verify the entire reviewed code tree before any privileged Node import;
+runtime checks cannot make a user-controlled checkout safe.
+
+The executor uses a local exclusive 0700 lock directory. Concurrent
+operations fail rather than waiting or breaking the lock. A crash can
+leave it behind; examine the actual runtime and recovery evidence before
+manual removal. Approval is an independently created root-owned 0600
+JSON record binding the exact first-install request, project and a
+canonical UTC issue/expiry interval of no more than 24 hours. Under the
+lock, a valid `install-approved.json` is renamed to
+`install-consumed.json` before any installation command. Never create
+approval automatically, overwrite a consumed record or retry an
+interrupted first installation without review. This is an operator
+authorization boundary, not a cryptographic release proof.
+
+The adapter invokes only `/usr/bin/docker` with explicit local Unix
+socket, fixed Compose files, exact profiles and project. It permits
+five read-only render variants, three pinned dependency pulls, explicit
+ordered service groups and the one-shot migration command. Everything
+else is rejected. No shell, arbitrary Docker subcommands, dev project,
+image build, volume deletion or broad Compose up/down. It uses a minimal
+explicit environment, validates canonical component digests, and requires
+a private Docker configuration directory containing only an empty
+`config.json` (empty object followed by newline). The installed system
+CLI plugin search paths remain within the independently reviewed host
+trust boundary. No user-specific plugins or credential helpers are used.
+Subprocess failures are redacted rather than logging raw Compose output.
+
+Run offline checks:
+
+```sh
+pnpm test:tooling scripts/staging-home-executor.test.mjs
+```
+
+The tests include real Compose rendering through the allowlists with
+synthetic inputs and a temporary Docker configuration; no daemon
+mutation is performed. The real privileged adapter is not installed
+or invoked on the laptop. This is not a complete first-install CLI:
+HST07b.2 still needs the trusted signed-release/rollback evidence adapter,
+root-controlled installation and credential flow, actual isolation and
+recovery gates, health probes and durable acceptance integration.
+No live authorization or production/ staging activation follows.
+
+## HST07b.2 — signed rollback evidence binding
+
+The canonical cross-era disposable rollback workflow now emits
+`rollback-evidence.json` only after the verified two-release rehearsal
+and cleanup succeed. It binds both exact source/builder/publisher
+identities, both six-component immutable digest sets, repository ID,
+workflow SHA, run ID and attempt. The rehearsal job retains its
+read-only registry and attestation permissions. A separate dependent
+GitHub-hosted job signs the successful same-attempt evidence with
+GitHub artifact provenance, then uploads it under the exact run/attempt
+name. Only this second job receives evidence-signing permissions.
+No live host credentials or data appear in the evidence.
+
+The [evidence collector](../../scripts/staging-home-rollback-evidence.mjs)
+downloads only the exact signed artifact, rejects unexpected files,
+verifies its SLSA provenance and the verified certificate's stable
+repository ID, signer, source SHA, ref, run ID and attempt, and
+validates the exact requested pair. It independently verifies both
+signed releases using the existing verifier, requiring the same
+immutable digest sets as the rehearsal. A green workflow alone,
+a previous attempt, an expired/missing artifact or a local JSON file
+cannot satisfy the gate. Older successful runs without this evidence
+must be rehearsed again using a reviewed workflow commit containing
+the new producer. Rerun all jobs if the signing job fails; rerunning
+only failed jobs cannot reuse a prior attempt's unsigned artifact.
+
+The collector plugs into HST07a's release-verification adapter.
+It still requires a trusted command environment for the existing
+GitHub CLI and immutable image pulls. The privileged credential
+installation, exact host command adapter, live recovery and isolation
+are separate prerequisites. Offline tests simulate GitHub artifacts and
+verified certificates; they do not mint real attestations. After merge,
+a fresh manual rollback workflow on main and live evidence verification
+are required before installation. No deployment or public ingress is
+authorized by this change.
+
+## HST07b.3 — trusted GitHub and GHCR release commands
+
+The [release command adapter](../../scripts/staging-home-release-commands.mjs)
+connects the existing signed evidence collector to the trusted host
+executor. It requires the active exclusive lock and consumed approval
+for the exact release request. The adapter invokes only the reviewed
+system GitHub CLI and Docker binaries without a shell or inherited
+user configuration. It allows exact read-only metadata/CI/lineage
+queries, run-scoped artifact downloads, provenance/SBOM verification,
+and local-socket pulls and inspection of immutable release images.
+No image pull is allowed before the signed rollback evidence is
+verified; subsequent OCI commands are limited to its digest set.
+The existing verifier still independently checks each signed receipt,
+attestation and pulled image. No arbitrary GH command, publish,
+container launch, repository mutation or registry push is allowed.
+
+Credential provisioning remains an explicit operator step. Create
+separate least-privilege credentials, scoped to reading the required
+repository, Actions artifacts, attestations and GHCR packages. The
+reviewed root-controlled `release-credentials` directory under
+`/etc/ovranto/staging-home` must be 0700 and contain a root-owned
+0600 `github-token` file and 0600 `registry.json` file with exactly
+`username` and `token` fields. Do not reuse personal Dev credentials,
+place tokens in command arguments, or commit them. Token permission
+scope and lifetime must be independently reviewed; validating token
+syntax does not establish its permissions. No real tokens are issued
+or installed by this change.
+
+Each subprocess uses a private temporary HOME, isolated GH config,
+and a temporary Docker config containing only GHCR authentication.
+The GitHub token is supplied only to the GH subprocess environment.
+Registry authorization is base64-encoded, not encrypted, and is
+protected by the root-owned private directory. Normal completion and
+failure remove temporary credential directories; a crash can leave
+one behind, requiring reviewed cleanup and credential rotation if
+exposure is suspected. Temporary verifier workspaces must be private,
+owned by the invoking user, canonical and below the expected `/tmp`
+paths. Errors are redacted at the command boundary. The installed code
+and root command environment remain part of the trust boundary.
+
+Offline tests cover exact command shapes across artifact eras,
+credential/environment isolation and rejection of unapproved images,
+unsafe flags, alternate repositories and missing owner approval. No
+live privileged adapter, real pull, token scope verification or signed
+rollback execution is performed. A new successful rollback workflow
+with its signed artifact, actual credential acceptance, firewall,
+recovery, health checks and installed runtime remain required before
+local activation.
+
+## HST07b.4 — first-install firewall integration
+
+The [isolation adapter](../../scripts/staging-home-isolation.mjs)
+connects the existing firewall candidate to the guarded first-install
+executor. It checks nftables availability and syntax, refuses an
+existing staging table, then creates only the three stopped dependency
+containers via the exact approved Compose command. No application
+listener or migration is started at this point. The initial creation
+uses Compose rather than manually creating a network with incompatible
+ownership labels or configuration hashes.
+
+It independently inspects the local Docker network, bridge interface,
+project/service labels, pinned image references and port bindings.
+Only the expected internal IPv4 bridge and staging containers are
+accepted. Published application ports must bind to IPv4 loopback;
+dependencies must have no published ports. Unexpected network members,
+privileged containers, custom bridge identities or additional network
+attachments fail the check. The three dependency container IDs and the
+network ID/interface index must remain unchanged during installation.
+
+The adapter submits the dedicated inet table as an exclusive creation
+transaction. It checks syntax before applying and reads back the
+stateless JSON ruleset, including chain hooks, priorities and policies.
+The table includes the previous output/forward restrictions and an
+input guard against non-loopback traffic to reserved application ports.
+Before each subsequent mutation the executor rechecks the exact table
+snapshot, network/container boundaries and Caddy UID. Drift stops the
+installation. There is no global flush, rule replacement, automatic
+network deletion or repair. Partial installation state remains for
+independent review. Existing Dev must not occupy the reserved ports.
+The root/Docker administrator and trusted application containers remain
+inside the trust boundary; this is not protection against privileged
+host administrators.
+
+The live adapter uses fixed absolute Docker, ip, id and nft binaries
+from the approved root-controlled environment, with no shell or user
+configuration. It is available only during the exact approved install
+under the exclusive lock. No standalone privileged CLI is provided.
+Tests exercise synthetic kernel/Docker observations and the exact
+command boundary, not kernel enforcement. nftables is absent on the
+current laptop. Before installing or starting real containers, review
+and test the actual nftables/Docker backend and NAT behavior in an
+isolated network namespace; confirm Dev, SSH and management connectivity,
+then establish firewall boot persistence before Docker can restart
+application containers. The HST02 restart policy is not a firewall
+boot dependency. Do not expose the origin until enforcement, reboot,
+recovery, health probes and Access acceptance pass independently.
+No firewall table, Docker network or runtime has been activated here.
+
+## HST07b.5 — recovery review and local health gates
+
+The [health adapter](../../scripts/staging-home-health.mjs) reuses the
+existing integrated rehearsal API readiness, compiled mail transport
+and four web application smoke probes. The trusted command executor
+allows only these exact Compose exec commands, with the approved
+project, profiles, file set and environment. It checks host isolation
+before each probe, requires API and authenticated SMTPS before web
+probes, and stops on the first failure. The mail probe sends one
+synthetic message to the approved Mailpit fixture address and checks
+To/CC/BCC denial. It is intentionally a first-install check against an
+empty fixture inbox, not a recurring production health probe. Never
+clear the inbox or retry blindly to force a passing result. All probes
+remain local; they do not authorize ingress or external acceptance.
+
+The [recovery gate](../../scripts/staging-home-recovery-gate.mjs)
+requires a separately performed and owner-reviewed isolated restore
+drill before the first-install executor can prepare isolation.
+It reuses the existing [INF06 recovery candidates](../recovery/README.md)
+rather than creating another backup engine. The proposed home pilot
+review freshness is seven days, with the approved one-hour RPO and
+four-hour RTO bounds measured during the drill. The exact release
+request, UTC chronology and SHA-256 hashes of three redacted original
+reports are checked. PostgreSQL, Redis security state and media must
+all be covered; the reviewed repository must be encrypted and
+independent of the laptop. A synthetic CI restore or local copy on
+the same SSD is insufficient.
+
+The proposed root-controlled evidence directory is
+`/etc/ovranto/staging-home/recovery-review`, mode 0700, containing
+exactly `review.json`, `postgres.report`, `redis.report` and
+`media.report`, each root-owned 0600. The review must describe the
+actual drill, not be generated automatically from a test fixture.
+The owner independently validates repository isolation, key recovery,
+the reports, realistic recovery-point and elapsed-time measurements,
+media consistency, Redis security-state continuity, and absence of
+live-target mutation. The adapter verifies the reviewed record's
+shape, freshness, release binding and file integrity; it cannot prove
+the truth of operator attestations or independently validate off-host
+storage. No evidence is created or approved by the executor. Missing,
+stale or mismatched evidence blocks the install. Re-review after any
+relevant release or recovery configuration change.
+
+Tests use synthetic evidence and command adapters. The existing
+Compose render remains a real local read-only check. No backup,
+restore, mail, migration or application is executed by this PR.
+Actual off-host storage, a realistic restore drill, runtime probes,
+durable acceptance recording, boot protection, fresh signed rollback
+evidence and the final installed executor remain pending. No Staging
+or Production GO follows from these tests.

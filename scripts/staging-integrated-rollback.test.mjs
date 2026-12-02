@@ -352,7 +352,7 @@ test('alternate state/config drift is rejected before service startup', async ()
   await assert.rejects(f.run());
   assert.deepEqual(f.events, []);
 });
-test('workflow manual, hosted and read-only', () => {
+test('workflow manual, hosted, read-only rehearsal and separate evidence signer', () => {
   const wf = readFileSync(
     new URL('../.github/workflows/staging-integrated-rollback.yml', import.meta.url),
     'utf8',
@@ -361,5 +361,13 @@ test('workflow manual, hosted and read-only', () => {
   assert.match(wf, /default: NO_ROLLBACK_REHEARSAL/);
   assert.match(wf, /runs-on: ubuntu-latest/);
   assert.match(wf, /attestations: read/);
-  assert.doesNotMatch(wf, /packages: write|id-token: write|self-hosted|docker push/);
+  const [rehearsal, signer] = wf.split('  attest-evidence:');
+  assert.doesNotMatch(
+    rehearsal,
+    /packages: write|id-token: write|attestations: write|self-hosted|docker push/,
+  );
+  assert.match(signer, /needs: staging/);
+  assert.match(signer, /id-token: write/);
+  assert.match(signer, /attestations: write/);
+  assert.doesNotMatch(signer, /packages: write|self-hosted|docker push/);
 });

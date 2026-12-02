@@ -23,6 +23,7 @@ import {
   verifyPersistedProfile,
 } from './staging-functional-smoke.mjs';
 import { probeStagingMail } from './full-stack-staging-mail.mjs';
+import { writeRollbackEvidence } from './staging-home-rollback-evidence.mjs';
 
 export function validateRollbackRequest(env) {
   assert.equal(env.GITHUB_ACTIONS, 'true');
@@ -230,12 +231,15 @@ export async function runRollbackRehearsal(
     },
     env.GITHUB_REPOSITORY === canonicalRepository ? canonicalRepository : legacyRepository,
   );
+  return pair;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     assert.equal(process.argv.length, 2);
-    await runRollbackRehearsal(process.env);
+    const pair = await runRollbackRehearsal(process.env);
+    if (process.env.GITHUB_REPOSITORY === canonicalRepository)
+      writeRollbackEvidence(process.env, pair);
   } catch {
     console.error('Signed disposable two-release rehearsal failed; no live rollback authorized.');
     process.exitCode = 1;
