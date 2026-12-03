@@ -357,9 +357,10 @@ export function checkFeatureDependencies(repositoryRoot) {
 
     for (const file of files) {
       const display = relative(resolve(repositoryRoot), file).split(sep).join('/');
+      const strictConsumer = name === 'authentication' || strictCapabilityConsumers.has(name);
       const imports = parseModuleImports(readFileSync(file, 'utf8'), file, {
-        checkComputedRequire: cleanFiles.has(file) || strictCapabilityConsumers.has(name),
-        includeImportClause: cleanFiles.has(file) || strictCapabilityConsumers.has(name),
+        checkComputedRequire: cleanFiles.has(file) || strictConsumer,
+        includeImportClause: cleanFiles.has(file) || strictConsumer,
       });
       const usedLegacyImports = new Set();
       for (const imported of imports) {
@@ -451,9 +452,16 @@ export function checkFeatureDependencies(repositoryRoot) {
                   "'",
               );
             }
-            if (isPublicContract && imported.symbols.includes('UsersService')) {
+            if (
+              isPublicContract &&
+              !imported.typeOnly &&
+              (imported.kind !== 'static-import' ||
+                !imported.clause?.startsWith('{') ||
+                imported.symbols.length !== 1 ||
+                imported.symbols[0] !== 'UsersAuthFacade')
+            ) {
               errors.push(
-                display + ': Authentication-to-Accounts must use UsersAuthFacade, not UsersService',
+                display + ': Authentication-to-Accounts must use UsersAuthFacade as a named value',
               );
             }
             if (
