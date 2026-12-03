@@ -181,3 +181,23 @@ service preflight. It checks that denied writes preserve the draft and
 its children. The publication integrity regression still rejects changes
 to published versions. Workout editing, publication authorization and
 the broader permission matrix remain separate review slices of #288.
+
+## Atomic training program workout writes (#288)
+
+Draft workout creation, update and deletion now use the existing Accounts
+write-capability check under User/Profile row locks before the nested
+version mutation. The conditional draft update includes the Trainer owner;
+the existing nested update/delete scopes retain workout ancestry. Service
+preflight, week-duration validation and nested data semantics are unchanged.
+A disconnected nested delete (Prisma P2017) maps to the same conflict as
+a missing draft (P2025). The HTTP contract and schema remain unchanged.
+
+The PostgreSQL regression
+`test/integration/training-programs/training-program-workout-capability.integration.e2e-spec.ts`
+covers all three denied mutations after Trainer revocation, foreign owners
+and workout IDs, successful owned writes and concurrent revocation after
+positive preflight. It verifies that denied writes preserve the draft and
+its nested exercises and sets. Together with the prior exercise and set
+slices, this covers transaction-locked Trainer capability for the nested
+draft editing operations. Program lifecycle/publication, assignment and
+other permission-matrix operations remain independently reviewable.

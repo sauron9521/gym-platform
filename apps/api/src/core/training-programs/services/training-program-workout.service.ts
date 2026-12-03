@@ -36,7 +36,7 @@ export class TrainingProgramWorkoutService {
     }
 
     try {
-      return await this.repository.createWorkout(programId, versionId, input);
+      return await this.repository.createWorkout(programId, versionId, actor.id, input);
     } catch (error) {
       if (this.isPrismaError(error, 'P2002')) {
         throw new ConflictException('A workout already exists for this week and day.');
@@ -78,7 +78,7 @@ export class TrainingProgramWorkoutService {
     }
 
     try {
-      return await this.repository.updateWorkout(programId, versionId, workoutId, input);
+      return await this.repository.updateWorkout(programId, versionId, actor.id, workoutId, input);
     } catch (error) {
       if (this.isPrismaError(error, 'P2002')) {
         throw new ConflictException('A workout already exists for this week and day.');
@@ -107,9 +107,9 @@ export class TrainingProgramWorkoutService {
     }
 
     try {
-      return await this.repository.deleteWorkout(programId, versionId, workoutId);
+      return await this.repository.deleteWorkout(programId, versionId, actor.id, workoutId);
     } catch (error) {
-      if (this.isPrismaError(error, 'P2025')) {
+      if (this.isPrismaError(error, 'P2025') || this.isPrismaError(error, 'P2017')) {
         throw new ConflictException('The draft version is no longer editable.');
       }
 
