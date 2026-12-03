@@ -107,14 +107,21 @@ export class UsersRepository {
    * moderation UPDATE/DELETE must then serialize before or after the write.
    * Do not replace these locks with an ordinary read or call outside tx.
    */
-  async findCapabilitySnapshotForWrite(tx: Prisma.TransactionClient, id: string) {
+  async findCapabilitySnapshotForWrite(
+    tx: Prisma.TransactionClient,
+    id: string,
+    lockMode?: 'skip-locked',
+  ) {
+    // Resource-first callers must not introduce a reverse blocking dependency.
+    // Missing or contested rows fail closed, never masquerade as approval.
+    const skip = lockMode === 'skip-locked' ? Prisma.sql`SKIP LOCKED` : Prisma.empty;
     const users = await tx.$queryRaw<Array<{ role: Role }>>`
       SELECT "role"
       FROM "users"
       WHERE "id" = ${id}
         AND "deleted_at" IS NULL
         AND "status" = 'ACTIVE'
-      FOR UPDATE
+      FOR UPDATE ${skip}
     `;
 
     if (users.length !== 1) return null;
@@ -123,8 +130,18 @@ export class UsersRepository {
       SELECT "is_active" AS "isActive"
       FROM "trainer_profiles"
       WHERE "user_id" = ${id}
-      FOR SHARE
+      FOR SHARE ${skip}
     `;
+
+    if (lockMode === 'skip-locked' && profiles.length === 0) {
+      // A locked existing profile may have been skipped; do not fall back
+      // to legacy Trainer eligibility. Parent FOR UPDATE prevents new inserts.
+      const existing = await tx.trainerProfile.findUnique({
+        where: { userId: id },
+        select: { id: true },
+      });
+      if (existing) return null;
+    }
 
     return {
       role: users[0]!.role,

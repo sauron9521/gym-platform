@@ -495,3 +495,21 @@ The existing participant eligibility checks, conditional update and
 transactional notification remain in place. Both invitation directions
 are covered by repository and PostgreSQL regressions. Existing service
 preflight and HTTP contract are unchanged.
+
+## R1 — current Athlete capability for remaining workout writes (#288)
+
+Program-based creation and start now repeat current persisted Athlete
+authorization inside the existing transaction after resource locks,
+before inserting a workout or updating any assignment/workout timestamp.
+The existing Accounts capability contract supports nonblocking
+`SKIP LOCKED` acquisition for these resource-first paths: contested
+User/Profile locks deny the write rather than wait in reverse order;
+a skipped existing profile never becomes a legacy profile-less Trainer.
+Completion takes the existing blocking account lock before the workout
+lock, matching set/edit writes. Public request/response shapes and
+ownership/state rules are unchanged. Contended resource-first operations
+use the existing not-found response for unavailable accounts; Admin
+promotion denies with Forbidden. Regression evidence covers denial
+after positive preflight and no partial assignment/workout changes.
+R1 is implemented subject to exact merged CI and acceptance review;
+R2–R5 remain open.

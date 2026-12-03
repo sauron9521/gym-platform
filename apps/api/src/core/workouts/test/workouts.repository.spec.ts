@@ -1,3 +1,4 @@
+import type { AccountCapabilitiesReader } from '#core/accounts/public-api';
 import { PrismaService } from '#infra/database/index';
 import { Prisma } from '#prisma/client';
 
@@ -11,6 +12,7 @@ import { workoutSelect, workoutSummarySelect } from '../selects/workout.select.j
 
 describe('WorkoutsRepository', () => {
   let repository: WorkoutsRepository;
+  const capabilities = { getAccountCapabilitiesForWrite: vi.fn() };
 
   const prisma = {
     $transaction: vi.fn(),
@@ -29,11 +31,12 @@ describe('WorkoutsRepository', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
+    capabilities.getAccountCapabilitiesForWrite.mockResolvedValue({ athlete: true, trainer: false, admin: false });
 
     repository = new WorkoutsRepository(
       prisma as unknown as PrismaService,
-      new WorkoutCreationRepository(prisma as unknown as PrismaService),
-      new WorkoutLifecycleRepository(prisma as unknown as PrismaService),
+      new WorkoutCreationRepository(prisma as unknown as PrismaService, capabilities as unknown as AccountCapabilitiesReader),
+      new WorkoutLifecycleRepository(prisma as unknown as PrismaService, capabilities as unknown as AccountCapabilitiesReader),
       new WorkoutSetsRepository(prisma as unknown as PrismaService),
     );
   });
@@ -799,6 +802,8 @@ describe('WorkoutsRepository', () => {
       expect(result).toMatchObject({ status: 'IN_PROGRESS' });
       expect(prisma.$queryRaw).toHaveBeenCalledTimes(3);
       expect(prisma.trainingProgramAssignment.update).toHaveBeenCalledOnce();
+      expect(capabilities.getAccountCapabilitiesForWrite).toHaveBeenCalledExactlyOnceWith(prisma, 'athlete-1', 'skip-locked');
+      expect(capabilities.getAccountCapabilitiesForWrite.mock.invocationCallOrder[0]).toBeLessThan(prisma.trainingProgramAssignment.update.mock.invocationCallOrder[0]!);
       expect(prisma.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
         prisma.$queryRaw.mock.invocationCallOrder[1]!,
       );
