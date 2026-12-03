@@ -7,10 +7,7 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '#prisma/client';
 import { canTransitionWorkout, workoutCompletionFailure } from '@ovranto/domain';
-import {
-  WORKOUT_EXERCISE_READER,
-  type WorkoutExerciseReader,
-} from '#core/exercises/public-api';
+import { WORKOUT_EXERCISE_READER, type WorkoutExerciseReader } from '#core/exercises/public-api';
 import {
   ACCOUNT_CAPABILITIES_READER,
   type AccountCapabilitiesReader,

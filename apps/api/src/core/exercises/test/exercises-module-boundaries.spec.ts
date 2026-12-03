@@ -60,7 +60,9 @@ describe('ExercisesModule public boundary', () => {
     for (const key of Object.keys(expected) as (keyof typeof expected)[]) {
       expect(publicApi[key]).toBe(expected[key]);
     }
-    expectTypeOf<keyof publicApi.WorkoutExerciseReader>().toEqualTypeOf<'findAvailableForWorkout'>();
+    expectTypeOf<keyof publicApi.WorkoutExerciseReader>().toEqualTypeOf<
+      'findAvailableForWorkout'
+    >();
     expectTypeOf<ExercisesService>().toExtend<publicApi.WorkoutExerciseReader>();
     expectTypeOf<publicApi.ExerciseActor>().toEqualTypeOf<ExerciseActor>();
     expectTypeOf<publicApi.ExerciseAccessContext>().toEqualTypeOf<ExerciseAccessContext>();
