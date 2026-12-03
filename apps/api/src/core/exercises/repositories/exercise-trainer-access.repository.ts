@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 
-import { deriveAccountCapabilities } from '#core/accounts/public-api';
+import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '#core/accounts/public-api';
 import type { Prisma } from '#prisma/client';
 import { PrismaService } from '#infra/database/index';
 
@@ -41,6 +41,7 @@ async function lockActiveOwner(tx: Prisma.TransactionClient, athleteId: string):
 async function lockEligibleTrainer(
   tx: Prisma.TransactionClient,
   trainerId: string,
+  accountCapabilities: AccountCapabilitiesReader,
 ): Promise<boolean> {
   const users = await tx.$queryRaw<Array<{ id: string }>>`
     SELECT "id" FROM "users"
@@ -56,12 +57,13 @@ async function lockEligibleTrainer(
   `;
   const account = await tx.user.findUnique({
     where: { id: trainerId },
-    select: { role: true, trainerProfile: { select: { id: true, isActive: true } } },
+    select: { trainerProfile: { select: { id: true } } },
   });
   if (!account || (account.trainerProfile && profiles[0]?.id !== account.trainerProfile.id)) {
     return false;
   }
-  return deriveAccountCapabilities(account).trainer;
+  // The contract reuses this transaction and the same already-held locks.
+  return (await accountCapabilities.getAccountCapabilitiesForWrite(tx, trainerId)).trainer;
 }
 
 const exerciseTrainerAccessSelect = {
@@ -94,7 +96,11 @@ export type GrantTrainerAccessResult =
 
 @Injectable()
 export class ExerciseTrainerAccessRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(ACCOUNT_CAPABILITIES_READER)
+    private readonly accountCapabilities: AccountCapabilitiesReader,
+  ) {}
 
   /**
    * Lock the active relationship before the exercise, matching termination.
@@ -152,7 +158,7 @@ export class ExerciseTrainerAccessRepository {
         return { status: 'PRIVATE' };
       }
 
-      if (!(await lockEligibleTrainer(tx, trainerId))) {
+      if (!(await lockEligibleTrainer(tx, trainerId, this.accountCapabilities))) {
         return { status: 'NO_ACTIVE_RELATIONSHIP' };
       }
 

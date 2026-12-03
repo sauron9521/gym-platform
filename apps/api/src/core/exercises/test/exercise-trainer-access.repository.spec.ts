@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { AccountCapabilitiesReader } from '#core/accounts/public-api';
 import { PrismaService } from '#infra/database/index';
 import { ExerciseTrainerAccessRepository } from '../repositories/exercise-trainer-access.repository.js';
 
@@ -16,7 +17,11 @@ describe('ExerciseTrainerAccessRepository lock ordering', () => {
     exercise: { findFirst: vi.fn() },
     exerciseTrainerAccess: { findMany: vi.fn() },
   };
-  const repository = new ExerciseTrainerAccessRepository(prisma as unknown as PrismaService);
+  const capabilities = { getAccountCapabilitiesForWrite: vi.fn() };
+  const repository = new ExerciseTrainerAccessRepository(
+    prisma as unknown as PrismaService,
+    capabilities as unknown as AccountCapabilitiesReader,
+  );
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -50,7 +55,11 @@ describe('ExerciseTrainerAccessRepository lock ordering', () => {
       }
       throw new Error('Unexpected lock query');
     });
-    tx.user.findUnique.mockResolvedValue({ role: 'TRAINER', trainerProfile: null });
+    tx.user.findUnique.mockResolvedValue({ trainerProfile: null });
+    capabilities.getAccountCapabilitiesForWrite.mockImplementation(async () => {
+      order.push('capability');
+      return { athlete: true, trainer: true, admin: false };
+    });
     tx.exerciseTrainerAccess.upsert.mockImplementation(async () => {
       order.push('grant');
       return {
@@ -66,8 +75,9 @@ describe('ExerciseTrainerAccessRepository lock ordering', () => {
   it('locks relationship before exercise and grant write', async () => {
     const result = await repository.grant('exercise-1', 'athlete-1', 'trainer-1');
     expect(result.status).toBe('GRANTED');
-    expect(order).toEqual(['relationship', 'exercise', 'owner', 'recipient', 'profile', 'grant']);
+    expect(order).toEqual(['relationship', 'exercise', 'owner', 'recipient', 'profile', 'capability', 'grant']);
     expect(tx.exercise.findFirst).not.toHaveBeenCalled();
+    expect(capabilities.getAccountCapabilitiesForWrite).toHaveBeenCalledWith(tx, 'trainer-1');
   });
 
   it('rejects a revoked recipient or a skipped existing profile before writing', async () => {
@@ -79,7 +89,9 @@ describe('ExerciseTrainerAccessRepository lock ordering', () => {
       status: 'NO_ACTIVE_RELATIONSHIP',
     });
     expect(tx.exerciseTrainerAccess.upsert).not.toHaveBeenCalled();
-    tx.user.findUnique.mockResolvedValue({ role: 'ATHLETE', trainerProfile: null });
+    expect(capabilities.getAccountCapabilitiesForWrite).not.toHaveBeenCalled();
+    tx.user.findUnique.mockResolvedValue({ trainerProfile: null });
+    capabilities.getAccountCapabilitiesForWrite.mockResolvedValue({ athlete: true, trainer: false, admin: false });
     await expect(repository.grant('exercise-1', 'athlete-1', 'trainer-1')).resolves.toEqual({
       status: 'NO_ACTIVE_RELATIONSHIP',
     });
