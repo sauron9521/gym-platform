@@ -35,9 +35,10 @@ import type {
   TrainerAthleteActor,
   TrainerAthleteListQuery,
 } from '../types/trainer-athlete.types.js';
+import type { ExerciseAccessReader } from '../types/exercise-access-reader.contract.js';
 
 @Injectable()
-export class TrainerAthletesService {
+export class TrainerAthletesService implements ExerciseAccessReader {
   constructor(
     private readonly trainerAthletesRepository: TrainerAthletesRepository,
     private readonly terminationService: TrainerAthleteTerminationService,

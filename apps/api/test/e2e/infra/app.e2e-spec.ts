@@ -63,6 +63,8 @@ import { TrainerAthleteRelationshipsModule } from '../../../src/core/trainer-ath
 import {
   TrainerAthletesService,
   TrainerDashboardService,
+  EXERCISE_ACCESS_READER,
+  type ExerciseAccessReader,
 } from '../../../src/core/trainer-athlete-relationships/public-api.js';
 import { TrainerAthletesRepository } from '../../../src/core/trainer-athlete-relationships/repositories/trainer-athletes.repository.js';
 import { TrainerDashboardRepository } from '../../../src/core/trainer-athlete-relationships/repositories/trainer-dashboard.repository.js';
@@ -176,6 +178,7 @@ class TrainerAthletesBoundaryProbe {
   constructor(
     readonly relationships: TrainerAthletesService,
     readonly dashboard: TrainerDashboardService,
+    @Inject(EXERCISE_ACCESS_READER) readonly reader: ExerciseAccessReader,
   ) {}
 }
 
@@ -609,6 +612,8 @@ describe('App (e2e)', () => {
       modules.filter((module) => module.metatype === TrainerAthleteRelationshipsModule),
     ).toHaveLength(1);
     expect(probe.relationships).toBe(core.get(TrainerAthletesService, { strict: true }));
+    expect(probe.reader).toBe(probe.relationships);
+    expect(core.get(EXERCISE_ACCESS_READER, { strict: true })).toBe(probe.relationships);
     expect(probe.dashboard).toBe(core.get(TrainerDashboardService, { strict: true }));
     for (const provider of [
       TrainerAthletesService,

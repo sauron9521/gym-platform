@@ -21,7 +21,6 @@ import type {
   CreateWorkoutInput,
   WorkoutActor,
 } from '../types/workout.types.js';
-import { TrainerAthletesService } from '#core/trainer-athlete-relationships/public-api';
 
 describe('WorkoutsService', () => {
   let service: WorkoutsService;
@@ -153,7 +152,7 @@ describe('WorkoutsService', () => {
     service = new WorkoutsService(
       repository as unknown as WorkoutsRepository,
       exercisesService,
-      trainerAthletesService as unknown as TrainerAthletesService,
+      trainerAthletesService,
       usersService satisfies AccountCapabilitiesReader,
     );
   });

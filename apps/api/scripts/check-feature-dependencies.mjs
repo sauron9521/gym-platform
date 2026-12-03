@@ -592,6 +592,47 @@ export function checkFeatureDependencies(repositoryRoot) {
               }
             }
           }
+          // AAR15.3c: Workouts consumes only the relationship access reader.
+          if (name === 'workouts' && targetFeature === 'trainer-athlete-relationships') {
+            if (!isModule && !isPublicContract) {
+              errors.push(
+                display +
+                  ": Workouts-to-Relationships must use public-api or the owning module: '" +
+                  imported.path +
+                  "'",
+              );
+            }
+            if (
+              isPublicContract &&
+              !imported.typeOnly &&
+              (imported.kind !== 'static-import' ||
+                !imported.clause?.startsWith('{') ||
+                imported.symbols.length !== 1 ||
+                imported.symbols[0] !== 'EXERCISE_ACCESS_READER')
+            ) {
+              errors.push(display + ': Workouts-to-Relationships must use EXERCISE_ACCESS_READER');
+            }
+            if (isPublicContract && imported.symbols.includes('EXERCISE_ACCESS_READER')) {
+              const moduleImports = parseModuleImports(moduleSources.get(name));
+              if (
+                !moduleImports.some(
+                  (entry) =>
+                    sourceAliasPath(entry.path ?? '') ===
+                      'core/trainer-athlete-relationships/trainer-athlete-relationships.module' &&
+                    !entry.typeOnly,
+                )
+              ) {
+                errors.push(
+                  display + ': EXERCISE_ACCESS_READER requires TrainerAthleteRelationshipsModule',
+                );
+              }
+              if (!moduleMetadata.get(targetFeature).exports.has('EXERCISE_ACCESS_READER')) {
+                errors.push(
+                  display + ': EXERCISE_ACCESS_READER must be exported by the owning module',
+                );
+              }
+            }
+          }
           if (!isModule && !isServiceOrType && !isPublicContract) {
             errors.push(
               display +

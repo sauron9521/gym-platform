@@ -1,6 +1,8 @@
 // Existing relationship operations and capability-checked dashboard reads.
 export { TrainerAthletesService } from './services/trainer-athletes.service.js';
 export { TrainerDashboardService } from './services/trainer-dashboard.service.js';
+export { EXERCISE_ACCESS_READER } from './types/exercise-access-reader.contract.js';
+export type { ExerciseAccessReader } from './types/exercise-access-reader.contract.js';
 export type { TrainerAthleteActor } from './types/trainer-athlete.types.js';
 export { trainerAthleteIdSchema } from './dto/trainer-athlete.schemas.js';
 export {

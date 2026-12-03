@@ -34,7 +34,10 @@ import type {
   WorkoutListQuery,
   WorkoutRecord,
 } from '../types/workout.types.js';
-import { TrainerAthletesService } from '#core/trainer-athlete-relationships/public-api';
+import {
+  EXERCISE_ACCESS_READER,
+  type ExerciseAccessReader,
+} from '#core/trainer-athlete-relationships/public-api';
 import type { WorkoutExportQuery } from '../dto/workout.schemas.js';
 import { buildWorkoutExport } from '../utils/workout-export.js';
 import { workoutIdempotency } from '../utils/workout-idempotency.js';
@@ -46,7 +49,8 @@ export class WorkoutsService {
     private readonly workoutsRepository: WorkoutsRepository,
     @Inject(WORKOUT_EXERCISE_READER)
     private readonly workoutExerciseReader: WorkoutExerciseReader,
-    private readonly trainerAthletesService: TrainerAthletesService,
+    @Inject(EXERCISE_ACCESS_READER)
+    private readonly exerciseAccessReader: ExerciseAccessReader,
     @Inject(ACCOUNT_CAPABILITIES_READER)
     private readonly accountCapabilities: AccountCapabilitiesReader,
   ) {}
@@ -69,7 +73,7 @@ export class WorkoutsService {
 
       const exerciseIds = input.exercises.map((item) => item.exerciseId);
 
-      const access = await this.trainerAthletesService.getExerciseAccessContext(actor);
+      const access = await this.exerciseAccessReader.getExerciseAccessContext(actor);
 
       const availableExercises = await this.workoutExerciseReader.findAvailableForWorkout(
         actor,
