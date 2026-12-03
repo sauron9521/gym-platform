@@ -161,3 +161,23 @@ The denied writes preserve the original set data and draft timestamp.
 This is one bounded #288 slice; exercise update/delete/reorder, workout edits,
 publication and the remaining permission-matrix review are not accepted by
 this change.
+
+## Atomic training program exercise management writes (#288)
+
+Exercise addition to a draft already uses the Accounts transaction-locked
+Trainer capability check. Exercise update, removal and reorder now use
+the same check before the owned draft write. The conditional version
+update includes the Trainer owner, and reorder proves that the workout
+belongs to the selected draft before changing child positions.
+The service-level capability, editable-draft and nested ownership checks
+remain in place. Existing snapshots, ordering semantics, error mapping,
+HTTP contracts and schema remain unchanged.
+
+The PostgreSQL regression
+`test/integration/training-programs/training-program-exercise-capability.integration.e2e-spec.ts`
+covers denied mutations after revocation, foreign owner and workout
+ancestry, authorized reorder, and concurrent revocation after a positive
+service preflight. It checks that denied writes preserve the draft and
+its children. The publication integrity regression still rejects changes
+to published versions. Workout editing, publication authorization and
+the broader permission matrix remain separate review slices of #288.

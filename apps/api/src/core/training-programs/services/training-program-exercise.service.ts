@@ -108,6 +108,7 @@ export class TrainingProgramExerciseService {
         programId,
         versionId,
         workoutId,
+        actor.id,
         exerciseId,
         input,
       );
@@ -143,6 +144,7 @@ export class TrainingProgramExerciseService {
         programId,
         versionId,
         workoutId,
+        actor.id,
         exerciseId,
       );
     } catch (error) {
@@ -183,6 +185,7 @@ export class TrainingProgramExerciseService {
         programId,
         versionId,
         workoutId,
+        actor.id,
         exerciseIds,
       );
     } catch (error) {

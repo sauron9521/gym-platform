@@ -279,6 +279,7 @@ describe('Published training program integrity (PostgreSQL)', () => {
           data.programId,
           data.versionId,
           data.programWorkoutId,
+          data.trainerId,
           data.programExerciseId,
           { notes: 'Unauthorized post-publication change' },
         ),

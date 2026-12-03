@@ -73,32 +73,37 @@ export class TrainingProgramExerciseRepository {
     programId: string,
     versionId: string,
     workoutId: string,
+    trainerId: string,
     exerciseId: string,
     data: UpdateTrainingProgramExerciseInput,
   ) {
-    return this.prisma.trainingProgramVersion.update({
-      where: {
-        id: versionId,
-        programId,
-        status: 'DRAFT',
-      },
-      data: {
-        updatedAt: new Date(),
-        workouts: {
-          update: {
-            where: { id: workoutId },
-            data: {
-              exercises: {
-                update: {
-                  where: { id: exerciseId },
-                  data,
+    return this.prisma.$transaction(async (tx) => {
+      await this.accountCapabilities.assertTrainerCapabilityForWrite(tx, trainerId);
+      return tx.trainingProgramVersion.update({
+        where: {
+          id: versionId,
+          programId,
+          status: 'DRAFT',
+          program: { trainerId },
+        },
+        data: {
+          updatedAt: new Date(),
+          workouts: {
+            update: {
+              where: { id: workoutId },
+              data: {
+                exercises: {
+                  update: {
+                    where: { id: exerciseId },
+                    data,
+                  },
                 },
               },
             },
           },
         },
-      },
-      select: trainingProgramVersionSelect,
+        select: trainingProgramVersionSelect,
+      });
     });
   }
 
@@ -106,28 +111,33 @@ export class TrainingProgramExerciseRepository {
     programId: string,
     versionId: string,
     workoutId: string,
+    trainerId: string,
     exerciseId: string,
   ) {
-    return this.prisma.trainingProgramVersion.update({
-      where: {
-        id: versionId,
-        programId,
-        status: 'DRAFT',
-      },
-      data: {
-        updatedAt: new Date(),
-        workouts: {
-          update: {
-            where: { id: workoutId },
-            data: {
-              exercises: {
-                delete: { id: exerciseId },
+    return this.prisma.$transaction(async (tx) => {
+      await this.accountCapabilities.assertTrainerCapabilityForWrite(tx, trainerId);
+      return tx.trainingProgramVersion.update({
+        where: {
+          id: versionId,
+          programId,
+          status: 'DRAFT',
+          program: { trainerId },
+        },
+        data: {
+          updatedAt: new Date(),
+          workouts: {
+            update: {
+              where: { id: workoutId },
+              data: {
+                exercises: {
+                  delete: { id: exerciseId },
+                },
               },
             },
           },
         },
-      },
-      select: trainingProgramVersionSelect,
+        select: trainingProgramVersionSelect,
+      });
     });
   }
 
@@ -135,15 +145,19 @@ export class TrainingProgramExerciseRepository {
     programId: string,
     versionId: string,
     workoutId: string,
+    trainerId: string,
     exerciseIds: string[],
   ) {
     return this.prisma.$transaction(async (tx) => {
-      // Lock the draft version through a conditional update.
+      await this.accountCapabilities.assertTrainerCapabilityForWrite(tx, trainerId);
+      // Lock the owned draft and prove the workout ancestry before child writes.
       await tx.trainingProgramVersion.update({
         where: {
           id: versionId,
           programId,
           status: 'DRAFT',
+          program: { trainerId },
+          workouts: { some: { id: workoutId } },
         },
         data: {
           updatedAt: new Date(),
