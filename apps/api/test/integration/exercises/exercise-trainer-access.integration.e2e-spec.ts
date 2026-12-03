@@ -372,8 +372,10 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
       select: { id: true },
     });
     try {
-      await prisma.exerciseTrainerAccess.create({
-        data: { exerciseId: sharedId, trainerId },
+      await prisma.exerciseTrainerAccess.upsert({
+        where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+        create: { exerciseId: sharedId, trainerId },
+        update: { revokedAt: null },
       });
       const trainerActor = { id: trainerId, role: 'TRAINER' as const };
       const athleteActor = { id: ownerId, role: 'ATHLETE' as const };
