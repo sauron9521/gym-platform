@@ -256,6 +256,13 @@ immediately visible to both applications, and the other session survives.
 The test isolates session behavior from IP throttling. Cross-container
 session acceptance remains part of the replica rehearsal backlog.
 
+The PostgreSQL auth retention regression holds the cleanup lock through an
+independent database connection. The scheduled worker skips the busy lock,
+then removes the expired session after release. A subsequent run preserves
+the active session. This covers overlapping worker calls in the integration
+suite. The separate-container scheduler and shared avatar cleanup remain
+part of the replica rehearsal backlog.
+
 This is same-version replica recovery and scale-down, not a cross-version
 application rollback or a zero-downtime guarantee during failure onset.
 The volume is shared only inside this single-host disposable project;
