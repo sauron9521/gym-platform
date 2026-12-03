@@ -173,3 +173,68 @@ configuration or activate rows during this slice. Explicit role/permission
 mapping, grant/revoke audit and last-Super-Admin concurrency precede any
 cutover. Staging backup/restore and runtime compatibility evidence remain
 release prerequisites; no production migration is authorized by this PR.
+
+## R4b.2 — offline reconciliation and bootstrap review
+
+Run the new read-only command only from an approved operator environment
+with the correct host, TLS/connection policy and explicit database name:
+
+```bash
+pnpm --filter @ovranto/api admin:membership:reconcile
+```
+
+Supply DATABASE_URL, ADMIN_MEMBERSHIP_EXPECTED_DATABASE and the existing
+SUPERADMIN_USER_IDS via the approved secret/config delivery mechanism.
+The command does not load .env automatically, accept positional arguments,
+start the API or write any data. It verifies current_database() inside a
+read-only repeatable-read transaction, bounds the inventory to 1000
+accounts and uses the existing strict allowlist parser. The report contains
+account IDs, minimal lifecycle state, proposed role, blockers and SHA-256
+snapshot fingerprint; do not send raw reports to shared logs, GitHub or
+public channels. No email, credentials or raw configuration is printed.
+Exit 0 means REVIEW_REQUIRED, not approved or ready for cutover; exit 2
+means blocked/error. Both outcomes leave runtime privileges unchanged.
+
+A proposed SUPER_ADMIN is only a current active non-deleted legacy ADMIN
+explicitly configured as an operator. Pending inventory never grants rights.
+Unknown, suspended, deleted or non-ADMIN configured operators, invalid or
+missing configuration, missing inventory, noncanonical identity, revoked
+membership, or mismatched active membership block review. Never recreate
+or reactivate a revoked membership through reconciliation. The report
+fingerprint changes when the relevant persisted state/config changes;
+re-read under locks before any later application, and bind approval to
+environment identity and exact reviewed fingerprint. The database-name
+check does not replace verifying the host or environment.
+
+### First Super Admin bootstrap gate (no apply implementation)
+
+1. In the isolated target environment, verify backup/restore, configuration
+   source and the existing operator's live legacy ADMIN identity. Resolve
+   blockers through separately reviewed operations. Record the exact
+   private report, environment identity and fingerprint in restricted
+   change evidence. Do not expose account IDs or connection strings in PRs.
+2. Owner explicitly approves which existing configured operators migrate,
+   the exact mapping and a one-time bootstrap decision. No implicit
+   promotion from User.role, automatic seed, startup write, or public API.
+3. The existing lifecycle constraint forbids a self grant and requires a
+   real grantor. For a founder-only installation this cannot be satisfied by
+   fabricating another User or using the founder's ID as its own grantor.
+   The next schema/command slice must represent the distinct one-time
+   operator bootstrap origin and durable approval receipt (no fictitious
+   user actor), narrowly constrained to the verified legacy authority.
+   Normal grants retain the non-self-grant constraint. Define the exact
+   evidence, audit and rollback policy before writing any activation.
+4. The apply path must revalidate legacy eligibility/config, compare the
+   reviewed fingerprint, lock the relevant User and membership rows in
+   stable order, serialize first-bootstrap decisions, reject existing or
+   revoked conflicting membership and write membership + immutable receipt
+   atomically. An already-applied exact receipt is idempotent; a different
+   receipt fails closed. No privilege union or legacy fallback after
+   cutover. Live permissions remain unchanged until the later reader and
+   audience migration gates.
+
+This slice provides only the executable reconciliation report and bootstrap
+procedure; no environment-specific review, first grant, receipt schema or
+activation command has been executed or delivered. R4b.3 will implement
+the bounded bootstrap evidence/transaction after reviewing the contract;
+R4c–R4g and R5 remain open.

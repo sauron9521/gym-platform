@@ -570,3 +570,13 @@ inventory; current runtime authorization and effective permissions do not
 change. See [R4 transition](admin-capability-transition.md) for pending
 operator reconciliation, bootstrap, permission mapping and subsequent
 migration gates. R4 and R5 remain open.
+
+## R4b.2 — legacy operator reconciliation (read-only)
+
+The offline reconciliation command compares current legacy accounts,
+membership inventory and the validated operator configuration. It produces
+only a proposed mapping, blocker list and deterministic review fingerprint
+inside a database-enforced read-only transaction. The [R4 transition plan](admin-capability-transition.md)
+documents the first-operator bootstrap approval gate. The actual bootstrap
+receipt and activation transaction remain a separate slice; no effective
+permission or database row is changed by this command.
