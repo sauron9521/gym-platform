@@ -349,3 +349,15 @@ Trainer may still close a relationship without current Trainer approval;
 the counterpart does not need to remain eligible for cleanup.
 Trainer-side results retain the restricted projection. Assignment and
 exercise cleanup remain in the existing atomic termination transaction.
+
+## Current requester checks for relationship-derived exercise access (#288)
+
+The relationship exercise-context queries require the requesting account to
+be active, non-deleted and non-Admin, with current Trainer approval for
+trainer-side access. The final cross-account exercise visibility predicates
+repeat the corresponding requester checks along with the existing active
+relationship and explicit grant predicates, so a stale context cannot
+restore access after suspension or revocation. Existing collaboration
+rights of an active athlete are not removed solely because their trainer
+is suspended or revoked. Self-owned exercise and historical workout
+semantics are unchanged.

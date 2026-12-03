@@ -8,6 +8,7 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
+import { TrainerAthletesRepository } from '../../../src/core/trainer-athlete-relationships/repositories/trainer-athletes.repository.js';
 import { AppModule } from '../../../src/app.module.js';
 import { buildExerciseVisibilityWhere } from '../../../src/core/exercises/policies/exercise-access.policy.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
@@ -357,6 +358,57 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
       await prisma.exercise.delete({ where: { id: own.id } });
       await prisma.trainerProfile.deleteMany({ where: { userId: trainerId } });
       await prisma.user.update({ where: { id: trainerId }, data: { role: 'TRAINER' } });
+    }
+  });
+
+  it('rejects suspended requester relationship context and stale cross-account exercise reads', async () => {
+    const repository = app.get(TrainerAthletesRepository);
+    const custom = await prisma.exercise.create({
+      data: {
+        name: `${base}-trainer-custom-context`,
+        source: 'TRAINER_CUSTOM',
+        createdById: trainerId,
+      },
+      select: { id: true },
+    });
+    try {
+      await prisma.exerciseTrainerAccess.upsert({
+        where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+        create: { exerciseId: sharedId, trainerId },
+        update: { revokedAt: null },
+      });
+      const trainerActor = { id: trainerId, role: 'TRAINER' as const };
+      const athleteActor = { id: ownerId, role: 'ATHLETE' as const };
+      const trainerContext = { activeTrainerIds: [], activeAthleteIds: [ownerId] };
+      const athleteContext = { activeTrainerIds: [trainerId], activeAthleteIds: [] };
+      const trainerWhere = {
+        AND: [{ id: sharedId }, buildExerciseVisibilityWhere(trainerActor, trainerContext)],
+      };
+      const athleteWhere = {
+        AND: [{ id: custom.id }, buildExerciseVisibilityWhere(athleteActor, athleteContext)],
+      };
+      expect(await repository.findActiveAthleteIdsForTrainer(trainerId)).toContain(ownerId);
+      expect(await repository.findActiveTrainerIdsForAthlete(ownerId)).toContain(trainerId);
+      expect(await prisma.exercise.findFirst({ where: trainerWhere })).not.toBeNull();
+      expect(await prisma.exercise.findFirst({ where: athleteWhere })).not.toBeNull();
+
+      await prisma.user.update({ where: { id: trainerId }, data: { status: 'SUSPENDED' } });
+      expect(await repository.findActiveAthleteIdsForTrainer(trainerId)).toEqual([]);
+      expect(await prisma.exercise.findFirst({ where: trainerWhere })).toBeNull();
+      // The active athlete keeps existing collaboration rights when the other account is suspended.
+      expect(await repository.findActiveTrainerIdsForAthlete(ownerId)).toContain(trainerId);
+      expect(await prisma.exercise.findFirst({ where: athleteWhere })).not.toBeNull();
+
+      await prisma.user.update({ where: { id: trainerId }, data: { status: 'ACTIVE' } });
+      await prisma.user.update({ where: { id: ownerId }, data: { status: 'SUSPENDED' } });
+      expect(await repository.findActiveTrainerIdsForAthlete(ownerId)).toEqual([]);
+      expect(await prisma.exercise.findFirst({ where: athleteWhere })).toBeNull();
+    } finally {
+      await prisma.user.updateMany({
+        where: { id: { in: [ownerId, trainerId] } },
+        data: { status: 'ACTIVE' },
+      });
+      await prisma.exercise.delete({ where: { id: custom.id } });
     }
   });
 

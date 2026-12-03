@@ -48,7 +48,11 @@ export function buildExerciseVisibilityWhere(
           createdBy: {
             is: {
               trainerRelationships: {
-                some: { athleteId: actor.id, status: 'ACTIVE' },
+                some: {
+                  athleteId: actor.id,
+                  status: 'ACTIVE',
+                  athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+                },
               },
             },
           },
@@ -221,6 +225,7 @@ function sharedAthleteExerciseWhere(
         trainer: {
           is: {
             deletedAt: null,
+            status: 'ACTIVE',
             role: { not: 'ADMIN' },
             OR: [
               { trainerProfile: { is: { isActive: true } } },

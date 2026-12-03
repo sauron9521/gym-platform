@@ -25,6 +25,7 @@ const liveTrainerGrant = (trainerId: string) => ({
   trainer: {
     is: {
       deletedAt: null,
+      status: 'ACTIVE',
       role: { not: 'ADMIN' },
       OR: [
         { trainerProfile: { is: { isActive: true } } },
@@ -64,7 +65,11 @@ describe('exercise access policy', () => {
           createdBy: {
             is: {
               trainerRelationships: {
-                some: { athleteId: athlete.id, status: 'ACTIVE' },
+                some: {
+                  athleteId: athlete.id,
+                  status: 'ACTIVE',
+                  athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+                },
               },
             },
           },
@@ -90,7 +95,11 @@ describe('exercise access policy', () => {
           createdBy: {
             is: {
               trainerRelationships: {
-                some: { athleteId: athlete.id, status: 'ACTIVE' },
+                some: {
+                  athleteId: athlete.id,
+                  status: 'ACTIVE',
+                  athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+                },
               },
             },
           },
@@ -137,7 +146,11 @@ describe('exercise access policy', () => {
             createdBy: {
               is: {
                 trainerRelationships: {
-                  some: { athleteId: athlete.id, status: 'ACTIVE' },
+                  some: {
+                    athleteId: athlete.id,
+                    status: 'ACTIVE',
+                    athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+                  },
                 },
               },
             },

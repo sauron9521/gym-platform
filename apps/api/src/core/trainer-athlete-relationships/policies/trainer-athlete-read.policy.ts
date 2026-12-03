@@ -69,3 +69,11 @@ export function activeDashboardRelationshipWhere(
     athlete: { is: activeParticipant },
   };
 }
+
+/** Exercise context grants depend on the current requesting participant.
+ * Preserve the other participant's existing active-collaboration rights. */
+export function athleteExerciseRelationshipWhere(
+  athleteId: string,
+): Prisma.TrainerAthleteRelationshipWhereInput {
+  return { athleteId, status: 'ACTIVE', athlete: { is: activeParticipant } };
+}
