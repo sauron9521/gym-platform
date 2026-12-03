@@ -10,13 +10,13 @@ describe('training program assignment read policy', () => {
       OR: [
         {
           athleteId: 'dual-1',
-          athlete: { is: { deletedAt: null, role: { not: 'ADMIN' } } },
+          athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
         },
         {
           version: {
             program: {
               trainerId: 'dual-1',
-              trainer: { is: { deletedAt: null, role: { not: 'ADMIN' } } },
+              trainer: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
             },
           },
           trainerAthlete: { is: { trainerId: 'dual-1' } },
@@ -30,7 +30,7 @@ describe('training program assignment read policy', () => {
       OR: [
         {
           athleteId: 'dual-1',
-          athlete: { is: { deletedAt: null, role: { not: 'ADMIN' } } },
+          athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
         },
         {
           version: {
@@ -39,6 +39,7 @@ describe('training program assignment read policy', () => {
               trainer: {
                 is: {
                   deletedAt: null,
+                  status: 'ACTIVE',
                   role: { not: 'ADMIN' },
                   OR: [
                     { trainerProfile: { is: { isActive: true } } },
