@@ -94,7 +94,7 @@ export class TrainingProgramVersionService {
     let draft: TrainingProgramVersionPayload | null;
 
     try {
-      draft = await this.repository.createDraftFromLatestPublished(programId);
+      draft = await this.repository.createDraftFromLatestPublished(programId, actor.id);
     } catch (error) {
       if (error instanceof DraftVersionCreationConflict) {
         throw new ConflictException(error.message);

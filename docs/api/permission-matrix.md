@@ -220,3 +220,16 @@ revocation after a positive service preflight for both operations.
 Denied mutations preserve the program and its initial draft.
 Version cloning, draft metadata changes, publication, assignment and
 archive-versus-edit state races remain separate review slices of #288.
+
+## Atomic creation of the next training program draft (#288)
+
+Cloning the latest published version now acquires the existing Accounts
+Trainer capability lock before the parent program row lock. The parent
+lock includes the owner and non-archived predicates. Existing draft
+uniqueness, snapshot copying and publication/version numbering remain
+unchanged. The service passes the authenticated actor ID to the command.
+The real AppModule lifecycle suite covers denied foreign and revoked
+Trainer clones, an authorized clone, archived and duplicate draft
+rejection, and concurrent revocation after a positive service preflight.
+Draft metadata editing, publication and assignment remain separate #288
+review slices.

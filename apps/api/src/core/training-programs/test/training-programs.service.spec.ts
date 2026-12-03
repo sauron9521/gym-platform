@@ -488,7 +488,7 @@ describe('TrainingProgramsService', () => {
 
       expect(repository.findDraftVersion).toHaveBeenCalledWith('program-1');
 
-      expect(repository.createDraftFromLatestPublished).toHaveBeenCalledWith('program-1');
+      expect(repository.createDraftFromLatestPublished).toHaveBeenCalledWith('program-1', trainer.id);
 
       expect(result.version).toBe(2);
     });

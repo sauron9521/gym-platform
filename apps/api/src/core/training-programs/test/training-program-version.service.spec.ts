@@ -116,7 +116,10 @@ describe('TrainingProgramVersionService', () => {
     repository.createDraftFromLatestPublished.mockResolvedValue(created);
     await expect(service.createNextDraft(ids[0], trainer)).resolves.toBe(created);
     expect(repository.findDraftVersion).toHaveBeenCalledExactlyOnceWith(ids[0]);
-    expect(repository.createDraftFromLatestPublished).toHaveBeenCalledExactlyOnceWith(ids[0]);
+    expect(repository.createDraftFromLatestPublished).toHaveBeenCalledExactlyOnceWith(
+      ids[0],
+      trainer.id,
+    );
   });
 
   it('does not read or clone drafts when access is denied', async () => {

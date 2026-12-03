@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type TrainerCapabilityWriteCheck,
+} from '#core/accounts/public-api';
 import { assertPublishableVersion, ProgramPublicationError } from '../domain/publication.policy.js';
 import { isWorkoutOutsideDuration } from '../domain/duration.policy.js';
 import { DraftVersionCreationConflict } from '../application/draft-version-creation.js';
@@ -19,7 +23,11 @@ class PublicationRolledBack extends Error {}
 
 @Injectable()
 export class TrainingProgramVersionRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(ACCOUNT_CAPABILITIES_READER)
+    private readonly accountCapabilities: TrainerCapabilityWriteCheck,
+  ) {}
 
   async findVersions(programId: string) {
     return this.prisma.trainingProgramVersion.findMany({
@@ -168,9 +176,9 @@ export class TrainingProgramVersionRepository {
     });
   }
 
-  async createDraftFromLatestPublished(programId: string) {
+  async createDraftFromLatestPublished(programId: string, trainerId: string) {
     try {
-      return await this.cloneLatestPublished(programId);
+      return await this.cloneLatestPublished(programId, trainerId);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new DraftVersionCreationConflict();
@@ -179,8 +187,9 @@ export class TrainingProgramVersionRepository {
     }
   }
 
-  private async cloneLatestPublished(programId: string) {
+  private async cloneLatestPublished(programId: string, trainerId: string) {
     return this.prisma.$transaction(async (tx) => {
+      await this.accountCapabilities.assertTrainerCapabilityForWrite(tx, trainerId);
       // Serialize cloning requests on the parent program row. The partial
       // unique DRAFT index remains a second line of defence, but concurrent
       // requests now observe the first committed draft instead of racing to
@@ -190,6 +199,7 @@ export class TrainingProgramVersionRepository {
         SELECT "id"
         FROM "training_programs"
         WHERE "id" = ${programId}
+          AND "trainer_id" = ${trainerId}
           AND "status" <> 'ARCHIVED'
         FOR UPDATE
       `;
