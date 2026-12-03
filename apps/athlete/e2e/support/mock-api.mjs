@@ -79,6 +79,28 @@ const accounts = {
     displayName: 'Catalog Locale QA',
     preferredLocale: null,
   },
+  // Dedicated identities for tests that change persisted account locale.
+  'notification-inbox@example.test': {
+    id: '00000000-0000-4000-8000-000000000012',
+    email: 'notification-inbox@example.test',
+    role: 'ATHLETE',
+    displayName: 'Notification Inbox QA',
+    preferredLocale: null,
+  },
+  'profile-i18n-save@example.test': {
+    id: '00000000-0000-4000-8000-000000000013',
+    email: 'profile-i18n-save@example.test',
+    role: 'ATHLETE',
+    displayName: 'Profile Save QA',
+    preferredLocale: null,
+  },
+  'profile-i18n-conflict@example.test': {
+    id: '00000000-0000-4000-8000-000000000014',
+    email: 'profile-i18n-conflict@example.test',
+    role: 'ATHLETE',
+    displayName: 'Profile Conflict QA',
+    preferredLocale: null,
+  },
   'trainer@example.test': {
     id: '00000000-0000-4000-8000-000000000002',
     email: 'trainer@example.test',
