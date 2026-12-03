@@ -168,7 +168,11 @@ fresh database (excluding the observation connection), validates a one-API
 plan and rejects a hypothetical over-budget plan. It emits only numeric
 capacity evidence, never query text, addresses or credentials. The observed
 count is a point-in-time sample, not a saturation measurement. Existing
-Prisma integration tests cover acquisition timeout/recovery and UTC.
+Prisma integration tests hold the sole connection in one Prisma pool,
+verify acquisition failure there and successful UTC queries through an
+independent pool, then verify recovery and backend disconnection at
+shutdown. Both pools run in one test process against disposable
+PostgreSQL.
 Realistic concurrent load, peak connection use, p95/p99 acquisition and
 request latency, migration/worker overlap, provider restrictions and
 two-container acceptance remain separate evidence under #922/#923.
