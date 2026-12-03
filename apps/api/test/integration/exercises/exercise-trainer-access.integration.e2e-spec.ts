@@ -494,15 +494,22 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
         { status: 'ACTIVE' as const, role: 'ADMIN' as const },
       ]) {
         await prisma.user.update({ where: { id: ownerId }, data: change });
-        await expect(repository.grant(sharedId, ownerId, trainerId)).resolves.toEqual({ status: 'NOT_FOUND' });
+        await expect(repository.grant(sharedId, ownerId, trainerId)).resolves.toEqual({
+          status: 'NOT_FOUND',
+        });
         await expect(repository.list(sharedId, ownerId)).resolves.toBeNull();
         await expect(repository.revoke(sharedId, ownerId, trainerId)).resolves.toBe(false);
-        expect(await prisma.exerciseTrainerAccess.findUniqueOrThrow({
-          where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
-        })).toEqual(before);
+        expect(
+          await prisma.exerciseTrainerAccess.findUniqueOrThrow({
+            where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+          }),
+        ).toEqual(before);
       }
     } finally {
-      await prisma.user.update({ where: { id: ownerId }, data: { status: 'ACTIVE', role: 'ATHLETE' } });
+      await prisma.user.update({
+        where: { id: ownerId },
+        data: { status: 'ACTIVE', role: 'ATHLETE' },
+      });
     }
   });
 
@@ -510,14 +517,21 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
     const repository = app.get(ExerciseTrainerAccessRepository);
     expect((await repository.grant(sharedId, ownerId, trainerId)).status).toBe('GRANTED');
     try {
-      await prisma.$transaction(async (tx) => {
-        await tx.user.update({ where: { id: ownerId }, data: { status: 'SUSPENDED' } });
-        await expect(repository.grant(sharedId, ownerId, trainerId)).resolves.toEqual({ status: 'NOT_FOUND' });
-        await expect(repository.revoke(sharedId, ownerId, trainerId)).resolves.toBe(false);
-        expect(await tx.exerciseTrainerAccess.findUniqueOrThrow({
-          where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
-        })).toMatchObject({ revokedAt: null });
-      }, { timeout: 10_000 });
+      await prisma.$transaction(
+        async (tx) => {
+          await tx.user.update({ where: { id: ownerId }, data: { status: 'SUSPENDED' } });
+          await expect(repository.grant(sharedId, ownerId, trainerId)).resolves.toEqual({
+            status: 'NOT_FOUND',
+          });
+          await expect(repository.revoke(sharedId, ownerId, trainerId)).resolves.toBe(false);
+          expect(
+            await tx.exerciseTrainerAccess.findUniqueOrThrow({
+              where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+            }),
+          ).toMatchObject({ revokedAt: null });
+        },
+        { timeout: 10_000 },
+      );
       await expect(repository.list(sharedId, ownerId)).resolves.toBeNull();
     } finally {
       await prisma.user.update({ where: { id: ownerId }, data: { status: 'ACTIVE' } });

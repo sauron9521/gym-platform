@@ -10,7 +10,11 @@ describe('ExerciseTrainerAccessRepository lock ordering', () => {
     exercise: { findFirst: vi.fn() },
     exerciseTrainerAccess: { upsert: vi.fn(), updateMany: vi.fn() },
   };
-  const prisma = { $transaction: vi.fn(), exercise: { findFirst: vi.fn() }, exerciseTrainerAccess: { findMany: vi.fn() } };
+  const prisma = {
+    $transaction: vi.fn(),
+    exercise: { findFirst: vi.fn() },
+    exerciseTrainerAccess: { findMany: vi.fn() },
+  };
   const repository = new ExerciseTrainerAccessRepository(prisma as unknown as PrismaService);
 
   beforeEach(() => {
@@ -97,10 +101,13 @@ describe('ExerciseTrainerAccessRepository lock ordering', () => {
   });
 
   it('denies a grant if the active owner cannot be locked without waiting', async () => {
-    tx.$queryRaw.mockResolvedValueOnce([{ id: 'relationship-1' }])
+    tx.$queryRaw
+      .mockResolvedValueOnce([{ id: 'relationship-1' }])
       .mockResolvedValueOnce([{ id: 'exercise-1', visibility: 'SELECTED_TRAINERS' }])
       .mockResolvedValueOnce([]);
-    await expect(repository.grant('exercise-1', 'athlete-1', 'trainer-1')).resolves.toEqual({ status: 'NOT_FOUND' });
+    await expect(repository.grant('exercise-1', 'athlete-1', 'trainer-1')).resolves.toEqual({
+      status: 'NOT_FOUND',
+    });
     expect(tx.exerciseTrainerAccess.upsert).not.toHaveBeenCalled();
   });
 
@@ -115,12 +122,20 @@ describe('ExerciseTrainerAccessRepository lock ordering', () => {
     prisma.exerciseTrainerAccess.findMany.mockResolvedValue([]);
     await expect(repository.list('exercise-1', 'athlete-1')).resolves.toEqual([]);
     const expected = {
-      id: 'exercise-1', source: 'ATHLETE_CUSTOM', createdById: 'athlete-1', isArchived: false,
+      id: 'exercise-1',
+      source: 'ATHLETE_CUSTOM',
+      createdById: 'athlete-1',
+      isArchived: false,
       createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
     };
-    expect(prisma.exercise.findFirst).toHaveBeenCalledWith({ where: expected, select: { id: true } });
-    expect(prisma.exerciseTrainerAccess.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: expect.objectContaining({ exercise: { is: expected } }),
-    }));
+    expect(prisma.exercise.findFirst).toHaveBeenCalledWith({
+      where: expected,
+      select: { id: true },
+    });
+    expect(prisma.exerciseTrainerAccess.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ exercise: { is: expected } }),
+      }),
+    );
   });
 });
