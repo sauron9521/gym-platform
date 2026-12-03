@@ -39,7 +39,11 @@ describe('AdminMembership expand-only storage (PostgreSQL)', () => {
 
   async function account(role: 'ATHLETE' | 'ADMIN') {
     const user = await prisma.user.create({
-      data: { email: `membership-${randomUUID()}@example.test`, passwordHash: 'fixture-hash', role },
+      data: {
+        email: `membership-${randomUUID()}@example.test`,
+        passwordHash: 'fixture-hash',
+        role,
+      },
       select: { id: true },
     });
     ids.push(user.id);
@@ -52,13 +56,24 @@ describe('AdminMembership expand-only storage (PostgreSQL)', () => {
       data: { userId, origin: 'LEGACY_ADMIN_INVENTORY' },
     });
     expect(row).toMatchObject({
-      userId, role: 'ADMIN', status: 'PENDING_REVIEW',
-      grantedAt: null, grantedById: null, revokedAt: null, revokedById: null,
+      userId,
+      role: 'ADMIN',
+      status: 'PENDING_REVIEW',
+      grantedAt: null,
+      grantedById: null,
+      revokedAt: null,
+      revokedById: null,
     });
-    await expect(prisma.adminMembership.create({
-      data: { userId, origin: 'LEGACY_ADMIN_INVENTORY' },
-    })).rejects.toMatchObject({ code: 'P2002' });
-    expect(await users.getAccountCapabilities(userId)).toEqual({ athlete: false, trainer: false, admin: true });
+    await expect(
+      prisma.adminMembership.create({
+        data: { userId, origin: 'LEGACY_ADMIN_INVENTORY' },
+      }),
+    ).rejects.toMatchObject({ code: 'P2002' });
+    expect(await users.getAccountCapabilities(userId)).toEqual({
+      athlete: false,
+      trainer: false,
+      admin: true,
+    });
   });
 
   it('rejects elevated pending rows, missing grant evidence, self grants and invalid revocation', async () => {
@@ -66,11 +81,34 @@ describe('AdminMembership expand-only storage (PostgreSQL)', () => {
     const grantorId = await account('ADMIN');
     const grantedAt = new Date();
     const base = { userId, origin: 'EXPLICIT_ASSIGNMENT' as const, role: 'SUPER_ADMIN' as const };
-    await expect(prisma.adminMembership.create({ data: { ...base, origin: 'LEGACY_ADMIN_INVENTORY' } })).rejects.toThrow();
-    await expect(prisma.adminMembership.create({ data: { ...base, status: 'ACTIVE' } })).rejects.toThrow();
-    await expect(prisma.adminMembership.create({ data: { ...base, status: 'ACTIVE', grantedAt, grantedById: userId } })).rejects.toThrow();
-    await expect(prisma.adminMembership.create({ data: { ...base, status: 'REVOKED', grantedAt, grantedById: grantorId } })).rejects.toThrow();
-    await expect(prisma.adminMembership.create({ data: { ...base, status: 'REVOKED', grantedAt, grantedById: grantorId, revokedAt: new Date(grantedAt.getTime() - 1000), revokedById: grantorId } })).rejects.toThrow();
+    await expect(
+      prisma.adminMembership.create({ data: { ...base, origin: 'LEGACY_ADMIN_INVENTORY' } }),
+    ).rejects.toThrow();
+    await expect(
+      prisma.adminMembership.create({ data: { ...base, status: 'ACTIVE' } }),
+    ).rejects.toThrow();
+    await expect(
+      prisma.adminMembership.create({
+        data: { ...base, status: 'ACTIVE', grantedAt, grantedById: userId },
+      }),
+    ).rejects.toThrow();
+    await expect(
+      prisma.adminMembership.create({
+        data: { ...base, status: 'REVOKED', grantedAt, grantedById: grantorId },
+      }),
+    ).rejects.toThrow();
+    await expect(
+      prisma.adminMembership.create({
+        data: {
+          ...base,
+          status: 'REVOKED',
+          grantedAt,
+          grantedById: grantorId,
+          revokedAt: new Date(grantedAt.getTime() - 1000),
+          revokedById: grantorId,
+        },
+      }),
+    ).rejects.toThrow();
     expect(await prisma.adminMembership.findUnique({ where: { userId } })).toBeNull();
   });
 
@@ -79,16 +117,37 @@ describe('AdminMembership expand-only storage (PostgreSQL)', () => {
     const grantorId = await account('ADMIN');
     const grantedAt = new Date();
     const row = await prisma.adminMembership.create({
-      data: { userId, origin: 'EXPLICIT_ASSIGNMENT', role: 'MODERATOR', status: 'ACTIVE', grantedAt, grantedById: grantorId },
+      data: {
+        userId,
+        origin: 'EXPLICIT_ASSIGNMENT',
+        role: 'MODERATOR',
+        status: 'ACTIVE',
+        grantedAt,
+        grantedById: grantorId,
+      },
     });
     expect(row.status).toBe('ACTIVE');
-    expect(await users.getAccountCapabilities(userId)).toEqual({ athlete: true, trainer: false, admin: false });
-    await expect(prisma.user.delete({ where: { id: grantorId } })).rejects.toMatchObject({ code: 'P2003' });
+    expect(await users.getAccountCapabilities(userId)).toEqual({
+      athlete: true,
+      trainer: false,
+      admin: false,
+    });
+    await expect(prisma.user.delete({ where: { id: grantorId } })).rejects.toMatchObject({
+      code: 'P2003',
+    });
     const revoked = await prisma.adminMembership.update({
       where: { userId },
       data: { status: 'REVOKED', revokedAt: grantedAt, revokedById: grantorId },
     });
-    expect(revoked).toMatchObject({ status: 'REVOKED', grantedById: grantorId, revokedById: grantorId });
-    expect(await users.getAccountCapabilities(userId)).toEqual({ athlete: true, trainer: false, admin: false });
+    expect(revoked).toMatchObject({
+      status: 'REVOKED',
+      grantedById: grantorId,
+      revokedById: grantorId,
+    });
+    expect(await users.getAccountCapabilities(userId)).toEqual({
+      athlete: true,
+      trainer: false,
+      admin: false,
+    });
   });
 });
