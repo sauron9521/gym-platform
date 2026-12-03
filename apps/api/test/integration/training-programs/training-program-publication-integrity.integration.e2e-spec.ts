@@ -5,6 +5,11 @@ import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { AccountsModule } from '../../../src/core/accounts/accounts.module.js';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
+} from '../../../src/core/accounts/public-api.js';
 import { PrismaModule, PrismaService } from '../../../src/infra/database/index.js';
 import { ProgramPublicationError } from '../../../src/core/training-programs/domain/publication.policy.js';
 import { TrainingProgramVersionRepository } from '../../../src/core/training-programs/repositories/training-program-version.repository.js';
@@ -131,7 +136,7 @@ describe('Published training program integrity (PostgreSQL)', () => {
   beforeAll(async () => {
     useTestDatabase();
     const moduleRef = await Test.createTestingModule({
-      imports: [await ConfigModule.forRoot({ isGlobal: true }), PrismaModule],
+      imports: [await ConfigModule.forRoot({ isGlobal: true }), PrismaModule, AccountsModule],
     }).compile();
     app = moduleRef.createNestApplication();
     await app.init();
@@ -141,10 +146,11 @@ describe('Published training program integrity (PostgreSQL)', () => {
     versions = new TrainingProgramVersionRepository(prisma, trainerGuard);
     exercises = new TrainingProgramExerciseRepository(prisma, trainerGuard as never);
     assignments = new TrainingProgramAssignmentRepository(prisma);
+    const capabilities = app.get<AccountCapabilitiesReader>(ACCOUNT_CAPABILITIES_READER);
     workouts = new WorkoutsRepository(
       prisma,
-      new WorkoutCreationRepository(prisma),
-      new WorkoutLifecycleRepository(prisma),
+      new WorkoutCreationRepository(prisma, capabilities),
+      new WorkoutLifecycleRepository(prisma, capabilities),
       new WorkoutSetsRepository(prisma),
     );
   }, 20_000);

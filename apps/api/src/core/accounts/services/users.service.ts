@@ -40,8 +40,14 @@ export class UsersService implements AccountCapabilityChecks, TrainerCapabilityW
   }
 
   /** A held User/Profile row-lock snapshot for a caller's write transaction. */
-  async getAccountCapabilitiesForWrite(tx: Prisma.TransactionClient, userId: string) {
-    const account = await this.usersRepository.findCapabilitySnapshotForWrite(tx, userId);
+  async getAccountCapabilitiesForWrite(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    lockMode?: 'skip-locked',
+  ) {
+    const account = lockMode
+      ? await this.usersRepository.findCapabilitySnapshotForWrite(tx, userId, lockMode)
+      : await this.usersRepository.findCapabilitySnapshotForWrite(tx, userId);
     if (!account) throw new NotFoundException('User not found');
     return deriveAccountCapabilities(account);
   }

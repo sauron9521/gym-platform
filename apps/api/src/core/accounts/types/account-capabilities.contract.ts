@@ -7,6 +7,7 @@ export interface AccountCapabilitiesReader {
   getAccountCapabilitiesForWrite(
     tx: Prisma.TransactionClient,
     userId: string,
+    lockMode?: 'skip-locked',
   ): Promise<AccountCapabilities>;
 }
 
