@@ -1002,7 +1002,9 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
             );
             let blocked = false;
             for (let i = 0; i < 100; i++) {
-              const rows = await tx.$queryRaw<Array<{ blocked: boolean }>>`
+              // Observe from a separate autocommit connection to avoid a cached
+              // pg_stat_activity snapshot in the lock-holding transaction.
+              const rows = await prisma.$queryRaw<Array<{ blocked: boolean }>>`
               SELECT EXISTS (
                 SELECT 1 FROM pg_stat_activity AS activity
                 WHERE activity.query LIKE '%FOR SHARE%'
