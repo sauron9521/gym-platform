@@ -5,6 +5,7 @@ import {
   assertCanManageExercise,
   buildExerciseManagementLookupWhere,
   buildExerciseVisibilityWhere,
+  buildProgramExerciseLibraryWhere,
   getExerciseManagementWhere,
   resolveExerciseSource,
   resolveExerciseVisibility,
@@ -151,6 +152,21 @@ describe('exercise access policy', () => {
             },
           },
         },
+        {
+          source: 'TRAINER_CUSTOM',
+          createdById: { in: ['trainer-1'] },
+          createdBy: {
+            is: {
+              trainerRelationships: {
+                some: {
+                  athleteId: trainer.id,
+                  status: 'ACTIVE',
+                  athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+                },
+              },
+            },
+          },
+        },
       ],
     });
   });
@@ -220,10 +236,35 @@ describe('exercise access policy', () => {
           createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
         },
         expect.objectContaining({
-          source: 'ATHLETE_CUSTOM',
+          source: 'TRAINER_CUSTOM',
           createdById: { in: [] },
-          trainerAccesses: { some: liveTrainerGrant(trainer.id) },
         }),
+      ],
+    });
+  });
+
+  it('produces identical collaboration predicates for the same Athlete and legacy Trainer identity', () => {
+    for (const context of [
+      access,
+      { activeTrainerIds: ['coach'], activeAthleteIds: [] },
+      { activeTrainerIds: [], activeAthleteIds: [] },
+    ]) {
+      expect(buildExerciseVisibilityWhere({ id: athlete.id, role: 'TRAINER' }, context)).toEqual(
+        buildExerciseVisibilityWhere(athlete, context),
+      );
+    }
+  });
+
+  it('restricts private program library reads to current Trainer owners', () => {
+    expect(buildProgramExerciseLibraryWhere(trainer.id)).toEqual({
+      isArchived: false,
+      OR: [
+        { source: 'GLOBAL' },
+        {
+          source: 'TRAINER_CUSTOM',
+          createdById: trainer.id,
+          createdBy: { is: liveTrainerGrant(trainer.id).trainer.is },
+        },
       ],
     });
   });

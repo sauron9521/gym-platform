@@ -13,6 +13,14 @@ const activeAthleteAccount = {
   role: { not: 'ADMIN' },
 } satisfies Prisma.UserWhereInput;
 
+const activeTrainerAccount = {
+  ...activeAthleteAccount,
+  OR: [
+    { trainerProfile: { is: { isActive: true } } },
+    { role: 'TRAINER', trainerProfile: { is: null } },
+  ],
+} satisfies Prisma.UserWhereInput;
+
 /** Ownership survives Trainer approval revocation, not account suspension or Admin promotion. */
 function ownCustomExerciseWhere(
   actor: ExerciseActor,
@@ -36,7 +44,9 @@ export function buildExerciseVisibilityWhere(
     return { source: 'GLOBAL' };
   }
 
-  if (actor.role === 'ATHLETE') {
+  // Both non-Admin roles have Athlete capability while the account is active.
+  // The live relationship/grant predicates, not the legacy role, determine collaboration access.
+  if (actor.role === 'ATHLETE' || actor.role === 'TRAINER') {
     return {
       OR: [
         { source: 'GLOBAL' },
@@ -47,7 +57,7 @@ export function buildExerciseVisibilityWhere(
         // Ownership grants access to their own creations even if approval ends.
         ownCustomExerciseWhere(actor, 'TRAINER_CUSTOM'),
 
-        // Approved ATHLETE-role trainers may also read explicitly shared athlete exercises.
+        // Current trainers may also read explicitly shared Athlete exercises.
         ...(access.activeAthleteIds.length > 0 ? [sharedAthleteExerciseWhere(actor, access)] : []),
         {
           source: 'TRAINER_CUSTOM',
@@ -68,22 +78,6 @@ export function buildExerciseVisibilityWhere(
             },
           },
         },
-      ],
-    };
-  }
-
-  if (actor.role === 'TRAINER') {
-    return {
-      OR: [
-        { source: 'GLOBAL' },
-
-        // A legacy TRAINER identity is also an Athlete; preserve its own
-        // private exercises without requiring any trainer-side grant.
-        ownCustomExerciseWhere(actor, 'ATHLETE_CUSTOM'),
-
-        ownCustomExerciseWhere(actor, 'TRAINER_CUSTOM'),
-
-        sharedAthleteExerciseWhere(actor, access),
       ],
     };
   }
@@ -215,6 +209,21 @@ export function getExerciseManagementWhere(
   };
 }
 
+/** The global catalog is public; private library selections require current Trainer ownership. */
+export function buildProgramExerciseLibraryWhere(trainerId: string): Prisma.ExerciseWhereInput {
+  return {
+    isArchived: false,
+    OR: [
+      { source: 'GLOBAL' },
+      {
+        source: 'TRAINER_CUSTOM',
+        createdById: trainerId,
+        createdBy: { is: activeTrainerAccount },
+      },
+    ],
+  };
+}
+
 /** Same unrevoked grant + active relationship predicate for legacy and newly approved trainers. */
 function sharedAthleteExerciseWhere(
   actor: ExerciseActor,
@@ -231,13 +240,7 @@ function sharedAthleteExerciseWhere(
         // Re-check current TrainerProfile approval in this SAME SQL query.
         // A cached activeAthleteIds list must never outlive moderation.
         trainer: {
-          is: {
-            ...activeAthleteAccount,
-            OR: [
-              { trainerProfile: { is: { isActive: true } } },
-              { role: 'TRAINER', trainerProfile: { is: null } },
-            ],
-          },
+          is: activeTrainerAccount,
         },
       },
     },
