@@ -259,6 +259,8 @@ separate #288 review slices.
 
 Assignment creation requires both the Trainer and Athlete accounts to be
 active when persisted capabilities are read under the participant locks.
-Trainer-side cancellation also requires an active Trainer under its account
-lock. A suspension that is already committed at these write checkpoints
-prevents the assignment transition.
+Trainer-side cancellation requires an active Trainer under its account
+lock. Athlete-side completion requires an active Athlete under the joint
+assignment and account lock. PostgreSQL coverage verifies that a suspension
+committed while completion waits on the account lock leaves the assignment
+active and its completion timestamp empty.

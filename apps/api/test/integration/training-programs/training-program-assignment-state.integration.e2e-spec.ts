@@ -226,6 +226,60 @@ describe('TrainingProgramAssignmentRepository eligibility (PostgreSQL)', () => {
     }
   });
 
+  it('preserves an active assignment when athlete suspension commits before completion', async () => {
+    const assignment = await createAssignment();
+    expect(assignment).not.toBeNull();
+    const assignmentId = assignment!.id;
+    let completion:
+      ReturnType<typeof repository.completeAssignmentIfNoUnfinishedWorkouts> | undefined;
+    try {
+      await prisma.$transaction(
+        async (tx) => {
+          await tx.user.update({ where: { id: athleteId }, data: { status: 'SUSPENDED' } });
+          const [holder] = await tx.$queryRaw<Array<{ pid: number }>>`
+            SELECT pg_backend_pid()::integer AS pid
+          `;
+
+          completion = repository.completeAssignmentIfNoUnfinishedWorkouts({
+            assignmentId,
+            athleteId,
+            completedAt: new Date(),
+          });
+          void completion.catch(() => undefined);
+          // Observe the database lock wait before allowing the suspension to commit.
+          let blocked = false;
+          for (let attempt = 0; attempt < 60; attempt++) {
+            const [state] = await prisma.$queryRaw<Array<{ blocked: boolean }>>`
+              SELECT EXISTS (
+                SELECT 1 FROM pg_stat_activity
+                WHERE datname = current_database()
+                  AND ${holder!.pid} = ANY(pg_blocking_pids(pid))
+              ) AS blocked
+            `;
+            if (state?.blocked) {
+              blocked = true;
+              break;
+            }
+            await new Promise<void>((resolve) => setTimeout(resolve, 50));
+          }
+          expect(blocked).toBe(true);
+        },
+        { timeout: 15_000 },
+      );
+
+      await expect(completion).resolves.toEqual({ status: 'NOT_ACTIVE' });
+      expect(
+        await prisma.trainingProgramAssignment.findUniqueOrThrow({
+          where: { id: assignmentId },
+          select: { status: true, completedAt: true },
+        }),
+      ).toEqual({ status: 'ACTIVE', completedAt: null });
+    } finally {
+      if (completion) await completion.catch(() => undefined);
+      await prisma.user.update({ where: { id: athleteId }, data: { status: 'ACTIVE' } });
+    }
+  }, 20_000);
+
   it('allows only one concurrent completion and retains the winning timestamp', async () => {
     const assignment = await createAssignment();
     expect(assignment).not.toBeNull();
