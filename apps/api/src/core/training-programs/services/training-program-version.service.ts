@@ -150,7 +150,7 @@ export class TrainingProgramVersionService {
     const changes = normalizeDraftVersionChanges(input);
 
     try {
-      return await this.repository.updateDraftVersion(programId, versionId, changes);
+      return await this.repository.updateDraftVersion(programId, versionId, actor.id, changes);
     } catch (error) {
       if (error instanceof DraftVersionStateChanged) {
         throw new ConflictException(error.message);

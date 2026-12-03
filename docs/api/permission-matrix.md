@@ -233,3 +233,13 @@ Trainer clones, an authorized clone, archived and duplicate draft
 rejection, and concurrent revocation after a positive service preflight.
 Draft metadata editing, publication and assignment remain separate #288
 review slices.
+
+## Atomic training program draft metadata writes (#288)
+
+Draft title, description and duration changes recheck Trainer capability
+under the Accounts User/Profile locks in the write transaction. The final
+update requires an owned, non-archived program and a draft version. Numeric
+duration changes still lock the version before checking scheduled workout
+weeks. The PostgreSQL lifecycle suite covers permitted edits, foreign and
+archived program rejection, and revocation after a positive preflight.
+Publication and assignment remain separate #288 review slices.

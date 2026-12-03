@@ -329,7 +329,7 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
       await addPublishableWorkout(versionId, 5);
 
       await expect(
-        repository.updateDraftVersion(program.id, versionId, { durationWeeks: 4 }),
+        repository.updateDraftVersion(program.id, versionId, trainer.id, { durationWeeks: 4 }),
       ).rejects.toThrow('A workout week cannot exceed the program duration');
 
       const saved = await prisma.trainingProgramVersion.findUniqueOrThrow({
@@ -390,7 +390,9 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
           `;
           expect(holder).toBeDefined();
 
-          const update = repository.updateDraftVersion(program.id, versionId, { durationWeeks: 4 });
+          const update = repository.updateDraftVersion(program.id, versionId, trainer.id, {
+            durationWeeks: 4,
+          });
           shrink = update.then(
             () => null,
             (error: unknown) => error,
@@ -479,7 +481,7 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
       const published = await repository.publishVersion(program.id, versionId);
       expect(published?.status).toBe('PUBLISHED');
       await expect(
-        repository.updateDraftVersion(program.id, versionId, { title: 'Stale Edit' }),
+        repository.updateDraftVersion(program.id, versionId, trainer.id, { title: 'Stale Edit' }),
       ).rejects.toBeInstanceOf(DraftVersionStateChanged);
 
       const saved = await prisma.trainingProgramVersion.findUniqueOrThrow({

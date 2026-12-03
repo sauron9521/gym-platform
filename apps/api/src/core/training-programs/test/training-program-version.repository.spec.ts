@@ -184,34 +184,6 @@ describe('TrainingProgramVersionRepository', () => {
 
       expect(result).toEqual(version);
     });
-
-    it('should update a version', async () => {
-      const updated = {
-        id: 'version-1',
-        status: 'PUBLISHED',
-      };
-
-      models.trainingProgramVersion.update.mockResolvedValue(updated);
-
-      const result = await repository.updateVersion(
-        { id: 'version-1' },
-        {
-          status: 'PUBLISHED',
-          publishedAt: new Date(),
-        },
-      );
-
-      expect(models.trainingProgramVersion.update).toHaveBeenCalledWith({
-        where: { id: 'version-1' },
-        data: expect.objectContaining({
-          status: 'PUBLISHED',
-          publishedAt: expect.any(Date),
-        }),
-        select: trainingProgramVersionSelect,
-      });
-
-      expect(result).toEqual(updated);
-    });
   });
 
   describe('createDraftFromLatestPublished', () => {
@@ -786,15 +758,38 @@ describe('TrainingProgramVersionRepository', () => {
   });
 
   describe('draft update boundary', () => {
+    beforeEach(() => {
+      models.$transaction.mockImplementation((callback) => callback(models));
+    });
+
+    it('rejects revoked capability before accessing the draft', async () => {
+      const denied = new Error('Trainer capability revoked');
+      capability.assertTrainerCapabilityForWrite.mockRejectedValueOnce(denied);
+
+      await expect(
+        repository.updateDraftVersion('program-1', 'version-1', 'trainer-1', { durationWeeks: 4 }),
+      ).rejects.toBe(denied);
+      expect(capability.assertTrainerCapabilityForWrite).toHaveBeenCalledExactlyOnceWith(
+        models,
+        'trainer-1',
+      );
+      expect(models.trainingProgramVersion.update).not.toHaveBeenCalled();
+    });
+
     it('scopes the write to the requested program and draft version', async () => {
       const updated = { id: 'version-1', title: 'Updated' };
       models.trainingProgramVersion.update.mockResolvedValue(updated);
 
       await expect(
-        repository.updateDraftVersion('program-1', 'version-1', { title: 'Updated' }),
+        repository.updateDraftVersion('program-1', 'version-1', 'trainer-1', { title: 'Updated' }),
       ).resolves.toBe(updated);
       expect(models.trainingProgramVersion.update).toHaveBeenCalledExactlyOnceWith({
-        where: { id: 'version-1', programId: 'program-1', status: 'DRAFT' },
+        where: {
+          id: 'version-1',
+          programId: 'program-1',
+          status: 'DRAFT',
+          program: { trainerId: 'trainer-1', status: { not: 'ARCHIVED' } },
+        },
         data: { title: 'Updated' },
         select: trainingProgramVersionSelect,
       });
@@ -808,7 +803,7 @@ describe('TrainingProgramVersionRepository', () => {
       models.trainingProgramVersion.update.mockRejectedValue(error);
 
       await expect(
-        repository.updateDraftVersion('program-1', 'version-1', { title: 'Updated' }),
+        repository.updateDraftVersion('program-1', 'version-1', 'trainer-1', { title: 'Updated' }),
       ).rejects.toBeInstanceOf(DraftVersionStateChanged);
     });
 
@@ -820,7 +815,7 @@ describe('TrainingProgramVersionRepository', () => {
       models.trainingProgramVersion.update.mockRejectedValue(error);
 
       await expect(
-        repository.updateDraftVersion('program-1', 'version-1', { title: 'Updated' }),
+        repository.updateDraftVersion('program-1', 'version-1', 'trainer-1', { title: 'Updated' }),
       ).rejects.toBe(error);
     });
   });
@@ -838,7 +833,7 @@ describe('TrainingProgramVersionRepository', () => {
         (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
       await expect(
-        repository.updateDraftVersion('program-1', 'version-1', { durationWeeks: 4 }),
+        repository.updateDraftVersion('program-1', 'version-1', 'trainer-1', { durationWeeks: 4 }),
       ).rejects.toThrow('A workout week cannot exceed the program duration');
       expect(tx.trainingProgramVersion.update).not.toHaveBeenCalled();
     });

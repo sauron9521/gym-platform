@@ -1,3 +1,4 @@
+import { DraftVersionStateChanged } from '../../../src/core/training-programs/application/draft-version-update.js';
 import { randomUUID } from 'node:crypto';
 
 import { ForbiddenException, type INestApplication } from '@nestjs/common';
@@ -189,7 +190,34 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
     ).toEqual(program.versions);
   });
 
-  it.each(['create', 'archive', 'clone'] as const)(
+  it('updates metadata only for an owned draft of a non-archived program', async () => {
+    const owner = await trainerFixture();
+    const foreign = await trainerFixture();
+    const program = await repository.createProgramWithDraft({
+      trainerId: owner.id,
+      title: 'Initial',
+    });
+    const draft = await prisma.trainingProgramVersion.findFirstOrThrow({
+      where: { programId: program.id, status: 'DRAFT' },
+    });
+
+    await expect(
+      versions.updateDraftVersion(program.id, draft.id, foreign.id, { title: 'Denied' }),
+    ).rejects.toBeInstanceOf(DraftVersionStateChanged);
+    await expect(
+      versions.updateDraftVersion(program.id, draft.id, owner.id, { title: 'Updated' }),
+    ).resolves.toMatchObject({ title: 'Updated' });
+
+    await repository.archiveProgram(program.id, owner.id);
+    await expect(
+      versions.updateDraftVersion(program.id, draft.id, owner.id, { title: 'Denied' }),
+    ).rejects.toBeInstanceOf(DraftVersionStateChanged);
+    expect(
+      await prisma.trainingProgramVersion.findUniqueOrThrow({ where: { id: draft.id } }),
+    ).toMatchObject({ title: 'Updated' });
+  });
+
+  it.each(['create', 'archive', 'clone', 'edit'] as const)(
     'serializes %s after a stale positive preflight against concurrent revocation',
     async (action) => {
       const trainer = await trainerFixture();
@@ -238,12 +266,17 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
       try {
         await held;
         const actor = { id: trainer.id, role: 'ATHLETE' as const };
-        const operation =
-          action === 'create'
-            ? service.create(actor, { title: 'Denied race' })
-            : action === 'archive'
-              ? service.archive(program.id, actor)
-              : versionService.createNextDraft(program.id, actor);
+        const operations = {
+          create: () => service.create(actor, { title: 'Denied race' }),
+          archive: () => service.archive(program.id, actor),
+          clone: () => versionService.createNextDraft(program.id, actor),
+          edit: () =>
+            versionService.updateDraftVersion(program.id, before.versions[0]!.id, actor, {
+              title: 'Denied race',
+              durationWeeks: 4,
+            }),
+        };
+        const operation = operations[action]();
         const pending = operation.then(
           () => 'UNEXPECTED_WRITE',
           (error: unknown) => error,
