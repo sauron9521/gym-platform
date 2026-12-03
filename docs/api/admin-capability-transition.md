@@ -1,0 +1,145 @@
+# R4 — Administrative capability transition
+
+- **Status:** Proposed implementation plan; owner decision required.
+- **Review baseline:** 2026-12-03, merged main [`fd02f790`](https://github.com/sauron9521/ovranto/commit/fd02f7904ddd6b97c3125e773706903b5e856bdb) (#1292).
+- **Scope:** #288 / #380, within the existing Accounts/Auth and Admin security work.
+
+This is not a new identity system, role engine, or approval of schema
+changes, production rollout, or any new permission. Preserve the accepted
+direction of [ADR-005](../architecture/adr-005-product-ownership-trainer-migration.md),
+the completed scopes of #289, #291, #309, #361 and #363, and the current
+[Permission Matrix](permission-matrix.md). The original #291 acceptance
+explicitly found no new RBAC table necessary for its bounded Athlete/Trainer
+compatibility slice; it is not evidence of a persisted Admin membership.
+
+## 1. Current evidence and target
+
+| Dimension   | Current implementation                                                                                              | Accepted target / proposed implementation constraint                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Identity    | One User, Role ATHLETE/TRAINER/ADMIN, AccountStatus and auth fence                                                  | One User remains; no separate credentials, identity DB or service                                                                  |
+| Athlete     | Current active non-deleted non-ADMIN User                                                                           | Independent Athlete access in ordinary session, only to own resources or explicitly authorized relationships                       |
+| Trainer     | Active TrainerProfile, or legacy TRAINER without a profile; ADMIN excluded                                          | Active approval additive; revocation never removes ordinary Athlete ownership                                                      |
+| Admin       | Current ADMIN role and independent admin-purpose cookie; console permission; elevated configured operator allowlist | Separate persisted administrative membership and explicit scoped permissions; ordinary sessions never authorize privileged actions |
+| Super Admin | SUPERADMIN_USER_IDS, not persisted role                                                                             | Explicit privileged assignment with no implicit promotion, self-elevation or loss of last active Super Admin                       |
+| Client      | Legacy role and /users/me/capabilities compatibility                                                                | Capability-aware app navigation; server remains authoritative                                                                      |
+
+The target is that an identity with TrainerProfile and AdminMembership can
+also use personal workouts as Athlete. Today deriveAccountCapabilities
+returns athlete=false and trainer=false for ADMIN even with an active
+TrainerProfile. Do not fix this by flipping the booleans or adding an
+ADMIN exception to existing resource policies: this would not preserve
+session isolation, legacy client compatibility or live SQL authorization.
+
+### Current boundary inventory (not an exhaustive caller count)
+
+| Boundary               | Source and migration concern                                                                                                                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accounts identity      | prisma/schemas/users.prisma and profiles.prisma; core/accounts/policies/account-capabilities.policy.ts; UsersRepository capability snapshots and locked directory reads                                                 |
+| Admin RBAC             | common/rbac/admin-permissions.ts, operator-superadmin-allowlist; explicit console/read/manage permissions, no client authority                                                                                          |
+| Admin authentication   | AdminSignInService, AdminSessionAuth, AdminSessionPurposeGuard, admin-mfa-session-reader, MFA challenge/enrollment/recovery/replacement services; preserve purpose, TOTP and expiry                                     |
+| Privileged actions     | AdminUsersReadService and current operator row lock (#1292), AdminAccountStatusService, TrainerReviewService/Repository; carry persisted membership authorization through the same transaction                          |
+| Ordinary domain        | Workouts, Exercises, Programs, Trainer–Athlete relationships; current User predicates, locked Accounts readers, relationship and ownership rules; review raw SQL and program snapshots, analytics and body measurements |
+| Notifications          | Admin review recipients, admin inbox policy and mark-read lock; ordinary delivery excludes ADMIN today; must not leak Admin notifications to ordinary realm                                                             |
+| Interfaces and clients | interfaces/admin, shared /users/me and /users/me/capabilities, API contract, Athlete Web/Mobile, Trainer Web, Admin Web; retain old session and role contract until migration gate                                      |
+
+Do not assume a role search is complete authorization coverage: review
+nested SQL/Prisma predicates, raw locks, session providers, caches, DTOs,
+outbox and notifications independently. Preserve all R1–R3 denial regressions.
+
+## 2. Proposed compatibility contract (requires owner approval)
+
+Separate **identity eligibility**, **product capability**, **admin membership
+and permission**, and **session audience/assurance**. A current active,
+non-deleted account is required for any non-public operation. Admin
+membership alone grants neither access to another person's athlete records
+nor Trainer approval. Admin privileged operations require a live Admin
+session, explicit permission and any required fresh step-up; possession
+of an ordinary cookie or bearer token is insufficient. Admin session must
+not become an ordinary Athlete credential. No UI flag, public registration
+or profile update grants membership.
+
+Proposed minimum persisted membership: a unique User reference, explicit
+role assignment (Super Admin/Admin/Moderator per accepted staff roles,
+permission mapping separately reviewed), active/revoked state, grant and
+revocation actor/time, durable audit linkage. Exact Prisma names, cardinality
+and permission catalogue must be reviewed before migration. Do not add a
+generic policy engine, redundant User table or broad grant.
+
+**Legacy account decision:** existing ADMIN accounts remain isolated and
+retain their current effective permissions during the compatibility stage.
+No automatic opening of their ordinary private Athlete/Trainer routes or
+automatic Super Admin backfill merely from role=ADMIN. At cutover, proposed
+ordinary Athlete eligibility follows the active User independently of
+membership, with existing ownership and approved TrainerProfile rules;
+a verified legacy mapping and owner-approved treatment of existing Admin
+accounts are prerequisites. No change to default creation scope based on
+legacy Role before contract compatibility review.
+
+## 3. Sequential delivery plan
+
+| Slice | Bounded scope                                                                                                       | Required evidence / dependency                                                                                                                   |
+| ----- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R4a   | Approve membership lifecycle, explicit permission table, existing Admin account mapping, migration and cutover plan | Owner decision; #288/#380; align #294 role assignment                                                                                            |
+| R4b   | Add schema/constraints and audited deterministic backfill; no runtime grants                                        | Expand-only migration, staging backup/restore, allowlist inventory verified by operator; unknown/missing mappings deny, no privilege widening    |
+| R4c   | Central current membership reader and transaction-lock contract; shadow comparison to legacy                        | Role/status/profile/membership combinations, revocation and lock-order regressions; explicit revoked membership never falls back to legacy grant |
+| R4d   | Migrate Admin auth, guards, MFA, directory, review and notifications to persisted permission authority              | #289 boundary retained, #290 step-up; ordinary cookie/bearer never grants Admin; old/invalid/revoked session negative tests                      |
+| R4e   | Migrate resource predicates and ordinary client gates to independent eligibility; legacy DTO compatibility          | #288 resource ownership, R1–R3 concurrency tests, #361 regression suites across clients; no cross-realm data leakage                             |
+| R4f   | Guarded assignment/revocation and last-Super-Admin protection with audit                                            | #294, #290, #295, #293; self-escalation denied, atomic role/revocation/audit, concurrent last-admin transitions safe                             |
+| R4g   | Staging acceptance, explicit cutover and later contract cleanup                                                     | Exact CI, actual HTTPS staging realm checks, restore evidence, adjacent release compatibility; no automatic production or destructive rollback   |
+
+Slices may be split further. R4b is not authorized by merging this plan.
+No automatic legacy fallback after a membership is explicitly revoked.
+Shadow reads collect mismatches without granting a union of old and new
+permissions. A migration readiness fence must prevent old binaries from
+restoring revoked privilege; no rollout of incompatible old writers.
+Use existing release/DB migration policy: expand and contract, forward-only
+database migrations, staged checks, stop failed rollout, controlled runtime
+rollback only while both versions enforce equivalent security. After
+privileged cutover, rollback must not restore the old allowlist authority;
+restore only under the approved recovery procedure. No automatic DB down
+migration.
+
+## 4. Minimum acceptance matrix
+
+| Principal / session                                        | Ordinary own Workout                                      | Trainer-owned program / active client                     | Privileged Admin directory / action                                       |
+| ---------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Active Athlete, ordinary                                   | Allow own                                                 | Deny without T                                            | Deny                                                                      |
+| Active approved Trainer, ordinary                          | Allow own                                                 | Allow within scope                                        | Deny                                                                      |
+| Revoked Trainer, ordinary                                  | Allow own                                                 | Deny new Trainer actions; authorized cleanup/history only | Deny                                                                      |
+| Active Athlete + Admin member, ordinary (target)           | Allow own                                                 | Deny without T                                            | Deny even with membership                                                 |
+| Active Athlete + Trainer + Admin member, ordinary (target) | Allow own                                                 | Allow within scope                                        | Deny                                                                      |
+| Same identity, valid Admin session                         | Not an ordinary product credential                        | Not a Trainer credential                                  | Allow only explicit scoped permissions, with fresh step-up where required |
+| Revoked Admin membership                                   | Ordinary rights unaffected if otherwise eligible (target) | Current T only                                            | Deny, no fallback                                                         |
+| Suspended/deleted identity or invalid/revoked session      | Deny private access                                       | Deny                                                      | Deny                                                                      |
+| Any eligible actor with foreign private ID                 | Deny without explicit resource policy                     | Deny outside ownership/relationship                       | Deny absent an explicit audited Admin permission                          |
+
+Test both positive and negative paths at actual API boundaries and real
+PostgreSQL transaction boundaries. Cover grant/revoke under contention,
+stale snapshots, missing/invalid membership, last Super Admin concurrency,
+operator allowlist mismatch, no self-grant, cookie realm isolation, MFA
+freshness, session revocation and unchanged historical workouts/cleanup.
+Prove admin notification isolation and minimal directory projections. Use
+Web/Trainer/Admin browser tests and Mobile ordinary bearer/refresh regression;
+native device checks remain separately owned. Migration tests include
+duplicate/conflicting legacy records, idempotent rerun and preservation of
+existing audit data. CI is necessary but not sufficient for staging or Beta.
+
+## 5. Review and disposition
+
+Existing issue ownership: #288 permission matrix and resource-policy
+acceptance; #380 architecture roadmap; #290 sensitive step-up; #294 role
+assignment/revocation; #295 audit; #293 account status/revocation; #292
+directory acceptance. No new epic or duplicate backlog; #289/#291/#361
+completed scopes remain completed. #351/#352 are independent release gates.
+
+At review, exact baseline [CI 47201981937](https://github.com/sauron9521/ovranto/actions/runs/47201981937)
+and [Web / Integration E2E 47201982335](https://github.com/sauron9521/ovranto/actions/runs/47201982335)
+were in progress, not certified successful. This proposal introduces no
+runtime, schema, API, role, configuration or deployment change.
+
+**Recommended disposition:** approve the staged R4a–R4g migration as the
+next bounded identity work rather than grant Admin Athlete access directly
+or declare #288 complete. The owner may explicitly defer the migration with
+scope, risk and follow-up recorded in #288/#380/#294, preserving current
+Admin isolation. A documentation merge alone is not that disposition.
+R4 remains open; R5 must record the final approved scope and actual evidence.
