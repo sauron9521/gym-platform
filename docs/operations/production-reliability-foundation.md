@@ -263,6 +263,13 @@ the active session. This covers overlapping worker calls in the integration
 suite. The separate-container scheduler and shared avatar cleanup remain
 part of the replica rehearsal backlog.
 
+The workout HTTP test suite submits concurrent create requests to two
+independent API applications in one process backed by disposable PostgreSQL.
+Identical requests with the same idempotency key return the same persisted
+workout. Different payloads using one key yield one creation and one
+conflict. Cross-container write acceptance remains part of the replica
+rehearsal backlog.
+
 This is same-version replica recovery and scale-down, not a cross-version
 application rollback or a zero-downtime guarantee during failure onset.
 The volume is shared only inside this single-host disposable project;
