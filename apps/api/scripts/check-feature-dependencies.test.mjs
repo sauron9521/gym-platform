@@ -1518,3 +1518,32 @@ test('AAR15.3c Workouts uses only the relationship access reader with its owning
     assert.deepEqual(check(), []);
   });
 });
+
+test.each([
+  'workouts',
+  'workout-analytics',
+  'exercises',
+  'training-programs',
+  'trainer-athlete-relationships',
+])('AAR15.4a rejects computed require in migrated %s outer layers', (feature) => {
+  fixture(({ module, source, check }) => {
+    module(feature);
+    module('accounts');
+    const file = 'services/reader.service.ts';
+    source(
+      feature,
+      file,
+      "const target = '#core/accounts/public-api';\nexport const reader = require(target);",
+    );
+    assert.match(
+      check().join('\n'),
+      /reader.service.ts:2: computed require cannot be checked statically/,
+    );
+    source(feature, file, "export const reader = require('#core/accounts/public-api');");
+    assert.match(check().join(' '), /-to-Accounts must import only/);
+    source(feature, file, "export const load = () => require('node:path');");
+    assert.deepEqual(check(), []);
+    source(feature, file, '// require(target)\nexport const example = "require(target)";');
+    assert.deepEqual(check(), []);
+  });
+});
