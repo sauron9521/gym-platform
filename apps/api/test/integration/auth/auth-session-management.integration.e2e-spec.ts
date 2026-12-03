@@ -34,8 +34,8 @@ describe('Auth session management isolation (HTTP + PostgreSQL)', () => {
   let firstEmail = '';
   let secondEmail = '';
 
-  async function login(email: string): Promise<string> {
-    const response = await request(app.getHttpServer())
+  async function login(email: string, instance = app): Promise<string> {
+    const response = await request(instance.getHttpServer())
       .post('/auth/login')
       .send({ email, password })
       .expect(200);
@@ -54,14 +54,30 @@ describe('Auth session management isolation (HTTP + PostgreSQL)', () => {
     return cookie;
   }
 
-  async function listWithCookie(cookie: string): Promise<VisibleSession[]> {
-    const response = await request(app.getHttpServer())
+  async function listWithCookie(cookie: string, instance = app): Promise<VisibleSession[]> {
+    const response = await request(instance.getHttpServer())
       .get('/auth/sessions')
       .set('Cookie', cookie)
       .expect(200);
 
     expect(response.headers['cache-control']).toBe('no-store');
     return response.body as VisibleSession[];
+  }
+
+  async function createApplication(): Promise<INestApplication> {
+    const { AppModule } = await import('../../../src/app.module.js');
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(ThrottlerGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
+    const instance = moduleRef.createNestApplication();
+    try {
+      await instance.init();
+      return instance;
+    } catch (error) {
+      await instance.close();
+      throw error;
+    }
   }
 
   beforeAll(async () => {
@@ -71,16 +87,7 @@ describe('Auth session management isolation (HTTP + PostgreSQL)', () => {
       process.env.JWT_SECRET = randomUUID() + randomUUID();
     }
 
-    const { AppModule } = await import('../../../src/app.module.js');
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    })
-      .overrideProvider(ThrottlerGuard)
-      .useValue({ canActivate: () => true })
-      .compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
+    app = await createApplication();
     prisma = app.get(PrismaService);
     passwordHasher = app.get(PasswordHasher);
   }, 30_000);
@@ -233,6 +240,33 @@ describe('Auth session management isolation (HTTP + PostgreSQL)', () => {
     const remaining = await listWithCookie(firstCookie);
     expect(remaining.map((session) => session.id)).toEqual([firstId]);
   });
+
+  it('observes an owned session revocation across independent API applications', async () => {
+    const peer = await createApplication();
+    try {
+      expect(peer.get(PrismaService)).not.toBe(prisma);
+      const firstHttp = request(app.getHttpServer());
+      const peerHttp = request(peer.getHttpServer());
+      const issuedByFirst = await login(firstEmail);
+      const issuedByPeer = await login(firstEmail, peer);
+
+      await peerHttp.get('/users/me').set('Cookie', issuedByFirst).expect(200);
+      await firstHttp.get('/users/me').set('Cookie', issuedByPeer).expect(200);
+
+      const sessions = await listWithCookie(issuedByFirst, peer);
+      const target = sessions.find((session) => session.current);
+      if (!target) throw new Error('Expected the session issued by the first API');
+
+      await peerHttp.delete(`/auth/sessions/${target.id}`).set('Cookie', issuedByPeer).expect(204);
+
+      await firstHttp.get('/users/me').set('Cookie', issuedByFirst).expect(401);
+      await peerHttp.get('/users/me').set('Cookie', issuedByFirst).expect(401);
+      await firstHttp.get('/users/me').set('Cookie', issuedByPeer).expect(200);
+      await peerHttp.get('/users/me').set('Cookie', issuedByPeer).expect(200);
+    } finally {
+      await peer.close();
+    }
+  }, 30_000);
 
   it('rejects an expired cookie before cleanup and preserves a second active login', async () => {
     const expiredCookie = await login(firstEmail);
