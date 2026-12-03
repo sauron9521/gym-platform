@@ -132,3 +132,26 @@ package is a leaf; no direct competing library imports or dependencies.
 Native capability verification and reminder scheduling remain separate gates.
 Keep session TTL, monotonic deadlines and SQL retention time sources
 unchanged. See [datetime adoption inventory](datetime-adoption.md).
+
+## AAR15.6 — Current consumer and compatibility review
+
+Pinned main [1337bf0](https://github.com/sauron9521/ovranto/commit/1337bf0077dd99be2f71064b35bac2ef22ad6d47), after #1250, 2026-12-03. The earlier declared-consumer snapshot above remains historical; the renamed apps are now athlete and website. No new shared package or platform abstraction is proposed.
+
+Independent targeted source inventory: enumerate tracked files with `git ls-files -z apps packages tooling`, select JS/TS extensions (including JSX/TSX, ESM/CJS variants) and exclude generated paths; inspect literal imports/re-exports/type queries/require via the existing API AST parser with computed require detection. Compare each cross-workspace shared-package specifier to the consumer manifest's dependency fields and the provider's explicit exports keys. This includes tests, declarations and scripts in the selected tracked extensions, not just production code. It is a bounded inventory using the existing TypeScript parser, not a universal JSX, CSS, config or runtime resolver. Separately review tracked stylesheet references for the six shared package names; the four web globals import the public OVRANTO CSS subpath. Existing manifest, source and client resolver guards remain authoritative; no replacement scanner is introduced.
+
+| Shared package | Actual consumer and number of JS/TS files with references | Additional stylesheet references                    |
+| -------------- | --------------------------------------------------------- | --------------------------------------------------- |
+| api-client     | admin 2, athlete 25, mobile 10, trainer 3                 | None observed                                       |
+| datetime       | api 8, athlete 3, mobile 8, trainer 2, domain 1           | None observed                                       |
+| design-tokens  | mobile 2                                                  | admin, athlete, trainer, website: one CSS file each |
+| domain         | api 6, athlete 3, mobile 8                                | None observed                                       |
+| i18n           | admin 6, athlete 20, mobile 14, trainer 17, website 15    | None observed                                       |
+| ui-web         | admin 5, athlete 22, trainer 2, website 5                 | None observed                                       |
+
+All six packages have at least two distinct actual consumers, counting the verified CSS imports for design-tokens. In 1641 tracked JS/TS files, 22 distinct directed cross-workspace shared-package consumer edges were observed, plus four stylesheet edges. No undeclared shared-package consumer or non-exported named subpath was found in the literal JS/TS inventory; no computed calls were reported by the parser. Observed consumer sets match the current manifest declarations for these six packages when stylesheet references are included. The only shared-to-shared runtime edge remains domain to datetime. Mobile uses the public `./ovranto-native` token adapter; the four web apps use `./ovranto.css`. No Mobile import of ui-web was observed. The current package exports keys match the historical registry; no package manifest or runtime source changes are needed for this scoped reconciliation.
+
+### Compatibility evidence
+
+Run the existing workspace and client guards, not a new global blocking policy. On the pinned checkout, the manifest/source boundary guard passed and all ten client resolver profiles reported zero errors; existing peer-type evidence remains within the current ratchets. The five packages with test scripts passed all 97 tests: api-client 31, datetime 25, design-tokens 15, domain 15 and i18n 11; the i18n catalog check validated 901 translation keys for uk/en. Both ui-web and api-client typechecks passed. ui-web has no standalone test script; its consumer runtime verification remains separate.
+
+The source inventory and static client profiles do not prove Expo/Hermes device behavior, actual browser render/hydration, native timezone support, bundle/tree-shaking parity, full client integration or independent deployed version compatibility. Keep #370 open pending owner review and applicable cross-runtime/device evidence; retain #371/#372/#374 and #324 scope. No new package, dependency, runtime behavior, resolver policy or release gate change. Main CI was in progress during the review.
