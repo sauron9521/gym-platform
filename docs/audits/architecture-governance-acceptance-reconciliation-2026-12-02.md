@@ -328,7 +328,7 @@ Choose bounded acceptance only after the mandatory checks and residual review ab
 
 ## AAR15.9 — Owner decision record for the single-instance baseline
 
-**Decision pending owner sign-off.** Review baseline [`f6dd2245`](https://github.com/sauron9521/ovranto/commit/f6dd224550e6263f8403ecd95bb0ebd0e676fc35), 2026-12-03. The proposed decision covers the modular-monolith baseline for product-driven development, including the API audience boundaries, migrated Core and naming, selected ADR-007 application boundaries, explicit workspace exports, and the currently enforced architecture checks.
+**Owner approved the scoped baseline on 2026-12-03, conditional on green required checks and manual merge of the decision PR.** Review baseline [`f6dd2245`](https://github.com/sauron9521/ovranto/commit/f6dd224550e6263f8403ecd95bb0ebd0e676fc35), 2026-12-03. The decision covers the modular-monolith baseline for product-driven development, including the API audience boundaries, migrated Core and naming, selected ADR-007 application boundaries, explicit workspace exports, and the currently enforced architecture checks.
 
 ### Evidence and residual dispositions
 
@@ -344,18 +344,19 @@ The delta after AAR15.8 includes transaction-time Trainer capability checks in #
 
 Fresh local checks on the reviewed code passed API architecture conventions, dependency rules and all 144 architecture fixtures. The decision record also passed the repository documentation checks.
 
-### Conditions for signing
+### Final verification and follow-up
 
-1. Verify the final conclusions of reviewed-main [CI](https://github.com/sauron9521/ovranto/actions/runs/47136848436) and [Web / Integration E2E](https://github.com/sauron9521/ovranto/actions/runs/47136848456), and check the candidate PR's required workflows. Reconcile material changes if the reviewed SHA moves.
-2. Review the P0 issues in scope. #288 has the new transaction-time checks and retains its permission-matrix acceptance. #290 retains Admin step-up and recovery acceptance. #293 retains privileged account-status invariants. #948 retains acceptance of the intended MFA rollout composition for deletion intake. #324 retains Android/iOS device reconciliation evidence. All five issues remain open. Confirm whether any applicable critical defect invalidates the proposed baseline and defer acceptance if one does.
-3. Confirm the residual dispositions above and date the owner's explicit decision in this record. Keep #351 staging/restore and #352 Beta approval independent. The existing Beta disposition is NO_GO.
+1. Reviewed-main [CI](https://github.com/sauron9521/ovranto/actions/runs/47136848436) and [Web / Integration E2E](https://github.com/sauron9521/ovranto/actions/runs/47136848456) both passed. The [decision-record PR #1269](https://github.com/sauron9521/ovranto/pull/1269/checks) also passed both workflows. Verify [current main CI](https://github.com/sauron9521/ovranto/actions/runs/47138949087), [current main Web / Integration E2E](https://github.com/sauron9521/ovranto/actions/runs/47138948699) and the decision PR's required checks before merging. Reconcile material changes if the reviewed SHA moves.
+2. Retain the P0 acceptance criteria under the existing issues. #288 has the new transaction-time checks and retains its permission-matrix acceptance. #290 retains Admin step-up and recovery acceptance. #293 retains privileged account-status invariants. #948 retains acceptance of the intended MFA rollout composition for deletion intake. #324 retains Android/iOS device reconciliation evidence. All five issues remain open. Any applicable critical defect found before merge blocks acceptance.
+3. Carry forward the residual dispositions above. Keep #351 staging/restore and #352 Beta approval independent. The existing Beta disposition is NO_GO.
 
-| Decision field    | Value                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------- |
-| Reviewed revision | `f6dd224550e6263f8403ecd95bb0ebd0e676fc35`                                                  |
-| Proposed scope    | Single-instance modular-monolith architecture baseline                                      |
-| Owner decision    | Pending. Accept the scoped baseline or defer with specific missing evidence.                |
-| Owner and date    | Pending                                                                                     |
-| Decision evidence | Pending final CI links and owner confirmation of residual dispositions and P0 scope review. |
+| Decision field          | Value                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| Reviewed code revision  | `f6dd224550e6263f8403ecd95bb0ebd0e676fc35`                                          |
+| Decision packet in main | `6c669d230ec747073122343f2dacd146e640de6b` (#1269, documentation delta)             |
+| Accepted scope          | Single-instance modular-monolith architecture baseline                              |
+| Owner decision          | Scoped acceptance approved, effective after required green checks and manual merge. |
+| Owner and date          | Ruslan, 2026-12-03                                                                  |
+| Residual work           | Existing issues and priorities above carry forward.                                 |
 
-After explicit acceptance, use AG10 continuous governance for product-driven work and keep the listed issues open until their respective criteria are met.
+After the decision takes effect, use AG10 continuous governance for product-driven work and keep the listed issues open until their respective criteria are met.
