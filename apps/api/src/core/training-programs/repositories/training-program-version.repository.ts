@@ -90,10 +90,11 @@ export class TrainingProgramVersionRepository {
     });
   }
 
-  async findDraftVersion(programId: string): Promise<TrainingProgramVersionPayload | null> {
+  async findDraftVersion(programId: string, trainerId: string): Promise<TrainingProgramVersionPayload | null> {
     return this.prisma.trainingProgramVersion.findFirst({
       where: {
         programId,
+        program: trainerOwnedProgramWhere(trainerId),
         status: 'DRAFT',
       },
       select: trainingProgramVersionSelect,

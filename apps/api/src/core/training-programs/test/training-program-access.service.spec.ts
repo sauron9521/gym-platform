@@ -12,6 +12,21 @@ describe('TrainingProgramAccessService', () => {
   const athlete: TrainingProgramActor = { id: 'athlete-1', role: 'ATHLETE' };
   const otherTrainer: TrainingProgramActor = { id: 'trainer-2', role: 'TRAINER' };
 
+  const ownerWhere = (trainerId: string) => ({
+    trainerId,
+    trainer: {
+      is: {
+        deletedAt: null,
+        status: 'ACTIVE',
+        role: { not: 'ADMIN' },
+        OR: [
+          { trainerProfile: { is: { isActive: true } } },
+          { role: 'TRAINER', trainerProfile: { is: null } },
+        ],
+      },
+    },
+  });
+
   const draft = () => ({
     id: 'version-1',
     status: 'DRAFT' as const,
@@ -73,9 +88,7 @@ describe('TrainingProgramAccessService', () => {
     await expect(service.assertTrainer(athlete)).resolves.toBeUndefined();
     const result = await service.assertEditableDraft(athlete, 'program-1', 'version-1');
     expect(result).toEqual(draft());
-    expect(programs.findProgramById).toHaveBeenCalledExactlyOnceWith('program-1', {
-      trainerId: athlete.id,
-    });
+    expect(programs.findProgramById).toHaveBeenCalledExactlyOnceWith('program-1', ownerWhere(athlete.id));
   });
 
   it('denies an inactive or deleted trainer before a program lookup', async () => {
@@ -114,9 +127,7 @@ describe('TrainingProgramAccessService', () => {
     await expect(
       service.assertEditableDraft(otherTrainer, 'program-1', 'version-1'),
     ).rejects.toBeInstanceOf(NotFoundException);
-    expect(programs.findProgramById).toHaveBeenCalledExactlyOnceWith('program-1', {
-      trainerId: otherTrainer.id,
-    });
+    expect(programs.findProgramById).toHaveBeenCalledExactlyOnceWith('program-1', ownerWhere(otherTrainer.id));
     expect(versions.findVersionForEditing).not.toHaveBeenCalled();
   });
 
@@ -147,6 +158,7 @@ describe('TrainingProgramAccessService', () => {
 
     expect(versions.findVersionForEditing).toHaveBeenCalledExactlyOnceWith('version-1', {
       programId: 'program-1',
+      program: ownerWhere(trainer.id),
     });
     expect(result).toEqual(draft());
   });
@@ -181,6 +193,7 @@ describe('TrainingProgramAccessService', () => {
     expect(result).toEqual(draft().workouts[0]);
     expect(versions.findVersionForEditing).toHaveBeenCalledExactlyOnceWith('version-1', {
       programId: 'program-1',
+      program: ownerWhere(trainer.id),
     });
   });
 
