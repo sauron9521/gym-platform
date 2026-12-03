@@ -841,7 +841,7 @@ describe('TrainerAthletesService', () => {
         relationshipId: pendingRelationship.id,
         status: 'DECLINED',
         respondedAt: expect.any(Date),
-        redactForTrainer: false,
+        actorId: athlete.id,
       });
     });
 
@@ -862,7 +862,7 @@ describe('TrainerAthletesService', () => {
         relationshipId: pendingRelationship.id,
         status: 'DECLINED',
         respondedAt: expect.any(Date),
-        redactForTrainer: true,
+        actorId: trainer.id,
       });
     });
 
@@ -913,9 +913,8 @@ describe('TrainerAthletesService', () => {
         relationshipId: pendingRelationship.id,
         status: 'CANCELLED',
         endedAt: expect.any(Date),
-        endedById: trainer.id,
+        actorId: trainer.id,
         endReason: 'Changed my plans',
-        redactForTrainer: true,
       });
     });
 
@@ -933,9 +932,8 @@ describe('TrainerAthletesService', () => {
         relationshipId: pendingRelationship.id,
         status: 'CANCELLED',
         endedAt: expect.any(Date),
-        endedById: trainer.id,
+        actorId: trainer.id,
         endReason: null,
-        redactForTrainer: true,
       });
     });
 

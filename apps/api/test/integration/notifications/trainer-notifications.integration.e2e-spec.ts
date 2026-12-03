@@ -143,16 +143,15 @@ describe('Trainer relationship notification transitions (PostgreSQL)', () => {
           relationshipId: row.id,
           status,
           respondedAt: new Date(),
-          redactForTrainer: true,
+          actorId: trainerId,
         });
       } else {
         await relationships.closePendingInvitation({
           relationshipId: row.id,
           status,
           endedAt: new Date(),
-          endedById: athleteId,
+          actorId: athleteId,
           endReason: 'private reason',
-          redactForTrainer: false,
         });
       }
       await dispatch(row.id, 'trainer.invitation.created', 'skipped');

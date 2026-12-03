@@ -8,6 +8,7 @@ import { AppModule } from '../../../src/app.module.js';
 import { UsersRepository } from '../../../src/core/accounts/repositories/users.repository.js';
 import { PendingInvitationConflict } from '../../../src/core/trainer-athlete-relationships/application/pending-invitation-transition.js';
 import { TrainerAthletesRepository } from '../../../src/core/trainer-athlete-relationships/repositories/trainer-athletes.repository.js';
+import { TrainerAthleteTerminationService } from '../../../src/core/trainer-athlete-relationships/services/trainer-athlete-termination.service.js';
 import { TrainerDashboardService } from '../../../src/core/trainer-athlete-relationships/services/trainer-dashboard.service.js';
 import { TrainerAthletesService } from '../../../src/core/trainer-athlete-relationships/services/trainer-athletes.service.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
@@ -20,6 +21,7 @@ describe('Relationship read capability (PostgreSQL)', () => {
   let users: UsersRepository;
   let dashboard: TrainerDashboardService;
   let relationships: TrainerAthletesRepository;
+  let termination: TrainerAthleteTerminationService;
   const userIds: string[] = [];
 
   async function fixture() {
@@ -60,11 +62,13 @@ describe('Relationship read capability (PostgreSQL)', () => {
     users = app.get(UsersRepository);
     dashboard = app.get(TrainerDashboardService);
     relationships = app.get(TrainerAthletesRepository);
+    termination = app.get(TrainerAthleteTerminationService);
   }, 30_000);
 
   afterAll(async () => {
     try {
       if (!prisma) return;
+      await prisma.outboxEvent.deleteMany({ where: { actorUserId: { in: userIds } } });
       await prisma.workout.deleteMany({ where: { createdById: { in: userIds } } });
       await prisma.trainingProgramAssignment.deleteMany({
         where: { assignedById: { in: userIds } },
@@ -332,4 +336,66 @@ describe('Relationship read capability (PostgreSQL)', () => {
       }),
     ).toMatchObject({ trainerId: trainer.id, status: 'PENDING', respondedAt: null });
   }, 20_000);
+
+  it.each(['DECLINED', 'CANCELLED', 'TERMINATED'] as const)(
+    'denies %s after suspension but permits active cleanup after trainer revocation',
+    async (status) => {
+      const { trainer, athlete, relationship } = await fixture();
+      const actorId = trainer.id;
+      const pending = status !== 'TERMINATED';
+      if (pending) {
+        await prisma.trainerAthleteRelationship.update({
+          where: { id: relationship.id },
+          data: {
+            status: 'PENDING',
+            initiatedById: status === 'DECLINED' ? athlete.id : trainer.id,
+          },
+        });
+      }
+      await prisma.trainerProfile.update({
+        where: { userId: trainer.id },
+        data: { isActive: false, revokedAt: new Date(), revokedById: trainer.id },
+      });
+      const cleanup = () =>
+        status === 'TERMINATED'
+          ? termination.terminateWithExerciseCopies({
+              id: relationship.id,
+              actorId,
+              redactForTrainer: true,
+            })
+          : relationships.closePendingInvitation(
+              status === 'DECLINED'
+                ? { relationshipId: relationship.id, actorId, status, respondedAt: new Date() }
+                : {
+                    relationshipId: relationship.id,
+                    actorId,
+                    status,
+                    endedAt: new Date(),
+                    endReason: null,
+                  },
+            );
+      await prisma.user.update({ where: { id: actorId }, data: { status: 'SUSPENDED' } });
+      if (status === 'TERMINATED') {
+        await expect(cleanup()).resolves.toEqual({ status: 'STATE_CHANGED' });
+      } else {
+        await expect(cleanup()).rejects.toBeInstanceOf(PendingInvitationConflict);
+      }
+      expect(
+        await prisma.trainerAthleteRelationship.findUniqueOrThrow({
+          where: { id: relationship.id },
+        }),
+      ).toMatchObject({
+        status: pending ? 'PENDING' : 'ACTIVE',
+        endedAt: null,
+        respondedAt: null,
+      });
+      expect(await prisma.outboxEvent.count({ where: { actorUserId: actorId } })).toBe(0);
+      await prisma.user.update({ where: { id: actorId }, data: { status: 'ACTIVE' } });
+      const result = await cleanup();
+      const row = 'relationship' in result ? result.relationship : result;
+      expect(row).toMatchObject({ status, athleteId: athlete.id });
+      expect(row).not.toHaveProperty('athlete.email');
+      expect(await prisma.outboxEvent.count({ where: { actorUserId: actorId } })).toBe(1);
+    },
+  );
 });

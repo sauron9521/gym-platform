@@ -199,7 +199,7 @@ export class TrainerAthletesService implements ExerciseAccessReader, ProgramRela
       relationshipId: id,
       status: 'DECLINED',
       respondedAt: new Date(),
-      redactForTrainer: relationship.trainerId === actor.id,
+      actorId: actor.id,
     });
   }
 
@@ -218,9 +218,8 @@ export class TrainerAthletesService implements ExerciseAccessReader, ProgramRela
       relationshipId: id,
       status: 'CANCELLED',
       endedAt: new Date(),
-      endedById: actor.id,
+      actorId: actor.id,
       endReason: input.reason ?? null,
-      redactForTrainer: relationship.trainerId === actor.id,
     });
   }
 

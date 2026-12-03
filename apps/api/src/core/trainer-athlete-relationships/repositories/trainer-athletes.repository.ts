@@ -11,6 +11,7 @@ import {
   type AcceptInvitationCommand,
   type ClosePendingInvitationCommand,
 } from '../application/pending-invitation-transition.js';
+import { lockActiveRelationshipActor } from './lock-active-relationship-actor.js';
 import { publishRelationshipTransition } from './publish-relationship-transition.js';
 import { fullRelationshipReadWhere } from '../policies/trainer-athlete-read.policy.js';
 import { Prisma } from '#prisma/client';
@@ -206,34 +207,42 @@ export class TrainerAthletesRepository {
   }
 
   async closePendingInvitation(command: ClosePendingInvitationCommand) {
-    const data =
-      command.status === 'DECLINED'
-        ? { status: command.status, respondedAt: command.respondedAt }
-        : {
-            status: command.status,
-            endedAt: command.endedAt,
-            endedBy: { connect: { id: command.endedById } },
-            endReason: command.endReason,
-          };
-
-    return this.updatePendingInvitation(
-      { id: command.relationshipId, status: 'PENDING' },
-      data,
-      command.redactForTrainer,
-    );
-  }
-
-  private async updatePendingInvitation(
-    where: Prisma.TrainerAthleteRelationshipWhereUniqueInput & { status: 'PENDING' },
-    data: Prisma.TrainerAthleteRelationshipUpdateInput,
-    redactForTrainer = false,
-  ) {
     try {
       return await this.prisma.$transaction(async (tx) => {
+        const [pending] = await tx.$queryRaw<
+          Array<{ trainerId: string; athleteId: string; initiatedById: string }>
+        >`
+          SELECT "trainer_id" AS "trainerId", "athlete_id" AS "athleteId", "initiated_by_id" AS "initiatedById"
+          FROM "trainer_athletes"
+          WHERE "id" = ${command.relationshipId} AND "status" = 'PENDING'
+          FOR UPDATE
+        `;
+        if (
+          !pending ||
+          ![pending.trainerId, pending.athleteId].includes(command.actorId) ||
+          (command.status === 'DECLINED'
+            ? pending.initiatedById === command.actorId
+            : pending.initiatedById !== command.actorId) ||
+          !(await lockActiveRelationshipActor(tx, command.actorId))
+        ) {
+          throw new PendingInvitationConflict();
+        }
+        const data =
+          command.status === 'DECLINED'
+            ? { status: command.status, respondedAt: command.respondedAt }
+            : {
+                status: command.status,
+                endedAt: command.endedAt,
+                endedBy: { connect: { id: command.actorId } },
+                endReason: command.endReason,
+              };
         const relationship = await tx.trainerAthleteRelationship.update({
-          where,
+          where: { id: command.relationshipId, status: 'PENDING' },
           data,
-          select: redactForTrainer ? trainerAthleteHistoricalSelect : trainerAthleteSelect,
+          select:
+            pending.trainerId === command.actorId
+              ? trainerAthleteHistoricalSelect
+              : trainerAthleteSelect,
         });
         await publishRelationshipTransition(tx, relationship);
         return relationship;
