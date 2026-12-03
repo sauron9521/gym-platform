@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type TrainerCapabilityWriteCheck,
+} from '#core/accounts/public-api';
 import { PrismaService } from '#infra/database/index';
 import { trainingProgramVersionSelect } from '../selects/training-program-version.select.js';
 import { trainingProgramSetOrderSelect } from '../selects/training-program-query.select.js';
@@ -7,13 +11,18 @@ import type { UpdateTrainingProgramSetInput } from '../types/training-program.ty
 
 @Injectable()
 export class TrainingProgramSetRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(ACCOUNT_CAPABILITIES_READER)
+    private readonly accountCapabilities: TrainerCapabilityWriteCheck,
+  ) {}
 
   async createProgramSet(
     programId: string,
     versionId: string,
     workoutId: string,
     programExerciseId: string,
+    trainerId: string,
     data: {
       setNumber: number;
       setType?: WorkoutSetType;
@@ -27,26 +36,30 @@ export class TrainingProgramSetRepository {
       notes?: string | null;
     },
   ) {
-    return this.prisma.trainingProgramVersion.update({
-      where: {
-        id: versionId,
-        programId,
-        status: 'DRAFT',
-      },
-      data: {
-        updatedAt: new Date(),
-        workouts: {
-          update: {
-            where: { id: workoutId },
-            data: {
-              exercises: {
-                update: {
-                  where: { id: programExerciseId },
-                  data: {
-                    sets: {
-                      create: {
-                        ...data,
-                        setType: data.setType ?? 'WORKING',
+    return this.prisma.$transaction(async (tx) => {
+      await this.accountCapabilities.assertTrainerCapabilityForWrite(tx, trainerId);
+      return tx.trainingProgramVersion.update({
+        where: {
+          id: versionId,
+          programId,
+          status: 'DRAFT',
+          program: { trainerId },
+        },
+        data: {
+          updatedAt: new Date(),
+          workouts: {
+            update: {
+              where: { id: workoutId },
+              data: {
+                exercises: {
+                  update: {
+                    where: { id: programExerciseId },
+                    data: {
+                      sets: {
+                        create: {
+                          ...data,
+                          setType: data.setType ?? 'WORKING',
+                        },
                       },
                     },
                   },
@@ -55,8 +68,8 @@ export class TrainingProgramSetRepository {
             },
           },
         },
-      },
-      select: trainingProgramVersionSelect,
+        select: trainingProgramVersionSelect,
+      });
     });
   }
 
@@ -65,29 +78,34 @@ export class TrainingProgramSetRepository {
     versionId: string,
     workoutId: string,
     programExerciseId: string,
+    trainerId: string,
     setId: string,
     data: UpdateTrainingProgramSetInput,
   ) {
-    return this.prisma.trainingProgramVersion.update({
-      where: {
-        id: versionId,
-        programId,
-        status: 'DRAFT',
-      },
-      data: {
-        updatedAt: new Date(),
-        workouts: {
-          update: {
-            where: { id: workoutId },
-            data: {
-              exercises: {
-                update: {
-                  where: { id: programExerciseId },
-                  data: {
-                    sets: {
-                      update: {
-                        where: { id: setId },
-                        data,
+    return this.prisma.$transaction(async (tx) => {
+      await this.accountCapabilities.assertTrainerCapabilityForWrite(tx, trainerId);
+      return tx.trainingProgramVersion.update({
+        where: {
+          id: versionId,
+          programId,
+          status: 'DRAFT',
+          program: { trainerId },
+        },
+        data: {
+          updatedAt: new Date(),
+          workouts: {
+            update: {
+              where: { id: workoutId },
+              data: {
+                exercises: {
+                  update: {
+                    where: { id: programExerciseId },
+                    data: {
+                      sets: {
+                        update: {
+                          where: { id: setId },
+                          data,
+                        },
                       },
                     },
                   },
@@ -96,8 +114,8 @@ export class TrainingProgramSetRepository {
             },
           },
         },
-      },
-      select: trainingProgramVersionSelect,
+        select: trainingProgramVersionSelect,
+      });
     });
   }
 
@@ -106,26 +124,31 @@ export class TrainingProgramSetRepository {
     versionId: string,
     workoutId: string,
     programExerciseId: string,
+    trainerId: string,
     setId: string,
   ) {
-    return this.prisma.trainingProgramVersion.update({
-      where: {
-        id: versionId,
-        programId,
-        status: 'DRAFT',
-      },
-      data: {
-        updatedAt: new Date(),
-        workouts: {
-          update: {
-            where: { id: workoutId },
-            data: {
-              exercises: {
-                update: {
-                  where: { id: programExerciseId },
-                  data: {
-                    sets: {
-                      delete: { id: setId },
+    return this.prisma.$transaction(async (tx) => {
+      await this.accountCapabilities.assertTrainerCapabilityForWrite(tx, trainerId);
+      return tx.trainingProgramVersion.update({
+        where: {
+          id: versionId,
+          programId,
+          status: 'DRAFT',
+          program: { trainerId },
+        },
+        data: {
+          updatedAt: new Date(),
+          workouts: {
+            update: {
+              where: { id: workoutId },
+              data: {
+                exercises: {
+                  update: {
+                    where: { id: programExerciseId },
+                    data: {
+                      sets: {
+                        delete: { id: setId },
+                      },
                     },
                   },
                 },
@@ -133,8 +156,8 @@ export class TrainingProgramSetRepository {
             },
           },
         },
-      },
-      select: trainingProgramVersionSelect,
+        select: trainingProgramVersionSelect,
+      });
     });
   }
   async reorderProgramSets(
@@ -142,14 +165,18 @@ export class TrainingProgramSetRepository {
     versionId: string,
     workoutId: string,
     programExerciseId: string,
+    trainerId: string,
     setIds: string[],
   ) {
     return this.prisma.$transaction(async (tx) => {
+      await this.accountCapabilities.assertTrainerCapabilityForWrite(tx, trainerId);
       await tx.trainingProgramVersion.update({
         where: {
           id: versionId,
           programId,
           status: 'DRAFT',
+          program: { trainerId },
+          workouts: { some: { id: workoutId, exercises: { some: { id: programExerciseId } } } },
         },
         data: {
           updatedAt: new Date(),

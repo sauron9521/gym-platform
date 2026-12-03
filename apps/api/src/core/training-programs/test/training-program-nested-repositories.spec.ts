@@ -28,7 +28,7 @@ describe('Training program nested command repositories', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    sets = new TrainingProgramSetRepository(prisma as never);
+    sets = new TrainingProgramSetRepository(prisma as never, usersService);
     exercises = new TrainingProgramExerciseRepository(prisma as never, usersService);
     workouts = new TrainingProgramWorkoutRepository(prisma as never);
     prisma.$transaction.mockImplementation(async (callback) => callback(prisma));
@@ -37,14 +37,21 @@ describe('Training program nested command repositories', () => {
   });
 
   it('creates sets through an update constrained to the exact draft and its nested IDs', async () => {
-    const result = await sets.createProgramSet(programId, versionId, workoutId, programExerciseId, {
-      setNumber: 1,
-      plannedReps: 10,
-      plannedWeightKg: 52.5,
-    });
+    const result = await sets.createProgramSet(
+      programId,
+      versionId,
+      workoutId,
+      programExerciseId,
+      'trainer-1',
+      {
+        setNumber: 1,
+        plannedReps: 10,
+        plannedWeightKg: 52.5,
+      },
+    );
     expect(result).toBe(projection);
     expect(prisma.trainingProgramVersion.update).toHaveBeenCalledExactlyOnceWith({
-      where: draftWhere,
+      where: { ...draftWhere, program: { trainerId: 'trainer-1' } },
       data: {
         updatedAt: expect.any(Date),
         workouts: {
@@ -75,7 +82,7 @@ describe('Training program nested command repositories', () => {
   });
 
   it('preserves an explicit set type on creation', async () => {
-    await sets.createProgramSet(programId, versionId, workoutId, programExerciseId, {
+    await sets.createProgramSet(programId, versionId, workoutId, programExerciseId, 'trainer-1', {
       setNumber: 2,
       setType: 'AMRAP',
     });
@@ -86,12 +93,20 @@ describe('Training program nested command repositories', () => {
   });
 
   it('updates only the given set through its parent draft', async () => {
-    await sets.updateProgramSet(programId, versionId, workoutId, programExerciseId, 'set-1', {
-      plannedReps: 8,
-      notes: null,
-    });
+    await sets.updateProgramSet(
+      programId,
+      versionId,
+      workoutId,
+      programExerciseId,
+      'trainer-1',
+      'set-1',
+      {
+        plannedReps: 8,
+        notes: null,
+      },
+    );
     const command = prisma.trainingProgramVersion.update.mock.calls[0]?.[0];
-    expect(command.where).toEqual(draftWhere);
+    expect(command.where).toEqual({ ...draftWhere, program: { trainerId: 'trainer-1' } });
     expect(command.data.workouts.update.data.exercises.update.data.sets.update).toEqual({
       where: { id: 'set-1' },
       data: { plannedReps: 8, notes: null },
@@ -99,9 +114,16 @@ describe('Training program nested command repositories', () => {
   });
 
   it('deletes only the requested set through its nested draft', async () => {
-    await sets.deleteProgramSet(programId, versionId, workoutId, programExerciseId, 'set-1');
+    await sets.deleteProgramSet(
+      programId,
+      versionId,
+      workoutId,
+      programExerciseId,
+      'trainer-1',
+      'set-1',
+    );
     const command = prisma.trainingProgramVersion.update.mock.calls[0]?.[0];
-    expect(command.where).toEqual(draftWhere);
+    expect(command.where).toEqual({ ...draftWhere, program: { trainerId: 'trainer-1' } });
     expect(command.data.workouts.update.data.exercises.update.data.sets.delete).toEqual({
       id: 'set-1',
     });
@@ -113,13 +135,17 @@ describe('Training program nested command repositories', () => {
       { id: 'set-b', setNumber: 2 },
     ]);
     await expect(
-      sets.reorderProgramSets(programId, versionId, workoutId, programExerciseId, [
+      sets.reorderProgramSets(programId, versionId, workoutId, programExerciseId, 'trainer-1', [
         'set-b',
         'set-a',
       ]),
     ).resolves.toBe(projection);
     expect(prisma.trainingProgramVersion.update).toHaveBeenCalledExactlyOnceWith({
-      where: draftWhere,
+      where: {
+        ...draftWhere,
+        program: { trainerId: 'trainer-1' },
+        workouts: { some: { id: workoutId, exercises: { some: { id: programExerciseId } } } },
+      },
       data: { updatedAt: expect.any(Date) },
     });
     expect(prisma.trainingProgramSet.findMany).toHaveBeenCalledExactlyOnceWith({
@@ -159,7 +185,14 @@ describe('Training program nested command repositories', () => {
       { id: 'set-b', setNumber: 2 },
     ]);
     await expect(
-      sets.reorderProgramSets(programId, versionId, workoutId, programExerciseId, setIds),
+      sets.reorderProgramSets(
+        programId,
+        versionId,
+        workoutId,
+        programExerciseId,
+        'trainer-1',
+        setIds,
+      ),
     ).rejects.toThrow('INVALID_SET_ORDER');
     expect(prisma.trainingProgramSet.update).not.toHaveBeenCalled();
   });
@@ -167,10 +200,31 @@ describe('Training program nested command repositories', () => {
   it('does not reorder sets when the draft lock fails', async () => {
     prisma.trainingProgramVersion.update.mockRejectedValue(new Error('DRAFT_CHANGED'));
     await expect(
-      sets.reorderProgramSets(programId, versionId, workoutId, programExerciseId, []),
+      sets.reorderProgramSets(programId, versionId, workoutId, programExerciseId, 'trainer-1', []),
     ).rejects.toThrow('DRAFT_CHANGED');
     expect(prisma.trainingProgramSet.findMany).not.toHaveBeenCalled();
   });
+
+  it.each(['create', 'update', 'delete', 'reorder'] as const)(
+    'blocks %s before any mutation when the locked capability check rejects',
+    async (action) => {
+      usersService.assertTrainerCapabilityForWrite.mockRejectedValueOnce(new Error('REVOKED'));
+      const ids = [programId, versionId, workoutId, programExerciseId, 'trainer-1'] as const;
+      const call = {
+        create: () => sets.createProgramSet(...ids, { setNumber: 3 }),
+        update: () => sets.updateProgramSet(...ids, 'set-1', { plannedReps: 9 }),
+        delete: () => sets.deleteProgramSet(...ids, 'set-1'),
+        reorder: () => sets.reorderProgramSets(...ids, ['set-1']),
+      };
+      await expect(call[action]()).rejects.toThrow('REVOKED');
+      expect(usersService.assertTrainerCapabilityForWrite).toHaveBeenCalledExactlyOnceWith(
+        prisma,
+        'trainer-1',
+      );
+      expect(prisma.trainingProgramVersion.update).not.toHaveBeenCalled();
+      expect(prisma.trainingProgramSet.update).not.toHaveBeenCalled();
+    },
+  );
 
   it('creates a program exercise snapshot through the matching draft workout', async () => {
     await exercises.createProgramExercise(programId, versionId, workoutId, 'trainer-1', {
