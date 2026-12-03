@@ -1,4 +1,9 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type { UpdateMyWorkoutPreferencesDto } from '../dto/update-my-workout-preferences.dto.js';
 import type { AdminUsersQuery } from '../dto/admin-users-query.dto.js';
 import { Prisma, type Role } from '#prisma/client';
@@ -70,14 +75,14 @@ export class UsersRepository {
       const total = await tx.user.count({ where });
 
       return {
-      data,
-      meta: {
-        total,
-        skip,
-        take: query.limit,
-        totalPages: Math.ceil(total / query.limit),
-      },
-    };
+        data,
+        meta: {
+          total,
+          skip,
+          take: query.limit,
+          totalPages: Math.ceil(total / query.limit),
+        },
+      };
     });
   }
 

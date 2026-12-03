@@ -931,12 +931,19 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
         where: { email: { contains: `admin-list-athlete-${suffix}` } },
         select: { id: true, email: true },
       });
-      const data = change === 'suspend' ? { status: 'SUSPENDED' as const }
-        : change === 'demote' ? { role: 'ATHLETE' as const }
-        : { deletedAt: new Date() };
+      const data =
+        change === 'suspend'
+          ? { status: 'SUSPENDED' as const }
+          : change === 'demote'
+            ? { role: 'ATHLETE' as const }
+            : { deletedAt: new Date() };
       const originalList = repo.listForAdmin.bind(repo);
       const originalDetail = repo.findForAdminDetails.bind(repo);
-      const reset = () => prisma.user.update({ where: { id: operatorId }, data: { status: 'ACTIVE', role: 'ADMIN', deletedAt: null } });
+      const reset = () =>
+        prisma.user.update({
+          where: { id: operatorId },
+          data: { status: 'ACTIVE', role: 'ADMIN', deletedAt: null },
+        });
       const revoke = () => prisma.user.update({ where: { id: operatorId }, data });
       const listSpy = vi.spyOn(repo, 'listForAdmin').mockImplementationOnce(async (...args) => {
         await revoke();
@@ -952,12 +959,16 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
         listSpy.mockRestore();
         await reset();
       }
-      const detailSpy = vi.spyOn(repo, 'findForAdminDetails').mockImplementationOnce(async (...args) => {
-        await revoke();
-        return originalDetail(...args);
-      });
+      const detailSpy = vi
+        .spyOn(repo, 'findForAdminDetails')
+        .mockImplementationOnce(async (...args) => {
+          await revoke();
+          return originalDetail(...args);
+        });
       try {
-        const denied = await request(app.getHttpServer()).get(`/admin/users/${target.id}`).set('Cookie', cookies.operator!);
+        const denied = await request(app.getHttpServer())
+          .get(`/admin/users/${target.id}`)
+          .set('Cookie', cookies.operator!);
         expect(denied.status).toBe(403);
         expect(detailSpy).toHaveBeenCalledOnce();
         expect(JSON.stringify(denied.body)).not.toContain(target.email);
@@ -975,26 +986,39 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
       const actor = { id: operatorId, role: 'ADMIN' as const };
       let pending: Promise<unknown> | undefined;
       try {
-        await prisma.$transaction(async (tx) => {
-          const [holder] = await tx.$queryRaw<Array<{ pid: number }>>`SELECT pg_backend_pid() AS pid`;
-          await tx.user.update({ where: { id: operatorId }, data: { status: 'SUSPENDED' } });
-          const attempt = operation === 'list' ? service.listForAdmin({ page: 1, limit: 20 }, actor)
-            : service.findForAdminDetails(operatorId, actor);
-          pending = attempt.then(value => value, (error: unknown) => error);
-          let blocked = false;
-          for (let i = 0; i < 100; i++) {
-            const rows = await tx.$queryRaw<Array<{ blocked: boolean }>>`
+        await prisma.$transaction(
+          async (tx) => {
+            const [holder] = await tx.$queryRaw<
+              Array<{ pid: number }>
+            >`SELECT pg_backend_pid() AS pid`;
+            await tx.user.update({ where: { id: operatorId }, data: { status: 'SUSPENDED' } });
+            const attempt =
+              operation === 'list'
+                ? service.listForAdmin({ page: 1, limit: 20 }, actor)
+                : service.findForAdminDetails(operatorId, actor);
+            pending = attempt.then(
+              (value) => value,
+              (error: unknown) => error,
+            );
+            let blocked = false;
+            for (let i = 0; i < 100; i++) {
+              const rows = await tx.$queryRaw<Array<{ blocked: boolean }>>`
               SELECT EXISTS (
                 SELECT 1 FROM pg_stat_activity AS activity
                 WHERE activity.query LIKE '%FOR SHARE%'
                   AND ${holder!.pid} = ANY(pg_blocking_pids(activity.pid))
               ) AS blocked
             `;
-            if (rows[0]?.blocked) { blocked = true; break; }
-            await new Promise(resolve => setTimeout(resolve, 20));
-          }
-          expect(blocked).toBe(true);
-        }, { timeout: 10_000 });
+              if (rows[0]?.blocked) {
+                blocked = true;
+                break;
+              }
+              await new Promise((resolve) => setTimeout(resolve, 20));
+            }
+            expect(blocked).toBe(true);
+          },
+          { timeout: 10_000 },
+        );
         await expect(pending).resolves.toBeInstanceOf(ForbiddenException);
       } finally {
         await pending;

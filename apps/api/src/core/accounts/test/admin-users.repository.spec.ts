@@ -13,7 +13,9 @@ describe('UsersRepository privileged directory reads', () => {
       $queryRaw: vi.fn().mockResolvedValue([{ id: operatorId }]),
       user: { findMany: vi.fn(), count: vi.fn() },
     };
-    const prisma = { $transaction: vi.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)) };
+    const prisma = {
+      $transaction: vi.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)),
+    };
     tx.user.findMany.mockResolvedValue([
       {
         id: 'a',
@@ -26,15 +28,18 @@ describe('UsersRepository privileged directory reads', () => {
     tx.user.count.mockResolvedValue(51);
 
     const repo = new UsersRepository(prisma as unknown as PrismaService);
-    const result = await repo.listForAdmin({
-      page: 2,
-      limit: 20,
-      role: 'ATHLETE',
-      status: 'ACTIVE',
-      search: 'user',
-      createdFrom: '2026-01-01T00:00:00Z',
-      createdTo: '2026-11-30T00:00:00Z',
-    }, operatorId);
+    const result = await repo.listForAdmin(
+      {
+        page: 2,
+        limit: 20,
+        role: 'ATHLETE',
+        status: 'ACTIVE',
+        search: 'user',
+        createdFrom: '2026-01-01T00:00:00Z',
+        createdTo: '2026-11-30T00:00:00Z',
+      },
+      operatorId,
+    );
 
     const where = {
       deletedAt: null,
@@ -62,8 +67,12 @@ describe('UsersRepository privileged directory reads', () => {
     expect(sql).toContain('"status" = \'ACTIVE\'');
     expect(sql).toContain('"role" = \'ADMIN\'');
     expect(tx.$queryRaw.mock.calls[0]!.slice(1)).toEqual([operatorId]);
-    expect(tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(tx.user.findMany.mock.invocationCallOrder[0]!);
-    expect(tx.user.findMany.mock.invocationCallOrder[0]).toBeLessThan(tx.user.count.mock.invocationCallOrder[0]!);
+    expect(tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      tx.user.findMany.mock.invocationCallOrder[0]!,
+    );
+    expect(tx.user.findMany.mock.invocationCallOrder[0]).toBeLessThan(
+      tx.user.count.mock.invocationCallOrder[0]!,
+    );
     expect(result).toMatchObject({
       data: [{ email: 'user@example.test', status: 'ACTIVE' }],
       meta: { total: 51, skip: 20, take: 20, totalPages: 3 },
@@ -78,10 +87,16 @@ describe('UsersRepository privileged directory reads', () => {
       $queryRaw: vi.fn().mockResolvedValue([]),
       user: { findMany: vi.fn(), count: vi.fn(), findUnique: vi.fn() },
     };
-    const prisma = { $transaction: vi.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)) };
+    const prisma = {
+      $transaction: vi.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)),
+    };
     const repo = new UsersRepository(prisma as unknown as PrismaService);
-    await expect(repo.listForAdmin({ page: 1, limit: 20 }, operatorId)).rejects.toBeInstanceOf(ForbiddenException);
-    await expect(repo.findForAdminDetails('target', operatorId)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(repo.listForAdmin({ page: 1, limit: 20 }, operatorId)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    await expect(repo.findForAdminDetails('target', operatorId)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
     expect(tx.user.findMany).not.toHaveBeenCalled();
     expect(tx.user.count).not.toHaveBeenCalled();
     expect(tx.user.findUnique).not.toHaveBeenCalled();
@@ -97,15 +112,22 @@ describe('UsersRepository privileged directory reads', () => {
       updatedAt: new Date('2026-11-21T00:00:00Z'),
       status: 'SUSPENDED',
     };
-    const tx = { $queryRaw: vi.fn().mockResolvedValue([{ id: operatorId }]), user: { findUnique: vi.fn().mockResolvedValue(account) } };
-    const prisma = { $transaction: vi.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)) };
+    const tx = {
+      $queryRaw: vi.fn().mockResolvedValue([{ id: operatorId }]),
+      user: { findUnique: vi.fn().mockResolvedValue(account) },
+    };
+    const prisma = {
+      $transaction: vi.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)),
+    };
     const repo = new UsersRepository(prisma as unknown as PrismaService);
     const found = await repo.findForAdminDetails(account.id, operatorId);
     expect(tx.user.findUnique).toHaveBeenCalledExactlyOnceWith({
       where: { id: account.id, deletedAt: null },
       select: adminUserDetailSelect,
     });
-    expect(tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(tx.user.findUnique.mock.invocationCallOrder[0]!);
+    expect(tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      tx.user.findUnique.mock.invocationCallOrder[0]!,
+    );
     expect(found).toEqual(account);
     expect(Object.keys(found!).sort()).toEqual([
       'createdAt',
