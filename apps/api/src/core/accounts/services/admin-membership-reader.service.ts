@@ -18,12 +18,20 @@ export class AdminMembershipReaderService implements AdminMembershipReader {
     return (await this.repository.findCurrentSnapshot(userId))?.staffRole ?? null;
   }
 
-  readCurrentStaffRoleForWrite(tx: Prisma.TransactionClient, userId: string, lockMode?: 'skip-locked') {
+  readCurrentStaffRoleForWrite(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    lockMode?: 'skip-locked',
+  ) {
     return this.repository.findCurrentRoleForWrite(tx, userId, lockMode);
   }
 
   async compareLegacyPermissions(userId: string) {
     const snapshot = await this.repository.findCurrentSnapshot(userId);
-    return compareAdminPermissionModels(snapshot, userId, parseOperatorSuperAdminIds(this.config.get('SUPERADMIN_USER_IDS')));
+    return compareAdminPermissionModels(
+      snapshot,
+      userId,
+      parseOperatorSuperAdminIds(this.config.get('SUPERADMIN_USER_IDS')),
+    );
   }
 }
