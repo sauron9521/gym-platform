@@ -167,7 +167,9 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
             meta: { total: 0 },
           });
         } else {
-          await expect(service.findOne(program.id, actor)).rejects.toBeInstanceOf(NotFoundException);
+          await expect(service.findOne(program.id, actor)).rejects.toBeInstanceOf(
+            NotFoundException,
+          );
         }
         expect(spy).toHaveBeenCalledExactlyOnceWith(trainer.id);
       } finally {

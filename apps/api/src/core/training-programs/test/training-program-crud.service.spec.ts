@@ -150,7 +150,10 @@ describe('TrainingProgramCrudService', () => {
 
   it('returns only a program scoped to the authenticated trainer', async () => {
     await expect(service.findOne('program-1', trainer)).resolves.toBe(program);
-    expect(repository.findProgramById).toHaveBeenCalledExactlyOnceWith('program-1', expectedOwnerWhere);
+    expect(repository.findProgramById).toHaveBeenCalledExactlyOnceWith(
+      'program-1',
+      expectedOwnerWhere,
+    );
   });
 
   it('hides missing or foreign programs from a trainer', async () => {
