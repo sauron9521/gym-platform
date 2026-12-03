@@ -325,3 +325,37 @@ All listed issues were open at review. No issue status, milestone, priority or o
 ### Recommended owner decision
 
 Choose bounded acceptance only after the mandatory checks and residual review above, or retain AAR15 pending with the specific missing evidence identified. If accepted, transition to AG10 continuous governance and product-driven work: security/data-integrity first; then the approved Trainer/Athlete product and staging sequence. Keep current checks, risk-driven architecture review, debt triggers and independent release authorization. No new framework, package, architecture abstraction, microservice, Kubernetes deployment or production GO is implied.
+
+## AAR15.9 — Owner decision record for the single-instance baseline
+
+**Decision pending owner sign-off.** Review baseline [`f6dd2245`](https://github.com/sauron9521/ovranto/commit/f6dd224550e6263f8403ecd95bb0ebd0e676fc35), 2026-12-03. The proposed decision covers the modular-monolith baseline for product-driven development, including the API audience boundaries, migrated Core and naming, selected ADR-007 application boundaries, explicit workspace exports, and the currently enforced architecture checks.
+
+### Evidence and residual dispositions
+
+| Gates          | Evidence and proposed disposition                                                                                                                                                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AAR01/03/04/05 | Retain AG01–AG10 publication, scoped ABI08 and CA09 acceptance, Core migration and scoped NM12.                                                                                                                                                                   |
+| AAR02/06/07    | Use the existing ADR and ownership maps and scoped runtime/composition evidence. Keep operation-level invariants, cross-feature consumer contracts and exception lifecycle under #354, #919 and #568. Review them upon a relevant contract or transaction change. |
+| AAR08/09/11    | Retain enforced API and client checks and the SA01 inventory. Carry the eleven exact inner-layer allowances and 68 advisory classifications from AAR15.7 under #918/#920 with their existing review triggers. Keep the API resolver in shadow mode.               |
+| AAR10/12       | Retain scoped package export and documentation evidence. Carry browser/native/server consumer compatibility under #370. Update the architecture maps and ADR evidence when their implementation changes.                                                          |
+| AAR13/14       | Use the reviewed-main and candidate CI results and the existing runtime evidence. Carry partial items and their ownership in the existing registry. Record the applicable checks and any blocking findings with the decision.                                     |
+
+The delta after AAR15.8 includes transaction-time Trainer capability checks in #1255–#1259 and SA04–SA06 evidence in #1260–#1268. The latter adds the local avatar storage contract, pool lifecycle coverage, session revocation, auth cleanup, workout idempotency, Redis throttling and shutdown regressions. Shared object storage, representative capacity measurements and remaining separate-container workflows stay with #921–#923. The proposed single-instance scope can proceed independently of those topology-specific criteria.
+
+Fresh local checks on the reviewed code passed API architecture conventions, dependency rules and all 144 architecture fixtures. The decision record also passed the repository documentation checks.
+
+### Conditions for signing
+
+1. Verify the final conclusions of reviewed-main [CI](https://github.com/sauron9521/ovranto/actions/runs/47136848436) and [Web / Integration E2E](https://github.com/sauron9521/ovranto/actions/runs/47136848456), and check the candidate PR's required workflows. Reconcile material changes if the reviewed SHA moves.
+2. Review the P0 issues in scope. #288 has the new transaction-time checks and retains its permission-matrix acceptance. #290 retains Admin step-up and recovery acceptance. #293 retains privileged account-status invariants. #948 retains acceptance of the intended MFA rollout composition for deletion intake. #324 retains Android/iOS device reconciliation evidence. All five issues remain open. Confirm whether any applicable critical defect invalidates the proposed baseline and defer acceptance if one does.
+3. Confirm the residual dispositions above and date the owner's explicit decision in this record. Keep #351 staging/restore and #352 Beta approval independent. The existing Beta disposition is NO_GO.
+
+| Decision field    | Value                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------- |
+| Reviewed revision | `f6dd224550e6263f8403ecd95bb0ebd0e676fc35`                                                  |
+| Proposed scope    | Single-instance modular-monolith architecture baseline                                      |
+| Owner decision    | Pending. Accept the scoped baseline or defer with specific missing evidence.                |
+| Owner and date    | Pending                                                                                     |
+| Decision evidence | Pending final CI links and owner confirmation of residual dispositions and P0 scope review. |
+
+After explicit acceptance, use AG10 continuous governance for product-driven work and keep the listed issues open until their respective criteria are met.
