@@ -140,7 +140,7 @@ validation and state-specific errors still apply.
 | `GET /training-programs/assignments`, `GET .../assignments/:assignmentId`       | Assigned self                           | Assigned self or authorized Trainer side | Assigned self or restricted Trainer history  | Denied                 | Current requesting account and owner/relationship projection                                                 |
 | `POST .../assignments/:assignmentId/complete`                                   | Assigned self                           | Assigned self                            | Assigned self                                | Denied                 | Active assignment + eligible Athlete under lock                                                              |
 | `POST .../assignments/:assignmentId/cancel`                                     | Denied                                  | T + authorized Trainer side              | Denied                                       | Denied                 | Active assignment + current Trainer                                                                          |
-| `GET /admin/users`, `GET .../:userId`                                           | Denied                                  | Denied                                   | Denied                                       | Explicit operator only | Admin-purpose cookie, origin, permission, redacted directory; R3                                             |
+| `GET /admin/users`, `GET .../:userId`                                           | Denied                                  | Denied                                   | Denied                                       | Explicit operator only | Admin-purpose cookie, origin, permission, current operator lock and redacted directory (R3)                                             |
 | `/admin/trainer-applications`, review mutations                                 | Denied                                  | Denied                                   | Denied                                       | Explicit operator only | Admin-purpose cookie, permission, review policy; sensitive step-up gate #290                                 |
 
 Routes above refer to the mounted controller groups, not proposed API routes.
@@ -178,7 +178,7 @@ and the eventual acceptance PR before closing #288.
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | R1  | Implemented: program creation and start use nonblocking current account checks after resource locks; completion checks the current account before the workout lock.                                                                                                           | #288: verify exact merged CI and accept the lock-order and denial regressions; see R1 implementation note below.                                                                                                           |
 | R2  | Implemented: identical non-Admin collaboration visibility predicates, live Trainer owner SQL for private program-library selection, and preserved public catalog/default creation behavior.                                                                                   | #288: verify exact merged CI and accept the parity and stale-preflight regressions; see R2 implementation note below.                                                                                                      |
-| R3  | `AdminUsersReadService.assertOperator` checks authenticated actor role and configured allowlist, not a fresh active account snapshot in the directory query. Existing live cookie guards and minimal projections are in place.                                                | #288: review privileged read boundary under concurrent suspension/demotion; coordinate existing #289/#290/#293, do not create duplicate permission storage.                                                                |
+| R3 | Implemented: configured operator allowlist and authenticated role preflight; current active, non-deleted ADMIN actor row locked through list/count/detail. | #288: verify exact merged CI and accept stale-actor and concurrent moderation regressions; see R3 implementation note below. |
 | R4  | The approved nonexclusive capability direction is not fully represented for Admin: `deriveAccountCapabilities` currently excludes Athlete/Trainer when role is ADMIN, and no AdminMembership model is present in reviewed Prisma schemas. Operator allowlist is transitional. | #288/#380: obtain explicit owner disposition of this model mismatch or deliver approved identity migration with independent admin-session isolation. Do not silently turn Admin into an Athlete or add a role-wide bypass. |
 | R5  | Explicit denial examples and targeted tests exist; exhaustive endpoint × actor × foreign object fuzzing and final reviewed-revision CI are not evidenced here.                                                                                                                | #288: verify risk-based negative matrix (foreign ID, wrong initiator, stale capability, state, Admin isolation), reconcile remaining rows, review exact CI and record closure decision.                                    |
 
@@ -534,3 +534,18 @@ termination and moderation after a positive library preflight.
 
 R2 is implemented subject to exact merged CI and acceptance review.
 R3–R5 remain open.
+
+## R3 — current operator authorization for privileged directory reads (#288)
+
+The Admin service still checks the authenticated actor and configured
+operator allowlist before persistence. It forwards that actor ID to
+the two bounded directory queries. Each read transaction locks the
+current active, non-deleted ADMIN account with FOR SHARE before any
+target data or count is selected, and retains the lock through completion.
+Concurrent suspension, deletion or role changes serialize with the
+read; an ineligible operator gets Forbidden without target disclosure.
+No target row locks, new role grants, additional directory fields or
+HTTP/session changes. List and count remain separate statements, not a
+new snapshot consistency guarantee. Session and MFA gates remain
+independent. R3 is implemented subject to merged CI and acceptance;
+R4 and R5 remain open.

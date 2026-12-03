@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { UpdateMyWorkoutPreferencesDto } from '../dto/update-my-workout-preferences.dto.js';
 import type { AdminUsersQuery } from '../dto/admin-users-query.dto.js';
 import { Prisma, type Role } from '#prisma/client';
@@ -21,8 +21,28 @@ import {
 export class UsersRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** The service checks the authenticated actor's operator allowlist first.
+   * Hold the current account's shared row lock through the directory read;
+   * suspension, deletion and role updates must serialize before or after it.
+   * This read-only path never locks a target account.
+   */
+  private async assertCurrentDirectoryOperator(tx: Prisma.TransactionClient, operatorId: string) {
+    const operators = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT "id"
+      FROM "users"
+      WHERE "id" = ${operatorId}
+        AND "deleted_at" IS NULL
+        AND "status" = 'ACTIVE'
+        AND "role" = 'ADMIN'
+      FOR SHARE
+    `;
+    if (operators.length !== 1) {
+      throw new ForbiddenException('Insufficient administrative permissions');
+    }
+  }
+
   /** Super-admin-only read projection. No credentials, profile or deletion metadata. */
-  async listForAdmin(query: AdminUsersQuery) {
+  async listForAdmin(query: AdminUsersQuery, operatorId: string) {
     const where: Prisma.UserWhereInput = {
       deletedAt: null,
       ...(query.role ? { role: query.role } : {}),
@@ -38,18 +58,18 @@ export class UsersRepository {
         : {}),
     };
     const skip = (query.page - 1) * query.limit;
-    const [data, total] = await this.prisma.$transaction([
-      this.prisma.user.findMany({
+    return this.prisma.$transaction(async (tx) => {
+      await this.assertCurrentDirectoryOperator(tx, operatorId);
+      const data = await tx.user.findMany({
         where,
         skip,
         take: query.limit,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         select: adminUserListSelect,
-      }),
-      this.prisma.user.count({ where }),
-    ]);
+      });
+      const total = await tx.user.count({ where });
 
-    return {
+      return {
       data,
       meta: {
         total,
@@ -58,15 +78,18 @@ export class UsersRepository {
         totalPages: Math.ceil(total / query.limit),
       },
     };
+    });
   }
 
   /** Explicitly allowlisted operator details; never select credentials or profile data. */
-  async findForAdminDetails(id: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id, deletedAt: null },
-      select: adminUserDetailSelect,
+  async findForAdminDetails(id: string, operatorId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      await this.assertCurrentDirectoryOperator(tx, operatorId);
+      return tx.user.findUnique({
+        where: { id, deletedAt: null },
+        select: adminUserDetailSelect,
+      });
     });
-    return user;
   }
 
   async create(email: string, passwordHash: string) {
