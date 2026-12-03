@@ -204,7 +204,7 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
     );
     module(
       'accounts',
-      '@Module({ exports: [UsersService, UsersAuthFacade] }) export class AccountsModule {}',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER, UsersAuthFacade] }) export class AccountsModule {}',
     );
     source(
       'authentication',
@@ -214,7 +214,7 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
     source(
       'trainer-athlete-relationships',
       'services/relationship.service.ts',
-      "import { UsersService } from '#core/accounts/services/users.service';",
+      "import { ACCOUNT_CAPABILITIES_READER } from '#core/accounts/public-api';",
     );
     assert.deepEqual(check(), []);
 
@@ -247,7 +247,7 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
     source(
       'trainer-athlete-relationships',
       'services/relationship.service.ts',
-      "import { UsersService } from '#core/accounts/services/users.service';",
+      "import { ACCOUNT_CAPABILITIES_READER } from '#core/accounts/public-api';",
     );
     assert.deepEqual(check(), []);
   });
@@ -255,29 +255,33 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
 
 test('Users public-api is stable but direct cross-feature capability policy imports are private', () => {
   fixture(({ module, source, check }) => {
+    const consumers = [
+      ['trainer-athlete-relationships', 'repositories/trainer-athletes.repository.ts'],
+      ['training-programs', 'repositories/training-program-assignment.repository.ts'],
+    ];
     module('accounts');
-    for (const consumer of ['trainer-athlete-relationships', 'training-programs']) {
+    for (const [consumer, repository] of consumers) {
       module(consumer, "import { AccountsModule } from '#core/accounts/accounts.module';");
       source(
         consumer,
-        'repositories/example.repository.ts',
+        repository,
         "import { deriveAccountCapabilities } from '#core/accounts/public-api';",
       );
     }
 
     assert.deepEqual(check(), []);
 
-    for (const consumer of ['trainer-athlete-relationships', 'training-programs']) {
+    for (const [consumer, repository] of consumers) {
       source(
         consumer,
-        'repositories/example.repository.ts',
+        repository,
         "import { deriveAccountCapabilities } from '#core/accounts/policies/account-capabilities.policy';",
       );
       const diagnostics = check().join('\n');
       assert.match(diagnostics, /private cross-feature import/);
       source(
         consumer,
-        'repositories/example.repository.ts',
+        repository,
         "import { deriveAccountCapabilities } from '#core/accounts/public-api';",
       );
     }
@@ -1360,5 +1364,35 @@ test('AAR15.2b Exercises token requires AccountsModule import and export', () =>
     );
     module('exercises', "import { AccountsModule } from '#core/accounts/accounts.module';");
     assert.deepEqual(check(), []);
+  });
+});
+
+test('Trainer Relationships allows the pure Accounts policy only in its locking repository', () => {
+  fixture(({ module, source, check }) => {
+    const feature = 'trainer-athlete-relationships';
+    const service = 'services/trainer-athletes.service.ts';
+    const policy = "import { deriveAccountCapabilities } from '#core/accounts/public-api';";
+    module(
+      'accounts',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER] }) export class AccountsModule {}',
+    );
+    module(feature, "import { AccountsModule } from '#core/accounts/accounts.module';");
+    source(feature, 'repositories/trainer-athletes.repository.ts', policy);
+    source(
+      feature,
+      service,
+      "import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '#core/accounts/public-api';",
+    );
+    assert.deepEqual(check(), []);
+    source(feature, service, policy);
+    assert.match(check().join(' '), /TrainerAthleteRelationships-to-Accounts must import only/);
+    source(feature, service, "import { UsersService } from '#core/accounts/public-api';");
+    assert.match(check().join(' '), /must inject ACCOUNT_CAPABILITIES_READER/);
+    source(
+      feature,
+      service,
+      "import { UsersService } from '#core/accounts/services/users.service';",
+    );
+    assert.match(check().join(' '), /TrainerAthleteRelationships-to-Accounts must use public-api/);
   });
 });

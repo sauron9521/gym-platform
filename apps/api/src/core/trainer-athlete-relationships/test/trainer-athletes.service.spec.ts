@@ -5,7 +5,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { UsersService } from '#core/accounts/public-api';
 import { InvitationAlreadyExists } from '../application/create-invitation.js';
 import { PendingInvitationConflict } from '../application/pending-invitation-transition.js';
 import { TrainerAthletesRepository } from '../repositories/trainer-athletes.repository.js';
@@ -79,7 +78,7 @@ describe('TrainerAthletesService', () => {
     service = new TrainerAthletesService(
       repository as unknown as TrainerAthletesRepository,
       terminationService as unknown as TrainerAthleteTerminationService,
-      usersService as unknown as UsersService,
+      usersService,
     );
   });
 

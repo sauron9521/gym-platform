@@ -9,6 +9,17 @@ import {
 } from './import-parser.mjs';
 import { sourceAliasPath } from './source-aliases.mjs';
 
+const strictCapabilityConsumers = new Map([
+  ['workout-analytics', 'WorkoutAnalytics'],
+  ['exercises', 'Exercises'],
+  ['trainer-athlete-relationships', 'TrainerAthleteRelationships'],
+]);
+
+// These repositories derive capabilities from snapshots already read under their own locks.
+const capabilityPolicyRepositories = new Set([
+  'trainer-athlete-relationships/repositories/trainer-athletes.repository.ts',
+]);
+
 function walk(dir) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true })
@@ -345,8 +356,7 @@ export function checkFeatureDependencies(repositoryRoot) {
       const display = relative(resolve(repositoryRoot), file).split(sep).join('/');
       const imports = parseModuleImports(readFileSync(file, 'utf8'), file, {
         checkComputedRequire: cleanFiles.has(file),
-        includeImportClause:
-          cleanFiles.has(file) || ['workout-analytics', 'exercises'].includes(name),
+        includeImportClause: cleanFiles.has(file) || strictCapabilityConsumers.has(name),
       });
       const usedLegacyImports = new Set();
       for (const imported of imports) {
@@ -470,14 +480,13 @@ export function checkFeatureDependencies(repositoryRoot) {
           }
           // SA02a / AAR15.2: migrated feature pairs consume the narrow account contract.
           if (
-            ['workouts', 'workout-analytics', 'exercises'].includes(name) &&
+            (name === 'workouts' || strictCapabilityConsumers.has(name)) &&
             targetFeature === 'accounts'
           ) {
-            const consumer = {
-              workouts: 'Workouts',
-              'workout-analytics': 'WorkoutAnalytics',
-              exercises: 'Exercises',
-            }[name];
+            const consumer = strictCapabilityConsumers.get(name) ?? 'Workouts';
+            const allowsPurePolicy = capabilityPolicyRepositories.has(
+              relative(modulesRoot, file).split(sep).join('/'),
+            );
             if (!isModule && !isPublicContract) {
               errors.push(
                 display +
@@ -489,19 +498,24 @@ export function checkFeatureDependencies(repositoryRoot) {
               );
             }
             if (
-              ['workout-analytics', 'exercises'].includes(name) &&
+              strictCapabilityConsumers.has(name) &&
               isPublicContract &&
               !imported.typeOnly &&
               (imported.kind !== 'static-import' ||
                 !imported.clause?.startsWith('{') ||
                 imported.symbols.length !== 1 ||
-                imported.symbols[0] !== 'ACCOUNT_CAPABILITIES_READER')
+                (imported.symbols[0] !== 'ACCOUNT_CAPABILITIES_READER' &&
+                  !(allowsPurePolicy && imported.symbols[0] === 'deriveAccountCapabilities')))
             ) {
               errors.push(
                 display +
                   ': ' +
                   consumer +
-                  '-to-Accounts must import only ACCOUNT_CAPABILITIES_READER as a named value',
+                  '-to-Accounts must import only ' +
+                  (allowsPurePolicy
+                    ? 'ACCOUNT_CAPABILITIES_READER or deriveAccountCapabilities'
+                    : 'ACCOUNT_CAPABILITIES_READER') +
+                  ' as a named value',
               );
             }
             if (isPublicContract && imported.symbols.includes('UsersService')) {
