@@ -1468,3 +1468,53 @@ test('AAR15.3b Workouts uses the narrow Exercise reader and keeps the locked-wri
     assert.match(check().join(' '), /Workouts-to-Exercises must use the narrow named contract/);
   });
 });
+
+test('AAR15.3c Workouts uses only the relationship access reader with its owning module', () => {
+  fixture(({ module, source, check }) => {
+    const feature = 'trainer-athlete-relationships';
+    const file = 'services/workouts.service.ts';
+    const api = '#core/trainer-athlete-relationships/public-api';
+    const token =
+      "import { EXERCISE_ACCESS_READER, type ExerciseAccessReader } from '" + api + "';";
+    module(feature);
+    module('workouts');
+    source('workouts', file, token);
+    assert.match(check().join(' '), /requires TrainerAthleteRelationshipsModule/);
+    assert.match(check().join(' '), /must be exported by the owning module/);
+    module(
+      feature,
+      '@Module({ exports: [EXERCISE_ACCESS_READER, TrainerAthletesService] }) export class TrainerAthleteRelationshipsModule {}',
+    );
+    module(
+      'workouts',
+      "import { TrainerAthleteRelationshipsModule } from '#core/trainer-athlete-relationships/trainer-athlete-relationships.module';",
+    );
+    assert.deepEqual(check(), []);
+    for (const clause of [
+      '{ TrainerAthletesService }',
+      '{ TrainerDashboardService }',
+      '* as relationships',
+      'broad, { EXERCISE_ACCESS_READER }',
+    ]) {
+      source('workouts', file, 'import ' + clause + " from '" + api + "';");
+      assert.match(check().join(' '), /Workouts-to-Relationships must use EXERCISE_ACCESS_READER/);
+    }
+    for (const statement of [
+      "const reader = import('" + api + "');",
+      "export * from '" + api + "';",
+    ]) {
+      source('workouts', file, statement);
+      assert.match(check().join(' '), /Workouts-to-Relationships must use EXERCISE_ACCESS_READER/);
+    }
+    source(
+      'workouts',
+      file,
+      "import { TrainerAthletesService } from '#core/trainer-athlete-relationships/services/trainer-athletes.service';",
+    );
+    assert.match(check().join(' '), /Workouts-to-Relationships must use public-api/);
+    source('workouts', file, "import type { ExerciseAccessReader } from '" + api + "';");
+    assert.deepEqual(check(), []);
+    source('workouts', file, token);
+    assert.deepEqual(check(), []);
+  });
+});
