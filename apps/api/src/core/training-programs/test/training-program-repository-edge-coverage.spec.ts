@@ -157,7 +157,9 @@ describe('Training Programs repository edge coverage', () => {
 
     beforeEach(() => {
       vi.resetAllMocks();
-      repository = new TrainingProgramVersionRepository(prisma as never);
+      repository = new TrainingProgramVersionRepository(prisma as never, {
+        assertTrainerCapabilityForWrite: vi.fn(),
+      });
     });
 
     it('updates title without a row-lock transaction', async () => {

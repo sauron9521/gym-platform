@@ -8,6 +8,8 @@ import { AppModule } from '../../../src/app.module.js';
 import { UsersRepository } from '../../../src/core/accounts/repositories/users.repository.js';
 import { TrainingProgramCrudRepository } from '../../../src/core/training-programs/repositories/training-program-crud.repository.js';
 import { TrainingProgramCrudService } from '../../../src/core/training-programs/services/training-program-crud.service.js';
+import { TrainingProgramVersionRepository } from '../../../src/core/training-programs/repositories/training-program-version.repository.js';
+import { TrainingProgramVersionService } from '../../../src/core/training-programs/services/training-program-version.service.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
@@ -17,6 +19,8 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
   let repository: TrainingProgramCrudRepository;
   let service: TrainingProgramCrudService;
   let users: UsersRepository;
+  let versions: TrainingProgramVersionRepository;
+  let versionService: TrainingProgramVersionService;
   const userIds: string[] = [];
 
   async function trainerFixture() {
@@ -48,6 +52,8 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
     repository = app.get(TrainingProgramCrudRepository);
     service = app.get(TrainingProgramCrudService);
     users = app.get(UsersRepository);
+    versions = app.get(TrainingProgramVersionRepository);
+    versionService = app.get(TrainingProgramVersionService);
   }, 30_000);
 
   afterAll(async () => {
@@ -128,14 +134,72 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
     ).toEqual(before.versions);
   });
 
-  it.each(['create', 'archive'] as const)(
+  async function publishedFixture(trainerId: string) {
+    return prisma.trainingProgram.create({
+      data: {
+        trainerId,
+        status: 'PUBLISHED',
+        versions: {
+          create: {
+            version: 1,
+            title: 'Published fixture',
+            status: 'PUBLISHED',
+            publishedAt: new Date(),
+          },
+        },
+      },
+      include: { versions: true },
+    });
+  }
+
+  it('clones only an owned non-archived program for an active Trainer', async () => {
+    const owner = await trainerFixture();
+    const foreign = await trainerFixture();
+    const program = await publishedFixture(owner.id);
+    await expect(
+      versions.createDraftFromLatestPublished(program.id, foreign.id),
+    ).resolves.toBeNull();
+    expect(
+      await prisma.trainingProgramVersion.findMany({ where: { programId: program.id } }),
+    ).toEqual(program.versions);
+    await expect(
+      versions.createDraftFromLatestPublished(program.id, owner.id),
+    ).resolves.toMatchObject({ version: 2, status: 'DRAFT', title: 'Published fixture' });
+    await expect(versions.createDraftFromLatestPublished(program.id, owner.id)).resolves.toBeNull();
+
+    const archived = await publishedFixture(owner.id);
+    await repository.archiveProgram(archived.id, owner.id);
+    await expect(
+      versions.createDraftFromLatestPublished(archived.id, owner.id),
+    ).resolves.toBeNull();
+  });
+
+  it('rejects cloning after revocation without creating a draft', async () => {
+    const trainer = await trainerFixture();
+    const program = await publishedFixture(trainer.id);
+    await prisma.trainerProfile.update({
+      where: { userId: trainer.id },
+      data: { isActive: false, revokedAt: new Date(), revokedById: trainer.id },
+    });
+    await expect(
+      versions.createDraftFromLatestPublished(program.id, trainer.id),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(
+      await prisma.trainingProgramVersion.findMany({ where: { programId: program.id } }),
+    ).toEqual(program.versions);
+  });
+
+  it.each(['create', 'archive', 'clone'] as const)(
     'serializes %s after a stale positive preflight against concurrent revocation',
     async (action) => {
       const trainer = await trainerFixture();
-      const program = await repository.createProgramWithDraft({
-        trainerId: trainer.id,
-        title: 'Existing',
-      });
+      const program =
+        action === 'clone'
+          ? await publishedFixture(trainer.id)
+          : await repository.createProgramWithDraft({
+              trainerId: trainer.id,
+              title: 'Existing',
+            });
       const before = await prisma.trainingProgram.findUniqueOrThrow({
         where: { id: program.id },
         include: { versions: true },
@@ -177,7 +241,9 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
         const operation =
           action === 'create'
             ? service.create(actor, { title: 'Denied race' })
-            : service.archive(program.id, actor);
+            : action === 'archive'
+              ? service.archive(program.id, actor)
+              : versionService.createNextDraft(program.id, actor);
         const pending = operation.then(
           () => 'UNEXPECTED_WRITE',
           (error: unknown) => error,

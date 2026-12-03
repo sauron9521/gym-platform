@@ -23,12 +23,13 @@ describe('TrainingProgramVersionRepository', () => {
     },
   };
 
+  const capability = { assertTrainerCapabilityForWrite: vi.fn() };
   let repository: TrainingProgramVersionRepository;
 
   beforeEach(() => {
     vi.resetAllMocks();
 
-    repository = new TrainingProgramVersionRepository(models as never);
+    repository = new TrainingProgramVersionRepository(models as never, capability);
   });
 
   describe('versions', () => {
@@ -214,6 +215,28 @@ describe('TrainingProgramVersionRepository', () => {
   });
 
   describe('createDraftFromLatestPublished', () => {
+    it('rejects revoked capability before reading or cloning a program', async () => {
+      const tx = {
+        $queryRaw: vi.fn(),
+        trainingProgramVersion: { findFirst: vi.fn(), create: vi.fn() },
+      };
+      models.$transaction.mockImplementation(
+        (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
+      );
+      const denied = new Error('REVOKED');
+      capability.assertTrainerCapabilityForWrite.mockRejectedValueOnce(denied);
+      await expect(
+        repository.createDraftFromLatestPublished('program-1', 'trainer-1'),
+      ).rejects.toBe(denied);
+      expect(capability.assertTrainerCapabilityForWrite).toHaveBeenCalledExactlyOnceWith(
+        tx,
+        'trainer-1',
+      );
+      expect(tx.$queryRaw).not.toHaveBeenCalled();
+      expect(tx.trainingProgramVersion.findFirst).not.toHaveBeenCalled();
+      expect(tx.trainingProgramVersion.create).not.toHaveBeenCalled();
+    });
+
     it('maps a cloning uniqueness violation to the typed application conflict', async () => {
       const error = new Prisma.PrismaClientKnownRequestError('Unique constraint', {
         code: 'P2002',
@@ -221,9 +244,9 @@ describe('TrainingProgramVersionRepository', () => {
       });
       models.$transaction.mockRejectedValue(error);
 
-      await expect(repository.createDraftFromLatestPublished('program-1')).rejects.toBeInstanceOf(
-        DraftVersionCreationConflict,
-      );
+      await expect(
+        repository.createDraftFromLatestPublished('program-1', 'trainer-1'),
+      ).rejects.toBeInstanceOf(DraftVersionCreationConflict);
     });
 
     it('preserves unrelated persistence errors during cloning', async () => {
@@ -233,7 +256,9 @@ describe('TrainingProgramVersionRepository', () => {
       });
       models.$transaction.mockRejectedValue(error);
 
-      await expect(repository.createDraftFromLatestPublished('program-1')).rejects.toBe(error);
+      await expect(
+        repository.createDraftFromLatestPublished('program-1', 'trainer-1'),
+      ).rejects.toBe(error);
     });
 
     it('copies workouts, exercises and sets into a new draft', async () => {
@@ -297,8 +322,15 @@ describe('TrainingProgramVersionRepository', () => {
         (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
 
-      const result = await repository.createDraftFromLatestPublished('program-1');
+      const result = await repository.createDraftFromLatestPublished('program-1', 'trainer-1');
 
+      expect(capability.assertTrainerCapabilityForWrite).toHaveBeenCalledExactlyOnceWith(
+        tx,
+        'trainer-1',
+      );
+      expect(capability.assertTrainerCapabilityForWrite.mock.invocationCallOrder[0]).toBeLessThan(
+        tx.$queryRaw.mock.invocationCallOrder[0]!,
+      );
       expect(tx.$queryRaw).toHaveBeenCalledOnce();
 
       expect(tx.trainingProgramVersion.findFirst).toHaveBeenNthCalledWith(2, {
@@ -382,7 +414,7 @@ describe('TrainingProgramVersionRepository', () => {
         (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
 
-      const result = await repository.createDraftFromLatestPublished('program-1');
+      const result = await repository.createDraftFromLatestPublished('program-1', 'trainer-1');
 
       expect(tx.$queryRaw).toHaveBeenCalledOnce();
 
@@ -410,7 +442,7 @@ describe('TrainingProgramVersionRepository', () => {
         (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
 
-      const result = await repository.createDraftFromLatestPublished('program-1');
+      const result = await repository.createDraftFromLatestPublished('program-1', 'trainer-1');
 
       expect(tx.trainingProgramVersion.findFirst).toHaveBeenCalledTimes(1);
 
@@ -443,7 +475,7 @@ describe('TrainingProgramVersionRepository', () => {
         (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
 
-      const result = await repository.createDraftFromLatestPublished('program-1');
+      const result = await repository.createDraftFromLatestPublished('program-1', 'trainer-1');
 
       expect(tx.trainingProgramVersion.findFirst).toHaveBeenCalledTimes(2);
 
@@ -479,7 +511,9 @@ describe('TrainingProgramVersionRepository', () => {
       models.$transaction.mockImplementation(
         (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
-      await expect(repository.createDraftFromLatestPublished('program-1')).resolves.toBeNull();
+      await expect(
+        repository.createDraftFromLatestPublished('program-1', 'trainer-1'),
+      ).resolves.toBeNull();
       expect(tx.$queryRaw).toHaveBeenCalledOnce();
       expect(tx.trainingProgramVersion.findFirst).not.toHaveBeenCalled();
       expect(tx.trainingProgramVersion.create).not.toHaveBeenCalled();

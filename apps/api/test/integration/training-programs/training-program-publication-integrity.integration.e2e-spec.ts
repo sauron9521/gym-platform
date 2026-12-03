@@ -136,9 +136,9 @@ describe('Published training program integrity (PostgreSQL)', () => {
     app = moduleRef.createNestApplication();
     await app.init();
     prisma = app.get(PrismaService);
-    versions = new TrainingProgramVersionRepository(prisma);
     // This suite exercises publication and post-publication updates, not creation.
     const trainerGuard = { assertTrainerCapabilityForWrite: vi.fn() };
+    versions = new TrainingProgramVersionRepository(prisma, trainerGuard);
     exercises = new TrainingProgramExerciseRepository(prisma, trainerGuard as never);
     assignments = new TrainingProgramAssignmentRepository(prisma);
     workouts = new WorkoutsRepository(
