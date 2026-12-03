@@ -44,8 +44,8 @@ describe('exercise access policy', () => {
     expect(buildExerciseVisibilityWhere(athlete, access)).toEqual({
       OR: [
         { source: 'GLOBAL' },
-        { source: 'ATHLETE_CUSTOM', createdById: athlete.id },
-        { source: 'TRAINER_CUSTOM', createdById: athlete.id },
+        { source: 'ATHLETE_CUSTOM', createdById: athlete.id, createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } } },
+        { source: 'TRAINER_CUSTOM', createdById: athlete.id, createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } } },
         {
           source: 'ATHLETE_CUSTOM',
           visibility: 'SELECTED_TRAINERS',
@@ -87,8 +87,8 @@ describe('exercise access policy', () => {
     expect(where).toEqual({
       OR: [
         { source: 'GLOBAL' },
-        { source: 'ATHLETE_CUSTOM', createdById: athlete.id },
-        { source: 'TRAINER_CUSTOM', createdById: athlete.id },
+        { source: 'ATHLETE_CUSTOM', createdById: athlete.id, createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } } },
+        { source: 'TRAINER_CUSTOM', createdById: athlete.id, createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } } },
         {
           source: 'TRAINER_CUSTOM',
           createdById: { in: ['trainer-1'] },
@@ -112,8 +112,8 @@ describe('exercise access policy', () => {
     expect(buildExerciseVisibilityWhere(trainer, access)).toEqual({
       OR: [
         { source: 'GLOBAL' },
-        { source: 'ATHLETE_CUSTOM', createdById: trainer.id },
-        { source: 'TRAINER_CUSTOM', createdById: trainer.id },
+        { source: 'ATHLETE_CUSTOM', createdById: trainer.id, createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } } },
+        { source: 'TRAINER_CUSTOM', createdById: trainer.id, createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } } },
         {
           source: 'ATHLETE_CUSTOM',
           visibility: 'SELECTED_TRAINERS',
@@ -185,8 +185,8 @@ describe('exercise access policy', () => {
     expect(revoked).toEqual({
       OR: [
         { source: 'GLOBAL' },
-        { source: 'ATHLETE_CUSTOM', createdById: trainer.id },
-        { source: 'TRAINER_CUSTOM', createdById: trainer.id },
+        { source: 'ATHLETE_CUSTOM', createdById: trainer.id, createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } } },
+        { source: 'TRAINER_CUSTOM', createdById: trainer.id, createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } } },
         expect.objectContaining({
           source: 'ATHLETE_CUSTOM',
           createdById: { in: [] },
