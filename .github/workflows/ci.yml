@@ -277,8 +277,9 @@ jobs:
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
 
-      # Catch compile/lint regressions before starting a browser or dev server.
+      # These checks are shard-independent; the required matrix gate still fails closed.
       - name: Fast Web lint and typecheck gate
+        if: matrix.shard == 1
         run: |
           pnpm --filter @ovranto/athlete lint
           pnpm --filter @ovranto/athlete typecheck

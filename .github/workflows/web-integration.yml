@@ -91,7 +91,9 @@ jobs:
           cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
+      # The inventory test covers all four shards, independent of the current shard.
       - name: Verify all specs are assigned to exactly one CI shard
+        if: matrix.shard == 1
         run: pnpm --filter @ovranto/athlete exec vitest run test/real-api-e2e-shards.test.mjs
       - name: Guard disposable database before migrations
         run: |
