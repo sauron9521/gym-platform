@@ -1060,6 +1060,17 @@ test('SA02a Workouts-to-Accounts accepts the narrow token and type, rejects deep
       "import { UsersService as BroadService } from '#core/accounts/public-api';",
     );
     assert.match(check().join(' '), /must inject ACCOUNT_CAPABILITIES_READER/);
+    for (const forbidden of [
+      "import * as accounts from '#core/accounts/public-api';",
+      "import broad, { ACCOUNT_CAPABILITIES_READER } from '#core/accounts/public-api';",
+      "import { AdminUsersReadService } from '#core/accounts/public-api';",
+      "import { deriveAccountCapabilities } from '#core/accounts/public-api';",
+      "const accounts = import('#core/accounts/public-api');",
+      "export * from '#core/accounts/public-api';",
+    ]) {
+      source('workouts', file, forbidden);
+      assert.match(check().join(' '), /Workouts-to-Accounts must import only/);
+    }
   });
 });
 
