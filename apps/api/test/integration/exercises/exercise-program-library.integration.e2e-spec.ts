@@ -3,10 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { ForbiddenException, NotFoundException, type INestApplication } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
+import { ExercisesService } from '../../../src/core/exercises/services/exercises.service.js';
 import { UsersService } from '../../../src/core/accounts/services/users.service.js';
 import { TrainingProgramExerciseRepository } from '../../../src/core/training-programs/repositories/training-program-exercise.repository.js';
 import { TrainingProgramExerciseService } from '../../../src/core/training-programs/services/training-program-exercise.service.js';
@@ -158,10 +159,24 @@ describe('Training program exercise eligibility (PostgreSQL + Nest services)', (
       ).rejects.toThrow(NotFoundException);
     }
 
-    await prisma.trainerProfile.update({
-      where: { userId: trainer.id },
-      data: { isActive: false, revokedAt: new Date(), revokedById: trainer.id },
+    const library = app!.get(ExercisesService);
+    expect(await library.findAvailableForTrainingProgram(ownTrainer, actor)).toMatchObject({ id: ownTrainer });
+    const preflight = usersService.hasTrainerCapability.bind(usersService);
+    const spy = vi.spyOn(usersService, 'hasTrainerCapability').mockImplementationOnce(async (id) => {
+      const allowed = await preflight(id);
+      await prisma.trainerProfile.update({
+        where: { userId: trainer.id },
+        data: { isActive: false, revokedAt: new Date(), revokedById: trainer.id },
+      });
+      return allowed;
     });
+    try {
+      // Revoke after the real positive preflight, before the private SQL read.
+      await expect(library.findAvailableForTrainingProgram(ownTrainer, actor)).rejects.toBeInstanceOf(NotFoundException);
+      expect(spy).toHaveBeenCalledExactlyOnceWith(trainer.id);
+    } finally {
+      spy.mockRestore();
+    }
 
     for (const exerciseId of [global, ownTrainer]) {
       await expect(

@@ -17,6 +17,7 @@ import {
   assertCanManageExercise,
   buildExerciseManagementLookupWhere,
   buildExerciseVisibilityWhere,
+  buildProgramExerciseLibraryWhere,
   getExerciseManagementWhere,
   resolveExerciseSource,
   resolveExerciseVisibility,
@@ -188,18 +189,10 @@ export class ExercisesService implements WorkoutExerciseReader, TrainingProgramE
       throw new ForbiddenException('Only active trainers can use exercises in training programs');
     }
 
-    const exercise = await this.exercisesRepository.findById(id, {
-      isArchived: false,
-      OR: [
-        {
-          source: 'GLOBAL',
-        },
-        {
-          source: 'TRAINER_CUSTOM',
-          createdById: actor.id,
-        },
-      ],
-    });
+    const exercise = await this.exercisesRepository.findById(
+      id,
+      buildProgramExerciseLibraryWhere(actor.id),
+    );
 
     if (!exercise) {
       throw new NotFoundException('Exercise not found');
