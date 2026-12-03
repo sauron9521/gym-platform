@@ -179,7 +179,7 @@ and the eventual acceptance PR before closing #288.
 | R1  | Implemented: program creation and start use nonblocking current account checks after resource locks; completion checks the current account before the workout lock.                                                                                                           | #288: verify exact merged CI and accept the lock-order and denial regressions; see R1 implementation note below.                                                                                                           |
 | R2  | Implemented: identical non-Admin collaboration visibility predicates, live Trainer owner SQL for private program-library selection, and preserved public catalog/default creation behavior.                                                                                   | #288: verify exact merged CI and accept the parity and stale-preflight regressions; see R2 implementation note below.                                                                                                      |
 | R3  | Implemented: configured operator allowlist and authenticated role preflight; current active, non-deleted ADMIN actor row locked through list/count/detail.                                                                                                                    | #288: verify exact merged CI and accept stale-actor and concurrent moderation regressions; see R3 implementation note below.                                                                                               |
-| R4  | The approved nonexclusive capability direction is not fully represented for Admin: `deriveAccountCapabilities` currently excludes Athlete/Trainer when role is ADMIN, and no AdminMembership model is present in reviewed Prisma schemas. Operator allowlist is transitional. | #288/#380: obtain explicit owner disposition of this model mismatch or deliver approved identity migration with independent admin-session isolation. Do not silently turn Admin into an Athlete or add a role-wide bypass. |
+| R4 | Target/current mismatch confirmed; migration and deny-by-default compatibility plan documented in [Admin capability transition](admin-capability-transition.md). | Await explicit owner approval of migration scope or documented deferral. #288 stays open until R4 disposition and R5 acceptance; no runtime privilege change in this PR. |
 | R5  | Explicit denial examples and targeted tests exist; exhaustive endpoint × actor × foreign object fuzzing and final reviewed-revision CI are not evidenced here.                                                                                                                | #288: verify risk-based negative matrix (foreign ID, wrong initiator, stale capability, state, Admin isolation), reconcile remaining rows, review exact CI and record closure decision.                                    |
 
 Separate release gates remain open: #290 sensitive Admin step-up MFA;
@@ -549,3 +549,15 @@ HTTP/session changes. List and count remain separate statements, not a
 new snapshot consistency guarantee. Session and MFA gates remain
 independent. R3 is implemented subject to merged CI and acceptance;
 R4 and R5 remain open.
+
+## R4 — Admin capability model transition decision record
+
+[R4 transition proposal](admin-capability-transition.md) reconciles the
+approved single-identity target (#288/#380, ADR-005) with the current
+exclusive legacy Admin role and transitional operator allowlist. It records
+the security boundary inventory, additive migration sequence, cross-product
+acceptance tests, rollback strategy and existing issue ownership.
+No new membership, permission grant, API or account migration is delivered
+by this documentation slice. The owner must explicitly accept the migration
+scope (including existing Admin accounts' Athlete eligibility) or approve
+a bounded deferral. R4 is not accepted yet; R5 remains open.
