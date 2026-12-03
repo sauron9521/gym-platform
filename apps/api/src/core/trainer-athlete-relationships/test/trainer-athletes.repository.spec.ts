@@ -518,12 +518,15 @@ describe('TrainerAthletesRepository', () => {
   describe('acceptPendingInvitation', () => {
     const command = {
       relationshipId: 'relationship-1',
+      actorId: 'athlete-1',
       respondedAt: new Date('2026-11-01T10:00:00.000Z'),
     };
 
     beforeEach(() => {
       prisma.$queryRaw
-        .mockResolvedValueOnce([{ trainerId: 'trainer-1', athleteId: 'athlete-1' }])
+        .mockResolvedValueOnce([
+          { trainerId: 'trainer-1', athleteId: 'athlete-1', initiatedById: 'trainer-1' },
+        ])
         .mockResolvedValueOnce([{ id: 'athlete-1' }, { id: 'trainer-1' }])
         .mockResolvedValueOnce([]);
       prisma.user.findMany.mockResolvedValue([
@@ -554,11 +557,25 @@ describe('TrainerAthletesRepository', () => {
           status: 'PENDING',
           trainerId: 'trainer-1',
           athleteId: 'athlete-1',
+          initiatedById: 'trainer-1',
         },
         data: { status: 'ACTIVE', respondedAt: command.respondedAt },
         select: trainerAthleteSelect,
       });
     });
+
+    it.each(['trainer-1', 'outsider'])(
+      'denies acceptance by non-recipient %s before any participant lock or write',
+      async (actorId) => {
+        await expect(
+          repository.acceptPendingInvitation({ ...command, actorId }),
+        ).rejects.toBeInstanceOf(PendingInvitationConflict);
+        expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
+        expect(prisma.user.findMany).not.toHaveBeenCalled();
+        expect(prisma.trainerAthleteRelationship.update).not.toHaveBeenCalled();
+        expect(publishRelationshipTransition).not.toHaveBeenCalled();
+      },
+    );
 
     it('denies acceptance when either account is no longer eligible', async () => {
       prisma.user.findMany.mockResolvedValue([

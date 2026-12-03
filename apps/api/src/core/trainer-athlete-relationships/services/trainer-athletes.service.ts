@@ -177,6 +177,7 @@ export class TrainerAthletesService implements ExerciseAccessReader, ProgramRela
     try {
       return await this.trainerAthletesRepository.acceptPendingInvitation({
         relationshipId: id,
+        actorId: actor.id,
         respondedAt: new Date(),
       });
     } catch (error) {
