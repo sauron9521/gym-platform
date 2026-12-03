@@ -30,7 +30,7 @@ describe('Training program nested command repositories', () => {
     vi.resetAllMocks();
     sets = new TrainingProgramSetRepository(prisma as never, usersService);
     exercises = new TrainingProgramExerciseRepository(prisma as never, usersService);
-    workouts = new TrainingProgramWorkoutRepository(prisma as never);
+    workouts = new TrainingProgramWorkoutRepository(prisma as never, usersService);
     prisma.$transaction.mockImplementation(async (callback) => callback(prisma));
     prisma.trainingProgramVersion.update.mockResolvedValue(projection);
     prisma.trainingProgramVersion.findUnique.mockResolvedValue(projection);
@@ -396,18 +396,20 @@ describe('Training program nested command repositories', () => {
 
   it('creates a workout as a nested write of a draft only', async () => {
     const input = { weekNumber: 1, dayNumber: 1, title: 'Push' };
-    await expect(workouts.createWorkout(programId, versionId, input)).resolves.toBe(projection);
+    await expect(workouts.createWorkout(programId, versionId, 'trainer-1', input)).resolves.toBe(
+      projection,
+    );
     expect(prisma.trainingProgramVersion.update).toHaveBeenCalledExactlyOnceWith({
-      where: draftWhere,
+      where: { ...draftWhere, program: { trainerId: 'trainer-1' } },
       data: { updatedAt: expect.any(Date), workouts: { create: input } },
       select: trainingProgramVersionSelect,
     });
   });
 
   it('updates a workout without detaching it from its parent draft', async () => {
-    await workouts.updateWorkout(programId, versionId, workoutId, { title: 'Pull' });
+    await workouts.updateWorkout(programId, versionId, 'trainer-1', workoutId, { title: 'Pull' });
     expect(prisma.trainingProgramVersion.update).toHaveBeenCalledExactlyOnceWith({
-      where: draftWhere,
+      where: { ...draftWhere, program: { trainerId: 'trainer-1' } },
       data: {
         updatedAt: expect.any(Date),
         workouts: {
@@ -422,9 +424,9 @@ describe('Training program nested command repositories', () => {
   });
 
   it('deletes a workout through its draft version', async () => {
-    await workouts.deleteWorkout(programId, versionId, workoutId);
+    await workouts.deleteWorkout(programId, versionId, 'trainer-1', workoutId);
     expect(prisma.trainingProgramVersion.update).toHaveBeenCalledExactlyOnceWith({
-      where: draftWhere,
+      where: { ...draftWhere, program: { trainerId: 'trainer-1' } },
       data: {
         updatedAt: expect.any(Date),
         workouts: { delete: { id: workoutId } },
@@ -432,4 +434,23 @@ describe('Training program nested command repositories', () => {
       select: trainingProgramVersionSelect,
     });
   });
+  it.each(['create', 'update', 'delete'] as const)(
+    'blocks workout %s before any mutation when the locked capability check rejects',
+    async (action) => {
+      usersService.assertTrainerCapabilityForWrite.mockRejectedValueOnce(new Error('REVOKED'));
+      const ids = [programId, versionId, 'trainer-1'] as const;
+      const call = {
+        create: () =>
+          workouts.createWorkout(...ids, { weekNumber: 1, dayNumber: 1, title: 'Denied' }),
+        update: () => workouts.updateWorkout(...ids, workoutId, { title: 'Denied' }),
+        delete: () => workouts.deleteWorkout(...ids, workoutId),
+      };
+      await expect(call[action]()).rejects.toThrow('REVOKED');
+      expect(usersService.assertTrainerCapabilityForWrite).toHaveBeenCalledExactlyOnceWith(
+        prisma,
+        'trainer-1',
+      );
+      expect(prisma.trainingProgramVersion.update).not.toHaveBeenCalled();
+    },
+  );
 });
