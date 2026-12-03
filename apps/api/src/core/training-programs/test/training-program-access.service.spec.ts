@@ -88,7 +88,10 @@ describe('TrainingProgramAccessService', () => {
     await expect(service.assertTrainer(athlete)).resolves.toBeUndefined();
     const result = await service.assertEditableDraft(athlete, 'program-1', 'version-1');
     expect(result).toEqual(draft());
-    expect(programs.findProgramById).toHaveBeenCalledExactlyOnceWith('program-1', ownerWhere(athlete.id));
+    expect(programs.findProgramById).toHaveBeenCalledExactlyOnceWith(
+      'program-1',
+      ownerWhere(athlete.id),
+    );
   });
 
   it('denies an inactive or deleted trainer before a program lookup', async () => {
@@ -127,7 +130,10 @@ describe('TrainingProgramAccessService', () => {
     await expect(
       service.assertEditableDraft(otherTrainer, 'program-1', 'version-1'),
     ).rejects.toBeInstanceOf(NotFoundException);
-    expect(programs.findProgramById).toHaveBeenCalledExactlyOnceWith('program-1', ownerWhere(otherTrainer.id));
+    expect(programs.findProgramById).toHaveBeenCalledExactlyOnceWith(
+      'program-1',
+      ownerWhere(otherTrainer.id),
+    );
     expect(versions.findVersionForEditing).not.toHaveBeenCalled();
   });
 
