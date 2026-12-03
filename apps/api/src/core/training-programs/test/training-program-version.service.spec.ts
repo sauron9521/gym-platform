@@ -303,7 +303,7 @@ describe('TrainingProgramVersionService', () => {
     const published = { id: ids[1], status: 'PUBLISHED' };
     repository.publishVersion.mockResolvedValue(published);
     await expect(service.publishVersion(...ids, trainer)).resolves.toBe(published);
-    expect(repository.publishVersion).toHaveBeenCalledExactlyOnceWith(...ids);
+    expect(repository.publishVersion).toHaveBeenCalledExactlyOnceWith(...ids, trainer.id);
   });
 
   it('maps an obsolete draft discovered during the publishing transaction to conflict', async () => {

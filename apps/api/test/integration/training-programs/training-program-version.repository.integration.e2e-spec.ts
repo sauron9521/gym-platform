@@ -119,7 +119,7 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
 
       await addPublishableWorkout(versionId);
 
-      const result = await repository.publishVersion(programId, versionId);
+      const result = await repository.publishVersion(programId, versionId, trainerId);
 
       expect(result).toBeNull();
 
@@ -203,7 +203,7 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
       await addPublishableWorkout(versionId);
 
       // Act
-      const result = await repository.publishVersion(programId, versionId);
+      const result = await repository.publishVersion(programId, versionId, trainerId);
 
       // Assert: repository response
       expect(result).toMatchObject({
@@ -278,7 +278,7 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
       programId = program.id;
       const versionId = program.versions[0]!.id;
 
-      await expect(repository.publishVersion(program.id, versionId)).rejects.toThrow(
+      await expect(repository.publishVersion(program.id, versionId, trainer.id)).rejects.toThrow(
         'A program must contain at least one workout',
       );
 
@@ -478,7 +478,7 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
       const versionId = program.versions[0]!.id;
       await addPublishableWorkout(versionId);
 
-      const published = await repository.publishVersion(program.id, versionId);
+      const published = await repository.publishVersion(program.id, versionId, trainer.id);
       expect(published?.status).toBe('PUBLISHED');
       await expect(
         repository.updateDraftVersion(program.id, versionId, trainer.id, { title: 'Stale Edit' }),
@@ -1198,7 +1198,7 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
       await addPublishableWorkout(version2.id);
 
       // Step 1: publish version 2
-      const published = await repository.publishVersion(programId, version2.id);
+      const published = await repository.publishVersion(programId, version2.id, trainerId);
 
       expect(published).toMatchObject({
         id: version2.id,
@@ -1332,8 +1332,8 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
 
       // Act: two simultaneous publication attempts
       const results = await Promise.all([
-        repository.publishVersion(programId, versionId),
-        repository.publishVersion(programId, versionId),
+        repository.publishVersion(programId, versionId, trainerId),
+        repository.publishVersion(programId, versionId, trainerId),
       ]);
 
       // Exactly one operation should succeed
