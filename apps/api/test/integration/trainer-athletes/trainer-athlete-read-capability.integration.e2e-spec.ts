@@ -296,7 +296,11 @@ describe('Relationship read capability (PostgreSQL)', () => {
       const initiator = side === 'trainer' ? trainer.id : athlete.id;
       const recipient = side === 'trainer' ? athlete.id : trainer.id;
       const outsider = await prisma.user.create({
-        data: { email: `outsider-${relationship.id}@example.test`, passwordHash: 'fixture-hash', role: 'ATHLETE' },
+        data: {
+          email: `outsider-${relationship.id}@example.test`,
+          passwordHash: 'fixture-hash',
+          role: 'ATHLETE',
+        },
       });
       userIds.push(outsider.id);
       await prisma.trainerAthleteRelationship.update({
@@ -305,13 +309,23 @@ describe('Relationship read capability (PostgreSQL)', () => {
       });
       const command = { relationshipId: relationship.id, respondedAt: new Date() };
       for (const actorId of [initiator, outsider.id]) {
-        await expect(relationships.acceptPendingInvitation({ ...command, actorId })).rejects.toBeInstanceOf(PendingInvitationConflict);
+        await expect(
+          relationships.acceptPendingInvitation({ ...command, actorId }),
+        ).rejects.toBeInstanceOf(PendingInvitationConflict);
       }
-      expect(await prisma.trainerAthleteRelationship.findUniqueOrThrow({ where: { id: relationship.id } })).toMatchObject({ status: 'PENDING', respondedAt: null });
+      expect(
+        await prisma.trainerAthleteRelationship.findUniqueOrThrow({
+          where: { id: relationship.id },
+        }),
+      ).toMatchObject({ status: 'PENDING', respondedAt: null });
       const eventKey = `trainer-relationship:${relationship.id}:trainer.invitation.accepted:v1`;
       expect(await prisma.outboxEvent.count({ where: { eventKey } })).toBe(0);
-      await expect(relationships.acceptPendingInvitation({ ...command, actorId: recipient })).resolves.toMatchObject({ status: 'ACTIVE', respondedAt: command.respondedAt });
-      expect(await prisma.outboxEvent.count({ where: { eventKey, actorUserId: recipient } })).toBe(1);
+      await expect(
+        relationships.acceptPendingInvitation({ ...command, actorId: recipient }),
+      ).resolves.toMatchObject({ status: 'ACTIVE', respondedAt: command.respondedAt });
+      expect(await prisma.outboxEvent.count({ where: { eventKey, actorUserId: recipient } })).toBe(
+        1,
+      );
     },
   );
 

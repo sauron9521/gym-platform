@@ -120,7 +120,11 @@ describe('Trainer relationship notification transitions (PostgreSQL)', () => {
         respondedAt: new Date(),
       });
       await expect(
-        relationships.acceptPendingInvitation({ relationshipId: row.id, actorId: invited, respondedAt: new Date() }),
+        relationships.acceptPendingInvitation({
+          relationshipId: row.id,
+          actorId: invited,
+          respondedAt: new Date(),
+        }),
       ).rejects.toThrow();
       await dispatch(row.id, 'trainer.invitation.accepted');
       await assertOnly(

@@ -176,7 +176,9 @@ export class TrainerAthletesRepository {
       return await this.prisma.$transaction(async (tx) => {
         // Serialize pending transitions on the relationship, then lock users
         // in stable order and the trainer profile, as for assignment writes.
-        const [pending] = await tx.$queryRaw<Array<{ trainerId: string; athleteId: string; initiatedById: string }>>`
+        const [pending] = await tx.$queryRaw<
+          Array<{ trainerId: string; athleteId: string; initiatedById: string }>
+        >`
           SELECT "trainer_id" AS "trainerId", "athlete_id" AS "athleteId", "initiated_by_id" AS "initiatedById"
           FROM "trainer_athletes"
           WHERE "id" = ${relationshipId} AND "status" = 'PENDING'
