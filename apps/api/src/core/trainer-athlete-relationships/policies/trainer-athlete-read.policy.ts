@@ -58,3 +58,14 @@ export function fullRelationshipReadWhere(
 
   return { OR: allowed };
 }
+
+/** Dashboard metrics are restricted to live collaborations between eligible accounts. */
+export function activeDashboardRelationshipWhere(
+  trainerId: string,
+): Prisma.TrainerAthleteRelationshipWhereInput {
+  return {
+    ...trainerRelationshipReadWhere(trainerId, true),
+    status: 'ACTIVE',
+    athlete: { is: activeParticipant },
+  };
+}
