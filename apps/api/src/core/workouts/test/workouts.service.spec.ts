@@ -164,7 +164,7 @@ describe('WorkoutsService', () => {
 
     expect(usersService.getAccountCapabilities).toHaveBeenCalledWith(trainer.id);
     expect(repository.findMany).toHaveBeenCalledWith({
-      where: { athleteId: trainer.id },
+      where: { athleteId: trainer.id, athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } } },
       skip: 0,
       take: 20,
     });
@@ -414,6 +414,7 @@ describe('WorkoutsService', () => {
       expect(repository.findMany).toHaveBeenCalledWith({
         where: {
           athleteId: athlete.id,
+          athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
         },
         skip: 0,
         take: 10,
@@ -435,7 +436,7 @@ describe('WorkoutsService', () => {
 
       expect(result).toEqual(response);
       expect(repository.findManySummary).toHaveBeenCalledWith({
-        where: { athleteId: athlete.id },
+        where: { athleteId: athlete.id, athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } } },
         skip: 0,
         take: 10,
       });
@@ -462,6 +463,7 @@ describe('WorkoutsService', () => {
       expect(repository.findMany).toHaveBeenCalledWith({
         where: {
           athleteId: athlete.id,
+          athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
           status: 'PLANNED',
           scheduledAt: {
             gte: scheduledFrom,
@@ -492,6 +494,7 @@ describe('WorkoutsService', () => {
       expect(repository.findManySummary).toHaveBeenCalledWith({
         where: {
           athleteId: athlete.id,
+          athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
           status: 'PLANNED',
           scheduledAt: { gte: from },
         },
@@ -517,7 +520,7 @@ describe('WorkoutsService', () => {
       });
 
       expect(repository.findManySummary).toHaveBeenCalledWith({
-        where: { athleteId: athlete.id, status: 'COMPLETED' },
+        where: { athleteId: athlete.id, athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } }, status: 'COMPLETED' },
         skip: 0,
         take: 3,
         orderBy: [{ completedAt: { sort: 'desc', nulls: 'last' } }, { id: 'desc' }],
@@ -594,6 +597,7 @@ describe('WorkoutsService', () => {
 
       expect(repository.findById).toHaveBeenCalledWith('workout-1', {
         athleteId: athlete.id,
+        athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
       });
     });
 
@@ -1235,6 +1239,7 @@ describe('WorkoutsService', () => {
       expect(repository.findByIdempotencyKey).toHaveBeenCalledWith(athlete.id, idempotencyKey);
       expect(repository.findById).toHaveBeenCalledWith(plannedWorkout.id, {
         athleteId: athlete.id,
+        athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
       });
       expect(repository.create).not.toHaveBeenCalled();
       expect(exercisesService.findAvailableForWorkout).not.toHaveBeenCalled();
@@ -1298,6 +1303,7 @@ describe('WorkoutsService', () => {
       expect(repository.findByIdempotencyKey).toHaveBeenCalledTimes(2);
       expect(repository.findById).toHaveBeenCalledWith(plannedWorkout.id, {
         athleteId: athlete.id,
+        athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
       });
     });
 
@@ -1487,6 +1493,7 @@ describe('WorkoutsService', () => {
       );
       expect(repository.findById).toHaveBeenCalledWith('another-athlete-workout', {
         athleteId: athlete.id,
+        athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
       });
       expect(repository.update).not.toHaveBeenCalled();
     });

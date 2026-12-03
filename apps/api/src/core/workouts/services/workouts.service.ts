@@ -23,6 +23,7 @@ import { WorkoutStartStateChanged } from '../application/workout-start.js';
 import { WorkoutsRepository } from '../repositories/workouts.repository.js';
 import {
   assertWorkoutAthlete,
+  ownedWorkoutReadWhere,
   validateWorkoutPagination,
 } from '../policies/workout-access.policy.js';
 import type {
@@ -201,7 +202,7 @@ export class WorkoutsService {
     }
 
     const where: Prisma.WorkoutWhereInput = {
-      athleteId: actor.id,
+      ...ownedWorkoutReadWhere(actor.id),
 
       ...(query.status ? { status: query.status } : {}),
 
@@ -245,9 +246,7 @@ export class WorkoutsService {
   async findOne(id: string, actor: WorkoutActor) {
     assertWorkoutAthlete(await this.accountCapabilities.getAccountCapabilities(actor.id));
 
-    const workout = await this.workoutsRepository.findById(id, {
-      athleteId: actor.id,
-    });
+    const workout = await this.workoutsRepository.findById(id, ownedWorkoutReadWhere(actor.id));
 
     if (!workout) {
       throw new NotFoundException('Workout not found');
@@ -471,7 +470,7 @@ export class WorkoutsService {
 
     // Return the current representation of the original workout. Clients
     // can resume it even if its status changed since initial creation.
-    return this.workoutsRepository.findById(original.id, { athleteId });
+    return this.workoutsRepository.findById(original.id, ownedWorkoutReadWhere(athleteId));
   }
 
   private async createIdempotently(
