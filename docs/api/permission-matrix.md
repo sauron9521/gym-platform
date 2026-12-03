@@ -285,3 +285,12 @@ The existing active-profile and legacy profile-less Trainer semantics are
 preserved, with suspended, deleted and Admin accounts excluded.
 Version-specific reads are a separate follow-up; assignment history rules
 and write-time locks are unchanged.
+
+## Current Trainer capability for version reads (#288)
+
+The Trainer version list, published version cursor list and version detail
+repeat the current owner and active Trainer predicate in the version query.
+The publication preflight uses the same predicate for its version lookup.
+The initial program access check, ordering, cursor behavior, assignment
+history and transaction-time write locks remain unchanged. A revocation
+between the program lookup and version query returns no rows or not found.
