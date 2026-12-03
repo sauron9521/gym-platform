@@ -1,11 +1,15 @@
 # API permission matrix: current implementation (#288)
 
-This is a **source-backed inventory** of selected HTTP permissions as
-reviewed on 2026-11-23, including the Admin catalog boundary in PR #633,
-the live Trainer grant check in PR #634 and persisted-capability enforcement
-of exercise creation in this PR. This is **not** a completed authorization
-audit or a new permission engine. Source code and server-side policy checks
-remain authoritative.
+This is the canonical **source-backed inventory** for #288. The current
+consolidated review is dated **2026-12-03**, at merged main
+[`e4ad7811`](https://github.com/sauron9521/ovranto/commit/e4ad78116895fd0b2b8addbc0ac4d995122f5450) (#1288).
+The dated implementation notes below are historical evidence, not a list of
+current outstanding work. Source code and server-side policy are authoritative.
+
+**Acceptance: NOT READY.** The reviewed implementation is substantially
+hardened, but remaining gaps below prevent final #288 closure. No production
+or Beta GO, schema migration, new permission engine, or Admin rollout is
+authorized by this document.
 
 ## Principal and object rules
 
@@ -99,28 +103,100 @@ and [Program access](../../apps/api/src/core/training-programs/services/training
    not merely a regular bearer token. Basic `ADMIN` does not imply
    `admin.accounts.read` or `admin.accounts.manage`.
 
-## Verification and remaining acceptance
+## Consolidated acceptance matrix (2026-12-03)
 
-This PR adds optional `creationScope` to exercise creation, with strict
-Athlete/Trainer capability checks, public schema validation, unchanged legacy
-defaults, generated OpenAPI/client types and HTTP/PostgreSQL revocation tests.
-The prior SQL-time trainer read eligibility is retained. Adding an exercise
-to a program draft now takes a transactional User row lock plus an optional
-TrainerProfile row lock, then reuses the canonical persisted Trainer
-capability policy before its nested write. A PostgreSQL regression exercises
-a stale positive preflight while a revocation transaction holds the rows;
-the write must fail after the revocation commits. Direct exercise creation
-now similarly re-evaluates the canonical source/visibility policy under
-transactional User/Profile locks, disallowing stale Trainer and Admin writes
-and rejecting an implicit source change after revocation. The PostgreSQL
-regression covers a stale approval while a revocation transaction holds the
-account row. Other write paths, including program set/workout edits,
-publication, exercise updates/archives, and cross-account fuzzing still
-need review under
-[#288](https://github.com/sauron9521/gym-platform/issues/288).
-[#361](https://github.com/sauron9521/gym-platform/issues/361) is already closed;
-do not reopen or duplicate its completed cross-product matrix.
-**Keep #288 open**, and do not treat CI as production security approval.
+Legend: **own** = authenticated ID, currently eligible account and resource
+ownership; **T** = current Trainer capability (active profile or compatible
+legacy Trainer without a profile); **A** = current Athlete capability.
+A revoked Trainer retains A. **Operator** = current ADMIN with explicit
+allowlisted permission, not a distinct database role. "Denied" means no
+permission to the specified private resource; ordinary authentication,
+validation and state-specific errors still apply.
+
+| Endpoint / operation group                                                      | Athlete (A)                             | Approved Trainer (A+T)                   | Revoked Trainer (A)                                                | Admin / operator       | Owner, state and enforcement                                                                                 |
+| ------------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `GET /users/me`, `GET /users/me/capabilities`                                   | Own                                     | Own                                      | Own                                                                | Own account            | Authenticated ID, active/non-deleted account                                                                 |
+| `PATCH /users/me`, `PATCH /users/me/preferences`                                | Own                                     | Own                                      | Own                                                                | Own account            | Conditional active-account update; profile/locale only                                                       |
+| `GET/PATCH /users/me/preferences/workouts`, `POST .../initialize`               | Own                                     | Own                                      | Own                                                                | Own account            | Current active account; initialize only unset preferences                                                    |
+| `POST/DELETE /users/me/avatar`                                                  | Own                                     | Own                                      | Own                                                                | Own account            | Owner row lock and managed storage; public avatar reads separate                                             |
+| `GET /workouts`, `GET /workouts/:id`, `GET .../export`                          | Own                                     | Own                                      | Own                                                                | Denied                 | Active owner SQL, full/summary counts, completed export                                                      |
+| `POST /workouts`                                                                | Own                                     | Own                                      | Own                                                                | Denied                 | Account lock, exercise availability, idempotency                                                             |
+| `PATCH /workouts/:id`, `POST .../cancel`, `PATCH .../sets/:setId`               | Own                                     | Own                                      | Own                                                                | Denied                 | State/ancestry, account lock in write transaction                                                            |
+| `POST /workouts/from-program`, `POST .../start`, `POST .../complete`            | Own                                     | Own                                      | Own                                                                | Denied                 | Owner preflight, state/assignment/reference locks; remaining transaction-time actor gap (R1)                 |
+| `GET /exercises`, `GET /exercises/:id`                                          | Global + owned + eligible collaboration | Global + owned + eligible collaboration  | Global + owned + Athlete collaboration (legacy-role limitation R2) | Global only            | Current requester SQL; explicit grant for shared Athlete exercise; archive excluded                          |
+| `GET /exercises/muscle-groups`, `GET /exercises/equipment`                      | Public                                  | Public                                   | Public                                                             | Public                 | Also available to guests                                                                                     |
+| `POST /exercises`                                                               | Personal                                | Personal or Trainer scope                | Personal                                                           | Global                 | Live capability under account locks; explicit creationScope or legacy default                                |
+| `PATCH/DELETE /exercises/:id`                                                   | Own custom                              | Own custom                               | Own custom                                                         | Global only            | Owner/source and current write capability; no foreign custom management                                      |
+| `GET/POST /exercises/:id/trainer-access`, `DELETE .../:trainerId`               | Own personal                            | Own personal                             | Own personal                                                       | Denied                 | Current A, active owner; grant requires eligible T recipient and ACTIVE relationship; revoke remains cleanup |
+| `GET /trainer-athletes`, `GET /trainer-athletes/:id`                            | Participant                             | Participant; T-only scope requires T     | Participant, restricted trainer-side history                       | Denied                 | Current requesting account, relationship scope, restricted projections                                       |
+| `POST /trainer-athletes`, `POST .../accept`                                     | Eligible participant                    | Eligible participant                     | Athlete side only                                                  | Denied                 | Both participants current; accept only locked recipient, not initiator                                       |
+| `POST .../decline`, `POST .../cancel`, `POST .../terminate`                     | Participant                             | Participant                              | Participant cleanup                                                | Denied                 | Active requesting account; recipient/initiator/participant respectively; atomic cleanup                      |
+| `GET /trainer-dashboard/overview`, `GET .../clients/:relationId/progress`       | Denied                                  | T, active clients                        | Denied                                                             | Denied                 | Both accounts active and ACTIVE relationship in aggregate predicates                                         |
+| `GET/POST /training-programs`, `GET/DELETE .../:programId`                      | Denied                                  | T + owned                                | Denied                                                             | Denied                 | Current owner in read SQL and transaction-time lifecycle writes                                              |
+| `GET .../versions`, `GET .../published-versions`, `GET .../versions/:versionId` | Denied                                  | T + owned                                | Denied                                                             | Denied                 | Current owner in final version query                                                                         |
+| `POST .../versions/drafts`, `PATCH .../versions/:versionId`, `POST .../publish` | Denied                                  | T + owned                                | Denied                                                             | Denied                 | Current write capability, draft state/owner and publication integrity                                        |
+| `POST/PATCH/DELETE .../workouts[/.../exercises[/.../sets]]`, reorder            | Denied                                  | T + owned draft                          | Denied                                                             | Denied                 | Account lock, conditional draft update, nested ancestry                                                      |
+| `POST .../versions/:versionId/assignments`                                      | Denied                                  | T + owned published version              | Denied                                                             | Denied                 | Active participants and relationship under transaction locks                                                 |
+| `GET /training-programs/assignments`, `GET .../assignments/:assignmentId`       | Assigned self                           | Assigned self or authorized Trainer side | Assigned self or restricted Trainer history                        | Denied                 | Current requesting account and owner/relationship projection                                                 |
+| `POST .../assignments/:assignmentId/complete`                                   | Assigned self                           | Assigned self                            | Assigned self                                                      | Denied                 | Active assignment + eligible Athlete under lock                                                              |
+| `POST .../assignments/:assignmentId/cancel`                                     | Denied                                  | T + authorized Trainer side              | Denied                                                             | Denied                 | Active assignment + current Trainer                                                                          |
+| `GET /admin/users`, `GET .../:userId`                                           | Denied                                  | Denied                                   | Denied                                                             | Explicit operator only | Admin-purpose cookie, origin, permission, redacted directory; R3                                             |
+| `/admin/trainer-applications`, review mutations                                 | Denied                                  | Denied                                   | Denied                                                             | Explicit operator only | Admin-purpose cookie, permission, review policy; sensitive step-up gate #290                                 |
+
+Routes above refer to the mounted controller groups, not proposed API routes.
+For nested program routes the abbreviated prefix is
+`/training-programs/:programId/versions/:versionId`. Guest access is limited
+to the public catalog/taxonomy and public avatar surface in this matrix.
+Do not infer that a permitted role bypasses state, owner or ancestry checks.
+Admin status mutation and deletion execution are not introduced here.
+
+### Merged implementation and test evidence
+
+All PR references below are present in reviewed main's commit history.
+The listed tests are existing source coverage, not a claim of a fresh full
+suite run against this document.
+
+| Area                                                 | Merged PR evidence                                              | Risk-based regression evidence                                                                                                                                                                                            |
+| ---------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accounts and identity                                | #361 cross-product matrix closed; #289 session isolation closed | `account-capabilities.policy.spec.ts`, `users.repository.spec.ts`, `users.e2e-spec.ts`, `admin-users.e2e-spec.ts`, `admin-account-atomic.e2e-spec.ts`                                                                     |
+| Exercise creation, management, visibility            | #633–#639, #641, #1283–#1286                                    | `exercise-create-revocation.integration.e2e-spec.ts`, `exercise-management-revocation.integration.e2e-spec.ts`, `exercise-trainer-access.integration.e2e-spec.ts`, `exercise-program-library.integration.e2e-spec.ts`     |
+| Workout reads, manual creation, edit/cancel and sets | #642, #643, #645, #1287                                         | `workout-creation-capability-revocation.integration.e2e-spec.ts`, `workout-management-capability-revocation.integration.e2e-spec.ts`, `workout-set-capability-revocation.integration.e2e-spec.ts`, `workouts.e2e-spec.ts` |
+| Programs and draft/version lifecycle                 | #638, #1255–#1259, #1271–#1272, #1276–#1278                     | CRUD/workout/exercise/set capability integration suites; version repository and publication integrity suites                                                                                                              |
+| Assignments                                          | #1273–#1275                                                     | Assignment repository/state integration suites                                                                                                                                                                            |
+| Relationships and dashboard                          | #1279–#1282, #1288                                              | `trainer-athlete-read-capability.integration.e2e-spec.ts`, `trainer-athletes.e2e-spec.ts`, `trainer-notifications.integration.e2e-spec.ts`, exercise-copy E2E                                                             |
+
+Exact reviewed main workflows:
+[CI 47195826938](https://github.com/sauron9521/ovranto/actions/runs/47195826938)
+and [Web / Integration E2E 47195826789](https://github.com/sauron9521/ovranto/actions/runs/47195826789).
+At review, the CI run was pending and Web / Integration E2E was in progress.
+They are **not** recorded as successful. Recheck the exact merged revision
+and the eventual acceptance PR before closing #288.
+
+### Remaining risks and closure conditions
+
+| ID  | Current evidence / gap                                                                                                                                                                                                                                                                                                         | Acceptance condition / owner                                                                                                                                                                                               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1  | `WorkoutCreationRepository.createFromProgram` and `WorkoutLifecycleRepository.startWorkout/completeWorkout` do not receive a transaction-scoped account authorization callback, unlike manual creation, edit/cancel and set writes. Existing ownership/state locks do not replace a current actor lock.                        | #288: repeat current Athlete eligibility under locks through each write; regression for suspension/promotion after positive preflight, no partial assignment/workout changes; review lock order.                           |
+| R2  | `buildExerciseVisibilityWhere` still branches on legacy role. The TRAINER branch omits foreign Trainer-custom exercises available through the Athlete-side relationship in the ATHLETE branch. Program library selection has a fresh service preflight, not a current-owner SQL predicate; draft writes are separately locked. | #288: resolve role/capability parity for Athlete collaboration and review private program-library lookup; preserve existing history/cleanup and explicit creation defaults.                                                |
+| R3  | `AdminUsersReadService.assertOperator` checks authenticated actor role and configured allowlist, not a fresh active account snapshot in the directory query. Existing live cookie guards and minimal projections are in place.                                                                                                 | #288: review privileged read boundary under concurrent suspension/demotion; coordinate existing #289/#290/#293, do not create duplicate permission storage.                                                                |
+| R4  | The approved nonexclusive capability direction is not fully represented for Admin: `deriveAccountCapabilities` currently excludes Athlete/Trainer when role is ADMIN, and no AdminMembership model is present in reviewed Prisma schemas. Operator allowlist is transitional.                                                  | #288/#380: obtain explicit owner disposition of this model mismatch or deliver approved identity migration with independent admin-session isolation. Do not silently turn Admin into an Athlete or add a role-wide bypass. |
+| R5  | Explicit denial examples and targeted tests exist; exhaustive endpoint × actor × foreign object fuzzing and final reviewed-revision CI are not evidenced here.                                                                                                                                                                 | #288: verify risk-based negative matrix (foreign ID, wrong initiator, stale capability, state, Admin isolation), reconcile remaining rows, review exact CI and record closure decision.                                    |
+
+Separate release gates remain open: #290 sensitive Admin step-up MFA;
+#293 suspend/reactivate/session revocation operator workflow; #948
+deletion confirmation across MFA rollout states; #351 staging restore;
+#352 Beta readiness. #361 and #289 are already closed; do not duplicate
+their completed scopes or infer deployment acceptance from issue status.
+The current model is not a new security engine. **Keep #288 open** until
+R1–R5 have explicit evidence or approved disposition. Revisit the scoped
+AAR15 acceptance only if the implementation or risk scope changes.
+
+## Historical implementation notes
+
+The following sections describe bounded merged changes chronologically.
+Phrases such as "separate follow-up" describe the state when that slice
+was delivered; use the consolidated matrix and R1–R5 above for the current
+acceptance status.
 
 ## Atomic exercise management writes (#288)
 
