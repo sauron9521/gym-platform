@@ -7,7 +7,6 @@ import {
 
 import { Prisma } from '#prisma/client';
 
-import { ExercisesService } from '#core/exercises/public-api';
 import type { AccountCapabilitiesReader } from '#core/accounts/public-api';
 import { WorkoutCreationUniqueConflict } from '../application/workout-creation.js';
 import { WorkoutCompletionStateChanged } from '../application/workout-completion.js';
@@ -153,7 +152,7 @@ describe('WorkoutsService', () => {
 
     service = new WorkoutsService(
       repository as unknown as WorkoutsRepository,
-      exercisesService as unknown as ExercisesService,
+      exercisesService,
       trainerAthletesService as unknown as TrainerAthletesService,
       usersService satisfies AccountCapabilitiesReader,
     );

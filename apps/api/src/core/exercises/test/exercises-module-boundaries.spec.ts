@@ -19,9 +19,10 @@ import {
 } from '../dto/exercise-trainer-access.dto.js';
 import type { ExerciseActor, ExerciseAccessContext } from '../types/exercise.types.js';
 import * as publicApi from '../public-api.js';
+import { WORKOUT_EXERCISE_READER } from '../types/workout-exercise-reader.contract.js';
 
 describe('ExercisesModule public boundary', () => {
-  it('registers no controllers and exports only the two application services', () => {
+  it('registers no controllers and exports the services and narrow reader token', () => {
     expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, ExercisesModule)).toEqual([
       TrainerAthleteRelationshipsModule,
       AccountsModule,
@@ -30,17 +31,20 @@ describe('ExercisesModule public boundary', () => {
     expect(Reflect.getMetadata(MODULE_METADATA.PROVIDERS, ExercisesModule)).toEqual([
       ExercisesRepository,
       ExercisesService,
+      { provide: WORKOUT_EXERCISE_READER, useExisting: ExercisesService },
       ExerciseTrainerAccessRepository,
       ExerciseTrainerAccessService,
     ]);
     expect(Reflect.getMetadata(MODULE_METADATA.EXPORTS, ExercisesModule)).toEqual([
       ExercisesService,
       ExerciseTrainerAccessService,
+      WORKOUT_EXERCISE_READER,
     ]);
   });
 
   it('preserves exact public identities including the transactional visibility predicate and projection', () => {
     const expected = {
+      WORKOUT_EXERCISE_READER,
       ExercisesService,
       ExerciseTrainerAccessService,
       buildExerciseVisibilityWhere,
@@ -56,6 +60,9 @@ describe('ExercisesModule public boundary', () => {
     for (const key of Object.keys(expected) as (keyof typeof expected)[]) {
       expect(publicApi[key]).toBe(expected[key]);
     }
+    type Reader = publicApi.WorkoutExerciseReader;
+    expectTypeOf<keyof Reader>().toEqualTypeOf<'findAvailableForWorkout'>();
+    expectTypeOf<ExercisesService>().toExtend<Reader>();
     expectTypeOf<publicApi.ExerciseActor>().toEqualTypeOf<ExerciseActor>();
     expectTypeOf<publicApi.ExerciseAccessContext>().toEqualTypeOf<ExerciseAccessContext>();
   });

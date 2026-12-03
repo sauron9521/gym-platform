@@ -29,9 +29,10 @@ import type {
   ExerciseListQuery,
   UpdateExerciseInput,
 } from '../types/exercise.types.js';
+import type { WorkoutExerciseReader } from '../types/workout-exercise-reader.contract.js';
 
 @Injectable()
-export class ExercisesService {
+export class ExercisesService implements WorkoutExerciseReader {
   constructor(
     private readonly exercisesRepository: ExercisesRepository,
     @Inject(ACCOUNT_CAPABILITIES_READER)
