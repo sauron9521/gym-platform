@@ -14,6 +14,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { TrainerAthletesRepository } from '../../../src/core/trainer-athlete-relationships/repositories/trainer-athletes.repository.js';
 import { AppModule } from '../../../src/app.module.js';
+import { ExerciseTrainerAccessRepository } from '../../../src/core/exercises/repositories/exercise-trainer-access.repository.js';
 import { ExercisesService } from '../../../src/core/exercises/services/exercises.service.js';
 import { buildExerciseVisibilityWhere } from '../../../src/core/exercises/policies/exercise-access.policy.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
@@ -479,6 +480,49 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
       }
     },
   );
+
+  it('denies stale owner grants, lists and revocations after suspension or Admin promotion', async () => {
+    const repository = app.get(ExerciseTrainerAccessRepository);
+    const grant = await repository.grant(sharedId, ownerId, trainerId);
+    expect(grant.status).toBe('GRANTED');
+    const before = await prisma.exerciseTrainerAccess.findUniqueOrThrow({
+      where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+    });
+    try {
+      for (const change of [
+        { status: 'SUSPENDED' as const },
+        { status: 'ACTIVE' as const, role: 'ADMIN' as const },
+      ]) {
+        await prisma.user.update({ where: { id: ownerId }, data: change });
+        await expect(repository.grant(sharedId, ownerId, trainerId)).resolves.toEqual({ status: 'NOT_FOUND' });
+        await expect(repository.list(sharedId, ownerId)).resolves.toBeNull();
+        await expect(repository.revoke(sharedId, ownerId, trainerId)).resolves.toBe(false);
+        expect(await prisma.exerciseTrainerAccess.findUniqueOrThrow({
+          where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+        })).toEqual(before);
+      }
+    } finally {
+      await prisma.user.update({ where: { id: ownerId }, data: { status: 'ACTIVE', role: 'ATHLETE' } });
+    }
+  });
+
+  it('fails closed without waiting on a concurrent owner suspension', async () => {
+    const repository = app.get(ExerciseTrainerAccessRepository);
+    expect((await repository.grant(sharedId, ownerId, trainerId)).status).toBe('GRANTED');
+    try {
+      await prisma.$transaction(async (tx) => {
+        await tx.user.update({ where: { id: ownerId }, data: { status: 'SUSPENDED' } });
+        await expect(repository.grant(sharedId, ownerId, trainerId)).resolves.toEqual({ status: 'NOT_FOUND' });
+        await expect(repository.revoke(sharedId, ownerId, trainerId)).resolves.toBe(false);
+        expect(await tx.exerciseTrainerAccess.findUniqueOrThrow({
+          where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+        })).toMatchObject({ revokedAt: null });
+      }, { timeout: 10_000 });
+      await expect(repository.list(sharedId, ownerId)).resolves.toBeNull();
+    } finally {
+      await prisma.user.update({ where: { id: ownerId }, data: { status: 'ACTIVE' } });
+    }
+  });
 
   it('revokes all grants when visibility becomes PRIVATE', async () => {
     const server = app.getHttpServer();

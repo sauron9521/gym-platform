@@ -8,9 +8,9 @@ describe('ExerciseTrainerAccessRepository lock ordering', () => {
   const tx = {
     $queryRaw: vi.fn(),
     exercise: { findFirst: vi.fn() },
-    exerciseTrainerAccess: { upsert: vi.fn() },
+    exerciseTrainerAccess: { upsert: vi.fn(), updateMany: vi.fn() },
   };
-  const prisma = { $transaction: vi.fn() };
+  const prisma = { $transaction: vi.fn(), exercise: { findFirst: vi.fn() }, exerciseTrainerAccess: { findMany: vi.fn() } };
   const repository = new ExerciseTrainerAccessRepository(prisma as unknown as PrismaService);
 
   beforeEach(() => {
@@ -29,6 +29,12 @@ describe('ExerciseTrainerAccessRepository lock ordering', () => {
         order.push('exercise');
         return [{ id: 'exercise-1', visibility: 'SELECTED_TRAINERS' }];
       }
+      if (sql.includes('FROM "users"')) {
+        order.push('owner');
+        expect(sql).toContain('FOR SHARE SKIP LOCKED');
+        expect(sql).toContain('"status" = \'ACTIVE\'');
+        return [{ id: 'athlete-1' }];
+      }
       throw new Error('Unexpected lock query');
     });
     tx.exerciseTrainerAccess.upsert.mockImplementation(async () => {
@@ -46,7 +52,7 @@ describe('ExerciseTrainerAccessRepository lock ordering', () => {
   it('locks relationship before exercise and grant write', async () => {
     const result = await repository.grant('exercise-1', 'athlete-1', 'trainer-1');
     expect(result.status).toBe('GRANTED');
-    expect(order).toEqual(['relationship', 'exercise', 'grant']);
+    expect(order).toEqual(['relationship', 'exercise', 'owner', 'grant']);
     expect(tx.exercise.findFirst).not.toHaveBeenCalled();
   });
 
@@ -88,5 +94,33 @@ describe('ExerciseTrainerAccessRepository lock ordering', () => {
       status: 'PRIVATE',
     });
     expect(tx.exerciseTrainerAccess.upsert).not.toHaveBeenCalled();
+  });
+
+  it('denies a grant if the active owner cannot be locked without waiting', async () => {
+    tx.$queryRaw.mockResolvedValueOnce([{ id: 'relationship-1' }])
+      .mockResolvedValueOnce([{ id: 'exercise-1', visibility: 'SELECTED_TRAINERS' }])
+      .mockResolvedValueOnce([]);
+    await expect(repository.grant('exercise-1', 'athlete-1', 'trainer-1')).resolves.toEqual({ status: 'NOT_FOUND' });
+    expect(tx.exerciseTrainerAccess.upsert).not.toHaveBeenCalled();
+  });
+
+  it('denies revocation without the active owner lock', async () => {
+    tx.$queryRaw.mockResolvedValueOnce([{ id: 'exercise-1' }]).mockResolvedValueOnce([]);
+    await expect(repository.revoke('exercise-1', 'athlete-1', 'trainer-1')).resolves.toBe(false);
+    expect(tx.exerciseTrainerAccess.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('repeats active owner and exercise scope in the final list query', async () => {
+    prisma.exercise.findFirst.mockResolvedValue({ id: 'exercise-1' });
+    prisma.exerciseTrainerAccess.findMany.mockResolvedValue([]);
+    await expect(repository.list('exercise-1', 'athlete-1')).resolves.toEqual([]);
+    const expected = {
+      id: 'exercise-1', source: 'ATHLETE_CUSTOM', createdById: 'athlete-1', isArchived: false,
+      createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+    };
+    expect(prisma.exercise.findFirst).toHaveBeenCalledWith({ where: expected, select: { id: true } });
+    expect(prisma.exerciseTrainerAccess.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ exercise: { is: expected } }),
+    }));
   });
 });
