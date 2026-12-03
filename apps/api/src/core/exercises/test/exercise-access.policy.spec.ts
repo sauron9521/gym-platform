@@ -65,7 +65,11 @@ describe('exercise access policy', () => {
           createdBy: {
             is: {
               trainerRelationships: {
-                some: { athleteId: athlete.id, status: 'ACTIVE', athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } } },
+                some: {
+                  athleteId: athlete.id,
+                  status: 'ACTIVE',
+                  athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+                },
               },
             },
           },
@@ -91,7 +95,11 @@ describe('exercise access policy', () => {
           createdBy: {
             is: {
               trainerRelationships: {
-                some: { athleteId: athlete.id, status: 'ACTIVE', athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } } },
+                some: {
+                  athleteId: athlete.id,
+                  status: 'ACTIVE',
+                  athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+                },
               },
             },
           },
@@ -138,7 +146,11 @@ describe('exercise access policy', () => {
             createdBy: {
               is: {
                 trainerRelationships: {
-                  some: { athleteId: athlete.id, status: 'ACTIVE', athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } } },
+                  some: {
+                    athleteId: athlete.id,
+                    status: 'ACTIVE',
+                    athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+                  },
                 },
               },
             },

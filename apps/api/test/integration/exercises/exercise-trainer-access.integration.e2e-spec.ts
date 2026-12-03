@@ -364,7 +364,11 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
   it('rejects suspended requester relationship context and stale cross-account exercise reads', async () => {
     const repository = app.get(TrainerAthletesRepository);
     const custom = await prisma.exercise.create({
-      data: { name: `${base}-trainer-custom-context`, source: 'TRAINER_CUSTOM', createdById: trainerId },
+      data: {
+        name: `${base}-trainer-custom-context`,
+        source: 'TRAINER_CUSTOM',
+        createdById: trainerId,
+      },
       select: { id: true },
     });
     try {
@@ -375,8 +379,12 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
       const athleteActor = { id: ownerId, role: 'ATHLETE' as const };
       const trainerContext = { activeTrainerIds: [], activeAthleteIds: [ownerId] };
       const athleteContext = { activeTrainerIds: [trainerId], activeAthleteIds: [] };
-      const trainerWhere = { AND: [{ id: sharedId }, buildExerciseVisibilityWhere(trainerActor, trainerContext)] };
-      const athleteWhere = { AND: [{ id: custom.id }, buildExerciseVisibilityWhere(athleteActor, athleteContext)] };
+      const trainerWhere = {
+        AND: [{ id: sharedId }, buildExerciseVisibilityWhere(trainerActor, trainerContext)],
+      };
+      const athleteWhere = {
+        AND: [{ id: custom.id }, buildExerciseVisibilityWhere(athleteActor, athleteContext)],
+      };
       expect(await repository.findActiveAthleteIdsForTrainer(trainerId)).toContain(ownerId);
       expect(await repository.findActiveTrainerIdsForAthlete(ownerId)).toContain(trainerId);
       expect(await prisma.exercise.findFirst({ where: trainerWhere })).not.toBeNull();
@@ -394,7 +402,10 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
       expect(await repository.findActiveTrainerIdsForAthlete(ownerId)).toEqual([]);
       expect(await prisma.exercise.findFirst({ where: athleteWhere })).toBeNull();
     } finally {
-      await prisma.user.updateMany({ where: { id: { in: [ownerId, trainerId] } }, data: { status: 'ACTIVE' } });
+      await prisma.user.updateMany({
+        where: { id: { in: [ownerId, trainerId] } },
+        data: { status: 'ACTIVE' },
+      });
       await prisma.exercise.delete({ where: { id: custom.id } });
     }
   });
