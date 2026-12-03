@@ -305,3 +305,35 @@ to requests, startup, telemetry or application authorization. Auth
 session audience and assurance, explicit permission gates, transactional
 enforcement and approved cutover remain R4d–R4g work. No live role changes
 or permission decisions in this slice. No new schema.
+
+## R4d.1 — Admin authentication shadow wiring
+
+Authentication owns a private AdminMembershipShadowService.
+Its narrow Accounts reader dependency is allowed only from that service by
+the architecture ratchet; other Auth callers retain UsersAuthFacade.
+With ADMIN_MEMBERSHIP_SHADOW_MODE=off (default) no comparison query runs.
+The explicit compare mode calls the existing diagnostic comparison only
+after fresh credential verification at Admin sign-in (including a valid
+non-Admin identity) and after a valid Admin-purpose session/fresh user
+read; malformed, recovery, pending or ordinary-realm sessions never
+reach that observation. The existing legacy role gates, cookie issuance,
+purpose, assurance, revocation and MFA checks remain unchanged.
+
+The observer awaits at most one comparison at a time per API process,
+skips concurrent observations without a queue, and returns no permission
+decision. Logs contain a fixed event, boundary and two numeric mismatch
+counts; reader errors produce a fixed unavailable event without details.
+No user IDs, tokens, email, permission names or raw configuration.
+Compare mode is opt-in for controlled staging evidence, not a complete
+audit or readiness certificate; sampling by concurrent admission is
+incomplete and the admitted request incurs one database comparison.
+An unavailable observer never changes the existing authority.
+Do not enable by default or introduce an enforce flag in this slice.
+
+R4d.2 must finish the explicit persisted permission policy, migrate
+Admin session/guard/MFA boundaries and transaction checks coherently,
+and verify that a revoked membership cannot fall back to legacy at
+cutover. Directory, trainer review, notifications, role assignment,
+ordinary resource compatibility and staged operational acceptance remain
+separate gates. No runtime permission change or live environment
+configuration in this PR.

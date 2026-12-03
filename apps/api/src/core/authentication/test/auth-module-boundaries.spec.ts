@@ -9,6 +9,7 @@ import {
   AuthHttpQuotaFacade,
 } from '../public-api.js';
 import { AuthAccountThrottleService } from '../services/auth-account-throttle.service.js';
+import { AdminMembershipShadowService } from '../services/admin-membership-shadow.service.js';
 import { AdminCookieAuthService } from '../services/admin-cookie-auth.service.js';
 import { PrismaSessionStore } from '../stores/prisma-session.store.js';
 import { PrismaTokenStore } from '../stores/prisma-token.store.js';
@@ -36,6 +37,7 @@ describe('AuthenticationModule public dependency boundary', () => {
       PrismaTokenStore,
       PrismaMfaStore,
       AdminCookieAuthService,
+      AdminMembershipShadowService,
       AuthAccountThrottleService,
       AdminMfaSessionReader,
       TokenCleanupService,

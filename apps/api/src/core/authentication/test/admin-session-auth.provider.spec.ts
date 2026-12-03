@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { UsersAuthFacade } from '#core/accounts/public-api';
 import type { AdminCookieAuthService } from '../services/admin-cookie-auth.service.js';
+import type { AdminMembershipShadowService } from '../services/admin-membership-shadow.service.js';
 import { AdminSessionAuth } from '../providers/admin-session-auth.provider.js';
 
 function setup() {
@@ -13,11 +14,13 @@ function setup() {
   const cookies = { sessions, validateAdminSession: sessions.validate };
   const reflector = { getAllAndOverride: vi.fn() };
   const registry = { registerProvider: vi.fn() };
+  const membershipShadow = { observe: vi.fn() };
   const provider = new AdminSessionAuth(
     users as unknown as UsersAuthFacade,
     cookies as unknown as AdminCookieAuthService,
     reflector as unknown as Reflector,
     registry as unknown as AuthenticationRegistry,
+    membershipShadow as unknown as AdminMembershipShadowService,
   );
   const context = {
     getType: () => 'http',
@@ -25,21 +28,22 @@ function setup() {
     getHandler: () => () => undefined,
     switchToHttp: () => ({ getRequest: () => ({ headers: {}, method: 'GET' }) }),
   } as unknown as ExecutionContext;
-  return { provider, users, sessions, reflector, registry, context };
+  return { provider, users, sessions, reflector, registry, context, membershipShadow };
 }
 
 describe('AdminSessionAuth', () => {
   it('registers after standard cookie and JWT providers and refuses ordinary routes completely', async () => {
-    const { provider, sessions, reflector, registry, context } = setup();
+    const { provider, sessions, reflector, registry, context, membershipShadow } = setup();
     expect(registry.registerProvider).toHaveBeenCalledExactlyOnceWith(provider, { order: 2 });
     reflector.getAllAndOverride.mockReturnValue(false);
     await expect(provider.authenticate(context)).resolves.toBeNull();
     expect(sessions.validate).not.toHaveBeenCalled();
     expect(sessions.tokenFrom).not.toHaveBeenCalled();
+    expect(membershipShadow.observe).not.toHaveBeenCalled();
   });
 
   it('validates only admin-purpose records on marked Admin routes', async () => {
-    const { provider, sessions, reflector, users, context } = setup();
+    const { provider, sessions, reflector, users, context, membershipShadow } = setup();
     reflector.getAllAndOverride.mockReturnValue(true);
     const session = { id: 'id', userId: 'user', mfa: undefined, metadata: { purpose: 'admin' } };
     sessions.validate.mockResolvedValue(session);
@@ -50,11 +54,14 @@ describe('AdminSessionAuth', () => {
       session,
     });
     expect(users.findUserById).toHaveBeenCalledExactlyOnceWith('user');
+    expect(membershipShadow.observe).toHaveBeenCalledExactlyOnceWith('session', 'user');
 
     sessions.validate.mockResolvedValue({ ...session, metadata: {} });
     users.findUserById.mockClear();
+    membershipShadow.observe.mockClear();
     await expect(provider.authenticate(context)).resolves.toBeNull();
     expect(users.findUserById).not.toHaveBeenCalled();
+    expect(membershipShadow.observe).not.toHaveBeenCalled();
   });
 
   it('preserves legacy role denial in the route guard without deleting the session', async () => {
