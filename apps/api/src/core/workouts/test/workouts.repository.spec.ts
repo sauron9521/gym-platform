@@ -31,12 +31,22 @@ describe('WorkoutsRepository', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    capabilities.getAccountCapabilitiesForWrite.mockResolvedValue({ athlete: true, trainer: false, admin: false });
+    capabilities.getAccountCapabilitiesForWrite.mockResolvedValue({
+      athlete: true,
+      trainer: false,
+      admin: false,
+    });
 
     repository = new WorkoutsRepository(
       prisma as unknown as PrismaService,
-      new WorkoutCreationRepository(prisma as unknown as PrismaService, capabilities as unknown as AccountCapabilitiesReader),
-      new WorkoutLifecycleRepository(prisma as unknown as PrismaService, capabilities as unknown as AccountCapabilitiesReader),
+      new WorkoutCreationRepository(
+        prisma as unknown as PrismaService,
+        capabilities as unknown as AccountCapabilitiesReader,
+      ),
+      new WorkoutLifecycleRepository(
+        prisma as unknown as PrismaService,
+        capabilities as unknown as AccountCapabilitiesReader,
+      ),
       new WorkoutSetsRepository(prisma as unknown as PrismaService),
     );
   });
@@ -802,8 +812,14 @@ describe('WorkoutsRepository', () => {
       expect(result).toMatchObject({ status: 'IN_PROGRESS' });
       expect(prisma.$queryRaw).toHaveBeenCalledTimes(3);
       expect(prisma.trainingProgramAssignment.update).toHaveBeenCalledOnce();
-      expect(capabilities.getAccountCapabilitiesForWrite).toHaveBeenCalledExactlyOnceWith(prisma, 'athlete-1', 'skip-locked');
-      expect(capabilities.getAccountCapabilitiesForWrite.mock.invocationCallOrder[0]).toBeLessThan(prisma.trainingProgramAssignment.update.mock.invocationCallOrder[0]!);
+      expect(capabilities.getAccountCapabilitiesForWrite).toHaveBeenCalledExactlyOnceWith(
+        prisma,
+        'athlete-1',
+        'skip-locked',
+      );
+      expect(capabilities.getAccountCapabilitiesForWrite.mock.invocationCallOrder[0]).toBeLessThan(
+        prisma.trainingProgramAssignment.update.mock.invocationCallOrder[0]!,
+      );
       expect(prisma.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
         prisma.$queryRaw.mock.invocationCallOrder[1]!,
       );

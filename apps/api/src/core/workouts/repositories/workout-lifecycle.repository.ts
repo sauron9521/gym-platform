@@ -3,7 +3,10 @@ import { canCompleteWorkout } from '@ovranto/domain';
 
 import { Prisma } from '#prisma/client';
 import { PrismaService } from '#infra/database/index';
-import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '#core/accounts/public-api';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
+} from '#core/accounts/public-api';
 import { assertWorkoutAthlete } from '../policies/workout-access.policy.js';
 import {
   WorkoutCompletionStateChanged,
@@ -252,7 +255,11 @@ export class WorkoutLifecycleRepository {
       // contention instead of waiting in reverse order; no timestamp is
       // written before authorization.
       assertWorkoutAthlete(
-        await this.accountCapabilities.getAccountCapabilitiesForWrite(tx, input.athleteId, 'skip-locked'),
+        await this.accountCapabilities.getAccountCapabilitiesForWrite(
+          tx,
+          input.athleteId,
+          'skip-locked',
+        ),
       );
 
       if (assignmentToStart) {

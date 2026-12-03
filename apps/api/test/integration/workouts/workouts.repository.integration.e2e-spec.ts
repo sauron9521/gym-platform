@@ -279,30 +279,69 @@ describe('WorkoutsRepository.createFromProgram integration (e2e)', () => {
       const fixture = await createFixture();
       const service = app!.get(WorkoutsService);
       const actor = { id: fixture.athleteId, role: 'ATHLETE' as const };
-      const input = { assignmentId: fixture.assignmentId, programWorkoutId: fixture.programWorkoutId };
-      const workout = operation === 'create' ? null : await repository.createFromProgram({ athleteId: actor.id, ...input });
+      const input = {
+        assignmentId: fixture.assignmentId,
+        programWorkoutId: fixture.programWorkoutId,
+      };
+      const workout =
+        operation === 'create'
+          ? null
+          : await repository.createFromProgram({ athleteId: actor.id, ...input });
       if (operation === 'complete') {
-        await repository.startWorkout({ id: workout!.id, athleteId: actor.id, startedAt: new Date() });
-        await prisma.workoutSet.updateMany({ where: { workoutExercise: { workoutId: workout!.id } }, data: { status: 'COMPLETED', actualReps: 8, completedAt: new Date() } });
+        await repository.startWorkout({
+          id: workout!.id,
+          athleteId: actor.id,
+          startedAt: new Date(),
+        });
+        await prisma.workoutSet.updateMany({
+          where: { workoutExercise: { workoutId: workout!.id } },
+          data: { status: 'COMPLETED', actualReps: 8, completedAt: new Date() },
+        });
       }
-      const assignmentBefore = await prisma.trainingProgramAssignment.findUniqueOrThrow({ where: { id: fixture.assignmentId } });
-      const workoutBefore = workout ? await prisma.workout.findUniqueOrThrow({ where: { id: workout.id } }) : null;
-      const promote = async () => prisma.user.update({ where: { id: actor.id }, data: { role: 'ADMIN' } });
+      const assignmentBefore = await prisma.trainingProgramAssignment.findUniqueOrThrow({
+        where: { id: fixture.assignmentId },
+      });
+      const workoutBefore = workout
+        ? await prisma.workout.findUniqueOrThrow({ where: { id: workout.id } })
+        : null;
+      const promote = async () =>
+        prisma.user.update({ where: { id: actor.id }, data: { role: 'ADMIN' } });
       const create = repository.createFromProgram.bind(repository);
       const start = repository.startWorkout.bind(repository);
       const complete = repository.completeWorkout.bind(repository);
-      const spy = operation === 'create'
-        ? vi.spyOn(repository, 'createFromProgram').mockImplementationOnce(async (command) => { await promote(); return create(command); })
-        : operation === 'start'
-          ? vi.spyOn(repository, 'startWorkout').mockImplementationOnce(async (command) => { await promote(); return start(command); })
-          : vi.spyOn(repository, 'completeWorkout').mockImplementationOnce(async (command) => { await promote(); return complete(command); });
+      const spy =
+        operation === 'create'
+          ? vi.spyOn(repository, 'createFromProgram').mockImplementationOnce(async (command) => {
+              await promote();
+              return create(command);
+            })
+          : operation === 'start'
+            ? vi.spyOn(repository, 'startWorkout').mockImplementationOnce(async (command) => {
+                await promote();
+                return start(command);
+              })
+            : vi.spyOn(repository, 'completeWorkout').mockImplementationOnce(async (command) => {
+                await promote();
+                return complete(command);
+              });
       try {
-        const result = operation === 'create' ? service.createFromProgram(actor, input) : operation === 'start' ? service.start(workout!.id, actor) : service.complete(workout!.id, actor);
+        const result =
+          operation === 'create'
+            ? service.createFromProgram(actor, input)
+            : operation === 'start'
+              ? service.start(workout!.id, actor)
+              : service.complete(workout!.id, actor);
         await expect(result).rejects.toBeInstanceOf(ForbiddenException);
         expect(spy).toHaveBeenCalledOnce();
-        expect(await prisma.trainingProgramAssignment.findUniqueOrThrow({ where: { id: fixture.assignmentId } })).toEqual(assignmentBefore);
+        expect(
+          await prisma.trainingProgramAssignment.findUniqueOrThrow({
+            where: { id: fixture.assignmentId },
+          }),
+        ).toEqual(assignmentBefore);
         if (workoutBefore) {
-          expect(await prisma.workout.findUniqueOrThrow({ where: { id: workout!.id } })).toEqual(workoutBefore);
+          expect(await prisma.workout.findUniqueOrThrow({ where: { id: workout!.id } })).toEqual(
+            workoutBefore,
+          );
         } else {
           expect(await prisma.workout.count({ where: { athleteId: actor.id } })).toBe(0);
         }
@@ -317,16 +356,40 @@ describe('WorkoutsRepository.createFromProgram integration (e2e)', () => {
     'fails closed for resource-first %s without waiting on a concurrent owner suspension',
     async (operation) => {
       const fixture = await createFixture();
-      const input = { athleteId: fixture.athleteId, assignmentId: fixture.assignmentId, programWorkoutId: fixture.programWorkoutId };
+      const input = {
+        athleteId: fixture.athleteId,
+        assignmentId: fixture.assignmentId,
+        programWorkoutId: fixture.programWorkoutId,
+      };
       const workout = operation === 'start' ? await repository.createFromProgram(input) : null;
-      await prisma.$transaction(async (tx) => {
-        await tx.user.update({ where: { id: fixture.athleteId }, data: { status: 'SUSPENDED' } });
-        const result = operation === 'create' ? repository.createFromProgram(input) : repository.startWorkout({ id: workout!.id, athleteId: fixture.athleteId, startedAt: new Date() });
-        await expect(result).rejects.toBeInstanceOf(NotFoundException);
-        expect(await tx.trainingProgramAssignment.findUniqueOrThrow({ where: { id: fixture.assignmentId }, select: { startedAt: true } })).toEqual({ startedAt: null });
-        expect(await tx.workout.count({ where: { athleteId: fixture.athleteId } })).toBe(workout ? 1 : 0);
-        if (workout) expect(await tx.workout.findUniqueOrThrow({ where: { id: workout.id } })).toMatchObject({ status: 'PLANNED', startedAt: null });
-      }, { timeout: 10_000 });
+      await prisma.$transaction(
+        async (tx) => {
+          await tx.user.update({ where: { id: fixture.athleteId }, data: { status: 'SUSPENDED' } });
+          const result =
+            operation === 'create'
+              ? repository.createFromProgram(input)
+              : repository.startWorkout({
+                  id: workout!.id,
+                  athleteId: fixture.athleteId,
+                  startedAt: new Date(),
+                });
+          await expect(result).rejects.toBeInstanceOf(NotFoundException);
+          expect(
+            await tx.trainingProgramAssignment.findUniqueOrThrow({
+              where: { id: fixture.assignmentId },
+              select: { startedAt: true },
+            }),
+          ).toEqual({ startedAt: null });
+          expect(await tx.workout.count({ where: { athleteId: fixture.athleteId } })).toBe(
+            workout ? 1 : 0,
+          );
+          if (workout)
+            expect(await tx.workout.findUniqueOrThrow({ where: { id: workout.id } })).toMatchObject(
+              { status: 'PLANNED', startedAt: null },
+            );
+        },
+        { timeout: 10_000 },
+      );
     },
   );
 

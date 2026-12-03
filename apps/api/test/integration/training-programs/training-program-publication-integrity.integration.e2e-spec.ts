@@ -6,7 +6,10 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { AccountsModule } from '../../../src/core/accounts/accounts.module.js';
-import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '../../../src/core/accounts/public-api.js';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
+} from '../../../src/core/accounts/public-api.js';
 import { PrismaModule, PrismaService } from '../../../src/infra/database/index.js';
 import { ProgramPublicationError } from '../../../src/core/training-programs/domain/publication.policy.js';
 import { TrainingProgramVersionRepository } from '../../../src/core/training-programs/repositories/training-program-version.repository.js';

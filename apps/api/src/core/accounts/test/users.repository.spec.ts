@@ -191,21 +191,34 @@ describe('UsersRepository', () => {
 
     it('fails closed for a skipped existing profile instead of granting legacy Trainer capability', async () => {
       const tx = {
-        $queryRaw: vi.fn().mockResolvedValueOnce([{ role: 'TRAINER' }]).mockResolvedValueOnce([]),
+        $queryRaw: vi
+          .fn()
+          .mockResolvedValueOnce([{ role: 'TRAINER' }])
+          .mockResolvedValueOnce([]),
         trainerProfile: { findUnique: vi.fn().mockResolvedValue({ id: 'held-profile' }) },
       };
-      await expect(repository.findCapabilitySnapshotForWrite(tx as never, 'legacy', 'skip-locked')).resolves.toBeNull();
+      await expect(
+        repository.findCapabilitySnapshotForWrite(tx as never, 'legacy', 'skip-locked'),
+      ).resolves.toBeNull();
       expect(tx.$queryRaw.mock.calls[0]?.[2].sql).toBe('SKIP LOCKED');
       expect(tx.$queryRaw.mock.calls[1]?.[2].sql).toBe('SKIP LOCKED');
-      expect(tx.trainerProfile.findUnique).toHaveBeenCalledWith({ where: { userId: 'legacy' }, select: { id: true } });
+      expect(tx.trainerProfile.findUnique).toHaveBeenCalledWith({
+        where: { userId: 'legacy' },
+        select: { id: true },
+      });
     });
 
     it('preserves profile-less legacy compatibility in nonblocking mode', async () => {
       const tx = {
-        $queryRaw: vi.fn().mockResolvedValueOnce([{ role: 'TRAINER' }]).mockResolvedValueOnce([]),
+        $queryRaw: vi
+          .fn()
+          .mockResolvedValueOnce([{ role: 'TRAINER' }])
+          .mockResolvedValueOnce([]),
         trainerProfile: { findUnique: vi.fn().mockResolvedValue(null) },
       };
-      await expect(repository.findCapabilitySnapshotForWrite(tx as never, 'legacy', 'skip-locked')).resolves.toEqual({ role: 'TRAINER', trainerProfile: null });
+      await expect(
+        repository.findCapabilitySnapshotForWrite(tx as never, 'legacy', 'skip-locked'),
+      ).resolves.toEqual({ role: 'TRAINER', trainerProfile: null });
     });
 
     it('fails closed for deleted or suspended users without reading a profile', async () => {

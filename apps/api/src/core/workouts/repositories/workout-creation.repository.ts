@@ -2,7 +2,10 @@ import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 
 import { Prisma } from '#prisma/client';
 import { PrismaService } from '#infra/database/index';
-import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '#core/accounts/public-api';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
+} from '#core/accounts/public-api';
 import { assertWorkoutAthlete } from '../policies/workout-access.policy.js';
 import {
   buildExerciseVisibilityWhere,
@@ -246,7 +249,11 @@ export class WorkoutCreationRepository {
       // check. Never wait for an actor lock in the opposite order to manual
       // creation or moderation. All locks remain held through the insert.
       assertWorkoutAthlete(
-        await this.accountCapabilities.getAccountCapabilitiesForWrite(tx, input.athleteId, 'skip-locked'),
+        await this.accountCapabilities.getAccountCapabilitiesForWrite(
+          tx,
+          input.athleteId,
+          'skip-locked',
+        ),
       );
 
       return tx.workout.create({

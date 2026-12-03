@@ -18,7 +18,10 @@ describe('Workout command repository transaction boundaries', () => {
   const prisma = { $transaction: vi.fn() };
   const setsRepository = new WorkoutSetsRepository(prisma as unknown as PrismaService);
   const capabilities = { getAccountCapabilitiesForWrite: vi.fn() };
-  const lifecycleRepository = new WorkoutLifecycleRepository(prisma as unknown as PrismaService, capabilities as unknown as AccountCapabilitiesReader);
+  const lifecycleRepository = new WorkoutLifecycleRepository(
+    prisma as unknown as PrismaService,
+    capabilities as unknown as AccountCapabilitiesReader,
+  );
 
   const authorize = vi.fn(async () => {});
   const setChanges = {
@@ -34,7 +37,11 @@ describe('Workout command repository transaction boundaries', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    capabilities.getAccountCapabilitiesForWrite.mockResolvedValue({ athlete: true, trainer: false, admin: false });
+    capabilities.getAccountCapabilitiesForWrite.mockResolvedValue({
+      athlete: true,
+      trainer: false,
+      admin: false,
+    });
     prisma.$transaction.mockImplementation(
       async (callback: (client: typeof tx) => Promise<unknown>) => callback(tx),
     );
@@ -114,9 +121,22 @@ describe('Workout command repository transaction boundaries', () => {
   });
 
   it('does not take the workout lock or write when the current athlete is denied', async () => {
-    capabilities.getAccountCapabilitiesForWrite.mockResolvedValue({ athlete: false, trainer: false, admin: true });
-    await expect(lifecycleRepository.completeWorkout({ id: 'workout-1', athleteId: 'athlete-1', completedAt: new Date() })).rejects.toThrow('Only athletes');
-    expect(capabilities.getAccountCapabilitiesForWrite).toHaveBeenCalledExactlyOnceWith(tx, 'athlete-1');
+    capabilities.getAccountCapabilitiesForWrite.mockResolvedValue({
+      athlete: false,
+      trainer: false,
+      admin: true,
+    });
+    await expect(
+      lifecycleRepository.completeWorkout({
+        id: 'workout-1',
+        athleteId: 'athlete-1',
+        completedAt: new Date(),
+      }),
+    ).rejects.toThrow('Only athletes');
+    expect(capabilities.getAccountCapabilitiesForWrite).toHaveBeenCalledExactlyOnceWith(
+      tx,
+      'athlete-1',
+    );
     expect(tx.$queryRaw).not.toHaveBeenCalled();
     expect(tx.workout.update).not.toHaveBeenCalled();
   });
@@ -217,7 +237,11 @@ describe('Workout command repository transaction boundaries', () => {
 
     for (const lockedRows of [[], [{ id: 'workout-1', status: 'COMPLETED' }]]) {
       vi.resetAllMocks();
-      capabilities.getAccountCapabilitiesForWrite.mockResolvedValue({ athlete: true, trainer: false, admin: false });
+      capabilities.getAccountCapabilitiesForWrite.mockResolvedValue({
+        athlete: true,
+        trainer: false,
+        admin: false,
+      });
       tx.$queryRaw.mockResolvedValue(lockedRows);
       prisma.$transaction.mockImplementation(
         async (callback: (client: typeof tx) => Promise<unknown>) => callback(tx),
