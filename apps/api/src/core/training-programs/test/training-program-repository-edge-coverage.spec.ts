@@ -152,21 +152,31 @@ describe('Training Programs repository edge coverage', () => {
       $transaction: vi.fn(),
       trainingProgramVersion: { update: vi.fn() },
     };
-    const where = { id: 'version-1', programId: 'program-1', status: 'DRAFT' as const };
+    const where = {
+      id: 'version-1',
+      programId: 'program-1',
+      status: 'DRAFT',
+      program: { trainerId: 'trainer-1', status: { not: 'ARCHIVED' } },
+    };
     let repository: TrainingProgramVersionRepository;
 
     beforeEach(() => {
       vi.resetAllMocks();
+      prisma.$transaction.mockImplementation((callback) => callback(prisma));
       repository = new TrainingProgramVersionRepository(prisma as never, {
         assertTrainerCapabilityForWrite: vi.fn(),
       });
     });
 
-    it('updates title without a row-lock transaction', async () => {
+    it('updates title without acquiring a duration lock', async () => {
       const result = { id: where.id, title: 'New title' };
       prisma.trainingProgramVersion.update.mockResolvedValue(result);
-      await expect(repository.updateVersion(where, { title: 'New title' })).resolves.toBe(result);
-      expect(prisma.$transaction).not.toHaveBeenCalled();
+      await expect(
+        repository.updateDraftVersion(where.programId, where.id, where.program.trainerId, {
+          title: 'New title',
+        }),
+      ).resolves.toBe(result);
+      expect(prisma.$transaction).toHaveBeenCalledOnce();
       expect(prisma.trainingProgramVersion.update).toHaveBeenCalledExactlyOnceWith({
         where,
         data: { title: 'New title' },
@@ -175,24 +185,13 @@ describe('Training Programs repository edge coverage', () => {
     });
 
     it('does not acquire a duration lock when clearing the duration', async () => {
-      await repository.updateVersion(where, { durationWeeks: null });
-      expect(prisma.$transaction).not.toHaveBeenCalled();
+      await repository.updateDraftVersion(where.programId, where.id, where.program.trainerId, {
+        durationWeeks: null,
+      });
+      expect(prisma.$transaction).toHaveBeenCalledOnce();
       expect(prisma.trainingProgramVersion.update).toHaveBeenCalledExactlyOnceWith({
         where,
         data: { durationWeeks: null },
-        select: trainingProgramVersionSelect,
-      });
-    });
-
-    it('uses normal Prisma update semantics when a composite key has no version ID', async () => {
-      const composite = {
-        programId_version: { programId: 'program-1', version: 2 },
-      };
-      await repository.updateVersion(composite, { durationWeeks: 4 });
-      expect(prisma.$transaction).not.toHaveBeenCalled();
-      expect(prisma.trainingProgramVersion.update).toHaveBeenCalledExactlyOnceWith({
-        where: composite,
-        data: { durationWeeks: 4 },
         select: trainingProgramVersionSelect,
       });
     });
@@ -208,7 +207,11 @@ describe('Training Programs repository edge coverage', () => {
         async (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
 
-      await expect(repository.updateVersion(where, { durationWeeks: 4 })).resolves.toBe(updated);
+      await expect(
+        repository.updateDraftVersion(where.programId, where.id, where.program.trainerId, {
+          durationWeeks: 4,
+        }),
+      ).resolves.toBe(updated);
       expect(tx.$queryRaw).toHaveBeenCalledOnce();
       expect(tx.trainingProgramWorkout.findFirst).not.toHaveBeenCalled();
       expect(tx.trainingProgramVersion.update).toHaveBeenCalledExactlyOnceWith({
@@ -228,7 +231,11 @@ describe('Training Programs repository edge coverage', () => {
       prisma.$transaction.mockImplementation(
         async (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
-      await expect(repository.updateVersion(where, { durationWeeks: 2 })).resolves.toBe(updated);
+      await expect(
+        repository.updateDraftVersion(where.programId, where.id, where.program.trainerId, {
+          durationWeeks: 2,
+        }),
+      ).resolves.toBe(updated);
       expect(tx.trainingProgramWorkout.findFirst).toHaveBeenCalledExactlyOnceWith({
         where: { versionId: where.id },
         orderBy: { weekNumber: 'desc' },
@@ -247,7 +254,11 @@ describe('Training Programs repository edge coverage', () => {
       prisma.$transaction.mockImplementation(
         async (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
-      await expect(repository.updateVersion(where, { durationWeeks: 4 })).resolves.toBe(updated);
+      await expect(
+        repository.updateDraftVersion(where.programId, where.id, where.program.trainerId, {
+          durationWeeks: 4,
+        }),
+      ).resolves.toBe(updated);
       expect(tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
         tx.trainingProgramWorkout.findFirst.mock.invocationCallOrder[0]!,
       );
@@ -271,7 +282,11 @@ describe('Training Programs repository edge coverage', () => {
       prisma.$transaction.mockImplementation(
         async (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
-      await expect(repository.updateVersion(where, { durationWeeks: 4 })).rejects.toBe(failure);
+      await expect(
+        repository.updateDraftVersion(where.programId, where.id, where.program.trainerId, {
+          durationWeeks: 4,
+        }),
+      ).rejects.toBe(failure);
     });
   });
 });

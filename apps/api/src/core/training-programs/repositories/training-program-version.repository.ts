@@ -111,10 +111,28 @@ export class TrainingProgramVersionRepository {
   async updateDraftVersion(
     programId: string,
     versionId: string,
+    trainerId: string,
     changes: DraftVersionChanges,
   ): Promise<TrainingProgramVersionPayload> {
     try {
-      return await this.updateVersion({ id: versionId, programId, status: 'DRAFT' }, changes);
+      return await this.prisma.$transaction(async (tx) => {
+        await this.accountCapabilities.assertTrainerCapabilityForWrite(tx, trainerId);
+
+        if (typeof changes.durationWeeks === 'number') {
+          await this.assertDraftDuration(tx, versionId, changes.durationWeeks);
+        }
+
+        return tx.trainingProgramVersion.update({
+          where: {
+            id: versionId,
+            programId,
+            status: 'DRAFT',
+            program: { trainerId, status: { not: 'ARCHIVED' } },
+          },
+          data: changes,
+          select: trainingProgramVersionSelect,
+        });
+      });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
         throw new DraftVersionStateChanged();
@@ -123,57 +141,30 @@ export class TrainingProgramVersionRepository {
     }
   }
 
-  async updateVersion(
-    where: Prisma.TrainingProgramVersionWhereUniqueInput,
-    data: Prisma.TrainingProgramVersionUpdateInput,
-  ): Promise<TrainingProgramVersionPayload> {
-    // Only a numeric duration change needs the additional invariant check.
-    // All other writes retain their existing conditional update semantics.
-    if (typeof data.durationWeeks !== 'number' || typeof where.id !== 'string') {
-      return this.prisma.trainingProgramVersion.update({
-        where,
-        data,
-        select: trainingProgramVersionSelect,
-      });
-    }
+  private async assertDraftDuration(
+    tx: Prisma.TransactionClient,
+    versionId: string,
+    requestedWeeks: number,
+  ): Promise<void> {
+    // Serialize duration changes with publication and other draft edits.
+    const rows = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT "id"
+      FROM "training_program_versions"
+      WHERE "id" = ${versionId}
+      FOR UPDATE
+    `;
 
-    const versionId = where.id;
-    const requestedWeeks = data.durationWeeks;
+    if (rows.length === 0) return;
 
-    return this.prisma.$transaction(async (tx) => {
-      // Serialize duration changes with publication and all draft edits.
-      const rows = await tx.$queryRaw<Array<{ id: string }>>`
-        SELECT "id"
-        FROM "training_program_versions"
-        WHERE "id" = ${versionId}
-        FOR UPDATE
-      `;
-
-      if (rows.length === 0) {
-        // Preserve Prisma's normal not-found / conditional-update semantics.
-        return tx.trainingProgramVersion.update({
-          where,
-          data,
-          select: trainingProgramVersionSelect,
-        });
-      }
-
-      const latestWorkout = await tx.trainingProgramWorkout.findFirst({
-        where: { versionId },
-        orderBy: { weekNumber: 'desc' },
-        select: { weekNumber: true },
-      });
-
-      if (latestWorkout && isWorkoutOutsideDuration(latestWorkout.weekNumber, requestedWeeks)) {
-        throw new BadRequestException('A workout week cannot exceed the program duration');
-      }
-
-      return tx.trainingProgramVersion.update({
-        where,
-        data,
-        select: trainingProgramVersionSelect,
-      });
+    const latestWorkout = await tx.trainingProgramWorkout.findFirst({
+      where: { versionId },
+      orderBy: { weekNumber: 'desc' },
+      select: { weekNumber: true },
     });
+
+    if (latestWorkout && isWorkoutOutsideDuration(latestWorkout.weekNumber, requestedWeeks)) {
+      throw new BadRequestException('A workout week cannot exceed the program duration');
+    }
   }
 
   async createDraftFromLatestPublished(programId: string, trainerId: string) {
