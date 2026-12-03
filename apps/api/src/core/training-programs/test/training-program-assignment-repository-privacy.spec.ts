@@ -301,6 +301,7 @@ describe('TrainingProgramAssignmentRepository privacy and completion', () => {
       expect(sql).toContain('FROM "training_program_assignments"');
       expect(sql).toContain('JOIN "users"');
       expect(sql).toContain('athlete."role" <> \'ADMIN\'');
+      expect(sql).toContain(`athlete."status" = 'ACTIVE'`);
       expect(sql).toContain('FOR UPDATE OF assignment, athlete');
       expect(sql).toContain('assignment."status" = \'ACTIVE\'');
       expect(tx.workout.count).not.toHaveBeenCalled();
