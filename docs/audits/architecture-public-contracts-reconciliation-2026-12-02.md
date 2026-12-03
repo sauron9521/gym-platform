@@ -88,16 +88,16 @@ Reviewed main [4805359](https://github.com/sauron9521/ovranto/commit/480535985b4
 
 Reviewed main [436e27d](https://github.com/sauron9521/ovranto/commit/436e27d4fa6ba8e125b095691557c36525566ac3), after merged [#1248](https://github.com/sauron9521/ovranto/pull/1248). Executed on sauron-MS in a clean detached worktree with Node 24.22.3, pnpm 12.18.0, dependency-cruiser 18.9.0, Vitest 5.1.2 and generated Prisma Client 7.10.1. Frozen offline install lacked node-forge 1.4.4; the frozen online install completed without a lockfile change. API workspace dependencies use source entrypoints and require no build. No database or production services were started.
 
-| Metric | Baseline | Shadow candidate |
-| --- | ---: | ---: |
-| Graph modules (including dependency nodes) | 690 | 631 |
-| Graph dependency records | 2317 | 2632 |
-| Unresolved records | 621 | 0 |
-| Core alias records | 64 | 64 |
-| Unresolved Core alias records | 64 | 0 |
-| Raw rule errors | 0 | 70 |
-| Missing AST source files | 0 | 0 |
-| Missing exact AST literal pairs | 351 | 50 |
+| Metric                                     | Baseline | Shadow candidate |
+| ------------------------------------------ | -------: | ---------------: |
+| Graph modules (including dependency nodes) |      690 |              631 |
+| Graph dependency records                   |     2317 |             2632 |
+| Unresolved records                         |      621 |                0 |
+| Core alias records                         |       64 |               64 |
+| Unresolved Core alias records              |       64 |                0 |
+| Raw rule errors                            |        0 |               70 |
+| Missing AST source files                   |        0 |                0 |
+| Missing exact AST literal pairs            |      351 |               50 |
 
 Independent AST inventory: 588 non-generated TypeScript source files, 2586 unique literal source/specifier pairs, zero computed calls. No source-set differences between graphs. The candidate loses zero original graph pairs and adds 301 exact pairs; all 301 baseline missing non-node pairs are recovered. The remaining 50 exact AST discrepancies are Node built-in specifiers: 37 node:crypto, 4 node:path, 3 node:fs/promises, 2 node:events, and one each of node:net, node:async_hooks, node:os and node:util. A separate raw candidate graph check matched all 50 on the same source, unprefixed module name, protocol node:, coreModule true and couldNotResolve false, with Node isBuiltin validation. These are representation differences, not evidence of missing dependencies. Preserve raw exact-pair evidence; add explicit protocol-aware classification with regression fixtures in a separate AAR15.5c slice. Do not normalize arbitrary package names.
 
