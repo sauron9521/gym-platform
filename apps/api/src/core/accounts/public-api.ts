@@ -43,3 +43,10 @@ export type { UpdateMyWorkoutPreferencesDto } from './dto/update-my-workout-pref
 
 // Public avatar read contract; validation and storage remain private.
 export { AvatarPublicReadFacade } from './avatar/avatar-public-read.facade.js';
+
+// R4c: narrow persisted staff membership contract; no session or permission grant.
+export { ADMIN_MEMBERSHIP_READER } from './types/admin-membership-reader.contract.js';
+export type {
+  AdminMembershipReader,
+  AdminMembershipPermissionComparison,
+} from './types/admin-membership-reader.contract.js';

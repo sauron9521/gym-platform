@@ -590,3 +590,13 @@ retain the distinct-grantor invariant; the bootstrap origin is constrained
 to the matching receipt. See [R4 transition](admin-capability-transition.md).
 No live activation or runtime permission change; remaining mapping,
 reader, session migration and acceptance gates are open.
+
+## R4c — current staff membership reader (shadow only)
+
+The Accounts boundary exports ADMIN_MEMBERSHIP_READER. It denies absent,
+pending, revoked or ineligible identities without legacy fallback;
+transaction checks hold User and membership row locks. The diagnostic
+shadow comparison identifies permission differences without unioning
+authority or changing any endpoint. See [R4 transition](admin-capability-transition.md)
+for the provisional compatibility map and lock-order contract.
+R4d–R4g and R5 remain open.
