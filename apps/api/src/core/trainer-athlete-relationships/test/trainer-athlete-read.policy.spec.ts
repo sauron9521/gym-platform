@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { fullRelationshipReadWhere, participantRelationshipReadWhere, trainerRelationshipReadWhere } from '../policies/trainer-athlete-read.policy.js';
+import {
+  fullRelationshipReadWhere,
+  participantRelationshipReadWhere,
+  trainerRelationshipReadWhere,
+} from '../policies/trainer-athlete-read.policy.js';
 
 describe('trainer-athlete read policy', () => {
   it('requires active accounts on both participant branches, including restricted history', () => {

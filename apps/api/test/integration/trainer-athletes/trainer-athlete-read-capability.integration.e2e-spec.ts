@@ -27,10 +27,20 @@ describe('Relationship read capability (PostgreSQL)', () => {
     });
     userIds.push(athlete.id);
     await prisma.trainerProfile.create({
-      data: { userId: trainer.id, isActive: true, approvedAt: new Date(), approvedById: trainer.id },
+      data: {
+        userId: trainer.id,
+        isActive: true,
+        approvedAt: new Date(),
+        approvedById: trainer.id,
+      },
     });
     const relationship = await prisma.trainerAthleteRelationship.create({
-      data: { trainerId: trainer.id, athleteId: athlete.id, initiatedById: trainer.id, status: 'ACTIVE' },
+      data: {
+        trainerId: trainer.id,
+        athleteId: athlete.id,
+        initiatedById: trainer.id,
+        status: 'ACTIVE',
+      },
     });
     return { trainer, athlete, relationship };
   }
@@ -67,7 +77,8 @@ describe('Relationship read capability (PostgreSQL)', () => {
         meta: { total: 1 },
       });
       await expect(service.findOne(relationship.id, actor)).resolves.toMatchObject({
-        id: relationship.id, athlete: { email: athlete.email },
+        id: relationship.id,
+        athlete: { email: athlete.email },
       });
       const original = users.findCapabilitySnapshot.bind(users);
       for (const action of ['list', 'detail'] as const) {
@@ -80,10 +91,13 @@ describe('Relationship read capability (PostgreSQL)', () => {
         try {
           if (action === 'list') {
             await expect(service.findMany(actor, query)).resolves.toMatchObject({
-              data: [], meta: { total: 0 },
+              data: [],
+              meta: { total: 0 },
             });
           } else {
-            await expect(service.findOne(relationship.id, actor)).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.findOne(relationship.id, actor)).rejects.toBeInstanceOf(
+              NotFoundException,
+            );
           }
           expect(spy).toHaveBeenCalledExactlyOnceWith(actor.id);
         } finally {
@@ -98,7 +112,8 @@ describe('Relationship read capability (PostgreSQL)', () => {
     const actor = { id: trainer.id, role: 'ATHLETE' as const };
     const query = { page: 1, limit: 10, scope: 'trainer' as const };
     await expect(service.findMany(actor, query)).resolves.toMatchObject({
-      data: [{ id: relationship.id }], meta: { total: 1 },
+      data: [{ id: relationship.id }],
+      meta: { total: 1 },
     });
     const original = users.findCapabilitySnapshot.bind(users);
     const spy = vi.spyOn(users, 'findCapabilitySnapshot').mockImplementationOnce(async (id) => {
@@ -111,7 +126,8 @@ describe('Relationship read capability (PostgreSQL)', () => {
     });
     try {
       await expect(service.findMany(actor, query)).resolves.toMatchObject({
-        data: [], meta: { total: 0 },
+        data: [],
+        meta: { total: 0 },
       });
     } finally {
       spy.mockRestore();

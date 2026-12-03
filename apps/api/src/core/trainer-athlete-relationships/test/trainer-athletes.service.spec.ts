@@ -8,7 +8,11 @@ import {
 import { InvitationAlreadyExists } from '../application/create-invitation.js';
 import { PendingInvitationConflict } from '../application/pending-invitation-transition.js';
 import { TrainerAthletesRepository } from '../repositories/trainer-athletes.repository.js';
-import { fullRelationshipReadWhere, participantRelationshipReadWhere, trainerRelationshipReadWhere } from '../policies/trainer-athlete-read.policy.js';
+import {
+  fullRelationshipReadWhere,
+  participantRelationshipReadWhere,
+  trainerRelationshipReadWhere,
+} from '../policies/trainer-athlete-read.policy.js';
 import { TrainerAthletesService } from '../services/trainer-athletes.service.js';
 import { TrainerAthleteTerminationService } from '../services/trainer-athlete-termination.service.js';
 
@@ -499,7 +503,10 @@ describe('TrainerAthletesService', () => {
         activeRelationship.id,
         fullRelationshipReadWhere(trainer.id, false),
       );
-      expect(repository.findRestrictedById).toHaveBeenCalledWith(activeRelationship.id, trainerRelationshipReadWhere(trainer.id));
+      expect(repository.findRestrictedById).toHaveBeenCalledWith(
+        activeRelationship.id,
+        trainerRelationshipReadWhere(trainer.id),
+      );
     });
 
     it('allows cleanup reads for revoked trainers with PENDING relationships', async () => {
@@ -556,7 +563,10 @@ describe('TrainerAthletesService', () => {
       repository.findRestrictedById.mockResolvedValue(restricted);
 
       await expect(service.findOne(restricted.id, approvedTrainer)).resolves.toEqual(restricted);
-      expect(repository.findRestrictedById).toHaveBeenCalledWith(restricted.id, trainerRelationshipReadWhere(trainer.id));
+      expect(repository.findRestrictedById).toHaveBeenCalledWith(
+        restricted.id,
+        trainerRelationshipReadWhere(trainer.id),
+      );
     });
 
     it('should return a relationship for its participant', async () => {
@@ -614,7 +624,10 @@ describe('TrainerAthletesService', () => {
 
       expect(result).toEqual(historicalRelationship);
 
-      expect(repository.findRestrictedById).toHaveBeenCalledWith(historicalRelationship.id, trainerRelationshipReadWhere(trainer.id));
+      expect(repository.findRestrictedById).toHaveBeenCalledWith(
+        historicalRelationship.id,
+        trainerRelationshipReadWhere(trainer.id),
+      );
 
       expect(repository.findById).toHaveBeenCalledWith(
         historicalRelationship.id,
