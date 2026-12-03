@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
 
-import { NotFoundException, type INestApplication } from '@nestjs/common';
+import { ConflictException, NotFoundException, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
 import { UsersRepository } from '../../../src/core/accounts/repositories/users.repository.js';
+import { PendingInvitationConflict } from '../../../src/core/trainer-athlete-relationships/application/pending-invitation-transition.js';
+import { TrainerAthletesRepository } from '../../../src/core/trainer-athlete-relationships/repositories/trainer-athletes.repository.js';
 import { TrainerDashboardService } from '../../../src/core/trainer-athlete-relationships/services/trainer-dashboard.service.js';
 import { TrainerAthletesService } from '../../../src/core/trainer-athlete-relationships/services/trainer-athletes.service.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
@@ -17,6 +19,7 @@ describe('Relationship read capability (PostgreSQL)', () => {
   let service: TrainerAthletesService;
   let users: UsersRepository;
   let dashboard: TrainerDashboardService;
+  let relationships: TrainerAthletesRepository;
   const userIds: string[] = [];
 
   async function fixture() {
@@ -56,6 +59,7 @@ describe('Relationship read capability (PostgreSQL)', () => {
     service = app.get(TrainerAthletesService);
     users = app.get(UsersRepository);
     dashboard = app.get(TrainerDashboardService);
+    relationships = app.get(TrainerAthletesRepository);
   }, 30_000);
 
   afterAll(async () => {
@@ -240,4 +244,92 @@ describe('Relationship read capability (PostgreSQL)', () => {
       }
     },
   );
+
+  it.each(['trainer', 'athlete'] as const)(
+    'rejects invitation creation and acceptance when the %s is suspended',
+    async (side) => {
+      const { trainer, athlete, relationship } = await fixture();
+      await prisma.trainerAthleteRelationship.update({
+        where: { id: relationship.id },
+        data: { status: 'PENDING' },
+      });
+      await prisma.user.update({
+        where: { id: side === 'trainer' ? trainer.id : athlete.id },
+        data: { status: 'SUSPENDED' },
+      });
+      await expect(
+        relationships.acceptPendingInvitation({
+          relationshipId: relationship.id,
+          respondedAt: new Date(),
+        }),
+      ).rejects.toBeInstanceOf(PendingInvitationConflict);
+      expect(
+        await prisma.trainerAthleteRelationship.findUniqueOrThrow({
+          where: { id: relationship.id },
+        }),
+      ).toMatchObject({ status: 'PENDING', respondedAt: null });
+      await prisma.trainerAthleteRelationship.delete({ where: { id: relationship.id } });
+      await expect(
+        relationships.createWithCurrentCapabilities({
+          trainerId: trainer.id,
+          athleteId: athlete.id,
+          initiatedById: trainer.id,
+        }),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(
+        await prisma.trainerAthleteRelationship.count({
+          where: { trainerId: trainer.id, athleteId: athlete.id },
+        }),
+      ).toBe(0);
+    },
+  );
+
+  it('serializes invitation acceptance against a participant suspension that commits first', async () => {
+    const { trainer, athlete, relationship } = await fixture();
+    await prisma.trainerAthleteRelationship.update({
+      where: { id: relationship.id },
+      data: { status: 'PENDING' },
+    });
+    let acceptance: Promise<unknown> | undefined;
+    let blocked = false;
+    await prisma.$transaction(
+      async (tx) => {
+        const [holder] = await tx.$queryRaw<Array<{ pid: number }>>`
+        SELECT pg_backend_pid() AS pid FROM "users" WHERE "id" = ${athlete.id} FOR UPDATE
+      `;
+        acceptance = relationships
+          .acceptPendingInvitation({
+            relationshipId: relationship.id,
+            respondedAt: new Date(),
+          })
+          .then(
+            () => 'ACCEPTED',
+            (error: unknown) => error,
+          );
+        for (let attempt = 0; attempt < 40; attempt++) {
+          const [state] = await tx.$queryRaw<Array<{ blocked: boolean }>>`
+          SELECT EXISTS (
+            SELECT 1 FROM pg_stat_activity AS activity
+            WHERE activity.datname = current_database()
+              AND ${holder!.pid} = ANY(pg_blocking_pids(activity.pid))
+          ) AS blocked
+        `;
+          if (state?.blocked) {
+            blocked = true;
+            break;
+          }
+          await new Promise<void>((resolve) => setTimeout(resolve, 50));
+        }
+        await tx.user.update({ where: { id: athlete.id }, data: { status: 'SUSPENDED' } });
+      },
+      { timeout: 15_000 },
+    );
+    expect(blocked).toBe(true);
+    expect(await acceptance).toBeInstanceOf(PendingInvitationConflict);
+    expect(
+      await prisma.trainerAthleteRelationship.findUniqueOrThrow({
+        where: { id: relationship.id },
+      }),
+    ).toMatchObject({ trainerId: trainer.id, status: 'PENDING', respondedAt: null });
+  }, 20_000);
 });
