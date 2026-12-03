@@ -157,11 +157,12 @@ describe('TrainingProgramVersionRepository', () => {
 
       models.trainingProgramVersion.findFirst.mockResolvedValue(version);
 
-      const result = await repository.findDraftVersion('program-1');
+      const result = await repository.findDraftVersion('program-1', 'trainer-1');
 
       expect(models.trainingProgramVersion.findFirst).toHaveBeenCalledWith({
         where: {
           programId: 'program-1',
+          program: ownerWhere,
           status: 'DRAFT',
         },
         select: trainingProgramVersionSelect,

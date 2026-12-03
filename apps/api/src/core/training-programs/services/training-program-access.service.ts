@@ -10,6 +10,7 @@ import {
   ACCOUNT_CAPABILITIES_READER,
   type AccountCapabilityChecks,
 } from '#core/accounts/public-api';
+import { trainerOwnedProgramWhere } from '../policies/training-program-owner-read.policy.js';
 import { TrainingProgramCrudRepository } from '../repositories/training-program-crud.repository.js';
 import { TrainingProgramVersionRepository } from '../repositories/training-program-version.repository.js';
 
@@ -45,9 +46,10 @@ export class TrainingProgramAccessService {
   async assertEditableDraft(actor: TrainingProgramActor, programId: string, versionId: string) {
     await this.assertTrainer(actor);
 
-    const program = await this.crudRepository.findProgramById(programId, {
-      trainerId: actor.id,
-    });
+    const program = await this.crudRepository.findProgramById(
+      programId,
+      trainerOwnedProgramWhere(actor.id),
+    );
 
     if (!program) {
       throw new NotFoundException('Training program not found.');
@@ -59,6 +61,7 @@ export class TrainingProgramAccessService {
 
     const version = await this.versionRepository.findVersionForEditing(versionId, {
       programId,
+      program: trainerOwnedProgramWhere(actor.id),
     });
 
     if (!version) {

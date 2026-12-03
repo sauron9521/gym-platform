@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../../../src/app.module.js';
 import { UsersRepository } from '../../../src/core/accounts/repositories/users.repository.js';
 import { TrainingProgramCrudRepository } from '../../../src/core/training-programs/repositories/training-program-crud.repository.js';
+import { TrainingProgramAccessService } from '../../../src/core/training-programs/services/training-program-access.service.js';
 import { TrainingProgramCrudService } from '../../../src/core/training-programs/services/training-program-crud.service.js';
 import { TrainingProgramVersionRepository } from '../../../src/core/training-programs/repositories/training-program-version.repository.js';
 import { TrainingProgramVersionService } from '../../../src/core/training-programs/services/training-program-version.service.js';
@@ -22,6 +23,7 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
   let users: UsersRepository;
   let versions: TrainingProgramVersionRepository;
   let versionService: TrainingProgramVersionService;
+  let access: TrainingProgramAccessService;
   const userIds: string[] = [];
   const exerciseIds: string[] = [];
 
@@ -56,6 +58,7 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
     users = app.get(UsersRepository);
     versions = app.get(TrainingProgramVersionRepository);
     versionService = app.get(TrainingProgramVersionService);
+    access = app.get(TrainingProgramAccessService);
   }, 30_000);
 
   afterAll(async () => {
@@ -242,6 +245,93 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
       }
     },
   );
+
+  it.each(['capability', 'parent'] as const)(
+    'denies editor draft access when approval is revoked after %s lookup',
+    async (boundary) => {
+      const trainer = await trainerFixture();
+      const program = await repository.createProgramWithDraft({
+        trainerId: trainer.id,
+        title: 'Private editor draft',
+      });
+      const draft = await prisma.trainingProgramVersion.findFirstOrThrow({
+        where: { programId: program.id, status: 'DRAFT' },
+      });
+      const actor = { id: trainer.id, role: 'ATHLETE' as const };
+      await expect(access.assertEditableDraft(actor, program.id, draft.id)).resolves.toMatchObject({
+        id: draft.id,
+      });
+      const revoke = () =>
+        prisma.trainerProfile.update({
+          where: { userId: trainer.id },
+          data: { isActive: false, revokedAt: new Date(), revokedById: trainer.id },
+        });
+      const originalCapability = users.findCapabilitySnapshot.bind(users);
+      const originalParent = repository.findProgramById.bind(repository);
+      const spy =
+        boundary === 'capability'
+          ? vi.spyOn(users, 'findCapabilitySnapshot').mockImplementationOnce(async (id) => {
+              const result = await originalCapability(id);
+              await revoke();
+              return result;
+            })
+          : vi.spyOn(repository, 'findProgramById').mockImplementationOnce(async (id, where) => {
+              const result = await originalParent(id, where);
+              await revoke();
+              return result;
+            });
+      try {
+        await expect(access.assertEditableDraft(actor, program.id, draft.id)).rejects.toThrow(
+          new NotFoundException(
+            boundary === 'capability'
+              ? 'Training program not found.'
+              : 'Program version not found.',
+          ),
+        );
+        expect(spy).toHaveBeenCalledTimes(1);
+      } finally {
+        spy.mockRestore();
+      }
+    },
+  );
+
+  it('does not disclose existing drafts after approval is revoked during clone preflight', async () => {
+    const trainer = await trainerFixture();
+    const foreign = await trainerFixture();
+    const program = await repository.createProgramWithDraft({
+      trainerId: trainer.id,
+      title: 'Private existing draft',
+    });
+    const actor = { id: trainer.id, role: 'ATHLETE' as const };
+    const before = await prisma.trainingProgramVersion.findMany({
+      where: { programId: program.id },
+    });
+    await expect(versions.findDraftVersion(program.id, foreign.id)).resolves.toBeNull();
+    await expect(versions.findDraftVersion(program.id, trainer.id)).resolves.toMatchObject({
+      id: before[0]!.id,
+    });
+    const original = service.findOne.bind(service);
+    const spy = vi.spyOn(service, 'findOne').mockImplementationOnce(async (id, currentActor) => {
+      const result = await original(id, currentActor);
+      await prisma.trainerProfile.update({
+        where: { userId: trainer.id },
+        data: { isActive: false, revokedAt: new Date(), revokedById: trainer.id },
+      });
+      return result;
+    });
+    try {
+      await expect(versionService.createNextDraft(program.id, actor)).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
+      expect(spy).toHaveBeenCalledExactlyOnceWith(program.id, actor);
+      await expect(versions.findDraftVersion(program.id, trainer.id)).resolves.toBeNull();
+      expect(
+        await prisma.trainingProgramVersion.findMany({ where: { programId: program.id } }),
+      ).toEqual(before);
+    } finally {
+      spy.mockRestore();
+    }
+  });
 
   it('clones only an owned non-archived program for an active Trainer', async () => {
     const owner = await trainerFixture();

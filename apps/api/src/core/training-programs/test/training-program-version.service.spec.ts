@@ -131,7 +131,7 @@ describe('TrainingProgramVersionService', () => {
     const created = { id: 'version-2', status: 'DRAFT' };
     repository.createDraftFromLatestPublished.mockResolvedValue(created);
     await expect(service.createNextDraft(ids[0], trainer)).resolves.toBe(created);
-    expect(repository.findDraftVersion).toHaveBeenCalledExactlyOnceWith(ids[0]);
+    expect(repository.findDraftVersion).toHaveBeenCalledExactlyOnceWith(ids[0], trainer.id);
     expect(repository.createDraftFromLatestPublished).toHaveBeenCalledExactlyOnceWith(
       ids[0],
       trainer.id,

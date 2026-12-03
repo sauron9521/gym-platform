@@ -294,3 +294,13 @@ The publication preflight uses the same predicate for its version lookup.
 The initial program access check, ordering, cursor behavior, assignment
 history and transaction-time write locks remain unchanged. A revocation
 between the program lookup and version query returns no rows or not found.
+
+## Current Trainer capability for draft editor preflight (#288)
+
+The editor checks the current active owner in both the parent program lookup
+and the compact version tree lookup used by workout, exercise and set edits.
+The next-draft existence check also requires the current active owner, so an
+approval revoked after the parent check cannot expose draft existence.
+Initial denial, archived/published conflict handling for authorized owners,
+and transaction-time write locks remain unchanged. PostgreSQL coverage
+exercises revocation at both editor read boundaries and during clone preflight.

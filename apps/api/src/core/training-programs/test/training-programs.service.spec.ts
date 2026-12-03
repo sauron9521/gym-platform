@@ -496,7 +496,7 @@ describe('TrainingProgramsService', () => {
 
       const result = await service.createNextDraft('program-1', trainer);
 
-      expect(repository.findDraftVersion).toHaveBeenCalledWith('program-1');
+      expect(repository.findDraftVersion).toHaveBeenCalledWith('program-1', trainer.id);
 
       expect(repository.createDraftFromLatestPublished).toHaveBeenCalledWith(
         'program-1',

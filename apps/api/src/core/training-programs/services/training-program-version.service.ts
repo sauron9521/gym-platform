@@ -87,7 +87,7 @@ export class TrainingProgramVersionService {
       throw new ConflictException('An archived program cannot be edited');
     }
 
-    const existingDraft = await this.repository.findDraftVersion(programId);
+    const existingDraft = await this.repository.findDraftVersion(programId, actor.id);
 
     if (existingDraft) {
       throw new ConflictException('This program already has a draft version');
