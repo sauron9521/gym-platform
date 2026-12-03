@@ -312,3 +312,75 @@ test('AAR15.5a independently inventories literal AST pairs even when both graphs
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('AAR15.5c classifies only resolved same-source Node protocol representations', () => {
+  const root = mkdtempSync(join(tmpdir(), 'ovranto-node-protocol-shadow-'));
+  try {
+    const source = 'apps/api/src/core/workouts/reader.ts';
+    const other = 'apps/api/src/core/workouts/other.ts';
+    mkdirSync(dirname(join(root, source)), { recursive: true });
+    writeFileSync(
+      join(root, source),
+      [
+        "import 'node:crypto';",
+        "import 'node:test';",
+        "import 'node:fs/promises';",
+        "import 'node:path';",
+        "import 'node:os';",
+        "import 'node:util';",
+        "import 'node:not-a-real-builtin';",
+        "import 'node:events';",
+        "import 'node:net';",
+        "import 'crypto';",
+      ].join('\n'),
+    );
+    writeFileSync(join(root, other), "import 'node:util';");
+    const builtin = (module) => ({
+      module,
+      protocol: 'node:',
+      coreModule: true,
+      couldNotResolve: false,
+    });
+    const graph = {
+      modules: [
+        {
+          source,
+          dependencies: [
+            builtin('crypto'),
+            builtin('test'),
+            builtin('fs/promises'),
+            { ...builtin('path'), protocol: undefined },
+            { ...builtin('os'), coreModule: false },
+            builtin('not-a-real-builtin'),
+            { ...builtin('events'), couldNotResolve: true },
+            { ...builtin('net'), couldNotResolve: undefined },
+          ],
+        },
+        { source: other, dependencies: [builtin('util')] },
+      ],
+      summary: { violations: [] },
+    };
+    const report = compareApiAstCoverage(root, graph, graph);
+    const pairs = (modules) => modules.map((module) => ({ source, module }));
+    assert.deepEqual(report.baseline, report.candidate);
+    assert.deepEqual(report.candidate.nodeProtocolMatches, [
+      { source: other, module: 'node:util' },
+      ...pairs(['node:crypto', 'node:fs/promises', 'node:test']),
+    ]);
+    assert.deepEqual(
+      report.candidate.unexplainedMissingPairs,
+      pairs([
+        'node:events',
+        'node:net',
+        'node:not-a-real-builtin',
+        'node:os',
+        'node:path',
+        'node:util',
+      ]),
+    );
+    assert.equal(report.candidate.missingPairs.length, 10);
+    assert.deepEqual(report.candidate.missingSources, []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
