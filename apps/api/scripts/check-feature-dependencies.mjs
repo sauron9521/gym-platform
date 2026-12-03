@@ -358,7 +358,7 @@ export function checkFeatureDependencies(repositoryRoot) {
     for (const file of files) {
       const display = relative(resolve(repositoryRoot), file).split(sep).join('/');
       const imports = parseModuleImports(readFileSync(file, 'utf8'), file, {
-        checkComputedRequire: cleanFiles.has(file),
+        checkComputedRequire: cleanFiles.has(file) || strictCapabilityConsumers.has(name),
         includeImportClause: cleanFiles.has(file) || strictCapabilityConsumers.has(name),
       });
       const usedLegacyImports = new Set();
