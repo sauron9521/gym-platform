@@ -121,10 +121,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
     };
   }
 
-  beforeAll(async () => {
-    // Never allow these tests to connect to the development database.
-    useTestDatabase();
-
+  async function createWorkoutApplication(): Promise<INestApplication> {
     const moduleRef = await Test.createTestingModule({
       imports: [await ConfigModule.forRoot({ isGlobal: true }), AppModule],
     })
@@ -132,11 +129,22 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       .useValue({ canActivate: () => true })
       .compile();
 
-    app = moduleRef.createNestApplication();
+    const instance = moduleRef.createNestApplication();
+    instance.useGlobalPipes(new StandardSchemaValidationPipe());
+    try {
+      await instance.init();
+      return instance;
+    } catch (error) {
+      await instance.close();
+      throw error;
+    }
+  }
 
-    app.useGlobalPipes(new StandardSchemaValidationPipe());
+  beforeAll(async () => {
+    // Never allow these tests to connect to the development database.
+    useTestDatabase();
 
-    await app.init();
+    app = await createWorkoutApplication();
 
     prisma = app.get(PrismaService);
     passwordHasher = app.get(PasswordHasher);
@@ -3164,62 +3172,75 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       secondSetId = response.body.exercises[0].sets[1].id;
     });
 
-    it('replays manual creation with the same key and returns only one workout', async () => {
-      const key = randomUUID();
-      const payload = workoutPayload();
+    describe('manual creation across API instances', () => {
+      let peer: INestApplication;
 
-      const [first, second] = await Promise.all([
-        request(app!.getHttpServer())
-          .post('/workouts')
-          .set('Cookie', ownerCookie)
-          .set('Idempotency-Key', key)
-          .send(payload),
-        request(app!.getHttpServer())
-          .post('/workouts')
-          .set('Cookie', ownerCookie)
-          .set('Idempotency-Key', key)
-          .send(payload),
-      ]);
+      beforeAll(async () => {
+        peer = await createWorkoutApplication();
+        expect(peer.get(PrismaService)).not.toBe(prisma);
+      }, 30_000);
 
-      expect([first.status, second.status]).toEqual([201, 201]);
-      expect(second.body.id).toBe(first.body.id);
-
-      const persisted = await prisma.workout.findMany({
-        where: { athleteId: ownerId, idempotencyKey: key },
-        select: { id: true, exercises: { select: { id: true } } },
+      afterAll(async () => {
+        await peer?.close();
       });
-      expect(persisted).toHaveLength(1);
-      expect(persisted[0]!.exercises).toHaveLength(1);
-      expect(first.body).not.toHaveProperty('idempotencyKey');
-      expect(first.body).not.toHaveProperty('idempotencyFingerprint');
-    });
 
-    it('serializes competing payloads for the same manual creation key', async () => {
-      const key = randomUUID();
-      const titles = ['Race Winner A', 'Race Winner B'];
+      it('replays manual creation with the same key and returns only one workout', async () => {
+        const key = randomUUID();
+        const payload = workoutPayload();
 
-      const [first, second] = await Promise.all(
-        titles.map((title) =>
+        const [first, second] = await Promise.all([
           request(app!.getHttpServer())
             .post('/workouts')
             .set('Cookie', ownerCookie)
             .set('Idempotency-Key', key)
-            .send(workoutPayload(title)),
-        ),
-      );
+            .send(payload),
+          request(peer.getHttpServer())
+            .post('/workouts')
+            .set('Cookie', ownerCookie)
+            .set('Idempotency-Key', key)
+            .send(payload),
+        ]);
 
-      expect([first.status, second.status].sort((a, b) => a - b)).toEqual([201, 409]);
-      const winner = first.status === 201 ? first : second;
-      expect(titles).toContain(winner.body.title);
+        expect([first.status, second.status]).toEqual([201, 201]);
+        expect(second.body.id).toBe(first.body.id);
 
-      const persisted = await prisma.workout.findMany({
-        where: { athleteId: ownerId, idempotencyKey: key },
-        select: { id: true, title: true },
+        const persisted = await prisma.workout.findMany({
+          where: { athleteId: ownerId, idempotencyKey: key },
+          select: { id: true, exercises: { select: { id: true } } },
+        });
+        expect(persisted).toHaveLength(1);
+        expect(persisted[0]!.exercises).toHaveLength(1);
+        expect(first.body).not.toHaveProperty('idempotencyKey');
+        expect(first.body).not.toHaveProperty('idempotencyFingerprint');
       });
-      expect(persisted).toEqual([{ id: winner.body.id, title: winner.body.title }]);
 
-      const conflict = first.status === 409 ? first : second;
-      expect(conflict.body.id).toBeUndefined();
+      it('serializes competing payloads for the same manual creation key', async () => {
+        const key = randomUUID();
+        const titles = ['Race Winner A', 'Race Winner B'];
+
+        const [first, second] = await Promise.all(
+          [app!, peer].map((instance, index) =>
+            request(instance.getHttpServer())
+              .post('/workouts')
+              .set('Cookie', ownerCookie)
+              .set('Idempotency-Key', key)
+              .send(workoutPayload(titles[index]!)),
+          ),
+        );
+
+        expect([first.status, second.status].sort((a, b) => a - b)).toEqual([201, 409]);
+        const winner = first.status === 201 ? first : second;
+        expect(titles).toContain(winner.body.title);
+
+        const persisted = await prisma.workout.findMany({
+          where: { athleteId: ownerId, idempotencyKey: key },
+          select: { id: true, title: true },
+        });
+        expect(persisted).toEqual([{ id: winner.body.id, title: winner.body.title }]);
+
+        const conflict = first.status === 409 ? first : second;
+        expect(conflict.body.id).toBeUndefined();
+      });
     });
 
     it('replays the original workout with its current state after an edit', async () => {
