@@ -273,3 +273,15 @@ totals, full details and the restricted history fallback. An active participant
 retains access under the existing ownership and relationship rules when the
 other account is suspended. An active Trainer whose approval was revoked
 retains the existing restricted history view.
+
+## Current Trainer capability for owned program reads (#288)
+
+The Trainer program list and direct program detail apply ownership and the
+current active Trainer predicate in the database query, in addition to
+the existing service preflight. The list applies the same filter to rows
+and pagination totals. A revocation between preflight and query yields
+an empty list or a not-found detail, rather than returning private data.
+The existing active-profile and legacy profile-less Trainer semantics are
+preserved, with suspended, deleted and Admin accounts excluded.
+Version-specific reads are a separate follow-up; assignment history rules
+and write-time locks are unchanged.

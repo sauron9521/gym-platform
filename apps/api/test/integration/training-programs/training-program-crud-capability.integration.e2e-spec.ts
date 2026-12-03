@@ -1,7 +1,7 @@
 import { DraftVersionStateChanged } from '../../../src/core/training-programs/application/draft-version-update.js';
 import { randomUUID } from 'node:crypto';
 
-import { ForbiddenException, type INestApplication } from '@nestjs/common';
+import { ForbiddenException, NotFoundException, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -136,6 +136,45 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
       await prisma.trainingProgramVersion.findMany({ where: { programId: program.id } }),
     ).toEqual(before.versions);
   });
+
+  it.each(['list', 'detail'] as const)(
+    'denies %s when Trainer approval is revoked after a positive preflight',
+    async (action) => {
+      const trainer = await trainerFixture();
+      const program = await repository.createProgramWithDraft({
+        trainerId: trainer.id,
+        title: 'Private program',
+      });
+      const actor = { id: trainer.id, role: 'ATHLETE' as const };
+      await expect(service.findOne(program.id, actor)).resolves.toMatchObject({ id: program.id });
+      await expect(service.findMany(actor, { page: 1, limit: 10 })).resolves.toMatchObject({
+        data: [{ id: program.id }],
+        meta: { total: 1 },
+      });
+      const original = users.findCapabilitySnapshot.bind(users);
+      const spy = vi.spyOn(users, 'findCapabilitySnapshot').mockImplementationOnce(async (id) => {
+        const snapshot = await original(id);
+        await prisma.trainerProfile.update({
+          where: { userId: trainer.id },
+          data: { isActive: false, revokedAt: new Date(), revokedById: trainer.id },
+        });
+        return snapshot;
+      });
+      try {
+        if (action === 'list') {
+          await expect(service.findMany(actor, { page: 1, limit: 10 })).resolves.toMatchObject({
+            data: [],
+            meta: { total: 0 },
+          });
+        } else {
+          await expect(service.findOne(program.id, actor)).rejects.toBeInstanceOf(NotFoundException);
+        }
+        expect(spy).toHaveBeenCalledExactlyOnceWith(trainer.id);
+      } finally {
+        spy.mockRestore();
+      }
+    },
+  );
 
   async function publishedFixture(trainerId: string) {
     return prisma.trainingProgram.create({
