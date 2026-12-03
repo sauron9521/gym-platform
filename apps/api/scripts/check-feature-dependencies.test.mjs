@@ -1307,3 +1307,58 @@ test('AAR15.2 Analytics token requires AccountsModule import and export', () => 
     assert.deepEqual(check(), []);
   });
 });
+
+test('AAR15.2b Exercises accepts the capability token and rejects broad Accounts runtime imports', () => {
+  fixture(({ module, source, check }) => {
+    module(
+      'accounts',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER, UsersService] }) export class AccountsModule {}',
+    );
+    module('exercises', "import { AccountsModule } from '#core/accounts/accounts.module';");
+    const file = 'services/exercises.service.ts';
+    for (const allowed of [
+      "import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilityChecks } from '#core/accounts/public-api';",
+      "import type { AccountCapabilityChecks } from '#core/accounts/public-api';",
+    ]) {
+      source('exercises', file, allowed);
+      assert.deepEqual(check(), []);
+    }
+    for (const forbidden of [
+      "import { UsersService as Broad } from '#core/accounts/public-api';",
+      "import * as accounts from '#core/accounts/public-api';",
+      "import broad, { ACCOUNT_CAPABILITIES_READER } from '#core/accounts/public-api';",
+      "const accounts = import('#core/accounts/public-api');",
+      "export * from '#core/accounts/public-api';",
+    ]) {
+      source('exercises', file, forbidden);
+      assert.match(check().join(' '), /Exercises-to-Accounts must import only/);
+    }
+    for (const forbidden of [
+      "import { UsersService } from '#core/accounts/services/users.service';",
+      "import type { AccountCapabilityChecks } from '#core/accounts/types/account-capabilities.contract';",
+    ]) {
+      source('exercises', file, forbidden);
+      assert.match(check().join(' '), /Exercises-to-Accounts must use public-api/);
+    }
+  });
+});
+
+test('AAR15.2b Exercises token requires AccountsModule import and export', () => {
+  fixture(({ module, source, check }) => {
+    module('accounts');
+    module('exercises');
+    source(
+      'exercises',
+      'services/exercises.service.ts',
+      "import { ACCOUNT_CAPABILITIES_READER } from '#core/accounts/public-api';",
+    );
+    assert.match(check().join(' '), /requires AccountsModule in exercises.module.ts/);
+    assert.match(check().join(' '), /must be exported by accounts.module.ts/);
+    module(
+      'accounts',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER] }) export class AccountsModule {}',
+    );
+    module('exercises', "import { AccountsModule } from '#core/accounts/accounts.module';");
+    assert.deepEqual(check(), []);
+  });
+});

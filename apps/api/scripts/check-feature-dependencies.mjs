@@ -345,7 +345,8 @@ export function checkFeatureDependencies(repositoryRoot) {
       const display = relative(resolve(repositoryRoot), file).split(sep).join('/');
       const imports = parseModuleImports(readFileSync(file, 'utf8'), file, {
         checkComputedRequire: cleanFiles.has(file),
-        includeImportClause: cleanFiles.has(file) || name === 'workout-analytics',
+        includeImportClause:
+          cleanFiles.has(file) || ['workout-analytics', 'exercises'].includes(name),
       });
       const usedLegacyImports = new Set();
       for (const imported of imports) {
@@ -467,9 +468,16 @@ export function checkFeatureDependencies(repositoryRoot) {
               }
             }
           }
-          // SA02a / AAR15.2: workouts and analytics consume the existing narrow account contract.
-          if (['workouts', 'workout-analytics'].includes(name) && targetFeature === 'accounts') {
-            const consumer = name === 'workouts' ? 'Workouts' : 'WorkoutAnalytics';
+          // SA02a / AAR15.2: migrated feature pairs consume the narrow account contract.
+          if (
+            ['workouts', 'workout-analytics', 'exercises'].includes(name) &&
+            targetFeature === 'accounts'
+          ) {
+            const consumer = {
+              workouts: 'Workouts',
+              'workout-analytics': 'WorkoutAnalytics',
+              exercises: 'Exercises',
+            }[name];
             if (!isModule && !isPublicContract) {
               errors.push(
                 display +
@@ -481,7 +489,7 @@ export function checkFeatureDependencies(repositoryRoot) {
               );
             }
             if (
-              name === 'workout-analytics' &&
+              ['workout-analytics', 'exercises'].includes(name) &&
               isPublicContract &&
               !imported.typeOnly &&
               (imported.kind !== 'static-import' ||
@@ -491,7 +499,9 @@ export function checkFeatureDependencies(repositoryRoot) {
             ) {
               errors.push(
                 display +
-                  ': WorkoutAnalytics-to-Accounts must import only ACCOUNT_CAPABILITIES_READER as a named value',
+                  ': ' +
+                  consumer +
+                  '-to-Accounts must import only ACCOUNT_CAPABILITIES_READER as a named value',
               );
             }
             if (isPublicContract && imported.symbols.includes('UsersService')) {
