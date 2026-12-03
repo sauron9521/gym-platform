@@ -9,6 +9,7 @@ import { TrainerAthleteExerciseCopyService } from './services/trainer-athlete-ex
 import { TrainerDashboardRepository } from './repositories/trainer-dashboard.repository.js';
 import { TrainerDashboardService } from './services/trainer-dashboard.service.js';
 import { EXERCISE_ACCESS_READER } from './types/exercise-access-reader.contract.js';
+import { PROGRAM_RELATIONSHIP_READER } from './types/program-relationship-reader.contract.js';
 
 @Module({
   imports: [AccountsModule],
@@ -17,11 +18,17 @@ import { EXERCISE_ACCESS_READER } from './types/exercise-access-reader.contract.
     TrainerAthletesRepository,
     TrainerAthletesService,
     { provide: EXERCISE_ACCESS_READER, useExisting: TrainerAthletesService },
+    { provide: PROGRAM_RELATIONSHIP_READER, useExisting: TrainerAthletesService },
     TrainerAthleteTerminationService,
     TrainerAthleteExerciseCopyService,
     TrainerDashboardRepository,
     TrainerDashboardService,
   ],
-  exports: [TrainerAthletesService, TrainerDashboardService, EXERCISE_ACCESS_READER],
+  exports: [
+    TrainerAthletesService,
+    TrainerDashboardService,
+    EXERCISE_ACCESS_READER,
+    PROGRAM_RELATIONSHIP_READER,
+  ],
 })
 export class TrainerAthleteRelationshipsModule {}

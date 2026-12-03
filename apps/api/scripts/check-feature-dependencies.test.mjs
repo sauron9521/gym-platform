@@ -1613,3 +1613,61 @@ test('AAR15.4c Training Programs uses only the named program exercise reader', (
     assert.deepEqual(check(), []);
   });
 });
+
+test('AAR15.4d Training Programs uses only the named relationship reader', () => {
+  fixture(({ module, source, check }) => {
+    const feature = 'training-programs';
+    const owner = 'trainer-athlete-relationships';
+    const file = 'services/training-program-assignment.service.ts';
+    const api = '#core/trainer-athlete-relationships/public-api';
+    const token =
+      "import { PROGRAM_RELATIONSHIP_READER, type ProgramRelationshipReader } from '" + api + "';";
+    module(owner);
+    module(feature);
+    source(feature, file, token);
+    assert.match(check().join(' '), /requires TrainerAthleteRelationshipsModule/);
+    assert.match(check().join(' '), /must be exported by the owning module/);
+    module(
+      owner,
+      '@Module({ exports: [PROGRAM_RELATIONSHIP_READER, TrainerAthletesService] }) export class TrainerAthleteRelationshipsModule {}',
+    );
+    module(
+      feature,
+      "import { TrainerAthleteRelationshipsModule } from '#core/trainer-athlete-relationships/trainer-athlete-relationships.module';",
+    );
+    assert.deepEqual(check(), []);
+    for (const clause of [
+      '{ TrainerAthletesService }',
+      '{ TrainerDashboardService }',
+      '{ EXERCISE_ACCESS_READER }',
+      '* as relationships',
+      'broad, { PROGRAM_RELATIONSHIP_READER }',
+    ]) {
+      source(feature, file, 'import ' + clause + " from '" + api + "';");
+      assert.match(
+        check().join(' '),
+        /TrainingPrograms-to-Relationships must use PROGRAM_RELATIONSHIP_READER/,
+      );
+    }
+    for (const statement of [
+      "const reader = import('" + api + "');",
+      "export * from '" + api + "';",
+    ]) {
+      source(feature, file, statement);
+      assert.match(
+        check().join(' '),
+        /TrainingPrograms-to-Relationships must use PROGRAM_RELATIONSHIP_READER/,
+      );
+    }
+    source(
+      feature,
+      file,
+      "import { TrainerAthletesService } from '#core/trainer-athlete-relationships/services/trainer-athletes.service';",
+    );
+    assert.match(check().join(' '), /TrainingPrograms-to-Relationships must use public-api/);
+    source(feature, file, "import type { ProgramRelationshipReader } from '" + api + "';");
+    assert.deepEqual(check(), []);
+    source(feature, file, token);
+    assert.deepEqual(check(), []);
+  });
+});
