@@ -270,6 +270,11 @@ workout. Different payloads using one key yield one creation and one
 conflict. Cross-container write acceptance remains part of the replica
 rehearsal backlog.
 
+The Redis-backed HTTP throttling regression disconnects one application's
+Redis client while its peer remains reachable. The disconnected application
+returns HTTP 503. The peer continues enforcing the shared quota, and the
+reconnected application observes the same exhausted quota.
+
 This is same-version replica recovery and scale-down, not a cross-version
 application rollback or a zero-downtime guarantee during failure onset.
 The volume is shared only inside this single-host disposable project;
