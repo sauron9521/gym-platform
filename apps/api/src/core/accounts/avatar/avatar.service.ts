@@ -1,7 +1,7 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import { UsersRepository } from '../repositories/users.repository.js';
-import { AvatarDiskStorage } from './avatar-disk.storage.js';
+import { AVATAR_STORAGE, type AvatarStorage } from './avatar-storage.contract.js';
 import { AvatarImageProcessor } from './avatar-image.processor.js';
 import { assertAvatarKey, avatarMimeForKey, type AvatarUploadFile } from './avatar-validation.js';
 
@@ -11,7 +11,7 @@ export class AvatarService {
 
   constructor(
     private readonly usersRepository: UsersRepository,
-    private readonly storage: AvatarDiskStorage,
+    @Inject(AVATAR_STORAGE) private readonly storage: AvatarStorage,
     private readonly processor: AvatarImageProcessor,
   ) {}
 

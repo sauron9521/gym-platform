@@ -6,6 +6,7 @@ import { AvatarSelfFacade } from '../avatar/avatar-self.facade.js';
 import { AvatarPublicReadFacade } from '../avatar/avatar-public-read.facade.js';
 import { AvatarService } from '../avatar/avatar.service.js';
 import { AvatarDiskStorage } from '../avatar/avatar-disk.storage.js';
+import { AVATAR_STORAGE } from '../avatar/avatar-storage.contract.js';
 import { AvatarImageProcessor } from '../avatar/avatar-image.processor.js';
 import { AvatarOrphanCleanupService } from '../avatar/avatar-orphan-cleanup.service.js';
 import { AdminUsersReadService } from '../services/admin-users-read.service.js';
@@ -69,6 +70,8 @@ describe('AccountsModule public dependency boundary', () => {
     expect(exportedProviders).toContain(AvatarSelfFacade);
     expect(providers).toContain(AvatarPublicReadFacade);
     expect(exportedProviders).toContain(AvatarPublicReadFacade);
+    expect(providers).toContainEqual({ provide: AVATAR_STORAGE, useExisting: AvatarDiskStorage });
+    expect(exportedProviders).not.toContain(AVATAR_STORAGE);
     for (const internal of [
       UsersRepository,
       AvatarService,
