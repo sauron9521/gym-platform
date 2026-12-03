@@ -244,9 +244,14 @@ describe('exercise access policy', () => {
   });
 
   it('produces identical collaboration predicates for the same Athlete and legacy Trainer identity', () => {
-    for (const context of [access, { activeTrainerIds: ['coach'], activeAthleteIds: [] }, { activeTrainerIds: [], activeAthleteIds: [] }]) {
-      expect(buildExerciseVisibilityWhere({ id: athlete.id, role: 'TRAINER' }, context))
-        .toEqual(buildExerciseVisibilityWhere(athlete, context));
+    for (const context of [
+      access,
+      { activeTrainerIds: ['coach'], activeAthleteIds: [] },
+      { activeTrainerIds: [], activeAthleteIds: [] },
+    ]) {
+      expect(buildExerciseVisibilityWhere({ id: athlete.id, role: 'TRAINER' }, context)).toEqual(
+        buildExerciseVisibilityWhere(athlete, context),
+      );
     }
   });
 

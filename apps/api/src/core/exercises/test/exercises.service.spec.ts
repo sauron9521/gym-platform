@@ -621,15 +621,17 @@ describe('ExercisesService', () => {
           {
             source: 'TRAINER_CUSTOM',
             createdById: trainer.id,
-            createdBy: { is: {
-              deletedAt: null,
-              status: 'ACTIVE',
-              role: { not: 'ADMIN' },
-              OR: [
-                { trainerProfile: { is: { isActive: true } } },
-                { role: 'TRAINER', trainerProfile: { is: null } },
-              ],
-            } },
+            createdBy: {
+              is: {
+                deletedAt: null,
+                status: 'ACTIVE',
+                role: { not: 'ADMIN' },
+                OR: [
+                  { trainerProfile: { is: { isActive: true } } },
+                  { role: 'TRAINER', trainerProfile: { is: null } },
+                ],
+              },
+            },
           },
         ],
       });
@@ -646,15 +648,21 @@ describe('ExercisesService', () => {
       const scopedLookup = repository.findById.mock.calls[0]?.[1];
       expect(scopedLookup?.isArchived).toBe(false);
       expect(scopedLookup?.OR).toContainEqual({ source: 'GLOBAL' });
-      const ownedTrainer = { source: 'TRAINER_CUSTOM', createdById: athlete.id, createdBy: { is: {
-              deletedAt: null,
-              status: 'ACTIVE',
-              role: { not: 'ADMIN' },
-              OR: [
-                { trainerProfile: { is: { isActive: true } } },
-                { role: 'TRAINER', trainerProfile: { is: null } },
-              ],
-            } }, };
+      const ownedTrainer = {
+        source: 'TRAINER_CUSTOM',
+        createdById: athlete.id,
+        createdBy: {
+          is: {
+            deletedAt: null,
+            status: 'ACTIVE',
+            role: { not: 'ADMIN' },
+            OR: [
+              { trainerProfile: { is: { isActive: true } } },
+              { role: 'TRAINER', trainerProfile: { is: null } },
+            ],
+          },
+        },
+      };
       expect(scopedLookup?.OR).toContainEqual(ownedTrainer);
     });
 
@@ -665,15 +673,21 @@ describe('ExercisesService', () => {
       await service.findAvailableForTrainingProgram('exercise-1', athlete);
 
       const scopedLookup = repository.findById.mock.calls[0]?.[1];
-      const ownedTrainer = { source: 'TRAINER_CUSTOM', createdById: athlete.id, createdBy: { is: {
-              deletedAt: null,
-              status: 'ACTIVE',
-              role: { not: 'ADMIN' },
-              OR: [
-                { trainerProfile: { is: { isActive: true } } },
-                { role: 'TRAINER', trainerProfile: { is: null } },
-              ],
-            } }, };
+      const ownedTrainer = {
+        source: 'TRAINER_CUSTOM',
+        createdById: athlete.id,
+        createdBy: {
+          is: {
+            deletedAt: null,
+            status: 'ACTIVE',
+            role: { not: 'ADMIN' },
+            OR: [
+              { trainerProfile: { is: { isActive: true } } },
+              { role: 'TRAINER', trainerProfile: { is: null } },
+            ],
+          },
+        },
+      };
       expect(scopedLookup?.OR).toContainEqual(ownedTrainer);
     });
 
@@ -725,15 +739,17 @@ describe('ExercisesService', () => {
           {
             source: 'TRAINER_CUSTOM',
             createdById: trainer.id,
-            createdBy: { is: {
-              deletedAt: null,
-              status: 'ACTIVE',
-              role: { not: 'ADMIN' },
-              OR: [
-                { trainerProfile: { is: { isActive: true } } },
-                { role: 'TRAINER', trainerProfile: { is: null } },
-              ],
-            } },
+            createdBy: {
+              is: {
+                deletedAt: null,
+                status: 'ACTIVE',
+                role: { not: 'ADMIN' },
+                OR: [
+                  { trainerProfile: { is: { isActive: true } } },
+                  { role: 'TRAINER', trainerProfile: { is: null } },
+                ],
+              },
+            },
           },
         ],
       });

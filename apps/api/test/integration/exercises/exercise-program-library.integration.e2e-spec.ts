@@ -160,19 +160,25 @@ describe('Training program exercise eligibility (PostgreSQL + Nest services)', (
     }
 
     const library = app!.get(ExercisesService);
-    expect(await library.findAvailableForTrainingProgram(ownTrainer, actor)).toMatchObject({ id: ownTrainer });
-    const preflight = usersService.hasTrainerCapability.bind(usersService);
-    const spy = vi.spyOn(usersService, 'hasTrainerCapability').mockImplementationOnce(async (id) => {
-      const allowed = await preflight(id);
-      await prisma.trainerProfile.update({
-        where: { userId: trainer.id },
-        data: { isActive: false, revokedAt: new Date(), revokedById: trainer.id },
-      });
-      return allowed;
+    expect(await library.findAvailableForTrainingProgram(ownTrainer, actor)).toMatchObject({
+      id: ownTrainer,
     });
+    const preflight = usersService.hasTrainerCapability.bind(usersService);
+    const spy = vi
+      .spyOn(usersService, 'hasTrainerCapability')
+      .mockImplementationOnce(async (id) => {
+        const allowed = await preflight(id);
+        await prisma.trainerProfile.update({
+          where: { userId: trainer.id },
+          data: { isActive: false, revokedAt: new Date(), revokedById: trainer.id },
+        });
+        return allowed;
+      });
     try {
       // Revoke after the real positive preflight, before the private SQL read.
-      await expect(library.findAvailableForTrainingProgram(ownTrainer, actor)).rejects.toBeInstanceOf(NotFoundException);
+      await expect(
+        library.findAvailableForTrainingProgram(ownTrainer, actor),
+      ).rejects.toBeInstanceOf(NotFoundException);
       expect(spy).toHaveBeenCalledExactlyOnceWith(trainer.id);
     } finally {
       spy.mockRestore();
