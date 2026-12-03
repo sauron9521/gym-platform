@@ -78,18 +78,7 @@ export class TrainingProgramCrudService {
     }
 
     try {
-      return await this.repository.updateProgram(
-        {
-          id,
-          trainerId: actor.id,
-          status: {
-            not: 'ARCHIVED',
-          },
-        },
-        {
-          status: 'ARCHIVED',
-        },
-      );
+      return await this.repository.archiveProgram(id, actor.id);
     } catch (error) {
       if (this.isPrismaError(error, 'P2025')) {
         throw new ConflictException('Program state has changed. Reload and try again.');

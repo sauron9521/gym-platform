@@ -201,3 +201,22 @@ its nested exercises and sets. Together with the prior exercise and set
 slices, this covers transaction-locked Trainer capability for the nested
 draft editing operations. Program lifecycle/publication, assignment and
 other permission-matrix operations remain independently reviewable.
+
+## Atomic training program creation and archive (#288)
+
+Initial program/draft creation and program archival now use the existing
+Accounts write-capability check inside the write transaction. The User
+and TrainerProfile locks serialize both operations with Trainer capability
+revocation. Archival retains the owned, non-archived program predicate;
+initial creation retains the atomic nested first-draft write. Unused
+generic repository create/update methods have been removed so these
+operations have explicit, protected write entrypoints.
+
+The PostgreSQL regression
+`test/integration/training-programs/training-program-crud-capability.integration.e2e-spec.ts`
+covers successful creation and archival, foreign owner rejection,
+duplicate archive rejection, denied writes after revocation and concurrent
+revocation after a positive service preflight for both operations.
+Denied mutations preserve the program and its initial draft.
+Version cloning, draft metadata changes, publication, assignment and
+archive-versus-edit state races remain separate review slices of #288.

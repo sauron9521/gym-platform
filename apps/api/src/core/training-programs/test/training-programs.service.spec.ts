@@ -42,7 +42,7 @@ describe('TrainingProgramsService', () => {
     createDraftFromLatestPublished: vi.fn(),
     updateDraftVersion: vi.fn(),
     publishVersion: vi.fn(),
-    updateProgram: vi.fn(),
+    archiveProgram: vi.fn(),
     createWorkout: vi.fn(),
     updateWorkout: vi.fn(),
     deleteWorkout: vi.fn(),
@@ -162,7 +162,7 @@ describe('TrainingProgramsService', () => {
       findMany: repository.findMany,
       findProgramById: repository.findProgramById,
       createProgram: vi.fn(),
-      updateProgram: repository.updateProgram,
+      archiveProgram: repository.archiveProgram,
     } as unknown as TrainingProgramCrudRepository;
 
     const versionRepositoryMock = {
@@ -724,20 +724,11 @@ describe('TrainingProgramsService', () => {
         status: 'ARCHIVED',
       };
 
-      repository.updateProgram.mockResolvedValue(archived);
+      repository.archiveProgram.mockResolvedValue(archived);
 
       const result = await service.archive('program-1', trainer);
 
-      expect(repository.updateProgram).toHaveBeenCalledWith(
-        {
-          id: 'program-1',
-          trainerId: trainer.id,
-          status: { not: 'ARCHIVED' },
-        },
-        {
-          status: 'ARCHIVED',
-        },
-      );
+      expect(repository.archiveProgram).toHaveBeenCalledWith('program-1', trainer.id);
 
       expect(result).toEqual(archived);
     });
@@ -750,7 +741,7 @@ describe('TrainingProgramsService', () => {
 
       await expect(service.archive('program-1', trainer)).rejects.toThrow(ConflictException);
 
-      expect(repository.updateProgram).not.toHaveBeenCalled();
+      expect(repository.archiveProgram).not.toHaveBeenCalled();
     });
   });
 

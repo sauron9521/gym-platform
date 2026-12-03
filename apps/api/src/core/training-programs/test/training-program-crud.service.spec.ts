@@ -13,7 +13,7 @@ describe('TrainingProgramCrudService', () => {
     createProgramWithDraft: vi.fn(),
     findMany: vi.fn(),
     findProgramById: vi.fn(),
-    updateProgram: vi.fn(),
+    archiveProgram: vi.fn(),
   };
   const access = { assertTrainer: vi.fn() };
   const trainer: TrainingProgramActor = { id: 'trainer-1', role: 'TRAINER' };
@@ -154,32 +154,25 @@ describe('TrainingProgramCrudService', () => {
 
   it('archives an owned program with an atomic status predicate', async () => {
     const archived = { ...program, status: 'ARCHIVED' };
-    repository.updateProgram.mockResolvedValue(archived);
+    repository.archiveProgram.mockResolvedValue(archived);
     await expect(service.archive('program-1', trainer)).resolves.toBe(archived);
-    expect(repository.updateProgram).toHaveBeenCalledExactlyOnceWith(
-      {
-        id: 'program-1',
-        trainerId: trainer.id,
-        status: { not: 'ARCHIVED' },
-      },
-      { status: 'ARCHIVED' },
-    );
+    expect(repository.archiveProgram).toHaveBeenCalledExactlyOnceWith('program-1', trainer.id);
   });
 
   it('rejects a second archive before any update', async () => {
     repository.findProgramById.mockResolvedValue({ ...program, status: 'ARCHIVED' });
     await expect(service.archive('program-1', trainer)).rejects.toBeInstanceOf(ConflictException);
-    expect(repository.updateProgram).not.toHaveBeenCalled();
+    expect(repository.archiveProgram).not.toHaveBeenCalled();
   });
 
   it('maps an archived-during-read P2025 race to conflict', async () => {
-    repository.updateProgram.mockRejectedValue(prismaError('P2025'));
+    repository.archiveProgram.mockRejectedValue(prismaError('P2025'));
     await expect(service.archive('program-1', trainer)).rejects.toBeInstanceOf(ConflictException);
   });
 
   it('does not suppress an unexpected archive failure', async () => {
     const failure = new Error('Transaction unavailable');
-    repository.updateProgram.mockRejectedValue(failure);
+    repository.archiveProgram.mockRejectedValue(failure);
     await expect(service.archive('program-1', trainer)).rejects.toBe(failure);
   });
 
@@ -188,11 +181,11 @@ describe('TrainingProgramCrudService', () => {
     await expect(service.archive('foreign-program', trainer)).rejects.toBeInstanceOf(
       NotFoundException,
     );
-    expect(repository.updateProgram).not.toHaveBeenCalled();
+    expect(repository.archiveProgram).not.toHaveBeenCalled();
   });
 
   it('checks trainer privileges before archiving', async () => {
     await expect(service.archive('program-1', athlete)).rejects.toBeInstanceOf(ForbiddenException);
-    expect(repository.updateProgram).not.toHaveBeenCalled();
+    expect(repository.archiveProgram).not.toHaveBeenCalled();
   });
 });
