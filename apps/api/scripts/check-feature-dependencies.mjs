@@ -10,6 +10,7 @@ import {
 import { sourceAliasPath } from './source-aliases.mjs';
 
 const strictCapabilityConsumers = new Map([
+  ['workouts', 'Workouts'],
   ['workout-analytics', 'WorkoutAnalytics'],
   ['exercises', 'Exercises'],
   ['training-programs', 'TrainingPrograms'],
@@ -481,11 +482,8 @@ export function checkFeatureDependencies(repositoryRoot) {
             }
           }
           // SA02a / AAR15.2: migrated feature pairs consume the narrow account contract.
-          if (
-            (name === 'workouts' || strictCapabilityConsumers.has(name)) &&
-            targetFeature === 'accounts'
-          ) {
-            const consumer = strictCapabilityConsumers.get(name) ?? 'Workouts';
+          if (strictCapabilityConsumers.has(name) && targetFeature === 'accounts') {
+            const consumer = strictCapabilityConsumers.get(name);
             const allowsPurePolicy = capabilityPolicyRepositories.has(
               relative(modulesRoot, file).split(sep).join('/'),
             );
@@ -500,7 +498,6 @@ export function checkFeatureDependencies(repositoryRoot) {
               );
             }
             if (
-              strictCapabilityConsumers.has(name) &&
               isPublicContract &&
               !imported.typeOnly &&
               (imported.kind !== 'static-import' ||
