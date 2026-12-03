@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
 import { PasswordHasher } from '@nestjs/authentication';
-import { NotFoundException, StandardSchemaValidationPipe, type INestApplication } from '@nestjs/common';
+import {
+  NotFoundException,
+  StandardSchemaValidationPipe,
+  type INestApplication,
+} from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { ThrottlerGuard } from '@nestjs/throttler';
@@ -432,19 +436,33 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
       const query = { page: 1, limit: 10, search: name };
       try {
         await prisma.trainerProfile.create({
-          data: { userId: trainerId, isActive: false, approvedAt: new Date(), approvedById: ownerId },
+          data: {
+            userId: trainerId,
+            isActive: false,
+            approvedAt: new Date(),
+            approvedById: ownerId,
+          },
         });
         // Revoked Trainer remains an active Athlete and retains their own exercises.
         expect(await service.findOne(own.id, actor, access)).toMatchObject({ id: own.id });
         expect(await service.findMany(actor, query, access)).toMatchObject({
-          data: [{ id: own.id }], meta: { total: 1 },
+          data: [{ id: own.id }],
+          meta: { total: 1 },
         });
         expect(await service.findAvailableForWorkout(actor, [own.id], access)).toHaveLength(1);
 
-        for (const change of [{ status: 'SUSPENDED' as const }, { status: 'ACTIVE' as const, role: 'ADMIN' as const }]) {
+        for (const change of [
+          { status: 'SUSPENDED' as const },
+          { status: 'ACTIVE' as const, role: 'ADMIN' as const },
+        ]) {
           await prisma.user.update({ where: { id: trainerId }, data: change });
-          await expect(service.findOne(own.id, actor, access)).rejects.toBeInstanceOf(NotFoundException);
-          expect(await service.findMany(actor, query, access)).toMatchObject({ data: [], meta: { total: 0 } });
+          await expect(service.findOne(own.id, actor, access)).rejects.toBeInstanceOf(
+            NotFoundException,
+          );
+          expect(await service.findMany(actor, query, access)).toMatchObject({
+            data: [],
+            meta: { total: 0 },
+          });
           await expect(service.findAvailableForWorkout(actor, [own.id], access)).rejects.toThrow(
             'One or more exercises are not available',
           );
@@ -452,7 +470,10 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
           expect(await service.findOne(globalId, actor, access)).toMatchObject({ id: globalId });
         }
       } finally {
-        await prisma.user.update({ where: { id: trainerId }, data: { status: 'ACTIVE', role: 'TRAINER' } });
+        await prisma.user.update({
+          where: { id: trainerId },
+          data: { status: 'ACTIVE', role: 'TRAINER' },
+        });
         await prisma.trainerProfile.deleteMany({ where: { userId: trainerId } });
         await prisma.exercise.delete({ where: { id: own.id } });
       }
