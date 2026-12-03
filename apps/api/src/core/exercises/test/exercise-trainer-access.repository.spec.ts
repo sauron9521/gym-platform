@@ -71,11 +71,18 @@ describe('ExerciseTrainerAccessRepository lock ordering', () => {
   });
 
   it('rejects a revoked recipient or a skipped existing profile before writing', async () => {
-    tx.user.findUnique.mockResolvedValue({ role: 'TRAINER', trainerProfile: { id: 'profile-1', isActive: true } });
-    await expect(repository.grant('exercise-1', 'athlete-1', 'trainer-1')).resolves.toEqual({ status: 'NO_ACTIVE_RELATIONSHIP' });
+    tx.user.findUnique.mockResolvedValue({
+      role: 'TRAINER',
+      trainerProfile: { id: 'profile-1', isActive: true },
+    });
+    await expect(repository.grant('exercise-1', 'athlete-1', 'trainer-1')).resolves.toEqual({
+      status: 'NO_ACTIVE_RELATIONSHIP',
+    });
     expect(tx.exerciseTrainerAccess.upsert).not.toHaveBeenCalled();
     tx.user.findUnique.mockResolvedValue({ role: 'ATHLETE', trainerProfile: null });
-    await expect(repository.grant('exercise-1', 'athlete-1', 'trainer-1')).resolves.toEqual({ status: 'NO_ACTIVE_RELATIONSHIP' });
+    await expect(repository.grant('exercise-1', 'athlete-1', 'trainer-1')).resolves.toEqual({
+      status: 'NO_ACTIVE_RELATIONSHIP',
+    });
     expect(tx.exerciseTrainerAccess.upsert).not.toHaveBeenCalled();
   });
 

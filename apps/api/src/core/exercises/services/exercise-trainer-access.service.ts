@@ -6,7 +6,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '#core/accounts/public-api';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
+} from '#core/accounts/public-api';
 import { ExerciseTrainerAccessRepository } from '../repositories/exercise-trainer-access.repository.js';
 import type { ExerciseActor } from '../types/exercise.types.js';
 

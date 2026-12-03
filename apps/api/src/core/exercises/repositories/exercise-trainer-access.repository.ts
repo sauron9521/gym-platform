@@ -38,7 +38,10 @@ async function lockActiveOwner(tx: Prisma.TransactionClient, athleteId: string):
  * against moderation. A skipped existing profile must never be interpreted
  * as a profile-less legacy Trainer.
  */
-async function lockEligibleTrainer(tx: Prisma.TransactionClient, trainerId: string): Promise<boolean> {
+async function lockEligibleTrainer(
+  tx: Prisma.TransactionClient,
+  trainerId: string,
+): Promise<boolean> {
   const users = await tx.$queryRaw<Array<{ id: string }>>`
     SELECT "id" FROM "users"
     WHERE "id" = ${trainerId}

@@ -21,7 +21,11 @@ describe('ExerciseTrainerAccessService', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    capabilities.getAccountCapabilities.mockResolvedValue({ athlete: true, trainer: false, admin: false });
+    capabilities.getAccountCapabilities.mockResolvedValue({
+      athlete: true,
+      trainer: false,
+      admin: false,
+    });
     service = new ExerciseTrainerAccessService(
       repository as unknown as ExerciseTrainerAccessRepository,
       capabilities as unknown as AccountCapabilitiesReader,
@@ -29,7 +33,11 @@ describe('ExerciseTrainerAccessService', () => {
   });
 
   it('rejects accounts without current Athlete capability', async () => {
-    capabilities.getAccountCapabilities.mockResolvedValue({ athlete: false, trainer: false, admin: true });
+    capabilities.getAccountCapabilities.mockResolvedValue({
+      athlete: false,
+      trainer: false,
+      admin: true,
+    });
     await expect(service.grant('exercise-1', trainer, 'trainer-2')).rejects.toThrow(
       ForbiddenException,
     );
@@ -43,7 +51,11 @@ describe('ExerciseTrainerAccessService', () => {
   });
 
   it('allows an active legacy Trainer to manage their own Athlete grants', async () => {
-    capabilities.getAccountCapabilities.mockResolvedValue({ athlete: true, trainer: true, admin: false });
+    capabilities.getAccountCapabilities.mockResolvedValue({
+      athlete: true,
+      trainer: true,
+      admin: false,
+    });
     repository.list.mockResolvedValue([]);
     repository.revoke.mockResolvedValue(true);
     await expect(service.list('exercise-1', trainer)).resolves.toEqual([]);
