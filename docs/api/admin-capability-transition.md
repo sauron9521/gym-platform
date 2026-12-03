@@ -281,3 +281,27 @@ assignment. Before runtime cutover, review the remaining mapping and
 existing role/session compatibility, step-up and last-admin safeguards.
 This PR delivers code only; no actual approval artifact, live bootstrap,
 staging acceptance or production execution is claimed.
+
+## R4c — persisted staff membership reader and shadow comparison
+
+Accounts owns a narrow ADMIN_MEMBERSHIP_READER contract. The normal read
+uses a single current SQL snapshot of active, non-deleted User and ACTIVE
+membership; it is independent of legacy User.role. Missing, pending,
+revoked and suspended state returns null, never the old allowlist.
+Transaction-scoped checks lock User first and membership second with FOR
+SHARE, retaining both locks through the caller's transaction; resource-first
+callers can use SKIP LOCKED and deny on contention. Future membership
+writers must follow the same user-before-membership lock order. An absent
+membership never authorizes anything, even if a concurrent insert occurs.
+
+The diagnostic compareLegacyPermissions operation returns only the legacy-
+only and membership-only registered permissions from a single snapshot.
+For compatibility its provisional shadow map is ADMIN console-only,
+SUPER_ADMIN the eight explicit existing registered permissions, and
+MODERATOR none until scoped moderation permission review. A future
+registry entry does not automatically widen the persisted shadow map.
+The comparison is not a permission grant or fallback; it is not wired
+to requests, startup, telemetry or application authorization. Auth
+session audience and assurance, explicit permission gates, transactional
+enforcement and approved cutover remain R4d–R4g work. No live role changes
+or permission decisions in this slice. No new schema.

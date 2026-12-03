@@ -1,6 +1,8 @@
 import { MODULE_METADATA } from '@nestjs/common/constants';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
+import { AdminMembershipRepository } from '../repositories/admin-membership.repository.js';
+import { AdminMembershipReaderService } from '../services/admin-membership-reader.service.js';
 import { UsersRepository } from '../repositories/users.repository.js';
 import { AvatarSelfFacade } from '../avatar/avatar-self.facade.js';
 import { AvatarPublicReadFacade } from '../avatar/avatar-public-read.facade.js';
@@ -15,6 +17,8 @@ import { UsersService } from '../services/users.service.js';
 import { AccountsModule } from '../accounts.module.js';
 import {
   ACCOUNT_CAPABILITIES_READER,
+  ADMIN_MEMBERSHIP_READER,
+  type AdminMembershipReader,
   type AccountCapabilitiesReader,
   type AccountCapabilityChecks,
   type TrainerCapabilityWriteCheck,
@@ -47,6 +51,19 @@ describe('AccountsModule public dependency boundary', () => {
       keyof TrainerCapabilityWriteCheck
     >().toEqualTypeOf<'assertTrainerCapabilityForWrite'>();
     expectTypeOf<UsersService>().toExtend<TrainerCapabilityWriteCheck>();
+  });
+
+  it('exposes the narrow membership reader, not its storage or implementation', () => {
+    const providers = Reflect.getMetadata(MODULE_METADATA.PROVIDERS, AccountsModule) as unknown[];
+    const exports = Reflect.getMetadata(MODULE_METADATA.EXPORTS, AccountsModule) as unknown[];
+    expectTypeOf<AdminMembershipReaderService>().toExtend<AdminMembershipReader>();
+    expectTypeOf<keyof AdminMembershipReader>().toEqualTypeOf<'readCurrentStaffRole' | 'readCurrentStaffRoleForWrite' | 'compareLegacyPermissions'>();
+    expect(providers).toContainEqual({ provide: ADMIN_MEMBERSHIP_READER, useExisting: AdminMembershipReaderService });
+    expect(exports).toContain(ADMIN_MEMBERSHIP_READER);
+    for (const internal of [AdminMembershipRepository, AdminMembershipReaderService]) {
+      expect(providers).toContain(internal);
+      expect(exports).not.toContain(internal);
+    }
   });
 
   it('provides UsersRepository privately and exports only public services', () => {

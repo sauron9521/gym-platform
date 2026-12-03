@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { ADMIN_MEMBERSHIP_READER } from './types/admin-membership-reader.contract.js';
+import { AdminMembershipReaderService } from './services/admin-membership-reader.service.js';
+import { AdminMembershipRepository } from './repositories/admin-membership.repository.js';
 import { UsersRepository } from './repositories/users.repository.js';
 import { AdminUsersReadService } from './services/admin-users-read.service.js';
 import { UsersService } from './services/users.service.js';
@@ -16,6 +19,9 @@ import { AvatarPublicReadFacade } from './avatar/avatar-public-read.facade.js';
 @Module({
   providers: [
     UsersRepository,
+    AdminMembershipRepository,
+    AdminMembershipReaderService,
+    { provide: ADMIN_MEMBERSHIP_READER, useExisting: AdminMembershipReaderService },
     AdminUsersReadService,
     UsersService,
     { provide: ACCOUNT_CAPABILITIES_READER, useExisting: UsersService },
@@ -31,6 +37,7 @@ import { AvatarPublicReadFacade } from './avatar/avatar-public-read.facade.js';
   ],
   controllers: [],
   exports: [
+    ADMIN_MEMBERSHIP_READER,
     ACCOUNT_CAPABILITIES_READER,
     UsersService,
     UsersAuthFacade,
