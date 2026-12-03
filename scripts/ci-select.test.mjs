@@ -628,7 +628,10 @@ test('CI caches only reusable build artifacts and not test or secret outputs', (
     .split('      - name: Restore Turborepo and Next.js incremental build caches')[1]
     ?.split('      - name: Install dependencies')[0];
   assert.ok(cacheBlock);
-  assert.match(cacheBlock, /^\n        if: needs\.changes\.outputs\.workspaces == 'true'\n/);
+  assert.match(
+    cacheBlock,
+    /^\n        if: needs\.changes\.outputs\.workspaces == 'true' && runner\.environment == 'github-hosted'\n/,
+  );
   assert.match(
     cacheBlock,
     /name: Report incremental build cache restore\n        if: needs\.changes\.outputs\.workspaces == 'true'/,
