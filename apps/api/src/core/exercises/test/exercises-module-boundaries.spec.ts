@@ -20,9 +20,10 @@ import {
 import type { ExerciseActor, ExerciseAccessContext } from '../types/exercise.types.js';
 import * as publicApi from '../public-api.js';
 import { WORKOUT_EXERCISE_READER } from '../types/workout-exercise-reader.contract.js';
+import { TRAINING_PROGRAM_EXERCISE_READER } from '../types/training-program-exercise-reader.contract.js';
 
 describe('ExercisesModule public boundary', () => {
-  it('registers no controllers and exports the services and narrow reader token', () => {
+  it('registers no controllers and exports the services and narrow reader tokens', () => {
     expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, ExercisesModule)).toEqual([
       TrainerAthleteRelationshipsModule,
       AccountsModule,
@@ -32,6 +33,7 @@ describe('ExercisesModule public boundary', () => {
       ExercisesRepository,
       ExercisesService,
       { provide: WORKOUT_EXERCISE_READER, useExisting: ExercisesService },
+      { provide: TRAINING_PROGRAM_EXERCISE_READER, useExisting: ExercisesService },
       ExerciseTrainerAccessRepository,
       ExerciseTrainerAccessService,
     ]);
@@ -39,12 +41,14 @@ describe('ExercisesModule public boundary', () => {
       ExercisesService,
       ExerciseTrainerAccessService,
       WORKOUT_EXERCISE_READER,
+      TRAINING_PROGRAM_EXERCISE_READER,
     ]);
   });
 
   it('preserves exact public identities including the transactional visibility predicate and projection', () => {
     const expected = {
       WORKOUT_EXERCISE_READER,
+      TRAINING_PROGRAM_EXERCISE_READER,
       ExercisesService,
       ExerciseTrainerAccessService,
       buildExerciseVisibilityWhere,
@@ -63,6 +67,9 @@ describe('ExercisesModule public boundary', () => {
     type Reader = publicApi.WorkoutExerciseReader;
     expectTypeOf<keyof Reader>().toEqualTypeOf<'findAvailableForWorkout'>();
     expectTypeOf<ExercisesService>().toExtend<Reader>();
+    type ProgramReader = publicApi.TrainingProgramExerciseReader;
+    expectTypeOf<keyof ProgramReader>().toEqualTypeOf<'findAvailableForTrainingProgram'>();
+    expectTypeOf<ExercisesService>().toExtend<ProgramReader>();
     expectTypeOf<publicApi.ExerciseActor>().toEqualTypeOf<ExerciseActor>();
     expectTypeOf<publicApi.ExerciseAccessContext>().toEqualTypeOf<ExerciseAccessContext>();
   });

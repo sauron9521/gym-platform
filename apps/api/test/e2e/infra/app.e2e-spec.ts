@@ -50,6 +50,8 @@ import {
   ExerciseTrainerAccessService,
   WORKOUT_EXERCISE_READER,
   type WorkoutExerciseReader,
+  TRAINING_PROGRAM_EXERCISE_READER,
+  type TrainingProgramExerciseReader,
 } from '../../../src/core/exercises/public-api.js';
 import { ExercisesRepository } from '../../../src/core/exercises/repositories/exercises.repository.js';
 import { ExerciseTrainerAccessRepository } from '../../../src/core/exercises/repositories/exercise-trainer-access.repository.js';
@@ -191,6 +193,7 @@ class ExercisesBoundaryProbe {
     readonly exercises: ExercisesService,
     readonly access: ExerciseTrainerAccessService,
     @Inject(WORKOUT_EXERCISE_READER) readonly reader: WorkoutExerciseReader,
+    @Inject(TRAINING_PROGRAM_EXERCISE_READER) readonly programReader: TrainingProgramExerciseReader,
   ) {}
 }
 
@@ -683,6 +686,8 @@ describe('App (e2e)', () => {
     expect(probe.exercises).toBe(core.get(ExercisesService, { strict: true }));
     expect(probe.reader).toBe(probe.exercises);
     expect(core.get(WORKOUT_EXERCISE_READER, { strict: true })).toBe(probe.exercises);
+    expect(probe.programReader).toBe(probe.exercises);
+    expect(core.get(TRAINING_PROGRAM_EXERCISE_READER, { strict: true })).toBe(probe.exercises);
     expect(probe.access).toBe(core.get(ExerciseTrainerAccessService, { strict: true }));
     for (const provider of [
       ExercisesService,

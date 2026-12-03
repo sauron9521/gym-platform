@@ -1,12 +1,16 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 
 import { Prisma } from '#prisma/client';
-import { ExercisesService } from '#core/exercises/public-api';
+import {
+  TRAINING_PROGRAM_EXERCISE_READER,
+  type TrainingProgramExerciseReader,
+} from '#core/exercises/public-api';
 
 import { TrainingProgramExerciseRepository } from '../repositories/training-program-exercise.repository.js';
 import { TrainingProgramAccessService } from './training-program-access.service.js';
@@ -22,7 +26,8 @@ import type {
 export class TrainingProgramExerciseService {
   constructor(
     private readonly repository: TrainingProgramExerciseRepository,
-    private readonly exercisesService: ExercisesService,
+    @Inject(TRAINING_PROGRAM_EXERCISE_READER)
+    private readonly exerciseReader: TrainingProgramExerciseReader,
     private readonly accessService: TrainingProgramAccessService,
   ) {}
 
@@ -40,7 +45,7 @@ export class TrainingProgramExerciseService {
       workoutId,
     );
 
-    const exercise = await this.exercisesService.findAvailableForTrainingProgram(
+    const exercise = await this.exerciseReader.findAvailableForTrainingProgram(
       input.exerciseId,
       actor,
     );
