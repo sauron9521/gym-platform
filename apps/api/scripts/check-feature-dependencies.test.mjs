@@ -1126,6 +1126,30 @@ test('SA02b Authentication-to-Accounts accepts canonical facade and type contrac
       "import { UsersService as BroadService } from '#core/accounts/public-api';",
     );
     assert.match(check().join(' '), /must use UsersAuthFacade/);
+    for (const forbidden of [
+      "import * as accounts from '#core/accounts/public-api';",
+      "import broad, { UsersAuthFacade } from '#core/accounts/public-api';",
+      "import { AdminUsersReadService } from '#core/accounts/public-api';",
+      "import { UsersAuthFacade, deriveAccountCapabilities } from '#core/accounts/public-api';",
+      "const accounts = import('#core/accounts/public-api');",
+      "const accounts = require('#core/accounts/public-api');",
+      "export * from '#core/accounts/public-api';",
+    ]) {
+      source('authentication', file, forbidden);
+      assert.match(check().join(' '), /must use UsersAuthFacade as a named value/);
+    }
+    source(
+      'authentication',
+      file,
+      "const target = '#core/accounts/public-api';\nconst accounts = require(target);",
+    );
+    assert.match(check().join(' '), /computed require cannot be checked statically/);
+    source(
+      'authentication',
+      file,
+      "import { UsersAuthFacade as Facade, type UserResponse } from '#core/accounts/public-api';",
+    );
+    assert.deepEqual(check(), []);
   });
 });
 
