@@ -1496,7 +1496,7 @@ test('AAR15.3c Workouts uses only the relationship access reader with its owning
       '* as relationships',
       'broad, { EXERCISE_ACCESS_READER }',
     ]) {
-      source('workouts', file, "import " + clause + " from '" + api + "';");
+      source('workouts', file, 'import ' + clause + " from '" + api + "';");
       assert.match(check().join(' '), /Workouts-to-Relationships must use EXERCISE_ACCESS_READER/);
     }
     for (const statement of [
