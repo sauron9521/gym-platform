@@ -196,6 +196,53 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
     });
   }
 
+  it.each(['list', 'published', 'detail'] as const)(
+    'denies version %s when Trainer approval is revoked after program lookup',
+    async (action) => {
+      const trainer = await trainerFixture();
+      const program = await publishedFixture(trainer.id);
+      const versionId = program.versions[0]!.id;
+      const actor = { id: trainer.id, role: 'ATHLETE' as const };
+      await expect(versionService.findVersions(program.id, actor)).resolves.toMatchObject([
+        { id: versionId },
+      ]);
+      await expect(
+        versionService.findPublishedVersions(program.id, actor, { limit: 10 }),
+      ).resolves.toMatchObject({ data: [{ id: versionId }], nextBeforeVersion: null });
+      await expect(versionService.findVersion(program.id, versionId, actor)).resolves.toMatchObject(
+        {
+          id: versionId,
+        },
+      );
+
+      const original = service.findOne.bind(service);
+      const spy = vi.spyOn(service, 'findOne').mockImplementationOnce(async (id, currentActor) => {
+        const result = await original(id, currentActor);
+        await prisma.trainerProfile.update({
+          where: { userId: trainer.id },
+          data: { isActive: false, revokedAt: new Date(), revokedById: trainer.id },
+        });
+        return result;
+      });
+      try {
+        if (action === 'list') {
+          await expect(versionService.findVersions(program.id, actor)).resolves.toEqual([]);
+        } else if (action === 'published') {
+          await expect(
+            versionService.findPublishedVersions(program.id, actor, { limit: 10 }),
+          ).resolves.toEqual({ data: [], nextBeforeVersion: null });
+        } else {
+          await expect(
+            versionService.findVersion(program.id, versionId, actor),
+          ).rejects.toBeInstanceOf(NotFoundException);
+        }
+        expect(spy).toHaveBeenCalledExactlyOnceWith(program.id, actor);
+      } finally {
+        spy.mockRestore();
+      }
+    },
+  );
+
   it('clones only an owned non-archived program for an active Trainer', async () => {
     const owner = await trainerFixture();
     const foreign = await trainerFixture();

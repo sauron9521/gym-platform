@@ -476,7 +476,7 @@ describe('TrainingProgramsService', () => {
 
       const result = await service.findVersions('program-1', trainer);
 
-      expect(repository.findVersions).toHaveBeenCalledWith('program-1');
+      expect(repository.findVersions).toHaveBeenCalledWith('program-1', trainer.id);
       expect(result).toEqual(versions);
     });
   });

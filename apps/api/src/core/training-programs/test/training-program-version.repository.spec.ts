@@ -32,6 +32,21 @@ describe('TrainingProgramVersionRepository', () => {
     repository = new TrainingProgramVersionRepository(models as never, capability);
   });
 
+  const ownerWhere = {
+    trainerId: 'trainer-1',
+    trainer: {
+      is: {
+        deletedAt: null,
+        status: 'ACTIVE',
+        role: { not: 'ADMIN' },
+        OR: [
+          { trainerProfile: { is: { isActive: true } } },
+          { role: 'TRAINER', trainerProfile: { is: null } },
+        ],
+      },
+    },
+  };
+
   describe('versions', () => {
     it('should return versions ordered by version number', async () => {
       const versions = [
@@ -41,10 +56,10 @@ describe('TrainingProgramVersionRepository', () => {
 
       models.trainingProgramVersion.findMany.mockResolvedValue(versions);
 
-      const result = await repository.findVersions('program-1');
+      const result = await repository.findVersions('program-1', 'trainer-1');
 
       expect(models.trainingProgramVersion.findMany).toHaveBeenCalledWith({
-        where: { programId: 'program-1' },
+        where: { programId: 'program-1', program: ownerWhere },
         orderBy: { version: 'desc' },
         select: trainingProgramVersionListSelect,
       });
@@ -61,7 +76,7 @@ describe('TrainingProgramVersionRepository', () => {
       expect(models.trainingProgramVersion.findMany).toHaveBeenCalledExactlyOnceWith({
         where: {
           programId: 'program-1',
-          program: { trainerId: 'trainer-1' },
+          program: ownerWhere,
           status: 'PUBLISHED',
           version: { lt: 42 },
         },

@@ -23,6 +23,21 @@ describe('TrainingProgramVersionService', () => {
   const crud = { findOne: vi.fn() };
   const trainer: TrainingProgramActor = { id: 'trainer-1', role: 'TRAINER' };
   const athlete: TrainingProgramActor = { id: 'athlete-1', role: 'ATHLETE' };
+  const ownerWhere = {
+    trainerId: 'trainer-1',
+    trainer: {
+      is: {
+        deletedAt: null,
+        status: 'ACTIVE',
+        role: { not: 'ADMIN' },
+        OR: [
+          { trainerProfile: { is: { isActive: true } } },
+          { role: 'TRAINER', trainerProfile: { is: null } },
+        ],
+      },
+    },
+  };
+
   const ids = ['program-1', 'version-1'] as const;
   const draft = () => ({
     id: 'version-1',
@@ -54,7 +69,7 @@ describe('TrainingProgramVersionService', () => {
     repository.findVersions.mockResolvedValue(versions);
     await expect(service.findVersions(ids[0], trainer)).resolves.toBe(versions);
     expect(crud.findOne).toHaveBeenCalledExactlyOnceWith(ids[0], trainer);
-    expect(repository.findVersions).toHaveBeenCalledExactlyOnceWith(ids[0]);
+    expect(repository.findVersions).toHaveBeenCalledExactlyOnceWith(ids[0], trainer.id);
     expect(crud.findOne.mock.invocationCallOrder[0]).toBeLessThan(
       repository.findVersions.mock.invocationCallOrder[0]!,
     );
@@ -96,6 +111,7 @@ describe('TrainingProgramVersionService', () => {
     await expect(service.findVersion(...ids, trainer)).resolves.toEqual(draft());
     expect(repository.findVersionById).toHaveBeenCalledExactlyOnceWith(ids[1], {
       programId: ids[0],
+      program: ownerWhere,
     });
   });
 
@@ -329,6 +345,7 @@ describe('TrainingProgramVersionService', () => {
     );
     expect(repository.findVersionById).toHaveBeenCalledExactlyOnceWith(ids[1], {
       programId: ids[0],
+      program: ownerWhere,
     });
     expect(repository.publishVersion).not.toHaveBeenCalled();
   });

@@ -14,6 +14,7 @@ import {
   DraftVersionStateChanged,
   normalizeDraftVersionChanges,
 } from '../application/draft-version-update.js';
+import { trainerOwnedProgramWhere } from '../policies/training-program-owner-read.policy.js';
 import { rethrowPublicationHttpError } from '../policies/training-program-publication.policy.js';
 import { PUBLISH_PROGRAM_USE_CASE } from '../publication.provider.js';
 import type { TrainingProgramVersionPayload } from '../types/training-program-payload.types.js';
@@ -40,7 +41,7 @@ export class TrainingProgramVersionService {
   async findVersions(programId: string, actor: TrainingProgramActor) {
     await this.crudService.findOne(programId, actor);
 
-    return this.repository.findVersions(programId);
+    return this.repository.findVersions(programId, actor.id);
   }
 
   async findPublishedVersions(
@@ -66,6 +67,7 @@ export class TrainingProgramVersionService {
 
     const version = await this.repository.findVersionById(versionId, {
       programId,
+      program: trainerOwnedProgramWhere(actor.id),
     });
 
     if (!version) {

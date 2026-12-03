@@ -11,6 +11,7 @@ import {
   type DraftVersionChanges,
 } from '../application/draft-version-update.js';
 import { PrismaService } from '#infra/database/index';
+import { trainerOwnedProgramWhere } from '../policies/training-program-owner-read.policy.js';
 import { trainingProgramVersionSelect } from '../selects/training-program-version.select.js';
 import { trainingProgramDraftAccessSelect } from '../selects/training-program-access.select.js';
 import { trainingProgramVersionListSelect } from '../selects/training-program-query.select.js';
@@ -29,9 +30,9 @@ export class TrainingProgramVersionRepository {
     private readonly accountCapabilities: TrainerCapabilityWriteCheck,
   ) {}
 
-  async findVersions(programId: string) {
+  async findVersions(programId: string, trainerId: string) {
     return this.prisma.trainingProgramVersion.findMany({
-      where: { programId },
+      where: { programId, program: trainerOwnedProgramWhere(trainerId) },
       orderBy: { version: 'desc' },
       select: trainingProgramVersionListSelect,
     });
@@ -45,7 +46,7 @@ export class TrainingProgramVersionRepository {
     return this.prisma.trainingProgramVersion.findMany({
       where: {
         programId,
-        program: { trainerId },
+        program: trainerOwnedProgramWhere(trainerId),
         status: 'PUBLISHED',
         ...(beforeVersion === undefined ? {} : { version: { lt: beforeVersion } }),
       },
