@@ -1,6 +1,5 @@
 import { MODULE_METADATA } from '@nestjs/common/constants';
 import { expectTypeOf } from 'vitest';
-import { TrainerAthleteRelationshipsModule } from '#core/trainer-athlete-relationships/trainer-athlete-relationships.module';
 import { AccountsModule } from '#core/accounts/accounts.module';
 import { ExercisesModule } from '../exercises.module.js';
 import { ExercisesRepository } from '../repositories/exercises.repository.js';
@@ -24,10 +23,7 @@ import { TRAINING_PROGRAM_EXERCISE_READER } from '../types/training-program-exer
 
 describe('ExercisesModule public boundary', () => {
   it('registers no controllers and exports the services and narrow reader tokens', () => {
-    expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, ExercisesModule)).toEqual([
-      TrainerAthleteRelationshipsModule,
-      AccountsModule,
-    ]);
+    expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, ExercisesModule)).toEqual([AccountsModule]);
     expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, ExercisesModule)).toEqual([]);
     expect(Reflect.getMetadata(MODULE_METADATA.PROVIDERS, ExercisesModule)).toEqual([
       ExercisesRepository,
