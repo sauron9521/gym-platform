@@ -244,10 +244,12 @@ The real anonymous equipment catalogue endpoint must return identical
 responses across replicas, and 60 requests must succeed before the
 61st is rejected with HTTP 429 by the shared Redis limit. No production
 rate-limit setting is modified. PostgreSQL client counts must fit the
-two-process pool and advisory-lock allowance. The test stops the second
-container, verifies readiness via the surviving upstream, restarts it
-and verifies distribution again. Finally it scales down to the original
-container before running the existing recovery drill.
+two-process pool and advisory-lock allowance. The test sends SIGTERM to
+the second container with a 30-second stop timeout, checks for a normal
+or SIGTERM exit, and rejects forced kills and OOM exits. It verifies the
+readiness body and upstream identity through the surviving replica. After
+restarting the second container, it verifies distribution again and scales
+down to the original container before running the existing recovery drill.
 
 The PostgreSQL-backed session management integration test also initializes
 two independent API applications in one test process. Each application
@@ -280,7 +282,8 @@ while one test application stops accepting connections. The peer executes
 database-backed HTTP requests during and after shutdown. Releasing the held
 request lets it finish its database query before the draining pool closes.
 This validates the Nest shutdown lifecycle in one test process. The
-container-level signal and routing path remains part of the replica rehearsal.
+container rehearsal covers signal exit and routing after the stop. It
+does not hold an in-flight request during a container shutdown.
 
 This is same-version replica recovery and scale-down, not a cross-version
 application rollback or a zero-downtime guarantee during failure onset.

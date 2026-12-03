@@ -18,6 +18,15 @@ export function replicaProxyConfig(addresses) {
     ' {\n lb_policy round_robin\n health_uri /health/ready\n health_interval 1s\n health_timeout 2s\n lb_try_duration 3s\n lb_try_interval 250ms\n fail_duration 5s\n max_fails 1\n header_down X-Rehearsal-Upstream {http.reverse_proxy.upstream.address}\n }\n }\n handle {\n respond 404\n }\n}\n'
   );
 }
+export function assertReplicaStopped(state) {
+  assert.equal(state.Status, 'exited', 'Replica did not exit after SIGTERM');
+  assert.equal(state.OOMKilled, false, 'Replica was OOM-killed');
+  assert.ok(
+    state.ExitCode === 0 || state.ExitCode === 143,
+    'Unexpected replica exit code after SIGTERM: ' + state.ExitCode,
+  );
+}
+
 const probe = String.raw`
 const assert=require('node:assert/strict');
 const mode=process.argv[1],addresses=JSON.parse(process.argv[2]);
@@ -38,8 +47,16 @@ async function get(path){
      else{assert.equal(r.status,429);blocked++;}
    }
    assert.equal(seen.size,2);assert.equal(allowed,60);assert.equal(blocked,1);
+ }else if(mode==='failover'){
+   assert.equal(addresses.length,1);
+   for(let i=0;i<6;i++){
+     const r=await get('/health/ready');
+     assert.equal(r.status,200);
+     assert.equal(JSON.parse(r.body).status,'ok');
+     assert.equal(r.upstream,addresses[0]+':3000');
+   }
  }else{
-   for(let i=0;i<6;i++){const r=await get('/health/ready');assert.equal(r.status,200);assert.equal(r.upstream,addresses[0]+':3000');}
+   throw new Error('Unknown replica probe mode');
  }
  assert.equal((await get('/internal/metrics')).status,404);
 })().catch(e=>{console.error(e.message);process.exit(1)});
@@ -170,7 +187,8 @@ export async function probeFullStackReplicas({ project, directory, compose, outp
       Number.isSafeInteger(db) && db >= 2 && db <= 2 * (poolMax + 1),
       'Two-replica database budget exceeded',
     );
-    docker('stop', '--time', '30', secondId);
+    docker('stop', '--signal', 'SIGTERM', '--timeout', '30', secondId);
+    assertReplicaStopped(inspect(secondId).State);
     await waitFor('failover', [addresses[0]]);
     docker('start', secondId);
     for (let i = 0; i < 30; i++) {
@@ -188,7 +206,7 @@ export async function probeFullStackReplicas({ project, directory, compose, outp
     console.log(
       'Two API replicas PASS: round-robin, shared Redis quota 60/61, identical catalogue responses, ' +
         db +
-        ' observed DB clients, single-replica failover and recovery.',
+        ' observed DB clients, SIGTERM exit, single-replica failover and recovery.',
     );
   } finally {
     for (const id of ids.reverse()) docker('rm', '-f', '-v', id);
