@@ -454,6 +454,38 @@ describe('TrainingProgramAssignmentRepository eligibility (PostgreSQL)', () => {
     }
   });
 
+  it.each(['trainer', 'athlete'] as const)('rejects creation for a suspended %s', async (role) => {
+    const id = role === 'trainer' ? trainerId : athleteId;
+    await prisma.user.update({ where: { id }, data: { status: 'SUSPENDED' } });
+    try {
+      expect(await createAssignment()).toBeNull();
+      expect(await prisma.trainingProgramAssignment.count({ where: { versionId } })).toBe(0);
+    } finally {
+      await prisma.user.update({ where: { id }, data: { status: 'ACTIVE' } });
+    }
+  });
+
+  it('preserves an active assignment when the cancelling Trainer is suspended', async () => {
+    const assignment = await createAssignment();
+    expect(assignment).not.toBeNull();
+    await prisma.user.update({ where: { id: trainerId }, data: { status: 'SUSPENDED' } });
+    try {
+      await expect(
+        repository.cancelAssignmentIfTrainerEligible({
+          assignmentId: assignment!.id,
+          trainerId,
+          endedAt: new Date(),
+          reason: 'Reassigned',
+        }),
+      ).resolves.toBeNull();
+      expect(
+        await prisma.trainingProgramAssignment.findUniqueOrThrow({ where: { id: assignment!.id } }),
+      ).toMatchObject({ status: 'ACTIVE', endedAt: null, endedById: null, endReason: null });
+    } finally {
+      await prisma.user.update({ where: { id: trainerId }, data: { status: 'ACTIVE' } });
+    }
+  });
+
   it('denies assignment writes for an athlete promoted to admin', async () => {
     await prisma.user.update({
       where: { id: athleteId },

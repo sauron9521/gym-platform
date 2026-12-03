@@ -254,3 +254,11 @@ and exercise availability checks remain in the publication transaction.
 PostgreSQL tests cover foreign ownership and concurrent revocation after
 positive service preflight. Assignment and the broader matrix remain
 separate #288 review slices.
+
+## Active-account checks for training program assignments (#288)
+
+Assignment creation requires both the Trainer and Athlete accounts to be
+active when persisted capabilities are read under the participant locks.
+Trainer-side cancellation also requires an active Trainer under its account
+lock. A suspension that is already committed at these write checkpoints
+prevents the assignment transition.
