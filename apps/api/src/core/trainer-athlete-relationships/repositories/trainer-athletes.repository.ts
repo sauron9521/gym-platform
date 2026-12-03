@@ -13,7 +13,11 @@ import {
 } from '../application/pending-invitation-transition.js';
 import { lockActiveRelationshipActor } from './lock-active-relationship-actor.js';
 import { publishRelationshipTransition } from './publish-relationship-transition.js';
-import { fullRelationshipReadWhere } from '../policies/trainer-athlete-read.policy.js';
+import {
+  athleteExerciseRelationshipWhere,
+  fullRelationshipReadWhere,
+  trainerRelationshipReadWhere,
+} from '../policies/trainer-athlete-read.policy.js';
 import { Prisma } from '#prisma/client';
 import {
   trainerAthleteHistoricalSelect,
@@ -258,10 +262,7 @@ export class TrainerAthletesRepository {
   // ACTIVE TRAINERS FOR ATHLETE
   async findActiveTrainerIdsForAthlete(athleteId: string): Promise<string[]> {
     const relationships = await this.prisma.trainerAthleteRelationship.findMany({
-      where: {
-        athleteId,
-        status: 'ACTIVE',
-      },
+      where: athleteExerciseRelationshipWhere(athleteId),
       select: {
         trainerId: true,
       },
@@ -274,7 +275,7 @@ export class TrainerAthletesRepository {
   async findActiveAthleteIdsForTrainer(trainerId: string): Promise<string[]> {
     const relationships = await this.prisma.trainerAthleteRelationship.findMany({
       where: {
-        trainerId,
+        ...trainerRelationshipReadWhere(trainerId, true),
         status: 'ACTIVE',
       },
       select: {

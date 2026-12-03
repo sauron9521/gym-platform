@@ -712,6 +712,7 @@ describe('TrainerAthletesRepository', () => {
         where: {
           athleteId: 'athlete-1',
           status: 'ACTIVE',
+          athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
         },
         select: {
           trainerId: true,
@@ -743,6 +744,7 @@ describe('TrainerAthletesRepository', () => {
         where: {
           trainerId: 'trainer-1',
           status: 'ACTIVE',
+          trainer: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' }, OR: [{ trainerProfile: { is: { isActive: true } } }, { role: 'TRAINER', trainerProfile: { is: null } }] } },
         },
         select: {
           athleteId: true,
