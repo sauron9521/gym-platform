@@ -1,0 +1,41 @@
+// #288 R4b: additive storage only. Not a runtime authorization source.
+enum AdminStaffRole {
+  SUPER_ADMIN
+  ADMIN
+  MODERATOR
+}
+
+enum AdminMembershipStatus {
+  PENDING_REVIEW
+  ACTIVE
+  REVOKED
+}
+
+enum AdminMembershipOrigin {
+  LEGACY_ADMIN_INVENTORY
+  EXPLICIT_ASSIGNMENT
+}
+
+model AdminMembership {
+  userId String @id @map("user_id")
+  role AdminStaffRole @default(ADMIN)
+  status AdminMembershipStatus @default(PENDING_REVIEW)
+  origin AdminMembershipOrigin
+
+  grantedAt DateTime? @map("granted_at") @db.Timestamptz(3)
+  grantedById String? @map("granted_by_id")
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokedById String? @map("revoked_by_id")
+
+  user User @relation("AdminMembershipOwner", fields: [userId], references: [id], onDelete: Restrict)
+  grantedBy User? @relation("AdminMembershipGrantor", fields: [grantedById], references: [id], onDelete: Restrict)
+  revokedBy User? @relation("AdminMembershipRevoker", fields: [revokedById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, role])
+  @@index([grantedById])
+  @@index([revokedById])
+  @@map("admin_memberships")
+}
