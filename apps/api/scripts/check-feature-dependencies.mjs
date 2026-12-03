@@ -686,6 +686,51 @@ export function checkFeatureDependencies(repositoryRoot) {
               }
             }
           }
+          // AAR15.4d: Training Programs consumes the relationship read contract only.
+          if (name === 'training-programs' && targetFeature === 'trainer-athlete-relationships') {
+            if (!isModule && !isPublicContract) {
+              errors.push(
+                display +
+                  ": TrainingPrograms-to-Relationships must use public-api or the owning module: '" +
+                  imported.path +
+                  "'",
+              );
+            }
+            if (
+              isPublicContract &&
+              !imported.typeOnly &&
+              (imported.kind !== 'static-import' ||
+                !imported.clause?.startsWith('{') ||
+                imported.symbols.length !== 1 ||
+                imported.symbols[0] !== 'PROGRAM_RELATIONSHIP_READER')
+            ) {
+              errors.push(
+                display +
+                  ': TrainingPrograms-to-Relationships must use PROGRAM_RELATIONSHIP_READER',
+              );
+            }
+            if (isPublicContract && imported.symbols.includes('PROGRAM_RELATIONSHIP_READER')) {
+              const moduleImports = parseModuleImports(moduleSources.get(name));
+              if (
+                !moduleImports.some(
+                  (entry) =>
+                    sourceAliasPath(entry.path ?? '') ===
+                      'core/trainer-athlete-relationships/trainer-athlete-relationships.module' &&
+                    !entry.typeOnly,
+                )
+              ) {
+                errors.push(
+                  display +
+                    ': PROGRAM_RELATIONSHIP_READER requires TrainerAthleteRelationshipsModule',
+                );
+              }
+              if (!moduleMetadata.get(targetFeature).exports.has('PROGRAM_RELATIONSHIP_READER')) {
+                errors.push(
+                  display + ': PROGRAM_RELATIONSHIP_READER must be exported by the owning module',
+                );
+              }
+            }
+          }
           if (!isModule && !isServiceOrType && !isPublicContract) {
             errors.push(
               display +

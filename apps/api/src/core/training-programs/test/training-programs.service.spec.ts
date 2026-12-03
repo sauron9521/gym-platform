@@ -9,7 +9,6 @@ import { AssignmentCreationError } from '../application/assignment-creation.js';
 import { DraftVersionCreationConflict } from '../application/draft-version-creation.js';
 import { TrainingProgramsService } from '../services/training-programs.service.js';
 import type { TrainingProgramActor } from '../types/training-program.types.js';
-import { TrainerAthletesService } from '#core/trainer-athlete-relationships/public-api';
 import { TrainingProgramAccessService } from '../services/training-program-access.service.js';
 import { TrainingProgramWorkoutService } from '../services/training-program-workout.service.js';
 import { TrainingProgramExerciseService } from '../services/training-program-exercise.service.js';
@@ -246,7 +245,7 @@ describe('TrainingProgramsService', () => {
       crudService,
       versionService,
       accessService,
-      trainerAthletesServiceMock as unknown as TrainerAthletesService,
+      trainerAthletesServiceMock,
     );
 
     service = new TrainingProgramsService(
