@@ -83,3 +83,35 @@ Reviewed main [62f2a8a](https://github.com/sauron9521/ovranto/commit/62f2a8ae167
 ## AAR15.5a — Independent AST coverage in resolver shadow
 
 Reviewed main [4805359](https://github.com/sauron9521/ovranto/commit/480535985b46c32b2a10c81bd25fb0c29ed44b41), after merged [#1247](https://github.com/sauron9521/ovranto/pull/1247); independent main CI was pending. The previous shadow compared original specifiers between two Dependency Cruiser graphs, which cannot detect an omission shared by both. Add an independent inventory of API TypeScript source files (including tests, excluding declarations, generated implementations and build/cache directories), using the existing AST parser. Report unique literal source/specifier pairs missing from each graph, missing source files, and computed calls separately. An unresolved graph edge counts as present for pair coverage, not as successfully resolved; existing unresolved diagnostics remain authoritative. This is diagnostic evidence only: no new required gate, rule suppression, resolver switch, runtime change or acceptance closure. Regression fixtures cover duplicate type references, common omissions, unresolved-but-present edges, isolated files and excluded generated/declaration sources. Full pinned-repository coverage and resolver cutover remain separate tasks.
+
+## AAR15.5b — Pinned-main resolver parity evidence
+
+Reviewed main [436e27d](https://github.com/sauron9521/ovranto/commit/436e27d4fa6ba8e125b095691557c36525566ac3), after merged [#1248](https://github.com/sauron9521/ovranto/pull/1248). Executed on sauron-MS in a clean detached worktree with Node 24.22.3, pnpm 12.18.0, dependency-cruiser 18.9.0, Vitest 5.1.2 and generated Prisma Client 7.10.1. Frozen offline install lacked node-forge 1.4.4; the frozen online install completed without a lockfile change. API workspace dependencies use source entrypoints and require no build. No database or production services were started.
+
+| Metric                                     | Baseline | Shadow candidate |
+| ------------------------------------------ | -------: | ---------------: |
+| Graph modules (including dependency nodes) |      690 |              631 |
+| Graph dependency records                   |     2317 |             2632 |
+| Unresolved records                         |      621 |                0 |
+| Core alias records                         |       64 |               64 |
+| Unresolved Core alias records              |       64 |                0 |
+| Raw rule errors                            |        0 |               70 |
+| Missing AST source files                   |        0 |                0 |
+| Missing exact AST literal pairs            |      351 |               50 |
+
+Independent AST inventory: 588 non-generated TypeScript source files, 2586 unique literal source/specifier pairs, zero computed calls. No source-set differences between graphs. The candidate loses zero original graph pairs and adds 301 exact pairs; all 301 baseline missing non-node pairs are recovered. The remaining 50 exact AST discrepancies are Node built-in specifiers: 37 node:crypto, 4 node:path, 3 node:fs/promises, 2 node:events, and one each of node:net, node:async_hooks, node:os and node:util. A separate raw candidate graph check matched all 50 on the same source, unprefixed module name, protocol node:, coreModule true and couldNotResolve false, with Node isBuiltin validation. These are representation differences, not evidence of missing dependencies. Preserve raw exact-pair evidence; add explicit protocol-aware classification with regression fixtures in a separate AAR15.5c slice. Do not normalize arbitrary package names.
+
+The candidate's 70 raw rule errors comprise 60 resolved Core alias misclassifications and 10 exact existing endpoint metadata test edges. Zero retained errors and zero cross-feature relative-path findings. Both named and relative workspace policy lists are empty in both graphs. The candidate resolves 15 workspace records. All 129 incoming generated Prisma entrypoint edges are resolved and marked do-not-follow; the generated client is non-followable with zero outgoing edges. The raw errors remain visible; no exception is enlarged and no cutover is approved.
+
+Reproduce from the pinned checkout with the repository's existing dependencies and generated Prisma client:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @ovranto/api db:generate
+node scripts/dependency-cruiser-api-shadow.mjs > /tmp/ovranto-api-shadow.json
+node node_modules/dependency-cruiser/bin/dependency-cruiser.mjs --config .dependency-cruiser.api-shadow.cjs --output-type json apps/api/src > /tmp/ovranto-api-shadow-raw.json
+```
+
+The last command returns 1 for the recorded raw rule errors; its JSON remains valid for diagnostic analysis. Cross-check missing pairs against raw edges by source, module, protocol, coreModule and couldNotResolve, using Node's isBuiltin. This run is evidence for literal coverage and rule classification only, not complete runtime or TypeScript declaration resolution equivalence.
+
+Verified on the same checkout: API architecture conventions and dependency guard passed; API architecture tests 144/144 (11 parser, 26 structure, 107 feature dependency); resolver shadow tests 4/4; required workspace named/relative import command passed. Git working tree remained clean. No full lint, typecheck, runtime unit/DB suites or full CI executed locally. Keep #919/#920/#370 and final AAR15 acceptance open. Required CI gates and resolver configuration remain unchanged.
