@@ -6,6 +6,7 @@ import { ACCOUNT_CAPABILITIES_READER } from './types/account-capabilities.contra
 import { UsersAuthFacade } from './services/users-auth.facade.js';
 import { AdminAccountStatusService } from './services/admin-account-status.service.js';
 import { AvatarDiskStorage } from './avatar/avatar-disk.storage.js';
+import { AVATAR_STORAGE } from './avatar/avatar-storage.contract.js';
 import { AvatarService } from './avatar/avatar.service.js';
 import { AvatarSelfFacade } from './avatar/avatar-self.facade.js';
 import { AvatarImageProcessor } from './avatar/avatar-image.processor.js';
@@ -24,6 +25,7 @@ import { AvatarPublicReadFacade } from './avatar/avatar-public-read.facade.js';
     AvatarSelfFacade,
     AvatarPublicReadFacade,
     AvatarDiskStorage,
+    { provide: AVATAR_STORAGE, useExisting: AvatarDiskStorage },
     AvatarImageProcessor,
     AvatarOrphanCleanupService,
   ],

@@ -1,7 +1,7 @@
 import { Logger, NotFoundException } from '@nestjs/common';
 
 import { AvatarService } from '../avatar/avatar.service.js';
-import { AvatarDiskStorage } from '../avatar/avatar-disk.storage.js';
+import type { AvatarStorage } from '../avatar/avatar-storage.contract.js';
 import { AvatarImageProcessor } from '../avatar/avatar-image.processor.js';
 import { UsersRepository } from '../repositories/users.repository.js';
 
@@ -10,7 +10,12 @@ describe('AvatarService', () => {
     replaceAvatar: vi.fn(),
     isCurrentAvatar: vi.fn(),
   };
-  const storage = { save: vi.fn(), remove: vi.fn(), read: vi.fn() };
+  const storage = {
+    save: vi.fn(),
+    remove: vi.fn(),
+    read: vi.fn(),
+    listOldKeys: vi.fn(),
+  } satisfies AvatarStorage;
   const processor = { process: vi.fn() };
   let service: AvatarService;
   const key = '12345678-1234-4123-8123-123456789abc.png';
@@ -24,7 +29,7 @@ describe('AvatarService', () => {
     vi.resetAllMocks();
     service = new AvatarService(
       repository as unknown as UsersRepository,
-      storage as unknown as AvatarDiskStorage,
+      storage,
       processor as unknown as AvatarImageProcessor,
     );
     storage.save.mockResolvedValue(key);

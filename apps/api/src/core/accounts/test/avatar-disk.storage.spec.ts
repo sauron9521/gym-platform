@@ -2,9 +2,11 @@ import { mkdtemp, rm, symlink, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { NotFoundException } from '@nestjs/common';
+
 import { AvatarDiskStorage } from '../avatar/avatar-disk.storage.js';
 
-describe('AvatarDiskStorage orphan scanning', () => {
+describe('AvatarDiskStorage', () => {
   let directory: string;
   let storage: AvatarDiskStorage;
   const old = '12345678-1234-4123-8123-123456789abc.png';
@@ -20,6 +22,19 @@ describe('AvatarDiskStorage orphan scanning', () => {
 
   afterEach(async () => {
     await rm(directory, { recursive: true, force: true });
+  });
+
+  it('returns unique keys and reads stored bytes until removal', async () => {
+    const bytes = Buffer.from('avatar bytes');
+    const firstKey = await storage.save(bytes, 'png');
+    const secondKey = await storage.save(bytes, 'png');
+
+    expect(firstKey).not.toBe(secondKey);
+    await expect(storage.read(firstKey)).resolves.toEqual(bytes);
+    await storage.remove(firstKey);
+    await expect(storage.remove(firstKey)).resolves.toBeUndefined();
+    await expect(storage.read(firstKey)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(storage.read(secondKey)).resolves.toEqual(bytes);
   });
 
   it('ignores untrusted names, symlinks and recent files; only scans old regular files', async () => {
