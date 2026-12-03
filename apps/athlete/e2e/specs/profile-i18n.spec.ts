@@ -2,18 +2,18 @@ import { expect, test } from '@playwright/test';
 
 test('English profile localizes validation, save states and avatar UI', async ({ page }) => {
   await page.goto('/login');
-  await page.getByLabel('Електронна пошта').fill('athlete@example.test');
+  await page.getByLabel('Електронна пошта').fill('profile-i18n-save@example.test');
   await page.getByLabel('Пароль').fill('TestPassword123!');
   await page.getByRole('button', { name: 'Увійти' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 
-  await page.getByRole('combobox', { name: 'Мова' }).selectOption('en');
+  await page.getByRole('combobox', { name: /^(Мова|Language)$/ }).selectOption('en');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.goto('/profile');
 
   await expect(page).toHaveTitle('My profile | OVRANTO');
   await expect(page.getByRole('heading', { name: 'My profile' })).toBeVisible();
-  await expect(page.getByText('Email: athlete@example.test')).toBeVisible();
+  await expect(page.getByText('Email: profile-i18n-save@example.test')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Profile photo' })).toBeVisible();
 
   await page.getByLabel('Height (cm)').fill('193.5');
@@ -38,11 +38,11 @@ test('English profile conflict keeps unsaved edits and does not leak server text
   page,
 }) => {
   await page.goto('/login');
-  await page.getByLabel('Електронна пошта').fill('athlete@example.test');
+  await page.getByLabel('Електронна пошта').fill('profile-i18n-conflict@example.test');
   await page.getByLabel('Пароль').fill('TestPassword123!');
   await page.getByRole('button', { name: 'Увійти' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await page.getByRole('combobox', { name: 'Мова' }).selectOption('en');
+  await page.getByRole('combobox', { name: /^(Мова|Language)$/ }).selectOption('en');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
   await page.goto('/profile');
