@@ -1,6 +1,37 @@
 import { Injectable } from '@nestjs/common';
 
+import type { Prisma } from '#prisma/client';
 import { PrismaService } from '#infra/database/index';
+
+const activeOwner = {
+  deletedAt: null,
+  status: 'ACTIVE',
+  role: { not: 'ADMIN' },
+} satisfies Prisma.UserWhereInput;
+
+function ownedExerciseWhere(exerciseId: string, athleteId: string): Prisma.ExerciseWhereInput {
+  return {
+    id: exerciseId,
+    source: 'ATHLETE_CUSTOM',
+    createdById: athleteId,
+    isArchived: false,
+    createdBy: { is: activeOwner },
+  };
+}
+
+/** Do not wait on an account lock after acquiring resource locks.
+ * Other exercise/workout writes may hold the account before the resource;
+ * fail closed on contention rather than introducing a reverse-order wait.
+ */
+async function lockActiveOwner(tx: Prisma.TransactionClient, athleteId: string): Promise<boolean> {
+  const rows = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "users"
+    WHERE "id" = ${athleteId}
+      AND "deleted_at" IS NULL AND "status" = 'ACTIVE' AND "role" <> 'ADMIN'
+    FOR SHARE SKIP LOCKED
+  `;
+  return rows.length === 1;
+}
 
 const exerciseTrainerAccessSelect = {
   id: true,
@@ -61,12 +92,7 @@ export class ExerciseTrainerAccessRepository {
         // Preserve 404 for unknown, foreign, or archived exercises without
         // taking an exercise lock in the opposite order.
         const owned = await tx.exercise.findFirst({
-          where: {
-            id: exerciseId,
-            createdById: athleteId,
-            source: 'ATHLETE_CUSTOM',
-            isArchived: false,
-          },
+          where: ownedExerciseWhere(exerciseId, athleteId),
           select: { id: true, visibility: true },
         });
         if (!owned) return { status: 'NOT_FOUND' };
@@ -87,7 +113,7 @@ export class ExerciseTrainerAccessRepository {
       `;
 
       const exercise = exercises[0];
-      if (!exercise) {
+      if (!exercise || !(await lockActiveOwner(tx, athleteId))) {
         return { status: 'NOT_FOUND' };
       }
 
@@ -110,12 +136,7 @@ export class ExerciseTrainerAccessRepository {
 
   async list(exerciseId: string, athleteId: string) {
     const owned = await this.prisma.exercise.findFirst({
-      where: {
-        id: exerciseId,
-        source: 'ATHLETE_CUSTOM',
-        createdById: athleteId,
-        isArchived: false,
-      },
+      where: ownedExerciseWhere(exerciseId, athleteId),
       select: { id: true },
     });
 
@@ -128,6 +149,7 @@ export class ExerciseTrainerAccessRepository {
       where: {
         exerciseId,
         revokedAt: null,
+        exercise: { is: ownedExerciseWhere(exerciseId, athleteId) },
         trainer: {
           trainerRelationships: {
             some: { athleteId, status: 'ACTIVE' },
@@ -151,7 +173,7 @@ export class ExerciseTrainerAccessRepository {
         FOR UPDATE
       `;
 
-      if (!exercises.length) {
+      if (!exercises.length || !(await lockActiveOwner(tx, athleteId))) {
         return false;
       }
 

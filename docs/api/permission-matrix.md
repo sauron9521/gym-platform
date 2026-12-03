@@ -372,3 +372,16 @@ custom exercises after approval revocation; stale sessions of suspended
 or promoted Admin accounts cannot reveal them. Public catalog visibility,
 cross-account collaboration rules, and transaction-scoped write checks
 remain unchanged.
+
+## Current owner checks for exercise sharing management (#288)
+
+Grant and revoke require the owner to remain active, non-deleted and
+non-Admin under an account row lock until the grant write commits.
+The lock uses FOR SHARE SKIP LOCKED after the existing resource locks:
+account contention denies the operation rather than adding a reverse
+blocking dependency to account-first exercise/workout writes.
+Inaccessible or contended owner operations return the existing not-found
+result. The list query repeats ownership, archive and active-account
+conditions in its final grant query. Existing HTTP role selection and
+recipient eligibility policy are unchanged; revoke remains idempotent
+and can clean up grants to a former trainer.
