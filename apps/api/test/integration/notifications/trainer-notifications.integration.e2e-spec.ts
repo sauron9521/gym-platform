@@ -116,10 +116,11 @@ describe('Trainer relationship notification transitions (PostgreSQL)', () => {
       const invitation = await assertOnly(invited, 'trainer.invitation.created');
       await relationships.acceptPendingInvitation({
         relationshipId: row.id,
+        actorId: invited,
         respondedAt: new Date(),
       });
       await expect(
-        relationships.acceptPendingInvitation({ relationshipId: row.id, respondedAt: new Date() }),
+        relationships.acceptPendingInvitation({ relationshipId: row.id, actorId: invited, respondedAt: new Date() }),
       ).rejects.toThrow();
       await dispatch(row.id, 'trainer.invitation.accepted');
       await assertOnly(
@@ -190,6 +191,7 @@ describe('Trainer relationship notification transitions (PostgreSQL)', () => {
     await dispatch(row.id, 'trainer.invitation.created');
     await relationships.acceptPendingInvitation({
       relationshipId: row.id,
+      actorId: athleteId,
       respondedAt: new Date(),
     });
     await dispatch(row.id, 'trainer.invitation.accepted');

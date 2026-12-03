@@ -693,7 +693,11 @@ describe('TrainerAthletesService', () => {
       await expect(service.accept(pendingRelationship.id, approvedTrainer)).resolves.toEqual(
         activeRelationship,
       );
-      expect(repository.acceptPendingInvitation).toHaveBeenCalledOnce();
+      expect(repository.acceptPendingInvitation).toHaveBeenCalledExactlyOnceWith({
+        relationshipId: pendingRelationship.id,
+        actorId: approvedTrainer.id,
+        respondedAt: expect.any(Date),
+      });
     });
 
     it('rejects activation after an actor is promoted to admin', async () => {
@@ -747,6 +751,7 @@ describe('TrainerAthletesService', () => {
 
       expect(repository.acceptPendingInvitation).toHaveBeenCalledExactlyOnceWith({
         relationshipId: pendingRelationship.id,
+        actorId: athlete.id,
         respondedAt: expect.any(Date),
       });
     });

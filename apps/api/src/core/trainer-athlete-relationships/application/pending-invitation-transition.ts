@@ -1,5 +1,6 @@
 export type AcceptInvitationCommand = {
   relationshipId: string;
+  actorId: string;
   respondedAt: Date;
 };
 

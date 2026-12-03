@@ -408,3 +408,14 @@ Legacy Trainers retain personal workout history while eligible as Athletes.
 A suspension or Admin promotion between preflight and query yields empty
 lists or a not-found detail/export; existing write-time authorization is
 unchanged. This is a bounded follow-up, not final #288 acceptance.
+
+## Transaction-scoped invitation recipient (#288)
+
+Acceptance now carries the authenticated actor ID into the repository.
+The locked pending relationship must contain that actor as the recipient,
+not the initiator; an invalid initiator or foreign actor fails closed
+before participant locks, status changes or outbox publication.
+The existing participant eligibility checks, conditional update and
+transactional notification remain in place. Both invitation directions
+are covered by repository and PostgreSQL regressions. Existing service
+preflight and HTTP contract are unchanged.

@@ -171,19 +171,22 @@ export class TrainerAthletesRepository {
     );
   }
 
-  async acceptPendingInvitation({ relationshipId, respondedAt }: AcceptInvitationCommand) {
+  async acceptPendingInvitation({ relationshipId, actorId, respondedAt }: AcceptInvitationCommand) {
     try {
       return await this.prisma.$transaction(async (tx) => {
         // Serialize pending transitions on the relationship, then lock users
         // in stable order and the trainer profile, as for assignment writes.
-        const [pending] = await tx.$queryRaw<Array<{ trainerId: string; athleteId: string }>>`
-          SELECT "trainer_id" AS "trainerId", "athlete_id" AS "athleteId"
+        const [pending] = await tx.$queryRaw<Array<{ trainerId: string; athleteId: string; initiatedById: string }>>`
+          SELECT "trainer_id" AS "trainerId", "athlete_id" AS "athleteId", "initiated_by_id" AS "initiatedById"
           FROM "trainer_athletes"
           WHERE "id" = ${relationshipId} AND "status" = 'PENDING'
           FOR UPDATE
         `;
         if (
           !pending ||
+          ![pending.trainerId, pending.athleteId].includes(pending.initiatedById) ||
+          ![pending.trainerId, pending.athleteId].includes(actorId) ||
+          pending.initiatedById === actorId ||
           !(await this.lockEligibleParticipants(tx, pending.trainerId, pending.athleteId))
         ) {
           throw new PendingInvitationConflict();
@@ -195,6 +198,7 @@ export class TrainerAthletesRepository {
             status: 'PENDING',
             trainerId: pending.trainerId,
             athleteId: pending.athleteId,
+            initiatedById: pending.initiatedById,
           },
           data: { status: 'ACTIVE', respondedAt },
           select: trainerAthleteSelect,

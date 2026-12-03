@@ -264,6 +264,7 @@ describe('Relationship read capability (PostgreSQL)', () => {
       await expect(
         relationships.acceptPendingInvitation({
           relationshipId: relationship.id,
+          actorId: athlete.id,
           respondedAt: new Date(),
         }),
       ).rejects.toBeInstanceOf(PendingInvitationConflict);
@@ -288,6 +289,32 @@ describe('Relationship read capability (PostgreSQL)', () => {
     },
   );
 
+  it.each(['trainer', 'athlete'] as const)(
+    'requires the current recipient of a %s-initiated invitation at the repository boundary',
+    async (side) => {
+      const { trainer, athlete, relationship } = await fixture();
+      const initiator = side === 'trainer' ? trainer.id : athlete.id;
+      const recipient = side === 'trainer' ? athlete.id : trainer.id;
+      const outsider = await prisma.user.create({
+        data: { email: `outsider-${relationship.id}@example.test`, passwordHash: 'fixture-hash', role: 'ATHLETE' },
+      });
+      userIds.push(outsider.id);
+      await prisma.trainerAthleteRelationship.update({
+        where: { id: relationship.id },
+        data: { status: 'PENDING', initiatedById: initiator },
+      });
+      const command = { relationshipId: relationship.id, respondedAt: new Date() };
+      for (const actorId of [initiator, outsider.id]) {
+        await expect(relationships.acceptPendingInvitation({ ...command, actorId })).rejects.toBeInstanceOf(PendingInvitationConflict);
+      }
+      expect(await prisma.trainerAthleteRelationship.findUniqueOrThrow({ where: { id: relationship.id } })).toMatchObject({ status: 'PENDING', respondedAt: null });
+      const eventKey = `trainer-relationship:${relationship.id}:trainer.invitation.accepted:v1`;
+      expect(await prisma.outboxEvent.count({ where: { eventKey } })).toBe(0);
+      await expect(relationships.acceptPendingInvitation({ ...command, actorId: recipient })).resolves.toMatchObject({ status: 'ACTIVE', respondedAt: command.respondedAt });
+      expect(await prisma.outboxEvent.count({ where: { eventKey, actorUserId: recipient } })).toBe(1);
+    },
+  );
+
   it('serializes invitation acceptance against a participant suspension that commits first', async () => {
     const { trainer, athlete, relationship } = await fixture();
     await prisma.trainerAthleteRelationship.update({
@@ -304,6 +331,7 @@ describe('Relationship read capability (PostgreSQL)', () => {
         acceptance = relationships
           .acceptPendingInvitation({
             relationshipId: relationship.id,
+            actorId: athlete.id,
             respondedAt: new Date(),
           })
           .then(
