@@ -159,9 +159,10 @@ export class TrainerAthletesRepository {
     const trainer = participants.find((person) => person.id === trainerId);
     const athlete = participants.find((person) => person.id === athleteId);
     return Boolean(
-      trainer && athlete &&
+      trainer &&
+      athlete &&
       deriveAccountCapabilities(trainer).trainer &&
-      deriveAccountCapabilities(athlete).athlete
+      deriveAccountCapabilities(athlete).athlete,
     );
   }
 
@@ -176,12 +177,20 @@ export class TrainerAthletesRepository {
           WHERE "id" = ${relationshipId} AND "status" = 'PENDING'
           FOR UPDATE
         `;
-        if (!pending || !(await this.lockEligibleParticipants(tx, pending.trainerId, pending.athleteId))) {
+        if (
+          !pending ||
+          !(await this.lockEligibleParticipants(tx, pending.trainerId, pending.athleteId))
+        ) {
           throw new PendingInvitationConflict();
         }
 
         const relationship = await tx.trainerAthleteRelationship.update({
-          where: { id: relationshipId, status: 'PENDING', trainerId: pending.trainerId, athleteId: pending.athleteId },
+          where: {
+            id: relationshipId,
+            status: 'PENDING',
+            trainerId: pending.trainerId,
+            athleteId: pending.athleteId,
+          },
           data: { status: 'ACTIVE', respondedAt },
           select: trainerAthleteSelect,
         });
