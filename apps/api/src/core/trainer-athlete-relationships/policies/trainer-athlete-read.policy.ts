@@ -1,38 +1,58 @@
 import type { Prisma } from '#prisma/client';
 
+const activeParticipant = {
+  deletedAt: null,
+  status: 'ACTIVE',
+  role: { not: 'ADMIN' },
+} satisfies Prisma.UserWhereInput;
+
+const activeTrainer = {
+  ...activeParticipant,
+  OR: [
+    { trainerProfile: { is: { isActive: true } } },
+    { role: 'TRAINER' as const, trainerProfile: { is: null } },
+  ],
+} satisfies Prisma.UserWhereInput;
+
+/** A revoked but active Trainer retains restricted cleanup/history access. */
+export function trainerRelationshipReadWhere(
+  actorId: string,
+  requireTrainerCapability = false,
+): Prisma.TrainerAthleteRelationshipWhereInput {
+  return {
+    trainerId: actorId,
+    trainer: { is: requireTrainerCapability ? activeTrainer : activeParticipant },
+  };
+}
+
+export function participantRelationshipReadWhere(
+  actorId: string,
+): Prisma.TrainerAthleteRelationshipWhereInput {
+  return {
+    OR: [
+      trainerRelationshipReadWhere(actorId),
+      { athleteId: actorId, athlete: { is: activeParticipant } },
+    ],
+  };
+}
+
 /**
- * Full relationship contact details are available to the relationship's
- * current athlete, or to its still-authorized trainer while it remains open.
- *
- * SQL repeats the account and TrainerProfile checks at read time so a
- * moderation change between capability lookup and row lookup cannot restore
- * access to another person's email.
+ * Full contact details are available to the current active athlete, or to
+ * the still-authorized active trainer while the relationship remains open.
+ * Repeat persisted capability checks in SQL after the service preflight.
  */
 export function fullRelationshipReadWhere(
   actorId: string,
   hasTrainerCapability: boolean,
 ): Prisma.TrainerAthleteRelationshipWhereInput {
   const allowed: Prisma.TrainerAthleteRelationshipWhereInput[] = [
-    {
-      athleteId: actorId,
-      athlete: { is: { deletedAt: null, role: { not: 'ADMIN' } } },
-    },
+    { athleteId: actorId, athlete: { is: activeParticipant } },
   ];
 
   if (hasTrainerCapability) {
     allowed.push({
-      trainerId: actorId,
+      ...trainerRelationshipReadWhere(actorId, true),
       status: { in: ['ACTIVE', 'PENDING'] },
-      trainer: {
-        is: {
-          deletedAt: null,
-          role: { not: 'ADMIN' },
-          OR: [
-            { trainerProfile: { is: { isActive: true } } },
-            { role: 'TRAINER', trainerProfile: { is: null } },
-          ],
-        },
-      },
     });
   }
 

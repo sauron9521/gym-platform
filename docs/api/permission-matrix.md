@@ -304,3 +304,14 @@ approval revoked after the parent check cannot expose draft existence.
 Initial denial, archived/published conflict handling for authorized owners,
 and transaction-time write locks remain unchanged. PostgreSQL coverage
 exercises revocation at both editor read boundaries and during clone preflight.
+
+## Active participant checks for relationship reads (#288)
+
+The relationship list (including pagination totals), full contact detail
+and restricted trainer history require the requesting account to be active,
+non-deleted and non-Admin at query time. Trainer-only lists additionally
+require current Trainer approval. The general participant list and restricted
+cleanup/history remain available to an active participant after Trainer
+approval is revoked; athlete-owned history remains unchanged. A suspension
+committed after preflight but before the read yields an empty list or
+not found. Dashboard aggregates and invitation mutations are separate slices.

@@ -1,0 +1,126 @@
+import { randomUUID } from 'node:crypto';
+
+import { NotFoundException, type INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { AppModule } from '../../../src/app.module.js';
+import { UsersRepository } from '../../../src/core/accounts/repositories/users.repository.js';
+import { TrainerAthletesService } from '../../../src/core/trainer-athlete-relationships/services/trainer-athletes.service.js';
+import { PrismaService } from '../../../src/infra/database/index.js';
+import { useTestDatabase } from '../../utility/test-db-helper.js';
+
+describe('Relationship read capability (PostgreSQL)', () => {
+  let app: INestApplication | undefined;
+  let prisma: PrismaService;
+  let service: TrainerAthletesService;
+  let users: UsersRepository;
+  const userIds: string[] = [];
+
+  async function fixture() {
+    const trainer = await prisma.user.create({
+      data: { email: randomUUID() + '@example.test', passwordHash: 'fixture', role: 'ATHLETE' },
+    });
+    userIds.push(trainer.id);
+    const athlete = await prisma.user.create({
+      data: { email: randomUUID() + '@example.test', passwordHash: 'fixture', role: 'ATHLETE' },
+    });
+    userIds.push(athlete.id);
+    await prisma.trainerProfile.create({
+      data: { userId: trainer.id, isActive: true, approvedAt: new Date(), approvedById: trainer.id },
+    });
+    const relationship = await prisma.trainerAthleteRelationship.create({
+      data: { trainerId: trainer.id, athleteId: athlete.id, initiatedById: trainer.id, status: 'ACTIVE' },
+    });
+    return { trainer, athlete, relationship };
+  }
+
+  beforeAll(async () => {
+    useTestDatabase();
+    const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = module.createNestApplication();
+    await app.init();
+    prisma = app.get(PrismaService);
+    service = app.get(TrainerAthletesService);
+    users = app.get(UsersRepository);
+  }, 30_000);
+
+  afterAll(async () => {
+    try {
+      if (!prisma) return;
+      await prisma.trainerAthleteRelationship.deleteMany({ where: { trainerId: { in: userIds } } });
+      await prisma.trainerProfile.deleteMany({ where: { userId: { in: userIds } } });
+      await prisma.user.deleteMany({ where: { id: { in: userIds } } });
+    } finally {
+      await app?.close();
+    }
+  }, 20_000);
+
+  it.each(['athlete', 'trainer'] as const)(
+    'denies %s list and detail after suspension during the capability preflight',
+    async (side) => {
+      const { trainer, athlete, relationship } = await fixture();
+      const actor = { id: side === 'trainer' ? trainer.id : athlete.id, role: 'ATHLETE' as const };
+      const query = { page: 1, limit: 10 };
+      await expect(service.findMany(actor, query)).resolves.toMatchObject({
+        data: [{ id: relationship.id, athlete: { email: athlete.email } }],
+        meta: { total: 1 },
+      });
+      await expect(service.findOne(relationship.id, actor)).resolves.toMatchObject({
+        id: relationship.id, athlete: { email: athlete.email },
+      });
+      const original = users.findCapabilitySnapshot.bind(users);
+      for (const action of ['list', 'detail'] as const) {
+        await prisma.user.update({ where: { id: actor.id }, data: { status: 'ACTIVE' } });
+        const spy = vi.spyOn(users, 'findCapabilitySnapshot').mockImplementationOnce(async (id) => {
+          const result = await original(id);
+          await prisma.user.update({ where: { id: actor.id }, data: { status: 'SUSPENDED' } });
+          return result;
+        });
+        try {
+          if (action === 'list') {
+            await expect(service.findMany(actor, query)).resolves.toMatchObject({
+              data: [], meta: { total: 0 },
+            });
+          } else {
+            await expect(service.findOne(relationship.id, actor)).rejects.toBeInstanceOf(NotFoundException);
+          }
+          expect(spy).toHaveBeenCalledExactlyOnceWith(actor.id);
+        } finally {
+          spy.mockRestore();
+        }
+      }
+    },
+  );
+
+  it('denies trainer-scoped list after revocation while preserving restricted general history', async () => {
+    const { trainer, athlete, relationship } = await fixture();
+    const actor = { id: trainer.id, role: 'ATHLETE' as const };
+    const query = { page: 1, limit: 10, scope: 'trainer' as const };
+    await expect(service.findMany(actor, query)).resolves.toMatchObject({
+      data: [{ id: relationship.id }], meta: { total: 1 },
+    });
+    const original = users.findCapabilitySnapshot.bind(users);
+    const spy = vi.spyOn(users, 'findCapabilitySnapshot').mockImplementationOnce(async (id) => {
+      const result = await original(id);
+      await prisma.trainerProfile.update({
+        where: { userId: trainer.id },
+        data: { isActive: false, revokedAt: new Date(), revokedById: trainer.id },
+      });
+      return result;
+    });
+    try {
+      await expect(service.findMany(actor, query)).resolves.toMatchObject({
+        data: [], meta: { total: 0 },
+      });
+    } finally {
+      spy.mockRestore();
+    }
+    const general = await service.findMany(actor, { page: 1, limit: 10 });
+    expect(general.meta.total).toBe(1);
+    expect(general.data[0]).toMatchObject({ id: relationship.id, athleteId: athlete.id });
+    expect(general.data[0]?.athlete).not.toHaveProperty('email');
+    const detail = await service.findOne(relationship.id, actor);
+    expect(detail.athlete).not.toHaveProperty('email');
+  });
+});
