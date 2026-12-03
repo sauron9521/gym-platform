@@ -18,7 +18,10 @@ describe('Training Programs repository edge coverage', () => {
 
     beforeEach(() => {
       vi.resetAllMocks();
-      repository = new TrainingProgramCrudRepository(prisma as never);
+      repository = new TrainingProgramCrudRepository(prisma as never, {
+        assertTrainerCapabilityForWrite: vi.fn(),
+      });
+      prisma.$transaction.mockImplementation(async (callback) => callback(prisma));
     });
 
     it('honors custom ordering and computes the final partial page', async () => {

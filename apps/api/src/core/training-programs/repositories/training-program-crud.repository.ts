@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type TrainerCapabilityWriteCheck,
+} from '#core/accounts/public-api';
 import { PrismaService } from '#infra/database/index';
 import { Prisma } from '#prisma/client';
 
@@ -11,7 +15,11 @@ import type { FindManyTrainingProgramsParams } from '../types/training-program-r
 
 @Injectable()
 export class TrainingProgramCrudRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(ACCOUNT_CAPABILITIES_READER)
+    private readonly accountCapabilities: TrainerCapabilityWriteCheck,
+  ) {}
 
   async findMany({
     where,
@@ -54,45 +62,42 @@ export class TrainingProgramCrudRepository {
     });
   }
 
-  async createProgram(data: Prisma.TrainingProgramCreateInput) {
-    return this.prisma.trainingProgram.create({
-      data,
-      select: trainingProgramSelect,
+  async archiveProgram(id: string, trainerId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      await this.accountCapabilities.assertTrainerCapabilityForWrite(tx, trainerId);
+      return tx.trainingProgram.update({
+        where: { id, trainerId, status: { not: 'ARCHIVED' } },
+        data: { status: 'ARCHIVED' },
+        select: trainingProgramSelect,
+      });
     });
   }
 
-  async updateProgram(
-    where: Prisma.TrainingProgramWhereUniqueInput,
-    data: Prisma.TrainingProgramUpdateInput,
-  ) {
-    return this.prisma.trainingProgram.update({
-      where,
-      data,
-      select: trainingProgramSelect,
-    });
-  }
   async createProgramWithDraft(input: {
     trainerId: string;
     title: string;
     description?: string | null;
     durationWeeks?: number | null;
   }) {
-    return this.prisma.trainingProgram.create({
-      data: {
-        trainer: {
-          connect: { id: input.trainerId },
-        },
-        versions: {
-          create: {
-            version: 1,
-            title: input.title,
-            description: input.description ?? null,
-            durationWeeks: input.durationWeeks ?? null,
-            status: 'DRAFT',
+    return this.prisma.$transaction(async (tx) => {
+      await this.accountCapabilities.assertTrainerCapabilityForWrite(tx, input.trainerId);
+      return tx.trainingProgram.create({
+        data: {
+          trainer: {
+            connect: { id: input.trainerId },
+          },
+          versions: {
+            create: {
+              version: 1,
+              title: input.title,
+              description: input.description ?? null,
+              durationWeeks: input.durationWeeks ?? null,
+              status: 'DRAFT',
+            },
           },
         },
-      },
-      select: trainingProgramSelect,
+        select: trainingProgramSelect,
+      });
     });
   }
 }
