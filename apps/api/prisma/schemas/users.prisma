@@ -31,6 +31,7 @@ model User {
   profile                    Profile?
   trainerProfile             TrainerProfile?
   adminMembership AdminMembership? @relation("AdminMembershipOwner")
+  adminMembershipBootstrapReceipt AdminMembershipBootstrapReceipt?
   grantedAdminMemberships AdminMembership[] @relation("AdminMembershipGrantor")
   revokedAdminMemberships AdminMembership[] @relation("AdminMembershipRevoker")
   trainerApplications        TrainerApplication[] @relation("TrainerApplicationApplicant")

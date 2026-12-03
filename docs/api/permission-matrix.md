@@ -580,3 +580,13 @@ inside a database-enforced read-only transaction. The [R4 transition plan](admin
 documents the first-operator bootstrap approval gate. The actual bootstrap
 receipt and activation transaction remain a separate slice; no effective
 permission or database row is changed by this command.
+
+## R4b.3 — atomic first Super Admin bootstrap
+
+The offline bootstrap primitive verifies the reviewed fingerprint under
+maintenance-only transaction locks and records a singleton immutable
+approval receipt together with the first membership. Normal grants
+retain the distinct-grantor invariant; the bootstrap origin is constrained
+to the matching receipt. See [R4 transition](admin-capability-transition.md).
+No live activation or runtime permission change; remaining mapping,
+reader, session migration and acceptance gates are open.

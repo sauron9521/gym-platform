@@ -238,3 +238,46 @@ procedure; no environment-specific review, first grant, receipt schema or
 activation command has been executed or delivered. R4b.3 will implement
 the bounded bootstrap evidence/transaction after reviewing the contract;
 R4c–R4g and R5 remain open.
+
+## R4b.3 — first-operator bootstrap primitive
+
+The one-time receipt and atomic offline command are now implemented. Two
+additive migrations expand the origin enum, then add a singleton immutable
+receipt and constrain the exceptional OPERATOR_BOOTSTRAP origin to a
+SUPER_ADMIN membership linked to its own receipt, with no fictitious
+grantor. Existing ordinary grants still require a distinct real grantor.
+The database owner can bypass triggers; restricted DB roles and backup
+controls remain essential. No legacy runtime permission changes.
+
+Use only during an approved maintenance window after the R4b.2 review,
+verified backup/restore, trusted environment configuration and explicit
+owner approval. The operator must verify the target host independently
+of the database-name check. The approved external artifact must bind
+environment, database, candidate ID, exact review fingerprint and decision.
+Compute its SHA-256 digest and retain the artifact privately; the command
+records the supplied digest, not a cryptographic signature or independent
+proof of human approval. Do not fabricate approval or a second User.
+Supply these variables via the restricted operator environment:
+
+- DATABASE_URL, SUPERADMIN_USER_IDS, ADMIN_MEMBERSHIP_EXPECTED_DATABASE.
+- ADMIN_MEMBERSHIP_ENVIRONMENT, ADMIN_MEMBERSHIP_BOOTSTRAP_USER_ID.
+- ADMIN_MEMBERSHIP_REVIEW_FINGERPRINT, ADMIN_MEMBERSHIP_APPROVAL_DIGEST.
+- ADMIN_MEMBERSHIP_CONFIRM=APPLY_FIRST_SUPER_ADMIN.
+
+Run `pnpm --filter @ovranto/api admin:membership:bootstrap` deliberately.
+No dotenv auto-load, arguments, startup hook or HTTP route. It locks the
+User, membership and receipt tables in a fixed order using NOWAIT to
+prevent concurrent writes and inventory phantoms; this is intentionally
+maintenance-only, not a normal request lock strategy. It compares the
+review fingerprint inside that transaction, requires a clean review and
+a configured active legacy ADMIN with pending inventory, rejects any
+existing active membership, and atomically writes only the first receipt
+and membership. The same exact receipt may return already_applied only
+while its candidate remains eligible and active; no repeat mutation or
+reactivation. A different or consumed conflicting receipt is refused.
+No automatic rollback or deletion of receipts; reconcile ambiguous
+outcomes read-only. Other candidates remain pending for later audited
+assignment. Before runtime cutover, review the remaining mapping and
+existing role/session compatibility, step-up and last-admin safeguards.
+This PR delivers code only; no actual approval artifact, live bootstrap,
+staging acceptance or production execution is claimed.
