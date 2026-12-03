@@ -30,11 +30,7 @@ describe('TrainingProgramAccessService', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    service = new TrainingProgramAccessService(
-      programs as never,
-      versions as never,
-      users as never,
-    );
+    service = new TrainingProgramAccessService(programs as never, versions as never, users);
     users.hasTrainerCapability.mockImplementation(async (id: string) => id.startsWith('trainer-'));
     users.getAccountCapabilities.mockResolvedValue({ athlete: true, trainer: false, admin: false });
     programs.findProgramById.mockResolvedValue({

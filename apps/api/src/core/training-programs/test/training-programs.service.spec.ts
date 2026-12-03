@@ -221,7 +221,7 @@ describe('TrainingProgramsService', () => {
           trainer: false,
           admin: false,
         })),
-      } as never,
+      },
     );
 
     const crudService = new TrainingProgramCrudService(crudRepositoryMock, accessService);

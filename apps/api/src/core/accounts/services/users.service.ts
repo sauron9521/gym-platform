@@ -8,10 +8,13 @@ import type { UpdateMyPreferencesDto } from '../dto/update-my-preferences.dto.js
 import { mapProfileUpdateInput, mapUserWithProfile } from '../mappers/user-profile.mapper.js';
 import { UsersRepository } from '../repositories/users.repository.js';
 import { deriveAccountCapabilities } from '../policies/account-capabilities.policy.js';
-import type { AccountCapabilityChecks } from '../types/account-capabilities.contract.js';
+import type {
+  AccountCapabilityChecks,
+  TrainerCapabilityWriteCheck,
+} from '../types/account-capabilities.contract.js';
 
 @Injectable()
-export class UsersService implements AccountCapabilityChecks {
+export class UsersService implements AccountCapabilityChecks, TrainerCapabilityWriteCheck {
   constructor(
     private readonly usersRepository: UsersRepository,
     private readonly avatarService: AvatarService,

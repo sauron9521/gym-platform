@@ -29,7 +29,7 @@ describe('Training program nested command repositories', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     sets = new TrainingProgramSetRepository(prisma as never);
-    exercises = new TrainingProgramExerciseRepository(prisma as never, usersService as never);
+    exercises = new TrainingProgramExerciseRepository(prisma as never, usersService);
     workouts = new TrainingProgramWorkoutRepository(prisma as never);
     prisma.$transaction.mockImplementation(async (callback) => callback(prisma));
     prisma.trainingProgramVersion.update.mockResolvedValue(projection);
