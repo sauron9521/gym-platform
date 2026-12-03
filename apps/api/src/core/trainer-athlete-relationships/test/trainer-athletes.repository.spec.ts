@@ -613,24 +613,40 @@ describe('TrainerAthletesRepository', () => {
 
     beforeEach(() => {
       prisma.$queryRaw
-        .mockResolvedValueOnce([{ trainerId: 'trainer-1', athleteId: 'athlete-1', initiatedById: 'trainer-1' }])
+        .mockResolvedValueOnce([
+          { trainerId: 'trainer-1', athleteId: 'athlete-1', initiatedById: 'trainer-1' },
+        ])
         .mockResolvedValueOnce([{ id: 'trainer-1' }]);
     });
 
     it('rejects an inactive actor before changing pending state', async () => {
       prisma.$queryRaw.mockReset();
-      prisma.$queryRaw.mockResolvedValueOnce([{ trainerId: 'trainer-1', athleteId: 'athlete-1', initiatedById: 'trainer-1' }]).mockResolvedValueOnce([]);
-      await expect(repository.closePendingInvitation({
-        relationshipId, actorId: 'athlete-1', status: 'DECLINED', respondedAt: timestamp,
-      })).rejects.toBeInstanceOf(PendingInvitationConflict);
+      prisma.$queryRaw
+        .mockResolvedValueOnce([
+          { trainerId: 'trainer-1', athleteId: 'athlete-1', initiatedById: 'trainer-1' },
+        ])
+        .mockResolvedValueOnce([]);
+      await expect(
+        repository.closePendingInvitation({
+          relationshipId,
+          actorId: 'athlete-1',
+          status: 'DECLINED',
+          respondedAt: timestamp,
+        }),
+      ).rejects.toBeInstanceOf(PendingInvitationConflict);
       expect(prisma.trainerAthleteRelationship.update).not.toHaveBeenCalled();
       expect(publishRelationshipTransition).not.toHaveBeenCalled();
     });
 
     it('rejects a decline by the initiator under the relationship lock', async () => {
-      await expect(repository.closePendingInvitation({
-        relationshipId, actorId: 'trainer-1', status: 'DECLINED', respondedAt: timestamp,
-      })).rejects.toBeInstanceOf(PendingInvitationConflict);
+      await expect(
+        repository.closePendingInvitation({
+          relationshipId,
+          actorId: 'trainer-1',
+          status: 'DECLINED',
+          respondedAt: timestamp,
+        }),
+      ).rejects.toBeInstanceOf(PendingInvitationConflict);
       expect(prisma.trainerAthleteRelationship.update).not.toHaveBeenCalled();
     });
 

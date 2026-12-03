@@ -200,8 +200,10 @@ export class TrainerAthleteTerminationService {
         where: {
           id: relationship.id,
         },
-        select: input.redactForTrainer || relationship.trainerId === input.actorId
-          ? trainerAthleteHistoricalSelect : trainerAthleteSelect,
+        select:
+          input.redactForTrainer || relationship.trainerId === input.actorId
+            ? trainerAthleteHistoricalSelect
+            : trainerAthleteSelect,
       });
       if (!terminated) throw new Error('Terminated relationship missing');
       await publishRelationshipTransition(tx, terminated);

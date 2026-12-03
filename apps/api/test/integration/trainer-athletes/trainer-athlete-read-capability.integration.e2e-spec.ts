@@ -346,25 +346,45 @@ describe('Relationship read capability (PostgreSQL)', () => {
       if (pending) {
         await prisma.trainerAthleteRelationship.update({
           where: { id: relationship.id },
-          data: { status: 'PENDING', initiatedById: status === 'DECLINED' ? athlete.id : trainer.id },
+          data: {
+            status: 'PENDING',
+            initiatedById: status === 'DECLINED' ? athlete.id : trainer.id,
+          },
         });
       }
       await prisma.trainerProfile.update({
         where: { userId: trainer.id },
         data: { isActive: false, revokedAt: new Date(), revokedById: trainer.id },
       });
-      const cleanup = () => status === 'TERMINATED'
-        ? termination.terminateWithExerciseCopies({ id: relationship.id, actorId, redactForTrainer: true })
-        : relationships.closePendingInvitation(status === 'DECLINED'
-            ? { relationshipId: relationship.id, actorId, status, respondedAt: new Date() }
-            : { relationshipId: relationship.id, actorId, status, endedAt: new Date(), endReason: null });
+      const cleanup = () =>
+        status === 'TERMINATED'
+          ? termination.terminateWithExerciseCopies({
+              id: relationship.id,
+              actorId,
+              redactForTrainer: true,
+            })
+          : relationships.closePendingInvitation(
+              status === 'DECLINED'
+                ? { relationshipId: relationship.id, actorId, status, respondedAt: new Date() }
+                : {
+                    relationshipId: relationship.id,
+                    actorId,
+                    status,
+                    endedAt: new Date(),
+                    endReason: null,
+                  },
+            );
       await prisma.user.update({ where: { id: actorId }, data: { status: 'SUSPENDED' } });
       if (status === 'TERMINATED') {
         await expect(cleanup()).resolves.toEqual({ status: 'STATE_CHANGED' });
       } else {
         await expect(cleanup()).rejects.toBeInstanceOf(PendingInvitationConflict);
       }
-      expect(await prisma.trainerAthleteRelationship.findUniqueOrThrow({ where: { id: relationship.id } })).toMatchObject({
+      expect(
+        await prisma.trainerAthleteRelationship.findUniqueOrThrow({
+          where: { id: relationship.id },
+        }),
+      ).toMatchObject({
         status: pending ? 'PENDING' : 'ACTIVE',
         endedAt: null,
         respondedAt: null,

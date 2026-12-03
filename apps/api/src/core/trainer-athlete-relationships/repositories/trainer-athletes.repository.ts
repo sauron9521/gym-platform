@@ -209,7 +209,9 @@ export class TrainerAthletesRepository {
   async closePendingInvitation(command: ClosePendingInvitationCommand) {
     try {
       return await this.prisma.$transaction(async (tx) => {
-        const [pending] = await tx.$queryRaw<Array<{ trainerId: string; athleteId: string; initiatedById: string }>>`
+        const [pending] = await tx.$queryRaw<
+          Array<{ trainerId: string; athleteId: string; initiatedById: string }>
+        >`
           SELECT "trainer_id" AS "trainerId", "athlete_id" AS "athleteId", "initiated_by_id" AS "initiatedById"
           FROM "trainer_athletes"
           WHERE "id" = ${command.relationshipId} AND "status" = 'PENDING'
@@ -218,7 +220,9 @@ export class TrainerAthletesRepository {
         if (
           !pending ||
           ![pending.trainerId, pending.athleteId].includes(command.actorId) ||
-          (command.status === 'DECLINED' ? pending.initiatedById === command.actorId : pending.initiatedById !== command.actorId) ||
+          (command.status === 'DECLINED'
+            ? pending.initiatedById === command.actorId
+            : pending.initiatedById !== command.actorId) ||
           !(await lockActiveRelationshipActor(tx, command.actorId))
         ) {
           throw new PendingInvitationConflict();
@@ -235,7 +239,10 @@ export class TrainerAthletesRepository {
         const relationship = await tx.trainerAthleteRelationship.update({
           where: { id: command.relationshipId, status: 'PENDING' },
           data,
-          select: pending.trainerId === command.actorId ? trainerAthleteHistoricalSelect : trainerAthleteSelect,
+          select:
+            pending.trainerId === command.actorId
+              ? trainerAthleteHistoricalSelect
+              : trainerAthleteSelect,
         });
         await publishRelationshipTransition(tx, relationship);
         return relationship;
