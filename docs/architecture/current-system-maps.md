@@ -87,7 +87,6 @@ Observed Core Nest module imports (consumer to provider), excluding common/infra
 flowchart LR
     Authentication --> Accounts
     Relationships["Trainer relationships"] --> Accounts
-    Exercises --> Relationships
     Exercises --> Accounts
     Programs["Training programs"] --> Exercises
     Programs --> Relationships
