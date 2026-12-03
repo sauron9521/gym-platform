@@ -75,7 +75,15 @@ describe('ExerciseTrainerAccessRepository lock ordering', () => {
   it('locks relationship before exercise and grant write', async () => {
     const result = await repository.grant('exercise-1', 'athlete-1', 'trainer-1');
     expect(result.status).toBe('GRANTED');
-    expect(order).toEqual(['relationship', 'exercise', 'owner', 'recipient', 'profile', 'capability', 'grant']);
+    expect(order).toEqual([
+      'relationship',
+      'exercise',
+      'owner',
+      'recipient',
+      'profile',
+      'capability',
+      'grant',
+    ]);
     expect(tx.exercise.findFirst).not.toHaveBeenCalled();
     expect(capabilities.getAccountCapabilitiesForWrite).toHaveBeenCalledWith(tx, 'trainer-1');
   });
@@ -91,7 +99,11 @@ describe('ExerciseTrainerAccessRepository lock ordering', () => {
     expect(tx.exerciseTrainerAccess.upsert).not.toHaveBeenCalled();
     expect(capabilities.getAccountCapabilitiesForWrite).not.toHaveBeenCalled();
     tx.user.findUnique.mockResolvedValue({ trainerProfile: null });
-    capabilities.getAccountCapabilitiesForWrite.mockResolvedValue({ athlete: true, trainer: false, admin: false });
+    capabilities.getAccountCapabilitiesForWrite.mockResolvedValue({
+      athlete: true,
+      trainer: false,
+      admin: false,
+    });
     await expect(repository.grant('exercise-1', 'athlete-1', 'trainer-1')).resolves.toEqual({
       status: 'NO_ACTIVE_RELATIONSHIP',
     });
