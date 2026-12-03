@@ -64,7 +64,10 @@ describe('Workout management capability revocation (PostgreSQL)', () => {
   it.each(['suspension', 'Admin promotion'] as const)(
     'denies stale positive workout reads after %s',
     async (change) => {
-      await prisma.user.update({ where: { id: athleteId }, data: { status: 'ACTIVE', role: 'ATHLETE' } });
+      await prisma.user.update({
+        where: { id: athleteId },
+        data: { status: 'ACTIVE', role: 'ATHLETE' },
+      });
       const workout = await prisma.workout.create({
         data: {
           title: `Read eligibility ${suffix}`,
@@ -82,10 +85,14 @@ describe('Workout management capability revocation (PostgreSQL)', () => {
       const actor = { id: athleteId, role: 'ATHLETE' as const };
       const query = { page: 1, limit: 100 };
       const original = usersRepository.findCapabilitySnapshot.bind(usersRepository);
-      const data = change === 'suspension' ? { status: 'SUSPENDED' as const } : { role: 'ADMIN' as const };
+      const data =
+        change === 'suspension' ? { status: 'SUSPENDED' as const } : { role: 'ADMIN' as const };
       const spy = vi.spyOn(usersRepository, 'findCapabilitySnapshot');
       async function stalePreflight() {
-        await prisma.user.update({ where: { id: athleteId }, data: { status: 'ACTIVE', role: 'ATHLETE' } });
+        await prisma.user.update({
+          where: { id: athleteId },
+          data: { status: 'ACTIVE', role: 'ATHLETE' },
+        });
         spy.mockImplementationOnce(async (id) => {
           const snapshot = await original(id);
           await prisma.user.update({ where: { id }, data });
@@ -95,20 +102,35 @@ describe('Workout management capability revocation (PostgreSQL)', () => {
       try {
         expect(await workouts.findOne(workout.id, actor)).toMatchObject({ id: workout.id });
         expect(await repository.findCompletedExport(workout.id, athleteId)).not.toBeNull();
-        expect(await repository.findByIdempotencyKey(athleteId, workout.idempotencyKey!)).not.toBeNull();
+        expect(
+          await repository.findByIdempotencyKey(athleteId, workout.idempotencyKey!),
+        ).not.toBeNull();
 
         await stalePreflight();
-        expect(await workouts.findMany(actor, query)).toMatchObject({ data: [], meta: { total: 0 } });
+        expect(await workouts.findMany(actor, query)).toMatchObject({
+          data: [],
+          meta: { total: 0 },
+        });
         await stalePreflight();
-        expect(await workouts.findMany(actor, { ...query, view: 'summary' })).toMatchObject({ data: [], meta: { total: 0 } });
+        expect(await workouts.findMany(actor, { ...query, view: 'summary' })).toMatchObject({
+          data: [],
+          meta: { total: 0 },
+        });
         await stalePreflight();
         await expect(workouts.findOne(workout.id, actor)).rejects.toBeInstanceOf(NotFoundException);
         await stalePreflight();
-        await expect(workouts.exportCompleted(workout.id, actor, { locale: 'en' })).rejects.toBeInstanceOf(NotFoundException);
-        expect(await repository.findByIdempotencyKey(athleteId, workout.idempotencyKey!)).toBeNull();
+        await expect(
+          workouts.exportCompleted(workout.id, actor, { locale: 'en' }),
+        ).rejects.toBeInstanceOf(NotFoundException);
+        expect(
+          await repository.findByIdempotencyKey(athleteId, workout.idempotencyKey!),
+        ).toBeNull();
       } finally {
         spy.mockRestore();
-        await prisma.user.update({ where: { id: athleteId }, data: { status: 'ACTIVE', role: 'ATHLETE' } });
+        await prisma.user.update({
+          where: { id: athleteId },
+          data: { status: 'ACTIVE', role: 'ATHLETE' },
+        });
       }
     },
   );

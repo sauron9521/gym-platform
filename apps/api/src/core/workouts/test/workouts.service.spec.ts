@@ -164,7 +164,10 @@ describe('WorkoutsService', () => {
 
     expect(usersService.getAccountCapabilities).toHaveBeenCalledWith(trainer.id);
     expect(repository.findMany).toHaveBeenCalledWith({
-      where: { athleteId: trainer.id, athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } } },
+      where: {
+        athleteId: trainer.id,
+        athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+      },
       skip: 0,
       take: 20,
     });
@@ -436,7 +439,10 @@ describe('WorkoutsService', () => {
 
       expect(result).toEqual(response);
       expect(repository.findManySummary).toHaveBeenCalledWith({
-        where: { athleteId: athlete.id, athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } } },
+        where: {
+          athleteId: athlete.id,
+          athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+        },
         skip: 0,
         take: 10,
       });
@@ -520,7 +526,11 @@ describe('WorkoutsService', () => {
       });
 
       expect(repository.findManySummary).toHaveBeenCalledWith({
-        where: { athleteId: athlete.id, athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } }, status: 'COMPLETED' },
+        where: {
+          athleteId: athlete.id,
+          athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+          status: 'COMPLETED',
+        },
         skip: 0,
         take: 3,
         orderBy: [{ completedAt: { sort: 'desc', nulls: 'last' } }, { id: 'desc' }],
