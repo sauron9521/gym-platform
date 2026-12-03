@@ -209,9 +209,11 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
       await expect(
         versionService.findPublishedVersions(program.id, actor, { limit: 10 }),
       ).resolves.toMatchObject({ data: [{ id: versionId }], nextBeforeVersion: null });
-      await expect(versionService.findVersion(program.id, versionId, actor)).resolves.toMatchObject({
-        id: versionId,
-      });
+      await expect(versionService.findVersion(program.id, versionId, actor)).resolves.toMatchObject(
+        {
+          id: versionId,
+        },
+      );
 
       const original = service.findOne.bind(service);
       const spy = vi.spyOn(service, 'findOne').mockImplementationOnce(async (id, currentActor) => {
