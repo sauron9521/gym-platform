@@ -23,7 +23,11 @@ import {
   isSelfInvitation,
   resolveInvitationDirection,
 } from '../domain/invitation-policy.js';
-import { fullRelationshipReadWhere } from '../policies/trainer-athlete-read.policy.js';
+import {
+  fullRelationshipReadWhere,
+  participantRelationshipReadWhere,
+  trainerRelationshipReadWhere,
+} from '../policies/trainer-athlete-read.policy.js';
 import { TrainerAthletesRepository } from '../repositories/trainer-athletes.repository.js';
 import { TrainerAthleteTerminationService } from './trainer-athlete-termination.service.js';
 
@@ -114,8 +118,8 @@ export class TrainerAthletesService implements ExerciseAccessReader, ProgramRela
 
     const where: Prisma.TrainerAthleteRelationshipWhereInput = {
       ...(query.scope === 'trainer'
-        ? { trainerId: actor.id }
-        : { OR: [{ trainerId: actor.id }, { athleteId: actor.id }] }),
+        ? trainerRelationshipReadWhere(actor.id, true)
+        : participantRelationshipReadWhere(actor.id)),
       ...(query.status ? { status: query.status } : {}),
     };
 
@@ -150,9 +154,10 @@ export class TrainerAthletesService implements ExerciseAccessReader, ProgramRela
     // A revoked trainer must still be able to view the minimal relationship
     // state needed to decline, cancel, or terminate it, without contact fields.
     // This applies to PENDING / ACTIVE as well as historical relationships.
-    const restricted = await this.trainerAthletesRepository.findRestrictedById(id, {
-      trainerId: actor.id,
-    });
+    const restricted = await this.trainerAthletesRepository.findRestrictedById(
+      id,
+      trainerRelationshipReadWhere(actor.id),
+    );
 
     if (!restricted) {
       throw new NotFoundException('Relationship not found');
