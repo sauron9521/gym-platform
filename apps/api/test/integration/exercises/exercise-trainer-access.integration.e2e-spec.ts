@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
 import { PasswordHasher } from '@nestjs/authentication';
-import { StandardSchemaValidationPipe, type INestApplication } from '@nestjs/common';
+import {
+  NotFoundException,
+  StandardSchemaValidationPipe,
+  type INestApplication,
+} from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { ThrottlerGuard } from '@nestjs/throttler';
@@ -10,6 +14,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { TrainerAthletesRepository } from '../../../src/core/trainer-athlete-relationships/repositories/trainer-athletes.repository.js';
 import { AppModule } from '../../../src/app.module.js';
+import { ExercisesService } from '../../../src/core/exercises/services/exercises.service.js';
 import { buildExerciseVisibilityWhere } from '../../../src/core/exercises/policies/exercise-access.policy.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
@@ -411,6 +416,69 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
       await prisma.exercise.delete({ where: { id: custom.id } });
     }
   });
+
+  it.each(['ATHLETE_CUSTOM', 'TRAINER_CUSTOM'] as const)(
+    'rechecks current ownership eligibility for %s list, detail and workout selection',
+    async (source) => {
+      const service = app.get(ExercisesService);
+      const name = `${base}-own-current-${source}`;
+      const own = await prisma.exercise.create({
+        data: {
+          name,
+          source,
+          createdById: trainerId,
+          visibility: source === 'ATHLETE_CUSTOM' ? 'PRIVATE' : null,
+        },
+        select: { id: true },
+      });
+      const actor = { id: trainerId, role: 'TRAINER' as const };
+      const access = { activeTrainerIds: [], activeAthleteIds: [] };
+      const query = { page: 1, limit: 10, search: name };
+      try {
+        await prisma.trainerProfile.create({
+          data: {
+            userId: trainerId,
+            isActive: false,
+            approvedAt: new Date(),
+            approvedById: ownerId,
+          },
+        });
+        // Revoked Trainer remains an active Athlete and retains their own exercises.
+        expect(await service.findOne(own.id, actor, access)).toMatchObject({ id: own.id });
+        expect(await service.findMany(actor, query, access)).toMatchObject({
+          data: [{ id: own.id }],
+          meta: { total: 1 },
+        });
+        expect(await service.findAvailableForWorkout(actor, [own.id], access)).toHaveLength(1);
+
+        for (const change of [
+          { status: 'SUSPENDED' as const },
+          { status: 'ACTIVE' as const, role: 'ADMIN' as const },
+        ]) {
+          await prisma.user.update({ where: { id: trainerId }, data: change });
+          await expect(service.findOne(own.id, actor, access)).rejects.toBeInstanceOf(
+            NotFoundException,
+          );
+          expect(await service.findMany(actor, query, access)).toMatchObject({
+            data: [],
+            meta: { total: 0 },
+          });
+          await expect(service.findAvailableForWorkout(actor, [own.id], access)).rejects.toThrow(
+            'One or more exercises are not available',
+          );
+          // Public catalog remains public even with a stale actor.
+          expect(await service.findOne(globalId, actor, access)).toMatchObject({ id: globalId });
+        }
+      } finally {
+        await prisma.user.update({
+          where: { id: trainerId },
+          data: { status: 'ACTIVE', role: 'TRAINER' },
+        });
+        await prisma.trainerProfile.deleteMany({ where: { userId: trainerId } });
+        await prisma.exercise.delete({ where: { id: own.id } });
+      }
+    },
+  );
 
   it('revokes all grants when visibility becomes PRIVATE', async () => {
     const server = app.getHttpServer();

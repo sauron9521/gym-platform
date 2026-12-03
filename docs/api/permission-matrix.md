@@ -361,3 +361,14 @@ restore access after suspension or revocation. Existing collaboration
 rights of an active athlete are not removed solely because their trainer
 is suspended or revoked. Self-owned exercise and historical workout
 semantics are unchanged.
+
+## Current account checks for owned exercise reads (#288)
+
+Owned Athlete and Trainer custom exercises require the owner's account to
+remain active, non-deleted and non-Admin in the final visibility predicate.
+The same predicate applies to catalog list rows, pagination totals, detail
+and workout exercise selection. Active former Trainers retain their own
+custom exercises after approval revocation; stale sessions of suspended
+or promoted Admin accounts cannot reveal them. Public catalog visibility,
+cross-account collaboration rules, and transaction-scoped write checks
+remain unchanged.

@@ -7,6 +7,20 @@ import type {
   ExerciseCreationScope,
 } from '../types/exercise.types.js';
 
+const activeAthleteAccount = {
+  deletedAt: null,
+  status: 'ACTIVE',
+  role: { not: 'ADMIN' },
+} satisfies Prisma.UserWhereInput;
+
+/** Ownership survives Trainer approval revocation, not account suspension or Admin promotion. */
+function ownCustomExerciseWhere(
+  actor: ExerciseActor,
+  source: 'ATHLETE_CUSTOM' | 'TRAINER_CUSTOM',
+): Prisma.ExerciseWhereInput {
+  return { source, createdById: actor.id, createdBy: { is: activeAthleteAccount } };
+}
+
 /** Centralizes all exercise read and write visibility rules. */
 export function buildExerciseVisibilityWhere(
   actor: ExerciseActor | null,
@@ -27,14 +41,11 @@ export function buildExerciseVisibilityWhere(
       OR: [
         { source: 'GLOBAL' },
 
-        {
-          source: 'ATHLETE_CUSTOM',
-          createdById: actor.id,
-        },
+        ownCustomExerciseWhere(actor, 'ATHLETE_CUSTOM'),
 
         // An approved ATHLETE-role trainer can create Trainer-scoped exercises.
         // Ownership grants access to their own creations even if approval ends.
-        { source: 'TRAINER_CUSTOM', createdById: actor.id },
+        ownCustomExerciseWhere(actor, 'TRAINER_CUSTOM'),
 
         // Approved ATHLETE-role trainers may also read explicitly shared athlete exercises.
         ...(access.activeAthleteIds.length > 0 ? [sharedAthleteExerciseWhere(actor, access)] : []),
@@ -51,7 +62,7 @@ export function buildExerciseVisibilityWhere(
                 some: {
                   athleteId: actor.id,
                   status: 'ACTIVE',
-                  athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+                  athlete: { is: activeAthleteAccount },
                 },
               },
             },
@@ -68,12 +79,9 @@ export function buildExerciseVisibilityWhere(
 
         // A legacy TRAINER identity is also an Athlete; preserve its own
         // private exercises without requiring any trainer-side grant.
-        { source: 'ATHLETE_CUSTOM', createdById: actor.id },
+        ownCustomExerciseWhere(actor, 'ATHLETE_CUSTOM'),
 
-        {
-          source: 'TRAINER_CUSTOM',
-          createdById: actor.id,
-        },
+        ownCustomExerciseWhere(actor, 'TRAINER_CUSTOM'),
 
         sharedAthleteExerciseWhere(actor, access),
       ],
@@ -224,9 +232,7 @@ function sharedAthleteExerciseWhere(
         // A cached activeAthleteIds list must never outlive moderation.
         trainer: {
           is: {
-            deletedAt: null,
-            status: 'ACTIVE',
-            role: { not: 'ADMIN' },
+            ...activeAthleteAccount,
             OR: [
               { trainerProfile: { is: { isActive: true } } },
               { role: 'TRAINER', trainerProfile: { is: null } },
