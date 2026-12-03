@@ -392,6 +392,21 @@ describe('TrainingProgramsService', () => {
     });
   });
 
+  const expectedOwnerWhere = {
+    trainerId: trainer.id,
+    trainer: {
+      is: {
+        deletedAt: null,
+        status: 'ACTIVE',
+        role: { not: 'ADMIN' },
+        OR: [
+          { trainerProfile: { is: { isActive: true } } },
+          { role: 'TRAINER', trainerProfile: { is: null } },
+        ],
+      },
+    },
+  };
+
   describe('findMany', () => {
     it('should return only programs belonging to the trainer', async () => {
       const response = {
@@ -413,10 +428,7 @@ describe('TrainingProgramsService', () => {
       });
 
       expect(repository.findMany).toHaveBeenCalledWith({
-        where: {
-          trainerId: trainer.id,
-          status: 'DRAFT',
-        },
+        where: { ...expectedOwnerWhere, status: 'DRAFT' },
         skip: 0,
         take: 20,
       });
@@ -442,9 +454,7 @@ describe('TrainingProgramsService', () => {
 
       const result = await service.findOne('program-1', trainer);
 
-      expect(repository.findProgramById).toHaveBeenCalledWith('program-1', {
-        trainerId: trainer.id,
-      });
+      expect(repository.findProgramById).toHaveBeenCalledWith('program-1', expectedOwnerWhere);
 
       expect(result).toEqual(program);
     });

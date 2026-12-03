@@ -1,18 +1,6 @@
 import type { Prisma } from '#prisma/client';
 
-const activeParticipant = {
-  deletedAt: null,
-  status: 'ACTIVE',
-  role: { not: 'ADMIN' },
-} satisfies Prisma.UserWhereInput;
-
-const activeTrainer = {
-  ...activeParticipant,
-  OR: [
-    { trainerProfile: { is: { isActive: true } } },
-    { role: 'TRAINER' as const, trainerProfile: { is: null } },
-  ],
-};
+import { activeParticipant, activeTrainer } from './training-program-owner-read.policy.js';
 
 /**
  * Participant-scoped, restricted reads include an eligible user's own athlete

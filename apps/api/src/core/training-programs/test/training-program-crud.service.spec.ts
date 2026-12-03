@@ -17,6 +17,21 @@ describe('TrainingProgramCrudService', () => {
   };
   const access = { assertTrainer: vi.fn() };
   const trainer: TrainingProgramActor = { id: 'trainer-1', role: 'TRAINER' };
+  const expectedOwnerWhere = {
+    trainerId: trainer.id,
+    trainer: {
+      is: {
+        deletedAt: null,
+        status: 'ACTIVE',
+        role: { not: 'ADMIN' },
+        OR: [
+          { trainerProfile: { is: { isActive: true } } },
+          { role: 'TRAINER', trainerProfile: { is: null } },
+        ],
+      },
+    },
+  };
+
   const athlete: TrainingProgramActor = { id: 'athlete-1', role: 'ATHLETE' };
   const prismaError = (code: string) =>
     new Prisma.PrismaClientKnownRequestError('Write conflict', {
@@ -95,7 +110,7 @@ describe('TrainingProgramCrudService', () => {
       response,
     );
     expect(repository.findMany).toHaveBeenCalledExactlyOnceWith({
-      where: { trainerId: trainer.id, status: 'DRAFT' },
+      where: { ...expectedOwnerWhere, status: 'DRAFT' },
       skip: 20,
       take: 10,
     });
@@ -104,7 +119,7 @@ describe('TrainingProgramCrudService', () => {
   it('does not send an absent status as a filter', async () => {
     await service.findMany(trainer, { page: 1, limit: 100 });
     expect(repository.findMany).toHaveBeenCalledExactlyOnceWith({
-      where: { trainerId: trainer.id },
+      where: expectedOwnerWhere,
       skip: 0,
       take: 100,
     });
@@ -135,9 +150,10 @@ describe('TrainingProgramCrudService', () => {
 
   it('returns only a program scoped to the authenticated trainer', async () => {
     await expect(service.findOne('program-1', trainer)).resolves.toBe(program);
-    expect(repository.findProgramById).toHaveBeenCalledExactlyOnceWith('program-1', {
-      trainerId: trainer.id,
-    });
+    expect(repository.findProgramById).toHaveBeenCalledExactlyOnceWith(
+      'program-1',
+      expectedOwnerWhere,
+    );
   });
 
   it('hides missing or foreign programs from a trainer', async () => {
