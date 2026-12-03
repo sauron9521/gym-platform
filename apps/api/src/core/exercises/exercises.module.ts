@@ -7,6 +7,7 @@ import { ExerciseTrainerAccessService } from './services/exercise-trainer-access
 import { TrainerAthleteRelationshipsModule } from '#core/trainer-athlete-relationships/trainer-athlete-relationships.module';
 import { AccountsModule } from '#core/accounts/accounts.module';
 import { WORKOUT_EXERCISE_READER } from './types/workout-exercise-reader.contract.js';
+import { TRAINING_PROGRAM_EXERCISE_READER } from './types/training-program-exercise-reader.contract.js';
 
 @Module({
   imports: [TrainerAthleteRelationshipsModule, AccountsModule],
@@ -15,9 +16,15 @@ import { WORKOUT_EXERCISE_READER } from './types/workout-exercise-reader.contrac
     ExercisesRepository,
     ExercisesService,
     { provide: WORKOUT_EXERCISE_READER, useExisting: ExercisesService },
+    { provide: TRAINING_PROGRAM_EXERCISE_READER, useExisting: ExercisesService },
     ExerciseTrainerAccessRepository,
     ExerciseTrainerAccessService,
   ],
-  exports: [ExercisesService, ExerciseTrainerAccessService, WORKOUT_EXERCISE_READER],
+  exports: [
+    ExercisesService,
+    ExerciseTrainerAccessService,
+    WORKOUT_EXERCISE_READER,
+    TRAINING_PROGRAM_EXERCISE_READER,
+  ],
 })
 export class ExercisesModule {}

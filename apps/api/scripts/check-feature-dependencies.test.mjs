@@ -1571,3 +1571,45 @@ test.each([
     assert.deepEqual(check(), []);
   });
 });
+
+test('AAR15.4c Training Programs uses only the named program exercise reader', () => {
+  fixture(({ module, source, check }) => {
+    const feature = 'training-programs';
+    const file = 'services/training-program-exercise.service.ts';
+    const token =
+      "import { TRAINING_PROGRAM_EXERCISE_READER, type TrainingProgramExerciseReader } from '#core/exercises/public-api';";
+    module('exercises');
+    module(feature);
+    source(feature, file, token);
+    assert.match(check().join(' '), /requires ExercisesModule/);
+    assert.match(check().join(' '), /must be exported by exercises.module.ts/);
+    module(
+      'exercises',
+      '@Module({ exports: [TRAINING_PROGRAM_EXERCISE_READER, ExercisesService] }) export class ExercisesModule {}',
+    );
+    module(feature, "import { ExercisesModule } from '#core/exercises/exercises.module';");
+    assert.deepEqual(check(), []);
+    for (const forbidden of [
+      "import { ExercisesService } from '#core/exercises/public-api';",
+      "import { WORKOUT_EXERCISE_READER } from '#core/exercises/public-api';",
+      "import * as exercises from '#core/exercises/public-api';",
+      "import broad, { TRAINING_PROGRAM_EXERCISE_READER } from '#core/exercises/public-api';",
+      "const exercises = import('#core/exercises/public-api');",
+      "export * from '#core/exercises/public-api';",
+    ]) {
+      source(feature, file, forbidden);
+      assert.match(
+        check().join(' '),
+        /TrainingPrograms-to-Exercises must use the narrow named reader/,
+      );
+    }
+    source(
+      feature,
+      file,
+      "import { ExercisesService } from '#core/exercises/services/exercises.service';",
+    );
+    assert.match(check().join(' '), /TrainingPrograms-to-Exercises must use public-api/);
+    source(feature, file, token);
+    assert.deepEqual(check(), []);
+  });
+});

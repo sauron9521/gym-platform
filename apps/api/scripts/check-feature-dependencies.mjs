@@ -641,6 +641,51 @@ export function checkFeatureDependencies(repositoryRoot) {
               }
             }
           }
+          // AAR15.4c: Training Programs consumes only the program exercise reader.
+          if (name === 'training-programs' && targetFeature === 'exercises') {
+            if (!isModule && !isPublicContract) {
+              errors.push(
+                display +
+                  ": TrainingPrograms-to-Exercises must use public-api or ExercisesModule: '" +
+                  imported.path +
+                  "'",
+              );
+            }
+            if (
+              isPublicContract &&
+              !imported.typeOnly &&
+              (imported.kind !== 'static-import' ||
+                !imported.clause?.startsWith('{') ||
+                imported.symbols.length !== 1 ||
+                imported.symbols[0] !== 'TRAINING_PROGRAM_EXERCISE_READER')
+            ) {
+              errors.push(
+                display + ': TrainingPrograms-to-Exercises must use the narrow named reader',
+              );
+            }
+            if (isPublicContract && imported.symbols.includes('TRAINING_PROGRAM_EXERCISE_READER')) {
+              const moduleImports = parseModuleImports(moduleSources.get(name));
+              if (
+                !moduleImports.some(
+                  (entry) =>
+                    sourceAliasPath(entry.path ?? '') === 'core/exercises/exercises.module' &&
+                    !entry.typeOnly,
+                )
+              ) {
+                errors.push(
+                  display + ': TRAINING_PROGRAM_EXERCISE_READER requires ExercisesModule',
+                );
+              }
+              if (
+                !moduleMetadata.get(targetFeature).exports.has('TRAINING_PROGRAM_EXERCISE_READER')
+              ) {
+                errors.push(
+                  display +
+                    ': TRAINING_PROGRAM_EXERCISE_READER must be exported by exercises.module.ts',
+                );
+              }
+            }
+          }
           if (!isModule && !isServiceOrType && !isPublicContract) {
             errors.push(
               display +

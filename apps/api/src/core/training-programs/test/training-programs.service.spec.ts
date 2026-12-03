@@ -9,7 +9,6 @@ import { AssignmentCreationError } from '../application/assignment-creation.js';
 import { DraftVersionCreationConflict } from '../application/draft-version-creation.js';
 import { TrainingProgramsService } from '../services/training-programs.service.js';
 import type { TrainingProgramActor } from '../types/training-program.types.js';
-import { ExercisesService } from '#core/exercises/public-api';
 import { TrainerAthletesService } from '#core/trainer-athlete-relationships/public-api';
 import { TrainingProgramAccessService } from '../services/training-program-access.service.js';
 import { TrainingProgramWorkoutService } from '../services/training-program-workout.service.js';
@@ -232,13 +231,11 @@ describe('TrainingProgramsService', () => {
       createPublishProgramUseCase(versionRepositoryMock, crudService),
     );
 
-    const exercisesService = exercisesServiceMock as unknown as ExercisesService;
-
     const workoutService = new TrainingProgramWorkoutService(workoutRepositoryMock, accessService);
 
     const exerciseService = new TrainingProgramExerciseService(
       exerciseRepositoryMock,
-      exercisesService,
+      exercisesServiceMock,
       accessService,
     );
 
