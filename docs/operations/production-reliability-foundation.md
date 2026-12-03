@@ -275,6 +275,13 @@ Redis client while its peer remains reachable. The disconnected application
 returns HTTP 503. The peer continues enforcing the shared quota, and the
 reconnected application observes the same exhausted quota.
 
+The PostgreSQL-backed drain regression holds a real HTTP request open
+while one test application stops accepting connections. The peer executes
+database-backed HTTP requests during and after shutdown. Releasing the held
+request lets it finish its database query before the draining pool closes.
+This validates the Nest shutdown lifecycle in one test process. The
+container-level signal and routing path remains part of the replica rehearsal.
+
 This is same-version replica recovery and scale-down, not a cross-version
 application rollback or a zero-downtime guarantee during failure onset.
 The volume is shared only inside this single-host disposable project;
