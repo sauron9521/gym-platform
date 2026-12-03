@@ -284,9 +284,11 @@ export class TrainingProgramVersionRepository {
     });
   }
 
-  async publishVersion(programId: string, versionId: string) {
+  async publishVersion(programId: string, versionId: string, trainerId: string) {
     return this.prisma
       .$transaction(async (tx) => {
+        await this.accountCapabilities.assertTrainerCapabilityForWrite(tx, trainerId);
+
         // Every draft mutator writes to the version row, so this lock makes
         // the authoritative validation and publication atomic.
         const drafts = await tx.$queryRaw<Array<{ id: string }>>`
@@ -295,6 +297,10 @@ export class TrainingProgramVersionRepository {
           WHERE "id" = ${versionId}
             AND "program_id" = ${programId}
             AND "status" = 'DRAFT'
+            AND EXISTS (
+              SELECT 1 FROM "training_programs"
+              WHERE "id" = ${programId} AND "trainer_id" = ${trainerId}
+            )
           FOR UPDATE
         `;
 
@@ -384,6 +390,7 @@ export class TrainingProgramVersionRepository {
         const programUpdate = await tx.trainingProgram.updateMany({
           where: {
             id: programId,
+            trainerId,
             status: { not: 'ARCHIVED' },
           },
           data: {

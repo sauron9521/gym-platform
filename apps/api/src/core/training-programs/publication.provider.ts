@@ -25,8 +25,8 @@ export function createPublishProgramUseCase(
       }
       return version;
     },
-    publishAtomically({ programId, versionId }) {
-      return repository.publishVersion(programId, versionId);
+    publishAtomically({ programId, versionId, actor }) {
+      return repository.publishVersion(programId, versionId, actor.id);
     },
   };
   return new PublishProgramUseCase(port);

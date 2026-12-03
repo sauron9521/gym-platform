@@ -243,3 +243,14 @@ duration changes still lock the version before checking scheduled workout
 weeks. The PostgreSQL lifecycle suite covers permitted edits, foreign and
 archived program rejection, and revocation after a positive preflight.
 Publication and assignment remain separate #288 review slices.
+
+## Atomic training program publication (#288)
+
+Publication repeats the Trainer capability check under the Accounts
+User/Profile locks before taking the draft lock. The draft must belong to
+the authenticated Trainer, and the final program update requires the
+same owner and a non-archived program. Locked draft-content validation
+and exercise availability checks remain in the publication transaction.
+PostgreSQL tests cover foreign ownership and concurrent revocation after
+positive service preflight. Assignment and the broader matrix remain
+separate #288 review slices.

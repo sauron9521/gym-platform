@@ -529,8 +529,15 @@ describe('TrainingProgramVersionRepository', () => {
         (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
 
-      const result = await repository.publishVersion('program-1', 'version-1');
+      const result = await repository.publishVersion('program-1', 'version-1', 'trainer-1');
 
+      expect(capability.assertTrainerCapabilityForWrite).toHaveBeenCalledExactlyOnceWith(
+        tx,
+        'trainer-1',
+      );
+      expect(capability.assertTrainerCapabilityForWrite.mock.invocationCallOrder[0]).toBeLessThan(
+        tx.$queryRaw.mock.invocationCallOrder[0]!,
+      );
       expect(tx.$queryRaw).toHaveBeenCalledTimes(2);
       expect(tx.trainingProgram.findUnique).toHaveBeenCalledWith({
         where: { id: 'program-1' },
@@ -548,7 +555,7 @@ describe('TrainingProgramVersionRepository', () => {
         data: { status: 'PUBLISHED', publishedAt: expect.any(Date) },
       });
       expect(tx.trainingProgram.updateMany).toHaveBeenCalledWith({
-        where: { id: 'program-1', status: { not: 'ARCHIVED' } },
+        where: { id: 'program-1', trainerId: 'trainer-1', status: { not: 'ARCHIVED' } },
         data: { status: 'PUBLISHED' },
       });
       expect(result).toEqual(publishedVersion);
@@ -563,7 +570,7 @@ describe('TrainingProgramVersionRepository', () => {
       models.$transaction.mockImplementation(
         (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
-      expect(await repository.publishVersion('program-1', 'version-1')).toBeNull();
+      expect(await repository.publishVersion('program-1', 'version-1', 'trainer-1')).toBeNull();
       expect(tx.trainingProgramVersion.findUnique).not.toHaveBeenCalled();
       expect(tx.trainingProgramVersion.updateMany).not.toHaveBeenCalled();
     });
@@ -580,9 +587,9 @@ describe('TrainingProgramVersionRepository', () => {
       models.$transaction.mockImplementation(
         (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
-      await expect(repository.publishVersion('program-1', 'version-1')).rejects.toThrow(
-        'A program must contain at least one workout',
-      );
+      await expect(
+        repository.publishVersion('program-1', 'version-1', 'trainer-1'),
+      ).rejects.toThrow('A program must contain at least one workout');
       expect(tx.trainingProgramVersion.updateMany).not.toHaveBeenCalled();
     });
 
@@ -602,9 +609,9 @@ describe('TrainingProgramVersionRepository', () => {
       models.$transaction.mockImplementation(
         (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
-      await expect(repository.publishVersion('program-1', 'version-1')).rejects.toThrow(
-        'A workout week cannot exceed the program duration',
-      );
+      await expect(
+        repository.publishVersion('program-1', 'version-1', 'trainer-1'),
+      ).rejects.toThrow('A workout week cannot exceed the program duration');
       expect(tx.trainingProgramVersion.updateMany).not.toHaveBeenCalled();
     });
 
@@ -628,7 +635,7 @@ describe('TrainingProgramVersionRepository', () => {
       models.$transaction.mockImplementation(
         (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
-      expect(await repository.publishVersion('program-1', 'version-1')).toBeNull();
+      expect(await repository.publishVersion('program-1', 'version-1', 'trainer-1')).toBeNull();
       expect(tx.trainingProgramVersion.updateMany).toHaveBeenCalledTimes(1);
       expect(tx.trainingProgram.updateMany).toHaveBeenCalledTimes(1);
     });
@@ -674,9 +681,9 @@ describe('TrainingProgramVersionRepository', () => {
       models.$transaction.mockImplementation(
         (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
-      await expect(repository.publishVersion('program-1', 'version-1')).rejects.toThrow(
-        'A program references unavailable exercises',
-      );
+      await expect(
+        repository.publishVersion('program-1', 'version-1', 'trainer-1'),
+      ).rejects.toThrow('A program references unavailable exercises');
       expect(tx.trainingProgramVersion.updateMany).not.toHaveBeenCalled();
       expect(tx.trainingProgram.updateMany).not.toHaveBeenCalled();
     });
@@ -699,9 +706,9 @@ describe('TrainingProgramVersionRepository', () => {
       models.$transaction.mockImplementation(
         (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
-      await expect(repository.publishVersion('program-1', 'version-1')).rejects.toThrow(
-        'A program references unavailable exercises',
-      );
+      await expect(
+        repository.publishVersion('program-1', 'version-1', 'trainer-1'),
+      ).rejects.toThrow('A program references unavailable exercises');
       expect(tx.trainingProgramVersion.updateMany).not.toHaveBeenCalled();
     });
 
@@ -745,7 +752,9 @@ describe('TrainingProgramVersionRepository', () => {
       models.$transaction.mockImplementation(
         (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
       );
-      await expect(repository.publishVersion('program-1', 'version-1')).resolves.toEqual(published);
+      await expect(
+        repository.publishVersion('program-1', 'version-1', 'trainer-1'),
+      ).resolves.toEqual(published);
       expect(tx.$queryRaw).toHaveBeenCalledTimes(2);
       expect(tx.trainingProgramVersion.updateMany).toHaveBeenCalledOnce();
     });
@@ -753,7 +762,9 @@ describe('TrainingProgramVersionRepository', () => {
     it('propagates unexpected transaction errors', async () => {
       const databaseError = new Error('Database connection lost');
       models.$transaction.mockRejectedValue(databaseError);
-      await expect(repository.publishVersion('program-1', 'version-1')).rejects.toBe(databaseError);
+      await expect(repository.publishVersion('program-1', 'version-1', 'trainer-1')).rejects.toBe(
+        databaseError,
+      );
     });
   });
 

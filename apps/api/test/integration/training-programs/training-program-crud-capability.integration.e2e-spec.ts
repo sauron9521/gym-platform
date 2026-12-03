@@ -23,6 +23,7 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
   let versions: TrainingProgramVersionRepository;
   let versionService: TrainingProgramVersionService;
   const userIds: string[] = [];
+  const exerciseIds: string[] = [];
 
   async function trainerFixture() {
     const trainer = await prisma.user.create({
@@ -64,6 +65,7 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
         where: { program: { trainerId: { in: userIds } } },
       });
       await prisma.trainingProgram.deleteMany({ where: { trainerId: { in: userIds } } });
+      await prisma.exercise.deleteMany({ where: { id: { in: exerciseIds } } });
       await prisma.trainerProfile.deleteMany({ where: { userId: { in: userIds } } });
       await prisma.user.deleteMany({ where: { id: { in: userIds } } });
     } finally {
@@ -217,7 +219,7 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
     ).toMatchObject({ title: 'Updated' });
   });
 
-  it.each(['create', 'archive', 'clone', 'edit'] as const)(
+  it.each(['create', 'archive', 'clone', 'edit', 'publish'] as const)(
     'serializes %s after a stale positive preflight against concurrent revocation',
     async (action) => {
       const trainer = await trainerFixture();
@@ -228,6 +230,36 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
               trainerId: trainer.id,
               title: 'Existing',
             });
+      if (action === 'publish') {
+        const exercise = await prisma.exercise.create({
+          data: {
+            name: 'Publication capability fixture',
+            source: 'GLOBAL',
+            exerciseType: 'STRENGTH',
+          },
+        });
+        exerciseIds.push(exercise.id);
+        const draft = await prisma.trainingProgramVersion.findFirstOrThrow({
+          where: { programId: program.id, status: 'DRAFT' },
+        });
+        await prisma.trainingProgramWorkout.create({
+          data: {
+            versionId: draft.id,
+            weekNumber: 1,
+            dayNumber: 1,
+            title: 'Publication fixture',
+            exercises: {
+              create: {
+                exerciseId: exercise.id,
+                exerciseNameSnapshot: exercise.name,
+                exerciseTypeSnapshot: exercise.exerciseType,
+                sortOrder: 0,
+                sets: { create: { setNumber: 1, setType: 'WORKING', plannedReps: 8 } },
+              },
+            },
+          },
+        });
+      }
       const before = await prisma.trainingProgram.findUniqueOrThrow({
         where: { id: program.id },
         include: { versions: true },
@@ -270,6 +302,7 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
           create: () => service.create(actor, { title: 'Denied race' }),
           archive: () => service.archive(program.id, actor),
           clone: () => versionService.createNextDraft(program.id, actor),
+          publish: () => versionService.publishVersion(program.id, before.versions[0]!.id, actor),
           edit: () =>
             versionService.updateDraftVersion(program.id, before.versions[0]!.id, actor, {
               title: 'Denied race',

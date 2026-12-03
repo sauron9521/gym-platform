@@ -633,7 +633,7 @@ describe('TrainingProgramsService', () => {
 
       const result = await service.publishVersion('program-1', 'version-1', trainer);
 
-      expect(repository.publishVersion).toHaveBeenCalledWith('program-1', 'version-1');
+      expect(repository.publishVersion).toHaveBeenCalledWith('program-1', 'version-1', trainer.id);
 
       expect(result).toEqual(published);
     });
