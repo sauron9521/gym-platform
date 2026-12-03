@@ -19,11 +19,22 @@ export async function collectAdminMembershipReconciliation(
   const rows = await tx.user.findMany({
     where: { OR: [{ role: 'ADMIN' }, { adminMembership: { isNot: null } }, { id: { in: ids } }] },
     select: {
-      id: true, role: true, status: true, deletedAt: true,
-      adminMembership: { select: {
-        role: true, status: true, origin: true, grantedAt: true, grantedById: true,
-        revokedAt: true, revokedById: true, updatedAt: true,
-      } },
+      id: true,
+      role: true,
+      status: true,
+      deletedAt: true,
+      adminMembership: {
+        select: {
+          role: true,
+          status: true,
+          origin: true,
+          grantedAt: true,
+          grantedById: true,
+          revokedAt: true,
+          revokedById: true,
+          updatedAt: true,
+        },
+      },
     },
     orderBy: { id: 'asc' },
     take: MAX_REVIEW_ACCOUNTS + 1,
@@ -38,8 +49,11 @@ export async function readAdminMembershipReconciliation(
   expectedDatabase: string,
   rawOperators: unknown,
 ) {
-  return prisma.$transaction(async tx => {
-    await tx.$executeRaw`SET TRANSACTION READ ONLY`;
-    return collectAdminMembershipReconciliation(tx, expectedDatabase, rawOperators);
-  }, { isolationLevel: 'RepeatableRead', timeout: 10_000 });
+  return prisma.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`SET TRANSACTION READ ONLY`;
+      return collectAdminMembershipReconciliation(tx, expectedDatabase, rawOperators);
+    },
+    { isolationLevel: 'RepeatableRead', timeout: 10_000 },
+  );
 }
