@@ -385,3 +385,15 @@ result. The list query repeats ownership, archive and active-account
 conditions in its final grant query. Existing HTTP role selection and
 recipient eligibility policy are unchanged; revoke remains idempotent
 and can clean up grants to a former trainer.
+
+## Current recipient and owner capabilities for exercise sharing (#288)
+
+The sharing service checks current Athlete capability rather than the legacy
+session role. Active legacy Trainers can manage their own Athlete exercises;
+foreign resources return 404, and accounts without Athlete capability cannot
+manage sharing. Grant additionally locks the current recipient account and
+existing TrainerProfile without waiting on contested rows, then derives
+Trainer capability from the locked state. A skipped existing profile is
+never treated as legacy profile-less approval. Denials use the existing
+relationship-conflict result. Existing grants remain visible to their owner
+for cleanup and can be revoked even when recipient approval is absent.

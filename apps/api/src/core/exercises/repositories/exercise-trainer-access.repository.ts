@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { deriveAccountCapabilities } from '#core/accounts/public-api';
 import type { Prisma } from '#prisma/client';
 import { PrismaService } from '#infra/database/index';
 
@@ -31,6 +32,33 @@ async function lockActiveOwner(tx: Prisma.TransactionClient, athleteId: string):
     FOR SHARE SKIP LOCKED
   `;
   return rows.length === 1;
+}
+
+/** Lock the recipient account against approval creation and current profile
+ * against moderation. A skipped existing profile must never be interpreted
+ * as a profile-less legacy Trainer.
+ */
+async function lockEligibleTrainer(tx: Prisma.TransactionClient, trainerId: string): Promise<boolean> {
+  const users = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "users"
+    WHERE "id" = ${trainerId}
+      AND "deleted_at" IS NULL AND "status" = 'ACTIVE' AND "role" <> 'ADMIN'
+    FOR UPDATE SKIP LOCKED
+  `;
+  if (users.length !== 1) return false;
+  const profiles = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "trainer_profiles"
+    WHERE "user_id" = ${trainerId}
+    FOR SHARE SKIP LOCKED
+  `;
+  const account = await tx.user.findUnique({
+    where: { id: trainerId },
+    select: { role: true, trainerProfile: { select: { id: true, isActive: true } } },
+  });
+  if (!account || (account.trainerProfile && profiles[0]?.id !== account.trainerProfile.id)) {
+    return false;
+  }
+  return deriveAccountCapabilities(account).trainer;
 }
 
 const exerciseTrainerAccessSelect = {
@@ -119,6 +147,10 @@ export class ExerciseTrainerAccessRepository {
 
       if (exercise.visibility !== 'SELECTED_TRAINERS') {
         return { status: 'PRIVATE' };
+      }
+
+      if (!(await lockEligibleTrainer(tx, trainerId))) {
+        return { status: 'NO_ACTIVE_RELATIONSHIP' };
       }
 
       const grant = await tx.exerciseTrainerAccess.upsert({

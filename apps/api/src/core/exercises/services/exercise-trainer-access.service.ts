@@ -1,19 +1,25 @@
 import {
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 
+import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '#core/accounts/public-api';
 import { ExerciseTrainerAccessRepository } from '../repositories/exercise-trainer-access.repository.js';
 import type { ExerciseActor } from '../types/exercise.types.js';
 
 @Injectable()
 export class ExerciseTrainerAccessService {
-  constructor(private readonly repository: ExerciseTrainerAccessRepository) {}
+  constructor(
+    private readonly repository: ExerciseTrainerAccessRepository,
+    @Inject(ACCOUNT_CAPABILITIES_READER)
+    private readonly accountCapabilities: AccountCapabilitiesReader,
+  ) {}
 
   async grant(exerciseId: string, actor: ExerciseActor, trainerId: string) {
-    this.assertAthlete(actor);
+    await this.assertAthlete(actor);
 
     const result = await this.repository.grant(exerciseId, actor.id, trainerId);
     if (result.status === 'NOT_FOUND') {
@@ -31,7 +37,7 @@ export class ExerciseTrainerAccessService {
   }
 
   async list(exerciseId: string, actor: ExerciseActor) {
-    this.assertAthlete(actor);
+    await this.assertAthlete(actor);
     const result = await this.repository.list(exerciseId, actor.id);
     if (!result) {
       throw new NotFoundException('Exercise not found');
@@ -40,15 +46,16 @@ export class ExerciseTrainerAccessService {
   }
 
   async revoke(exerciseId: string, actor: ExerciseActor, trainerId: string) {
-    this.assertAthlete(actor);
+    await this.assertAthlete(actor);
     const owned = await this.repository.revoke(exerciseId, actor.id, trainerId);
     if (!owned) {
       throw new NotFoundException('Exercise not found');
     }
   }
 
-  private assertAthlete(actor: ExerciseActor) {
-    if (actor.role !== 'ATHLETE') {
+  private async assertAthlete(actor: ExerciseActor) {
+    const capabilities = await this.accountCapabilities.getAccountCapabilities(actor.id);
+    if (!capabilities.athlete || capabilities.admin) {
       throw new ForbiddenException('Only athletes can share their personal exercises');
     }
   }
