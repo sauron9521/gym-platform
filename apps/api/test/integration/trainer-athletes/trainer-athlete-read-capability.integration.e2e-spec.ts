@@ -62,8 +62,12 @@ describe('Relationship read capability (PostgreSQL)', () => {
     try {
       if (!prisma) return;
       await prisma.workout.deleteMany({ where: { createdById: { in: userIds } } });
-      await prisma.trainingProgramAssignment.deleteMany({ where: { assignedById: { in: userIds } } });
-      await prisma.trainingProgramVersion.deleteMany({ where: { program: { trainerId: { in: userIds } } } });
+      await prisma.trainingProgramAssignment.deleteMany({
+        where: { assignedById: { in: userIds } },
+      });
+      await prisma.trainingProgramVersion.deleteMany({
+        where: { program: { trainerId: { in: userIds } } },
+      });
       await prisma.trainingProgram.deleteMany({ where: { trainerId: { in: userIds } } });
       await prisma.trainerAthleteRelationship.deleteMany({ where: { trainerId: { in: userIds } } });
       await prisma.trainerProfile.deleteMany({ where: { userId: { in: userIds } } });
@@ -157,7 +161,12 @@ describe('Relationship read capability (PostgreSQL)', () => {
         data: { trainerId: trainer.id, status: 'PUBLISHED' },
       });
       const version = await prisma.trainingProgramVersion.create({
-        data: { programId: program.id, version: 1, title: 'Dashboard fixture', status: 'PUBLISHED' },
+        data: {
+          programId: program.id,
+          version: 1,
+          title: 'Dashboard fixture',
+          status: 'PUBLISHED',
+        },
       });
       const assignment = await prisma.trainingProgramAssignment.create({
         data: {
@@ -184,7 +193,9 @@ describe('Relationship read capability (PostgreSQL)', () => {
         activeClients: 1,
         ...metrics,
       });
-      await expect(dashboard.clientProgress(actor, relationship.id, now)).resolves.toMatchObject(metrics);
+      await expect(dashboard.clientProgress(actor, relationship.id, now)).resolves.toMatchObject(
+        metrics,
+      );
 
       const original = users.findCapabilitySnapshot.bind(users);
       for (const action of ['overview', 'detail'] as const) {
