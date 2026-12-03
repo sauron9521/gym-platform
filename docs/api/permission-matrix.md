@@ -326,3 +326,14 @@ zero overview counts or indistinguishable not found for client progress.
 The existing three-query bounds, time window, tenant ownership and
 relationship history rules remain unchanged. This affects dashboard
 visibility only; no relationship, assignment or workout is modified.
+
+## Transaction-scoped invitation eligibility (#288)
+
+Invitation creation and acceptance share a transaction-scoped participant
+check: lock both account rows in stable ID order, then the existing Trainer
+profile, and read only active, non-deleted accounts with the required
+capabilities. Acceptance first locks the pending relationship to serialize
+competing transitions. A suspension or revocation committed before the
+account/profile locks are acquired prevents the write and its outbox event.
+Decline, cancellation and termination are separate cleanup operations and
+are not changed here.
