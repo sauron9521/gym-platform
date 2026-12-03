@@ -249,6 +249,13 @@ container, verifies readiness via the surviving upstream, restarts it
 and verifies distribution again. Finally it scales down to the original
 container before running the existing recovery drill.
 
+The PostgreSQL-backed session management integration test also initializes
+two independent API applications in one test process. Each application
+accepts a cookie issued by the other. Revocation through the peer is
+immediately visible to both applications, and the other session survives.
+The test isolates session behavior from IP throttling. Cross-container
+session acceptance remains part of the replica rehearsal backlog.
+
 This is same-version replica recovery and scale-down, not a cross-version
 application rollback or a zero-downtime guarantee during failure onset.
 The volume is shared only inside this single-host disposable project;
