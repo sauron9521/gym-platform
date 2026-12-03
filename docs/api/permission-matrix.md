@@ -397,3 +397,14 @@ Trainer capability from the locked state. A skipped existing profile is
 never treated as legacy profile-less approval. Denials use the existing
 relationship-conflict result. Existing grants remain visible to their owner
 for cleanup and can be revoked even when recipient approval is absent.
+
+## Current account checks for personal workout reads (#288)
+
+Personal full and summary lists, pagination totals, detail and completed
+export require a current active, non-deleted, non-Admin Athlete account
+in the SQL predicate after the existing capability preflight. Idempotency
+metadata and replay detail are scoped by the same owner predicate.
+Legacy Trainers retain personal workout history while eligible as Athletes.
+A suspension or Admin promotion between preflight and query yields empty
+lists or a not-found detail/export; existing write-time authorization is
+unchanged. This is a bounded follow-up, not final #288 acceptance.
