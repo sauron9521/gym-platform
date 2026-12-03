@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
 import { UsersRepository } from '../../../src/core/accounts/repositories/users.repository.js';
+import { TrainerDashboardService } from '../../../src/core/trainer-athlete-relationships/services/trainer-dashboard.service.js';
 import { TrainerAthletesService } from '../../../src/core/trainer-athlete-relationships/services/trainer-athletes.service.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
@@ -15,6 +16,7 @@ describe('Relationship read capability (PostgreSQL)', () => {
   let prisma: PrismaService;
   let service: TrainerAthletesService;
   let users: UsersRepository;
+  let dashboard: TrainerDashboardService;
   const userIds: string[] = [];
 
   async function fixture() {
@@ -53,11 +55,20 @@ describe('Relationship read capability (PostgreSQL)', () => {
     prisma = app.get(PrismaService);
     service = app.get(TrainerAthletesService);
     users = app.get(UsersRepository);
+    dashboard = app.get(TrainerDashboardService);
   }, 30_000);
 
   afterAll(async () => {
     try {
       if (!prisma) return;
+      await prisma.workout.deleteMany({ where: { createdById: { in: userIds } } });
+      await prisma.trainingProgramAssignment.deleteMany({
+        where: { assignedById: { in: userIds } },
+      });
+      await prisma.trainingProgramVersion.deleteMany({
+        where: { program: { trainerId: { in: userIds } } },
+      });
+      await prisma.trainingProgram.deleteMany({ where: { trainerId: { in: userIds } } });
       await prisma.trainerAthleteRelationship.deleteMany({ where: { trainerId: { in: userIds } } });
       await prisma.trainerProfile.deleteMany({ where: { userId: { in: userIds } } });
       await prisma.user.deleteMany({ where: { id: { in: userIds } } });
@@ -139,4 +150,94 @@ describe('Relationship read capability (PostgreSQL)', () => {
     const detail = await service.findOne(relationship.id, actor);
     expect(detail.athlete).not.toHaveProperty('email');
   });
+
+  it.each(['trainer suspension', 'athlete suspension', 'trainer revocation'] as const)(
+    'excludes dashboard metrics after %s during capability preflight',
+    async (change) => {
+      const { trainer, athlete, relationship } = await fixture();
+      const actor = { id: trainer.id, role: 'ATHLETE' as const };
+      const now = new Date('2026-12-01T12:00:00Z');
+      const program = await prisma.trainingProgram.create({
+        data: { trainerId: trainer.id, status: 'PUBLISHED' },
+      });
+      const version = await prisma.trainingProgramVersion.create({
+        data: {
+          programId: program.id,
+          version: 1,
+          title: 'Dashboard fixture',
+          status: 'PUBLISHED',
+        },
+      });
+      const assignment = await prisma.trainingProgramAssignment.create({
+        data: {
+          versionId: version.id,
+          trainerAthleteId: relationship.id,
+          athleteId: athlete.id,
+          assignedById: trainer.id,
+          status: 'ACTIVE',
+        },
+      });
+      await prisma.workout.create({
+        data: {
+          title: 'Completed dashboard fixture',
+          athleteId: athlete.id,
+          createdById: trainer.id,
+          programAssignmentId: assignment.id,
+          status: 'COMPLETED',
+          completedAt: new Date(now.getTime() - 86_400_000),
+        },
+      });
+
+      const metrics = { activeProgramAssignments: 1, completedProgramWorkouts30d: 1 };
+      await expect(dashboard.overview(actor, now)).resolves.toMatchObject({
+        activeClients: 1,
+        ...metrics,
+      });
+      await expect(dashboard.clientProgress(actor, relationship.id, now)).resolves.toMatchObject(
+        metrics,
+      );
+
+      const original = users.findCapabilitySnapshot.bind(users);
+      for (const action of ['overview', 'detail'] as const) {
+        if (change === 'trainer revocation') {
+          await prisma.trainerProfile.update({
+            where: { userId: trainer.id },
+            data: { isActive: true, revokedAt: null, revokedById: null },
+          });
+        } else {
+          const id = change === 'trainer suspension' ? trainer.id : athlete.id;
+          await prisma.user.update({ where: { id }, data: { status: 'ACTIVE' } });
+        }
+        const spy = vi.spyOn(users, 'findCapabilitySnapshot').mockImplementationOnce(async (id) => {
+          const snapshot = await original(id);
+          if (change === 'trainer revocation') {
+            await prisma.trainerProfile.update({
+              where: { userId: trainer.id },
+              data: { isActive: false, revokedAt: new Date(), revokedById: trainer.id },
+            });
+          } else {
+            const suspendedId = change === 'trainer suspension' ? trainer.id : athlete.id;
+            await prisma.user.update({ where: { id: suspendedId }, data: { status: 'SUSPENDED' } });
+          }
+          return snapshot;
+        });
+        try {
+          if (action === 'overview') {
+            await expect(dashboard.overview(actor, now)).resolves.toMatchObject({
+              activeClients: 0,
+              activeProgramAssignments: 0,
+              completedProgramWorkouts30d: 0,
+            });
+          } else {
+            await expect(dashboard.clientProgress(actor, relationship.id, now)).rejects.toThrow(
+              new NotFoundException('Active trainer client not found'),
+            );
+          }
+          expect(spy).toHaveBeenCalledExactlyOnceWith(trainer.id);
+        } finally {
+          spy.mockRestore();
+        }
+      }
+    },
+  );
 });

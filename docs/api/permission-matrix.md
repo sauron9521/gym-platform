@@ -315,3 +315,14 @@ cleanup/history remain available to an active participant after Trainer
 approval is revoked; athlete-owned history remains unchanged. A suspension
 committed after preflight but before the read yields an empty list or
 not found. Dashboard aggregates and invitation mutations are separate slices.
+
+## Active account checks for Trainer Dashboard metrics (#288)
+
+Overview counts and individual client progress share one live relationship
+predicate requiring current Trainer approval and active, non-deleted,
+non-Admin accounts on both sides. Every aggregate and client lookup applies
+the same scope, so suspension or revocation after the preflight returns
+zero overview counts or indistinguishable not found for client progress.
+The existing three-query bounds, time window, tenant ownership and
+relationship history rules remain unchanged. This affects dashboard
+visibility only; no relationship, assignment or workout is modified.

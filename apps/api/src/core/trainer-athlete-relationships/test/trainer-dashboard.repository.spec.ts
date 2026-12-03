@@ -31,6 +31,7 @@ describe('Trainer dashboard bounded SQL aggregates', () => {
       trainer: {
         is: {
           deletedAt: null,
+          status: 'ACTIVE',
           role: { not: 'ADMIN' },
           OR: [
             { trainerProfile: { is: { isActive: true } } },
@@ -38,7 +39,7 @@ describe('Trainer dashboard bounded SQL aggregates', () => {
           ],
         },
       },
-      athlete: { is: { deletedAt: null, role: { not: 'ADMIN' } } },
+      athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
     };
     expect(trainerAthleteRelationship.count).toHaveBeenCalledWith({ where: scope });
     expect(trainingProgramAssignment.count).toHaveBeenCalledWith({
@@ -87,6 +88,7 @@ describe('Trainer dashboard individual client SQL scope', () => {
       trainer: {
         is: {
           deletedAt: null,
+          status: 'ACTIVE',
           role: { not: 'ADMIN' },
           OR: [
             { trainerProfile: { is: { isActive: true } } },
@@ -94,7 +96,7 @@ describe('Trainer dashboard individual client SQL scope', () => {
           ],
         },
       },
-      athlete: { is: { deletedAt: null, role: { not: 'ADMIN' } } },
+      athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
     };
     expect(trainerAthleteRelationship.findFirst).toHaveBeenCalledWith({
       where: relation,
