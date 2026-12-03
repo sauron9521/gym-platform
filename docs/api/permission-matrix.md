@@ -141,3 +141,23 @@ No extra private-catalog visibility, migrations, endpoints, or response-shape
 changes are introduced. A PostgreSQL integration regression holds an
 uncommitted Admin demotion and asserts that both UPDATE and archive are
 denied without any mutation.
+
+## Atomic training program set writes (#288)
+
+Draft set creation, update, deletion and reorder retain the service-level
+editable-draft and owner checks. The repository now also uses the existing
+Accounts write-capability contract inside each write transaction, before
+the conditional version update. Current Trainer eligibility is checked under
+User/Profile row locks, and the draft predicate includes its Trainer owner.
+Reorder additionally proves the workout/exercise ancestry before directly
+updating child positions. The existing two-phase ordering, nested mutation
+constraints, HTTP contract and schema are unchanged.
+
+The PostgreSQL regression
+`test/integration/training-programs/training-program-set-capability.integration.e2e-spec.ts`
+covers a permitted edit, all four denied writes after revocation, foreign
+ancestry, and an edit whose positive preflight races an uncommitted revocation.
+The denied writes preserve the original set data and draft timestamp.
+This is one bounded #288 slice; exercise update/delete/reorder, workout edits,
+publication and the remaining permission-matrix review are not accepted by
+this change.

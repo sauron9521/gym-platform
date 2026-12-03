@@ -53,7 +53,7 @@ describe('TrainingProgramSetService', () => {
     };
     await expect(service.addSet(actor, ...ids, input)).resolves.toBe(result);
     expect(access.assertEditableProgramExercise).toHaveBeenCalledExactlyOnceWith(actor, ...ids);
-    expect(repository.createProgramSet).toHaveBeenCalledExactlyOnceWith(...ids, {
+    expect(repository.createProgramSet).toHaveBeenCalledExactlyOnceWith(...ids, actor.id, {
       setNumber: 5,
       ...input,
     });
@@ -62,7 +62,7 @@ describe('TrainingProgramSetService', () => {
   it('defaults an initial set number, set type and nullable targets', async () => {
     access.assertEditableProgramExercise.mockResolvedValue({ sets: [] });
     await service.addSet(actor, ...ids, {});
-    expect(repository.createProgramSet).toHaveBeenCalledExactlyOnceWith(...ids, {
+    expect(repository.createProgramSet).toHaveBeenCalledExactlyOnceWith(...ids, actor.id, {
       setNumber: 1,
       setType: 'WORKING',
       plannedReps: null,
@@ -109,7 +109,7 @@ describe('TrainingProgramSetService', () => {
         plannedWeightKg: 60.25,
       }),
     ).resolves.toBe(result);
-    expect(repository.updateProgramSet).toHaveBeenCalledExactlyOnceWith(...ids, 'set-2', {
+    expect(repository.updateProgramSet).toHaveBeenCalledExactlyOnceWith(...ids, actor.id, 'set-2', {
       plannedWeightKg: 60.25,
     });
   });
@@ -132,7 +132,7 @@ describe('TrainingProgramSetService', () => {
     const result = { id: 'version-1' };
     repository.deleteProgramSet.mockResolvedValue(result);
     await expect(service.removeSet(actor, ...ids, 'set-1')).resolves.toBe(result);
-    expect(repository.deleteProgramSet).toHaveBeenCalledExactlyOnceWith(...ids, 'set-1');
+    expect(repository.deleteProgramSet).toHaveBeenCalledExactlyOnceWith(...ids, actor.id, 'set-1');
   });
 
   it('maps a published-draft race on delete to conflict', async () => {
@@ -159,7 +159,7 @@ describe('TrainingProgramSetService', () => {
     repository.reorderProgramSets.mockResolvedValue(result);
     const setIds = ['set-2', 'set-1'];
     await expect(service.reorderSets(actor, ...ids, { setIds })).resolves.toBe(result);
-    expect(repository.reorderProgramSets).toHaveBeenCalledExactlyOnceWith(...ids, setIds);
+    expect(repository.reorderProgramSets).toHaveBeenCalledExactlyOnceWith(...ids, actor.id, setIds);
   });
 
   it('reports a stale reorder as bad request', async () => {
