@@ -1419,3 +1419,52 @@ test.each([
     });
   },
 );
+
+test('AAR15.3b Workouts uses the narrow Exercise reader and keeps the locked-write primitives scoped', () => {
+  fixture(({ module, source, check }) => {
+    const file = 'services/workouts.service.ts';
+    const token =
+      "import { WORKOUT_EXERCISE_READER, type WorkoutExerciseReader } from '#core/exercises/public-api';";
+    module('exercises');
+    module('workouts');
+    source('workouts', file, token);
+    assert.match(check().join(' '), /requires ExercisesModule/);
+    assert.match(check().join(' '), /must be exported by exercises.module.ts/);
+    module(
+      'exercises',
+      '@Module({ exports: [WORKOUT_EXERCISE_READER, ExercisesService] }) export class ExercisesModule {}',
+    );
+    module('workouts', "import { ExercisesModule } from '#core/exercises/exercises.module';");
+    assert.deepEqual(check(), []);
+    for (const forbidden of [
+      "import { ExercisesService } from '#core/exercises/public-api';",
+      "import * as exercises from '#core/exercises/public-api';",
+      "import broad, { WORKOUT_EXERCISE_READER } from '#core/exercises/public-api';",
+      "const exercises = import('#core/exercises/public-api');",
+      "export * from '#core/exercises/public-api';",
+      "import { buildExerciseVisibilityWhere } from '#core/exercises/public-api';",
+    ]) {
+      source('workouts', file, forbidden);
+      assert.match(check().join(' '), /Workouts-to-Exercises must use the narrow named contract/);
+    }
+    source(
+      'workouts',
+      file,
+      "import { ExercisesService } from '#core/exercises/services/exercises.service';",
+    );
+    assert.match(check().join(' '), /Workouts-to-Exercises must use public-api/);
+    source('workouts', file, token);
+    source(
+      'workouts',
+      'repositories/workout-creation.repository.ts',
+      "import { buildExerciseVisibilityWhere, workoutExerciseReferenceSelect } from '#core/exercises/public-api';",
+    );
+    assert.deepEqual(check(), []);
+    source(
+      'workouts',
+      'repositories/workout-creation.repository.ts',
+      "import { ExercisesService } from '#core/exercises/public-api';",
+    );
+    assert.match(check().join(' '), /Workouts-to-Exercises must use the narrow named contract/);
+  });
+});

@@ -7,7 +7,10 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '#prisma/client';
 import { canTransitionWorkout, workoutCompletionFailure } from '@ovranto/domain';
-import { ExercisesService } from '#core/exercises/public-api';
+import {
+  WORKOUT_EXERCISE_READER,
+  type WorkoutExerciseReader,
+} from '#core/exercises/public-api';
 import {
   ACCOUNT_CAPABILITIES_READER,
   type AccountCapabilitiesReader,
@@ -44,7 +47,8 @@ import type { WorkoutIdempotency } from '../utils/workout-idempotency.js';
 export class WorkoutsService {
   constructor(
     private readonly workoutsRepository: WorkoutsRepository,
-    private readonly exercisesService: ExercisesService,
+    @Inject(WORKOUT_EXERCISE_READER)
+    private readonly workoutExerciseReader: WorkoutExerciseReader,
     private readonly trainerAthletesService: TrainerAthletesService,
     @Inject(ACCOUNT_CAPABILITIES_READER)
     private readonly accountCapabilities: AccountCapabilitiesReader,
@@ -70,7 +74,7 @@ export class WorkoutsService {
 
       const access = await this.trainerAthletesService.getExerciseAccessContext(actor);
 
-      const availableExercises = await this.exercisesService.findAvailableForWorkout(
+      const availableExercises = await this.workoutExerciseReader.findAvailableForWorkout(
         actor,
         exerciseIds,
         access,

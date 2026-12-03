@@ -548,6 +548,50 @@ export function checkFeatureDependencies(repositoryRoot) {
               }
             }
           }
+          // AAR15.3b: Workouts uses the injected reader and the existing locked-write primitives.
+          if (name === 'workouts' && targetFeature === 'exercises') {
+            const transactionalRepository =
+              relative(featureRoot, file).split(sep).join('/') ===
+              'repositories/workout-creation.repository.ts';
+            const allowed = transactionalRepository
+              ? ['buildExerciseVisibilityWhere', 'workoutExerciseReferenceSelect']
+              : ['WORKOUT_EXERCISE_READER'];
+            if (!isModule && !isPublicContract) {
+              errors.push(
+                display +
+                  ": Workouts-to-Exercises must use public-api or ExercisesModule: '" +
+                  imported.path +
+                  "'",
+              );
+            }
+            if (
+              isPublicContract &&
+              !imported.typeOnly &&
+              (imported.kind !== 'static-import' ||
+                !imported.clause?.startsWith('{') ||
+                imported.symbols.length === 0 ||
+                imported.symbols.some((symbol) => !allowed.includes(symbol)))
+            ) {
+              errors.push(display + ': Workouts-to-Exercises must use the narrow named contract');
+            }
+            if (isPublicContract && imported.symbols.includes('WORKOUT_EXERCISE_READER')) {
+              const moduleImports = parseModuleImports(moduleSources.get(name));
+              if (
+                !moduleImports.some(
+                  (entry) =>
+                    sourceAliasPath(entry.path ?? '') === 'core/exercises/exercises.module' &&
+                    !entry.typeOnly,
+                )
+              ) {
+                errors.push(display + ': WORKOUT_EXERCISE_READER requires ExercisesModule');
+              }
+              if (!moduleMetadata.get(targetFeature).exports.has('WORKOUT_EXERCISE_READER')) {
+                errors.push(
+                  display + ': WORKOUT_EXERCISE_READER must be exported by exercises.module.ts',
+                );
+              }
+            }
+          }
           if (!isModule && !isServiceOrType && !isPublicContract) {
             errors.push(
               display +
