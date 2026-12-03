@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ExerciseTrainerAccessService } from '../services/exercise-trainer-access.service.js';
 import { ExerciseTrainerAccessRepository } from '../repositories/exercise-trainer-access.repository.js';
+import type { AccountCapabilitiesReader } from '#core/accounts/public-api';
 import type { ExerciseActor } from '../types/exercise.types.js';
 
 describe('ExerciseTrainerAccessService', () => {
@@ -15,16 +16,28 @@ describe('ExerciseTrainerAccessService', () => {
     list: vi.fn(),
     revoke: vi.fn(),
   };
+  const capabilities = { getAccountCapabilities: vi.fn() };
   let service: ExerciseTrainerAccessService;
 
   beforeEach(() => {
     vi.resetAllMocks();
+    capabilities.getAccountCapabilities.mockResolvedValue({
+      athlete: true,
+      trainer: false,
+      admin: false,
+    });
     service = new ExerciseTrainerAccessService(
       repository as unknown as ExerciseTrainerAccessRepository,
+      capabilities as unknown as AccountCapabilitiesReader,
     );
   });
 
-  it('rejects non-athlete writers and readers', async () => {
+  it('rejects accounts without current Athlete capability', async () => {
+    capabilities.getAccountCapabilities.mockResolvedValue({
+      athlete: false,
+      trainer: false,
+      admin: true,
+    });
     await expect(service.grant('exercise-1', trainer, 'trainer-2')).rejects.toThrow(
       ForbiddenException,
     );
@@ -35,6 +48,19 @@ describe('ExerciseTrainerAccessService', () => {
     expect(repository.grant).not.toHaveBeenCalled();
     expect(repository.revoke).not.toHaveBeenCalled();
     expect(repository.list).not.toHaveBeenCalled();
+  });
+
+  it('allows an active legacy Trainer to manage their own Athlete grants', async () => {
+    capabilities.getAccountCapabilities.mockResolvedValue({
+      athlete: true,
+      trainer: true,
+      admin: false,
+    });
+    repository.list.mockResolvedValue([]);
+    repository.revoke.mockResolvedValue(true);
+    await expect(service.list('exercise-1', trainer)).resolves.toEqual([]);
+    await expect(service.revoke('exercise-1', trainer, 'trainer-2')).resolves.toBeUndefined();
+    expect(repository.list).toHaveBeenCalledWith('exercise-1', trainer.id);
   });
 
   it('returns only the repository grant record', async () => {

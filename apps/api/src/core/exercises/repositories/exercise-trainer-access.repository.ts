@@ -1,5 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
+} from '#core/accounts/public-api';
 import type { Prisma } from '#prisma/client';
 import { PrismaService } from '#infra/database/index';
 
@@ -33,6 +37,38 @@ async function lockActiveOwner(tx: Prisma.TransactionClient, athleteId: string):
   return rows.length === 1;
 }
 
+/** Lock the recipient account against approval creation and current profile
+ * against moderation. A skipped existing profile must never be interpreted
+ * as a profile-less legacy Trainer.
+ */
+async function lockEligibleTrainer(
+  tx: Prisma.TransactionClient,
+  trainerId: string,
+  accountCapabilities: AccountCapabilitiesReader,
+): Promise<boolean> {
+  const users = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "users"
+    WHERE "id" = ${trainerId}
+      AND "deleted_at" IS NULL AND "status" = 'ACTIVE' AND "role" <> 'ADMIN'
+    FOR UPDATE SKIP LOCKED
+  `;
+  if (users.length !== 1) return false;
+  const profiles = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "trainer_profiles"
+    WHERE "user_id" = ${trainerId}
+    FOR SHARE SKIP LOCKED
+  `;
+  const account = await tx.user.findUnique({
+    where: { id: trainerId },
+    select: { trainerProfile: { select: { id: true } } },
+  });
+  if (!account || (account.trainerProfile && profiles[0]?.id !== account.trainerProfile.id)) {
+    return false;
+  }
+  // The contract reuses this transaction and the same already-held locks.
+  return (await accountCapabilities.getAccountCapabilitiesForWrite(tx, trainerId)).trainer;
+}
+
 const exerciseTrainerAccessSelect = {
   id: true,
   exerciseId: true,
@@ -63,7 +99,11 @@ export type GrantTrainerAccessResult =
 
 @Injectable()
 export class ExerciseTrainerAccessRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(ACCOUNT_CAPABILITIES_READER)
+    private readonly accountCapabilities: AccountCapabilitiesReader,
+  ) {}
 
   /**
    * Lock the active relationship before the exercise, matching termination.
@@ -119,6 +159,10 @@ export class ExerciseTrainerAccessRepository {
 
       if (exercise.visibility !== 'SELECTED_TRAINERS') {
         return { status: 'PRIVATE' };
+      }
+
+      if (!(await lockEligibleTrainer(tx, trainerId, this.accountCapabilities))) {
+        return { status: 'NO_ACTIVE_RELATIONSHIP' };
       }
 
       const grant = await tx.exerciseTrainerAccess.upsert({

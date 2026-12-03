@@ -172,9 +172,9 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
           .set('Cookie', trainerCookie)
           .send({ trainerId })
       ).status,
-    ).toBe(403);
+    ).toBe(404);
     expect((await request(app.getHttpServer()).get(path).set('Cookie', trainerCookie)).status).toBe(
-      403,
+      404,
     );
     expect(
       (
@@ -535,6 +535,51 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
       await expect(repository.list(sharedId, ownerId)).resolves.toBeNull();
     } finally {
       await prisma.user.update({ where: { id: ownerId }, data: { status: 'ACTIVE' } });
+    }
+  });
+
+  it('denies new grants to suspended or revoked trainers without preventing cleanup', async () => {
+    const repository = app.get(ExerciseTrainerAccessRepository);
+    expect((await repository.grant(sharedId, ownerId, trainerId)).status).toBe('GRANTED');
+    const before = await prisma.exerciseTrainerAccess.findUniqueOrThrow({
+      where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+    });
+    try {
+      await prisma.user.update({ where: { id: trainerId }, data: { status: 'SUSPENDED' } });
+      await expect(repository.grant(sharedId, ownerId, trainerId)).resolves.toEqual({
+        status: 'NO_ACTIVE_RELATIONSHIP',
+      });
+      await prisma.user.update({ where: { id: trainerId }, data: { status: 'ACTIVE' } });
+      await prisma.trainerProfile.create({
+        data: { userId: trainerId, isActive: true, approvedAt: new Date(), approvedById: ownerId },
+      });
+      await prisma.$transaction(
+        async (tx) => {
+          await tx.trainerProfile.update({
+            where: { userId: trainerId },
+            data: { isActive: false, revokedAt: new Date(), revokedById: ownerId },
+          });
+          await expect(repository.grant(sharedId, ownerId, trainerId)).resolves.toEqual({
+            status: 'NO_ACTIVE_RELATIONSHIP',
+          });
+        },
+        { timeout: 10_000 },
+      );
+      await expect(repository.grant(sharedId, ownerId, trainerId)).resolves.toEqual({
+        status: 'NO_ACTIVE_RELATIONSHIP',
+      });
+      expect(
+        await prisma.exerciseTrainerAccess.findUniqueOrThrow({
+          where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+        }),
+      ).toEqual(before);
+      // The owner can still inspect and revoke an existing dormant grant.
+      expect(await repository.list(sharedId, ownerId)).toHaveLength(1);
+      await expect(repository.revoke(sharedId, ownerId, trainerId)).resolves.toBe(true);
+      expect(await repository.list(sharedId, ownerId)).toEqual([]);
+    } finally {
+      await prisma.trainerProfile.deleteMany({ where: { userId: trainerId } });
+      await prisma.user.update({ where: { id: trainerId }, data: { status: 'ACTIVE' } });
     }
   });
 
