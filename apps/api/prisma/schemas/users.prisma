@@ -30,6 +30,9 @@ model User {
   notifications Notification[]
   profile                    Profile?
   trainerProfile             TrainerProfile?
+  adminMembership AdminMembership? @relation("AdminMembershipOwner")
+  grantedAdminMemberships AdminMembership[] @relation("AdminMembershipGrantor")
+  revokedAdminMemberships AdminMembership[] @relation("AdminMembershipRevoker")
   trainerApplications        TrainerApplication[] @relation("TrainerApplicationApplicant")
   reviewedTrainerApplications TrainerApplication[] @relation("TrainerApplicationReviewer")
   revokedTrainerApplications TrainerApplication[] @relation("TrainerApplicationRevoker")

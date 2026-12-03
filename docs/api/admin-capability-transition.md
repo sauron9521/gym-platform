@@ -143,3 +143,33 @@ or declare #288 complete. The owner may explicitly defer the migration with
 scope, risk and follow-up recorded in #288/#380/#294, preserving current
 Admin isolation. A documentation merge alone is not that disposition.
 R4 remains open; R5 must record the final approved scope and actual evidence.
+
+## R4a–R4b.1 — owner-approved direction and storage expansion (2026-12-03)
+
+The owner approved proceeding with the full staged R4 migration after
+#1293. This first implementation slice introduces one AdminMembership per
+User, roles SUPER_ADMIN/ADMIN/MODERATOR, lifecycle PENDING_REVIEW/ACTIVE/
+REVOKED and origin LEGACY_ADMIN_INVENTORY/EXPLICIT_ASSIGNMENT. Explicit
+grant/revoke evidence and non-self-grant are database constraints; referenced
+identity rows are retained by restrictive FKs. The origin and timestamp of
+inventory are not a historical grant or an invented human approval.
+Durable mutation audit and authorization remain #294/#295 work; database
+constraints alone are not permission enforcement.
+
+The additive migration inventories non-deleted legacy ADMIN users
+(including suspended accounts) as PENDING_REVIEW with role ADMIN and no
+grant/revoke metadata. Deleted accounts are excluded. No legacy role or
+session is rewritten, no Super Admin is inferred, no application code
+consults membership for grants. Inventory is deterministic and conflict-safe;
+Prisma tracks application once. Existing legacy privileges and ordinary
+Admin exclusion remain exactly as before. A pending row must never be
+interpreted as a grant by the future reader.
+
+R4b.2 still requires an operator-reviewed environment-specific mapping of
+SUPERADMIN_USER_IDS, reconciliation of legacy changes since the migration,
+and the approved first-Super-Admin bootstrap procedure (including founder-only
+case without fabricated or self-assigned grants). Do not read production
+configuration or activate rows during this slice. Explicit role/permission
+mapping, grant/revoke audit and last-Super-Admin concurrency precede any
+cutover. Staging backup/restore and runtime compatibility evidence remain
+release prerequisites; no production migration is authorized by this PR.

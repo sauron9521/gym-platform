@@ -561,3 +561,12 @@ No new membership, permission grant, API or account migration is delivered
 by this documentation slice. The owner must explicitly accept the migration
 scope (including existing Admin accounts' Athlete eligibility) or approve
 a bounded deferral. R4 is not accepted yet; R5 remains open.
+
+## R4a–R4b.1 — additive AdminMembership storage
+
+Owner approved the staged R4 direction. The first storage slice creates a
+separate membership with constrained lifecycle and non-authorizing legacy
+inventory; current runtime authorization and effective permissions do not
+change. See [R4 transition](admin-capability-transition.md) for pending
+operator reconciliation, bootstrap, permission mapping and subsequent
+migration gates. R4 and R5 remain open.
