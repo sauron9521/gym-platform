@@ -1677,16 +1677,35 @@ test('R4d.1 restricts membership reader dependency to the private Admin Auth sha
     const file = 'services/admin-membership-shadow.service.ts';
     module('accounts');
     module('authentication');
-    source('authentication', file, "import { ADMIN_MEMBERSHIP_READER, type AdminMembershipReader } from '#core/accounts/public-api';");
+    source(
+      'authentication',
+      file,
+      "import { ADMIN_MEMBERSHIP_READER, type AdminMembershipReader } from '#core/accounts/public-api';",
+    );
     assert.match(check().join(' '), /ADMIN_MEMBERSHIP_READER requires AccountsModule/);
     assert.match(check().join(' '), /ADMIN_MEMBERSHIP_READER must be exported/);
-    module('accounts', '@Module({ exports: [ADMIN_MEMBERSHIP_READER, UsersAuthFacade] }) export class AccountsModule {}');
+    module(
+      'accounts',
+      '@Module({ exports: [ADMIN_MEMBERSHIP_READER, UsersAuthFacade] }) export class AccountsModule {}',
+    );
     module('authentication', "import { AccountsModule } from '#core/accounts/accounts.module';");
     assert.deepEqual(check(), []);
-    source('authentication', 'services/credentials.service.ts', "import { ADMIN_MEMBERSHIP_READER } from '#core/accounts/public-api';");
+    source(
+      'authentication',
+      'services/credentials.service.ts',
+      "import { ADMIN_MEMBERSHIP_READER } from '#core/accounts/public-api';",
+    );
     assert.match(check().join(' '), /must use UsersAuthFacade as a named value/);
-    source('authentication', 'services/credentials.service.ts', "import { UsersAuthFacade } from '#core/accounts/public-api';");
-    source('authentication', file, "import { ADMIN_MEMBERSHIP_READER, UsersAuthFacade } from '#core/accounts/public-api';");
+    source(
+      'authentication',
+      'services/credentials.service.ts',
+      "import { UsersAuthFacade } from '#core/accounts/public-api';",
+    );
+    source(
+      'authentication',
+      file,
+      "import { ADMIN_MEMBERSHIP_READER, UsersAuthFacade } from '#core/accounts/public-api';",
+    );
     assert.match(check().join(' '), /must use ADMIN_MEMBERSHIP_READER as a named value/);
   });
 });

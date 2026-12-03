@@ -444,8 +444,12 @@ export function checkFeatureDependencies(repositoryRoot) {
           const isPublicContract = targetPath === 'public-api';
           // SA02b: preserve DI checks when the existing Auth facade moves to public-api.
           if (name === 'authentication' && targetFeature === 'accounts') {
-            const isMembershipShadow = relative(featureRoot, file).split(sep).join('/') === 'services/admin-membership-shadow.service.ts';
-            const allowedAuthProvider = isMembershipShadow ? 'ADMIN_MEMBERSHIP_READER' : 'UsersAuthFacade';
+            const isMembershipShadow =
+              relative(featureRoot, file).split(sep).join('/') ===
+              'services/admin-membership-shadow.service.ts';
+            const allowedAuthProvider = isMembershipShadow
+              ? 'ADMIN_MEMBERSHIP_READER'
+              : 'UsersAuthFacade';
             if (!isModule && !isPublicContract) {
               errors.push(
                 display +
@@ -463,7 +467,10 @@ export function checkFeatureDependencies(repositoryRoot) {
                 imported.symbols[0] !== allowedAuthProvider)
             ) {
               errors.push(
-                display + ': Authentication-to-Accounts must use ' + allowedAuthProvider + ' as a named value',
+                display +
+                  ': Authentication-to-Accounts must use ' +
+                  allowedAuthProvider +
+                  ' as a named value',
               );
             }
             if (
@@ -483,11 +490,16 @@ export function checkFeatureDependencies(repositoryRoot) {
                 )
               ) {
                 errors.push(
-                  display + ': ' + allowedAuthProvider + ' requires AccountsModule in authentication.module.ts',
+                  display +
+                    ': ' +
+                    allowedAuthProvider +
+                    ' requires AccountsModule in authentication.module.ts',
                 );
               }
               if (!moduleMetadata.get(targetFeature).exports.has(allowedAuthProvider)) {
-                errors.push(display + ': ' + allowedAuthProvider + ' must be exported by accounts.module.ts');
+                errors.push(
+                  display + ': ' + allowedAuthProvider + ' must be exported by accounts.module.ts',
+                );
               }
             }
           }

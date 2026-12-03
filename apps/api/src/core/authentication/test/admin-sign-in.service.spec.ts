@@ -51,7 +51,10 @@ describe('AdminSignInService', () => {
         );
       }
       expect(adminCookieAuth.signIn).not.toHaveBeenCalled();
-      expect(membershipShadow.observe.mock.calls).toEqual([['sign_in', 'athlete'], ['sign_in', 'trainer']]);
+      expect(membershipShadow.observe.mock.calls).toEqual([
+        ['sign_in', 'athlete'],
+        ['sign_in', 'trainer'],
+      ]);
     });
   });
 

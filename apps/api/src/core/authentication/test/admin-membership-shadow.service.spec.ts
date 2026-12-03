@@ -18,7 +18,7 @@ function setup(mode?: string) {
 afterEach(() => vi.restoreAllMocks());
 
 describe('Admin Auth membership shadow', () => {
-  it.each([undefined, 'off', 'invalid'])('does no diagnostic IO for %s', async mode => {
+  it.each([undefined, 'off', 'invalid'])('does no diagnostic IO for %s', async (mode) => {
     const { service, compareLegacyPermissions, logger, warn } = setup(mode);
     await service.observe('sign_in', 'private-id');
     expect(compareLegacyPermissions).not.toHaveBeenCalled();
@@ -27,24 +27,39 @@ describe('Admin Auth membership shadow', () => {
   });
   it('logs bounded comparison counts and boundary only, returning no decision', async () => {
     const { service, compareLegacyPermissions, logger } = setup('compare');
-    compareLegacyPermissions.mockResolvedValue({ legacyOnly: ['admin.console.read'], membershipOnly: ['admin.audit.read'] });
+    compareLegacyPermissions.mockResolvedValue({
+      legacyOnly: ['admin.console.read'],
+      membershipOnly: ['admin.audit.read'],
+    });
     await expect(service.observe('session', 'private-id')).resolves.toBeUndefined();
     expect(compareLegacyPermissions).toHaveBeenCalledExactlyOnceWith('private-id');
-    expect(logger).toHaveBeenCalledExactlyOnceWith({ event: 'ADMIN_MEMBERSHIP_SHADOW', boundary: 'session', legacyOnlyCount: 1, membershipOnlyCount: 1 });
+    expect(logger).toHaveBeenCalledExactlyOnceWith({
+      event: 'ADMIN_MEMBERSHIP_SHADOW',
+      boundary: 'session',
+      legacyOnlyCount: 1,
+      membershipOnlyCount: 1,
+    });
   });
   it('swallows diagnostic failure without logging details and releases admission slot', async () => {
     const { service, compareLegacyPermissions, warn } = setup('compare');
     compareLegacyPermissions.mockRejectedValueOnce(new Error('private-id and secret config'));
     compareLegacyPermissions.mockResolvedValueOnce({ legacyOnly: [], membershipOnly: [] });
     await expect(service.observe('sign_in', 'private-id')).resolves.toBeUndefined();
-    expect(warn).toHaveBeenCalledExactlyOnceWith({ event: 'ADMIN_MEMBERSHIP_SHADOW_UNAVAILABLE', boundary: 'sign_in' });
+    expect(warn).toHaveBeenCalledExactlyOnceWith({
+      event: 'ADMIN_MEMBERSHIP_SHADOW_UNAVAILABLE',
+      boundary: 'sign_in',
+    });
     await service.observe('session', 'another-id');
     expect(compareLegacyPermissions).toHaveBeenCalledTimes(2);
   });
   it('does not queue another read while one comparison is running', async () => {
     const { service, compareLegacyPermissions } = setup('compare');
     let release!: (value: { legacyOnly: []; membershipOnly: [] }) => void;
-    compareLegacyPermissions.mockReturnValueOnce(new Promise(resolve => { release = resolve; }));
+    compareLegacyPermissions.mockReturnValueOnce(
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+    );
     const pending = service.observe('sign_in', 'first');
     await service.observe('session', 'second');
     expect(compareLegacyPermissions).toHaveBeenCalledTimes(1);
