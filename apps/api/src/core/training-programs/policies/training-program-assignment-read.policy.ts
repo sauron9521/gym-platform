@@ -1,6 +1,10 @@
 import type { Prisma } from '#prisma/client';
 
-const activeParticipant = { deletedAt: null, role: { not: 'ADMIN' as const } };
+const activeParticipant = {
+  deletedAt: null,
+  status: 'ACTIVE',
+  role: { not: 'ADMIN' },
+} satisfies Prisma.UserWhereInput;
 
 const activeTrainer = {
   ...activeParticipant,

@@ -264,3 +264,12 @@ lock. Athlete-side completion requires an active Athlete under the joint
 assignment and account lock. PostgreSQL coverage verifies that a suspension
 committed while completion waits on the account lock leaves the assignment
 active and its completion timestamp empty.
+
+## Active-account checks for assignment reads (#288)
+
+Both assignment read predicates require the requesting participant's account
+to be active. The rule applies to Athlete and Trainer list rows, pagination
+totals, full details and the restricted history fallback. An active participant
+retains access under the existing ownership and relationship rules when the
+other account is suspended. An active Trainer whose approval was revoked
+retains the existing restricted history view.

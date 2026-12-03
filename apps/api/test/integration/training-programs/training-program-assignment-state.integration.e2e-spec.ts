@@ -616,6 +616,40 @@ describe('TrainingProgramAssignmentRepository eligibility (PostgreSQL)', () => {
     }
   }, 25_000);
 
+  it.each(['athlete', 'trainer'] as const)(
+    'excludes a suspended %s from full and historical assignment reads',
+    async (side) => {
+      const assignment = await createAssignment();
+      expect(assignment).not.toBeNull();
+      const assignmentId = assignment!.id;
+      const actorId = side === 'trainer' ? trainerId : athleteId;
+      const otherId = side === 'trainer' ? athleteId : trainerId;
+      const historyWhere = assignmentParticipantWhere(actorId);
+      const fullWhere = assignmentFullReadWhere(actorId);
+
+      await prisma.user.update({ where: { id: actorId }, data: { status: 'SUSPENDED' } });
+      try {
+        const page = await repository.findManyAssignmentsForParticipant(
+          { where: historyWhere, skip: 0, take: 10 },
+          actorId,
+        );
+        expect(page.data).toHaveLength(0);
+        expect(page.meta.total).toBe(0);
+        expect(await repository.findAssignmentDetailsById(assignmentId, fullWhere)).toBeNull();
+        expect(
+          await repository.findRestrictedAssignmentById(assignmentId, historyWhere),
+        ).toBeNull();
+        const otherView = await repository.findAssignmentDetailsById(
+          assignmentId,
+          assignmentFullReadWhere(otherId),
+        );
+        expect(otherView?.id).toBe(assignmentId);
+      } finally {
+        await prisma.user.update({ where: { id: actorId }, data: { status: 'ACTIVE' } });
+      }
+    },
+  );
+
   it('redacts active trainer assignment contacts after approval revocation', async () => {
     const reviewer = await prisma.user.create({
       data: {
