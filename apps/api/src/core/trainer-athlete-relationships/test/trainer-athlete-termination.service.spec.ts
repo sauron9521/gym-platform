@@ -14,6 +14,7 @@ vi.mock('../repositories/publish-relationship-transition.js', () => ({
 
 describe('TrainerAthleteTerminationService', () => {
   const tx = {
+    $queryRaw: vi.fn(),
     trainerAthleteRelationship: {
       findFirst: vi.fn(),
       updateMany: vi.fn(),
@@ -44,6 +45,7 @@ describe('TrainerAthleteTerminationService', () => {
     prisma.$transaction.mockImplementation(async (cb: (client: typeof tx) => Promise<unknown>) =>
       cb(tx),
     );
+    tx.$queryRaw.mockResolvedValueOnce([{ id: relationship.id }]).mockResolvedValueOnce([]).mockResolvedValueOnce([{ id: relationship.trainerId }]);
     tx.trainerAthleteRelationship.findFirst.mockResolvedValue(relationship);
     tx.trainerAthleteRelationship.updateMany.mockResolvedValue({ count: 1 });
     tx.trainerAthleteRelationship.findUnique.mockResolvedValue({
@@ -132,6 +134,18 @@ describe('TrainerAthleteTerminationService', () => {
     expect(result).toEqual({ status: 'STATE_CHANGED' });
     expect(tx.trainerAthleteRelationship.updateMany).not.toHaveBeenCalled();
     expect(exerciseCopyService.copyRelevantExercises).not.toHaveBeenCalled();
+  });
+
+  it('denies an inactive actor before changing the relationship or assignments', async () => {
+    tx.$queryRaw.mockReset();
+    tx.$queryRaw.mockResolvedValueOnce([{ id: relationship.id }]).mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+    await expect(service.terminateWithExerciseCopies({
+      id: relationship.id, actorId: relationship.trainerId, redactForTrainer: true,
+    })).resolves.toEqual({ status: 'STATE_CHANGED' });
+    expect(tx.trainerAthleteRelationship.updateMany).not.toHaveBeenCalled();
+    expect(tx.trainingProgramAssignment.updateManyAndReturn).not.toHaveBeenCalled();
+    expect(exerciseCopyService.copyRelevantExercises).not.toHaveBeenCalled();
+    expect(publishRelationshipTransition).not.toHaveBeenCalled();
   });
 
   it('does not copy exercises or revoke access when the transition was lost', async () => {

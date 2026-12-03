@@ -611,6 +611,29 @@ describe('TrainerAthletesRepository', () => {
     const relationshipId = 'relationship-1';
     const timestamp = new Date('2026-11-01T10:00:00.000Z');
 
+    beforeEach(() => {
+      prisma.$queryRaw
+        .mockResolvedValueOnce([{ trainerId: 'trainer-1', athleteId: 'athlete-1', initiatedById: 'trainer-1' }])
+        .mockResolvedValueOnce([{ id: 'trainer-1' }]);
+    });
+
+    it('rejects an inactive actor before changing pending state', async () => {
+      prisma.$queryRaw.mockReset();
+      prisma.$queryRaw.mockResolvedValueOnce([{ trainerId: 'trainer-1', athleteId: 'athlete-1', initiatedById: 'trainer-1' }]).mockResolvedValueOnce([]);
+      await expect(repository.closePendingInvitation({
+        relationshipId, actorId: 'athlete-1', status: 'DECLINED', respondedAt: timestamp,
+      })).rejects.toBeInstanceOf(PendingInvitationConflict);
+      expect(prisma.trainerAthleteRelationship.update).not.toHaveBeenCalled();
+      expect(publishRelationshipTransition).not.toHaveBeenCalled();
+    });
+
+    it('rejects a decline by the initiator under the relationship lock', async () => {
+      await expect(repository.closePendingInvitation({
+        relationshipId, actorId: 'trainer-1', status: 'DECLINED', respondedAt: timestamp,
+      })).rejects.toBeInstanceOf(PendingInvitationConflict);
+      expect(prisma.trainerAthleteRelationship.update).not.toHaveBeenCalled();
+    });
+
     it('records a decline response on a pending invitation with the athlete projection', async () => {
       const declined = { id: relationshipId, status: 'DECLINED' };
       prisma.trainerAthleteRelationship.update.mockResolvedValueOnce(declined);
@@ -620,7 +643,7 @@ describe('TrainerAthletesRepository', () => {
           relationshipId,
           status: 'DECLINED',
           respondedAt: timestamp,
-          redactForTrainer: false,
+          actorId: 'athlete-1',
         }),
       ).resolves.toBe(declined);
       expect(publishRelationshipTransition).toHaveBeenCalledExactlyOnceWith(prisma, declined);
@@ -641,9 +664,8 @@ describe('TrainerAthletesRepository', () => {
           relationshipId,
           status: 'CANCELLED',
           endedAt: timestamp,
-          endedById: 'trainer-1',
+          actorId: 'trainer-1',
           endReason: 'Changed my plans',
-          redactForTrainer: true,
         }),
       ).resolves.toBe(cancelled);
       expect(publishRelationshipTransition).toHaveBeenCalledExactlyOnceWith(prisma, cancelled);

@@ -337,3 +337,15 @@ competing transitions. A suspension or revocation committed before the
 account/profile locks are acquired prevents the write and its outbox event.
 Decline, cancellation and termination are separate cleanup operations and
 are not changed here.
+
+## Transaction-scoped relationship cleanup actor (#288)
+
+Decline and cancellation lock the pending relationship and verify the
+actual initiator/recipient and current active participant before writing.
+Termination locks the relationship and active assignments before checking
+the requesting account under a row lock. A suspended, deleted or Admin
+actor cannot mutate state or emit transition events. An active former
+Trainer may still close a relationship without current Trainer approval;
+the counterpart does not need to remain eligible for cleanup.
+Trainer-side results retain the restricted projection. Assignment and
+exercise cleanup remain in the existing atomic termination transaction.

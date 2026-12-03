@@ -7,6 +7,7 @@ import type {
   TerminateRelationshipCommand,
 } from '../application/terminate-relationship.js';
 import { publishProgramAssignmentTransition } from '#core/notifications/public-api';
+import { lockActiveRelationshipActor } from '../repositories/lock-active-relationship-actor.js';
 import { publishRelationshipTransition } from '../repositories/publish-relationship-transition.js';
 import { TrainerAthleteExerciseCopyService } from './trainer-athlete-exercise-copy.service.js';
 import {
@@ -35,6 +36,24 @@ export class TrainerAthleteTerminationService {
     const endedAt = new Date();
 
     return this.prisma.$transaction(async (tx) => {
+      // Lock relationship first, then its active assignments before the actor.
+      // Completion can lock an assignment and its athlete together.
+      const locked = await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "trainer_athletes"
+        WHERE "id" = ${input.id} AND "status" = 'ACTIVE'
+          AND ("trainer_id" = ${input.actorId} OR "athlete_id" = ${input.actorId})
+        FOR UPDATE
+      `;
+      if (locked.length !== 1) return { status: 'STATE_CHANGED' };
+      await tx.$queryRaw`
+        SELECT "id" FROM "training_program_assignments"
+        WHERE "trainer_athlete_id" = ${input.id} AND "status" = 'ACTIVE'
+        ORDER BY "id" FOR UPDATE
+      `;
+      if (!(await lockActiveRelationshipActor(tx, input.actorId))) {
+        return { status: 'STATE_CHANGED' };
+      }
+
       // 1. Verify that the relationship is still active
       // and that the actor is one of its participants.
       const relationship = await tx.trainerAthleteRelationship.findFirst({
@@ -181,7 +200,8 @@ export class TrainerAthleteTerminationService {
         where: {
           id: relationship.id,
         },
-        select: input.redactForTrainer ? trainerAthleteHistoricalSelect : trainerAthleteSelect,
+        select: input.redactForTrainer || relationship.trainerId === input.actorId
+          ? trainerAthleteHistoricalSelect : trainerAthleteSelect,
       });
       if (!terminated) throw new Error('Terminated relationship missing');
       await publishRelationshipTransition(tx, terminated);
