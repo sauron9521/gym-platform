@@ -283,7 +283,9 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
       try {
         await expect(access.assertEditableDraft(actor, program.id, draft.id)).rejects.toThrow(
           new NotFoundException(
-            boundary === 'capability' ? 'Training program not found.' : 'Program version not found.',
+            boundary === 'capability'
+              ? 'Training program not found.'
+              : 'Program version not found.',
           ),
         );
         expect(spy).toHaveBeenCalledTimes(1);
