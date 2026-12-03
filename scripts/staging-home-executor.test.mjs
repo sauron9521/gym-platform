@@ -239,38 +239,43 @@ test('environment is exact, canonical digest scoped and rejects context or plugi
   }
 });
 
-test('real Compose renders through the exact command and environment allowlists with synthetic private inputs', async () => {
-  const parent = await mkdtemp(join(tmpdir(), 'hst-command-render-'));
-  try {
-    const directory = join(parent, 'inputs');
-    const config = join(parent, 'docker-config');
-    await createHomeInputs(directory);
-    await mkdir(config, { mode: 0o700 });
-    await writeFile(join(config, 'config.json'), '{}\n', { mode: 0o600 });
-    const images = Object.fromEntries(
-      components.map((component, i) => [
-        component,
-        artifactIdentity(canonicalRepository).fullStackPrefix +
-          component +
-          '@sha256:' +
-          String(i + 1).repeat(64),
-      ]),
-    );
-    let count = 0;
-    const context = await loadHomeModel(directory, images, (args, env) => {
-      validateHomeCommand(args, 'render', directory);
-      count++;
-      return execFileSync('/usr/bin/docker', args, {
-        env: homeCommandEnvironment(env, directory, config),
-        encoding: 'utf8',
-        timeout: 30_000,
-        stdio: ['ignore', 'pipe', 'pipe'],
+// Five real Docker Compose subprocesses can exceed the default unit-test timeout on CI.
+test(
+  'real Compose renders through the exact command and environment allowlists with synthetic private inputs',
+  { timeout: 60_000 },
+  async () => {
+    const parent = await mkdtemp(join(tmpdir(), 'hst-command-render-'));
+    try {
+      const directory = join(parent, 'inputs');
+      const config = join(parent, 'docker-config');
+      await createHomeInputs(directory);
+      await mkdir(config, { mode: 0o700 });
+      await writeFile(join(config, 'config.json'), '{}\n', { mode: 0o600 });
+      const images = Object.fromEntries(
+        components.map((component, i) => [
+          component,
+          artifactIdentity(canonicalRepository).fullStackPrefix +
+            component +
+            '@sha256:' +
+            String(i + 1).repeat(64),
+        ]),
+      );
+      let count = 0;
+      const context = await loadHomeModel(directory, images, (args, env) => {
+        validateHomeCommand(args, 'render', directory);
+        count++;
+        return execFileSync('/usr/bin/docker', args, {
+          env: homeCommandEnvironment(env, directory, config),
+          encoding: 'utf8',
+          timeout: 30_000,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        });
       });
-    });
-    assert.equal(count, 5);
-    assert.equal(context.model.name, 'ovranto-staging-home');
-    assert.equal(context.model.services.api.image, images.runtime);
-  } finally {
-    await rm(parent, { recursive: true, force: true });
-  }
-});
+      assert.equal(count, 5);
+      assert.equal(context.model.name, 'ovranto-staging-home');
+      assert.equal(context.model.services.api.image, images.runtime);
+    } finally {
+      await rm(parent, { recursive: true, force: true });
+    }
+  },
+);
