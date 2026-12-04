@@ -40,7 +40,8 @@ export function permitsPersistedAdminSession(
   const fence = authority?.authInvalidatedAt;
   return Boolean(
     authority &&
-    userId.length > 0 && session.userId === userId &&
+    userId.length > 0 &&
+    session.userId === userId &&
     metadata?.purpose === ADMIN_SESSION_PURPOSE &&
     metadata.adminMfaFlow === PERSISTED_ADMIN_MFA_FLOW &&
     session.mfa === 'verified' &&
@@ -49,10 +50,14 @@ export function permitsPersistedAdminSession(
     typeof metadata.adminMembershipEpoch === 'string' &&
     epochPattern.test(metadata.adminMembershipEpoch) &&
     metadata.adminMembershipEpoch === authority.sessionEpoch &&
-    Number.isFinite(now) && Number.isFinite(created) && Number.isFinite(touched) && Number.isFinite(expires) &&
-    created <= touched && touched <= now &&
+    Number.isFinite(now) &&
+    Number.isFinite(created) &&
+    Number.isFinite(touched) &&
+    Number.isFinite(expires) &&
+    created <= touched &&
+    touched <= now &&
     (fence === null || (fence instanceof Date && created > fence.getTime())) &&
     !isAdminSessionExpired(session, now) &&
-    hasPersistedAdminPermissions(authority.staffRole, required)
+    hasPersistedAdminPermissions(authority.staffRole, required),
   );
 }

@@ -50,10 +50,12 @@ export class AdminMembershipRepository {
       WHERE "user_id" = ${userId} AND "status" = 'ACTIVE'
       FOR SHARE ${skip}
     `;
-    return memberships.length === 1 ? {
-      staffRole: memberships[0]!.role,
-      sessionEpoch: memberships[0]!.sessionEpoch,
-      authInvalidatedAt: accounts[0]!.authInvalidatedAt,
-    } : null;
+    return memberships.length === 1
+      ? {
+          staffRole: memberships[0]!.role,
+          sessionEpoch: memberships[0]!.sessionEpoch,
+          authInvalidatedAt: accounts[0]!.authInvalidatedAt,
+        }
+      : null;
   }
 }

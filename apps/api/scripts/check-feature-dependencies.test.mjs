@@ -1712,14 +1712,25 @@ test('R4d.1 restricts membership reader dependency to the private Admin Auth sha
 
 test('R4d.2b permits the narrow reader only in the explicit persisted Admin session boundary', () => {
   fixture(({ module, source, check }) => {
-    module('accounts', '@Module({ exports: [ADMIN_MEMBERSHIP_READER] }) export class AccountsModule {}');
+    module(
+      'accounts',
+      '@Module({ exports: [ADMIN_MEMBERSHIP_READER] }) export class AccountsModule {}',
+    );
     module('authentication', "import { AccountsModule } from '#core/accounts/accounts.module';");
     const file = 'services/persisted-admin-session-authority.service.ts';
-    source('authentication', file, "import { ADMIN_MEMBERSHIP_READER, type AdminMembershipReader } from '#core/accounts/public-api';");
+    source(
+      'authentication',
+      file,
+      "import { ADMIN_MEMBERSHIP_READER, type AdminMembershipReader } from '#core/accounts/public-api';",
+    );
     assert.deepEqual(check(), []);
     source('authentication', file, "import { UsersService } from '#core/accounts/public-api';");
     assert.match(check().join(' '), /must use ADMIN_MEMBERSHIP_READER as a named value/);
-    source('authentication', file, "import { AdminMembershipRepository } from '#core/accounts/repositories/admin-membership.repository';");
+    source(
+      'authentication',
+      file,
+      "import { AdminMembershipRepository } from '#core/accounts/repositories/admin-membership.repository';",
+    );
     assert.match(check().join(' '), /Authentication-to-Accounts must use public-api/);
   });
 });

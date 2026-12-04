@@ -51,7 +51,11 @@ export class AdminMembershipReaderService implements AdminMembershipReader {
     );
   }
 
-  readSessionAuthorityForWrite(tx: Prisma.TransactionClient, userId: string, lockMode?: 'skip-locked') {
+  readSessionAuthorityForWrite(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    lockMode?: 'skip-locked',
+  ) {
     return this.repository.findSessionAuthorityForWrite(tx, userId, lockMode);
   }
 
