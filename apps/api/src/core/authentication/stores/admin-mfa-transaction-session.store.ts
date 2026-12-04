@@ -3,6 +3,7 @@ import type { SessionRecord, SessionStore } from '@nestjs/authentication';
 import type { Prisma } from '#prisma/client';
 import { ADMIN_SESSION_PURPOSE } from '#common/auth/admin-session-purpose.guard';
 import {
+  ADMIN_MFA_PENDING_TTL_MS,
   capAdminSessionExpiry,
   isAdminSessionExpired,
 } from '#common/auth/admin-session-lifetime.policy';
@@ -16,7 +17,7 @@ import {
   type AdminMfaIssuance,
 } from './admin-mfa-session-scope.js';
 
-export const ADMIN_MFA_PENDING_TTL_MS = 5 * 60 * 1000;
+export { ADMIN_MFA_PENDING_TTL_MS } from '#common/auth/admin-session-lifetime.policy';
 
 /**
  * Private, transaction-bound adapter. Never register with the global auth
