@@ -402,9 +402,9 @@ equipment slug filters. TanStack infinite-query keys include the signed-in
 account and active filters, so old search results do not appear under another
 user's session. Duplicate results across pages are hidden by exercise ID.
 
-`GET /v1/exercises/muscle-groups` and `GET /exercises/equipment` populate filter
-choices, with per-resource error/retry states. A `404` on the versioned muscle
-group route falls back to `GET /exercises/muscle-groups` while the query is active. A 401 response on any catalog
+`GET /v1/exercises/muscle-groups` and `GET /v1/exercises/equipment` populate filter
+choices, with per-resource error/retry states. If a versioned route returns
+`404`, its active query tries the corresponding unversioned route. A 401 response on any catalog
 request clears the session; other transient read errors can be retried. Failed
 next-page loads require manual retry to avoid repeated requests from FlatList
 scroll events. Pull-to-refresh is supported. No editing or creation is exposed
