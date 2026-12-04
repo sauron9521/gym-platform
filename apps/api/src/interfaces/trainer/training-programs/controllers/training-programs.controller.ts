@@ -1,6 +1,16 @@
 import { StableHttpOperation } from '#common/http/stable-http-operation.decorator';
 import { RATE_LIMIT_POLICIES } from '#common/rate-limit/rate-limit.policies';
-import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Query,
+  Version,
+  VERSION_NEUTRAL,
+} from '@nestjs/common';
 
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import {
@@ -52,6 +62,7 @@ export class TrainingProgramsController {
     'Training Programs',
     RATE_LIMIT_POLICIES.read,
   )
+  @Version([VERSION_NEUTRAL, '1'])
   @Get()
   @ApiOkResponse({ schema: trainingProgramListResponseSchema })
   findMany(
@@ -63,6 +74,7 @@ export class TrainingProgramsController {
   }
 
   @StableHttpOperation('TrainingProgramsController', 'findOne', 'Training Programs')
+  @Version([VERSION_NEUTRAL, '1'])
   @Get(':programId')
   @ApiOkResponse({ schema: trainingProgramResponseSchema })
   findOne(

@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 
 import { PasswordHasher } from '@nestjs/authentication';
@@ -36,6 +37,7 @@ describe('Published training program versions (HTTP + PostgreSQL)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
+    enableUriVersioning(app);
     app.useGlobalPipes(new StandardSchemaValidationPipe());
     await app.init();
 
@@ -100,6 +102,43 @@ describe('Published training program versions (HTTP + PostgreSQL)', () => {
       await app?.close();
     }
   }, 20_000);
+
+  it('preserves program and version read contracts across legacy and v1 URIs', async () => {
+    const version = await prisma.trainingProgramVersion.findFirstOrThrow({
+      where: { programId: oneVersionProgramId, status: 'PUBLISHED' },
+      select: { id: true },
+    });
+    const http = request(app!.getHttpServer());
+    for (const path of [
+      '/training-programs',
+      '/training-programs/' + oneVersionProgramId,
+      '/training-programs/' + oneVersionProgramId + '/versions',
+      publishedPath(oneVersionProgramId),
+      '/training-programs/' + oneVersionProgramId + '/versions/' + version.id,
+    ]) {
+      const legacy = await http.get(path).set('Cookie', ownerCookie).expect(200);
+      const versioned = await http
+        .get('/v1' + path)
+        .set('Cookie', ownerCookie)
+        .expect(200);
+      expect(versioned.body).toEqual(legacy.body);
+      expect(versioned.headers['cache-control']).toBe('no-store');
+      await http.get('/v1' + path).expect(401);
+      await http
+        .get('/v2' + path)
+        .set('Cookie', ownerCookie)
+        .expect(404);
+    }
+    const detail = '/v1/training-programs/' + oneVersionProgramId;
+    await http.get(detail).set('Cookie', otherTrainerCookie).expect(404);
+    await http.get(detail).set('Cookie', athleteCookie).expect(403);
+    await http
+      .get('/v1' + publishedPath(oneVersionProgramId))
+      .set('Cookie', ownerCookie)
+      .query({ limit: 0 })
+      .expect(400);
+    await http.post('/v1/training-programs').set('Cookie', ownerCookie).expect(404);
+  });
 
   it('returns empty and one-version terminal pages and excludes the current draft', async () => {
     const http = request(app!.getHttpServer());
