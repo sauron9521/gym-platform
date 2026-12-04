@@ -1,3 +1,5 @@
+import { readCompatibleFetchRoute } from '@ovranto/api-client';
+
 import { getAdminApiOrigin, readConfiguredApiOrigin } from './upstream.mjs';
 
 export type AdminSession =
@@ -21,12 +23,16 @@ export async function readAdminSession(
     if (!resolved?.trim()) return { kind: 'unavailable' };
     const origin = getAdminApiOrigin(resolved);
 
-    const response = await send(origin + '/auth/admin-session', {
-      headers: { cookie: cookieHeader, accept: 'application/json' },
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-    });
+    const path = '/v1/auth/admin-session';
+    const signal = AbortSignal.timeout(5000);
+    const response = await readCompatibleFetchRoute(path, signal, (versioned) =>
+      send(origin + (versioned ? path : '/auth/admin-session'), {
+        headers: { cookie: cookieHeader, accept: 'application/json' },
+        cache: 'no-store',
+        redirect: 'error',
+        signal,
+      }),
+    );
 
     if (response.status === 401) return { kind: 'unauthenticated' };
     if (response.status === 403) return { kind: 'forbidden' };

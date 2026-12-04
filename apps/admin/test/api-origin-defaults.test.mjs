@@ -18,7 +18,7 @@ test('canonical and legacy origins drive rewrite and server-side Admin requests'
         { source: '/backend/:path*', destination: 'https://api.test/:path*' },
       ]);
       const send = vi.fn(async (url, init) => {
-        assert.equal(url, 'https://api.test/auth/admin-session');
+        assert.equal(url, 'https://api.test/v1/auth/admin-session');
         assert.equal(init.headers.cookie, 'sid=fixture');
         return new Response(null, { status: 401 });
       });

@@ -29,7 +29,7 @@ http.createServer((req,res)=>{
     return;
   }
   const session=(req.headers.cookie||'').match(/(?:^|;\s*)__Host-admin-sid=([^;]+)/)?.[1];
-  if(path==='/auth/admin-session'){
+  if(path==='/auth/admin-session'||path==='/v1/auth/admin-session'){
     if(!session||['pending','expired'].includes(session))return send(401,{denied:true});
     if(session==='athlete')return send(200,{id:'ordinary',role:'ATHLETE'});
     if(session==='outage')return send(503,{denied:true});
