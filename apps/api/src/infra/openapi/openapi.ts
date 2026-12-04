@@ -78,6 +78,8 @@ export function createOpenApiDocument(app: INestApplication) {
     ['/users/me', 'UsersController_me'],
     ['/users/me/capabilities', 'UsersController_myCapabilities'],
     ['/users/me/preferences/workouts', 'UsersController_myWorkoutPreferences'],
+    ['/auth/admin-session', 'SessionsController_adminSession'],
+    ['/auth/sessions', 'SessionsController_list'],
     ['/users/me/notification-settings', 'NotificationSettingsController_get'],
     ['/admin/users', 'AdminUsersController_list'],
     ['/admin/users/{userId}', 'AdminUsersController_detail'],

@@ -14,6 +14,8 @@ import {
   Param,
   Post,
   UseInterceptors,
+  Version,
+  VERSION_NEUTRAL,
 } from '@nestjs/common';
 import { AuthNoStoreInterceptor } from '#core/authentication/public-api';
 import { ApiOkResponse } from '@nestjs/swagger';
@@ -30,6 +32,7 @@ export class SessionsController {
 
   @StableHttpOperation('SessionsController', 'list', 'Sessions')
   @Get('sessions')
+  @Version([VERSION_NEUTRAL, '1'])
   @ApiOkResponse({
     description: 'Safe session list, excluding credential and private metadata.',
     schema: sessionListResponseSchema,
