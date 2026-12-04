@@ -482,3 +482,26 @@ throttling, fresh TOTP replay protection and transaction rollback. It must
 return the canonical capped record for cookie lifetime. Unit tests cover
 persistence boundaries; real PostgreSQL contention and proof/rotation
 acceptance remain open. No membership activation or authority cutover.
+
+## R4d.2c.3a — internal password and TOTP proof orchestration
+
+The dormant membership-v2 challenge service reuses the password hasher,
+confirmed factor store, encrypted keyring, existing account throttling
+namespaces and TOTP verifier. Fresh password proof is followed by locked
+membership and credential-snapshot checks before pending issuance. An
+opaque random token is returned internally; only its SHA-256 base64url
+digest is persisted, matching the existing session ID contract.
+
+Completion resolves the exact pending token, locks owner, membership and
+session in that order, checks current eligibility, and verifies TOTP using
+the transaction-bound factor store. Failed proof accounting commits without
+a session grant. Successful replay-step claim, pending consumption, new
+session and existing MFA success audit must commit atomically; expiry or
+rotation failure throws to roll back. No recovery-code completion.
+
+The service is not registered with the module, exposed by a controller,
+or used to issue cookies. Unit tests mock proof outcomes; they are not
+evidence of actual TOTP replay protection or PostgreSQL transaction
+rollback. The next slice must exercise real password/TOTP, replay and
+concurrent transaction acceptance, then separately integrate dedicated
+origin/cookie handling. Existing runtime and legacy authority are unchanged.
