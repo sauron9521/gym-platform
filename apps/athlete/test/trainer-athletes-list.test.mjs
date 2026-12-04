@@ -121,7 +121,8 @@ test('relationship UI uses cached filters, retry and 401 protection', async () =
   assert.match(ui, /router.replace\('\/login'\)/);
   assert.match(ui, /if \(unauthenticated\) return null/);
   assert.match(ui, /onUpdated=\{refreshRelationships\}/);
-  assert.match(api, /GET\('\/trainer-athletes'/);
+  assert.match(api, /readCompatibleApiRoute\(/);
+  assert.ok(api.includes("versioned ? '/v1/trainer-athletes' : '/trainer-athletes'"));
   assert.match(api, /filter === 'ALL'/);
   assert.match(api, /status: filter/);
   assert.match(api, /limit: PAGE_SIZE/);

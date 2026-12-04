@@ -3,6 +3,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth';
 import { hasTrainerAccess } from '@/features/auth/capabilities';
 import {
+  isMissingMobileReadRoute,
   isSessionExpired,
   mobileReadError,
   MobileSessionExpiredError,
@@ -22,11 +23,20 @@ export function useTrainerAthletes() {
       const api = getApi();
       if (!api) throw new Error('Не налаштовано адресу API.');
 
-      const response = await api.GET('/trainer-athletes', {
-        params: { query: { page: pageParam, limit: 20, status: 'ACTIVE' } },
+      const options = {
+        params: { query: { page: pageParam, limit: 20, status: 'ACTIVE' as const } },
         signal,
-      });
+      };
+      let response = await api.GET('/v1/trainer-athletes', options);
+      if (!signal.aborted && isMissingMobileReadRoute(response, '/v1/trainer-athletes')) {
+        response = await api.GET('/trainer-athletes', options);
+      }
 
+      if (signal.aborted) {
+        const error = new Error('Relationship read cancelled');
+        error.name = 'AbortError';
+        throw error;
+      }
       if (isSessionExpired(response.response.status)) {
         await signOut();
         throw new MobileSessionExpiredError('Термін сесії минув. Увійдіть повторно.');
