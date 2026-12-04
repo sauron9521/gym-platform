@@ -41,11 +41,16 @@ export function previousSetsOptions(scope: Scope, exerciseId: string) {
       assertCurrent();
       const api = scope.getScopedApi(current);
       if (!api) throw new Error('Previous sets API unavailable');
-      const result = await api.GET('/workout-analytics/exercises/{exerciseId}/previous-sets', {
-        params: { path: { exerciseId } },
-        signal,
-      });
+      const options = { params: { path: { exerciseId } }, signal };
+      let result = await api.GET(
+        '/v1/workout-analytics/exercises/{exerciseId}/previous-sets',
+        options,
+      );
       assertCurrent();
+      if (result.response.status === 404) {
+        result = await api.GET('/workout-analytics/exercises/{exerciseId}/previous-sets', options);
+        assertCurrent();
+      }
       if (result.response.status === 401) {
         await scope.signOut();
         throw new MobileSessionExpiredError();

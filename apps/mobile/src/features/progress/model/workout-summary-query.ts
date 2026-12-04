@@ -17,10 +17,14 @@ export function useWorkoutSummary(range: ProgressRange) {
     queryFn: async ({ signal }) => {
       const api = getApi();
       if (!api) throw new Error('Немає доступу до API.');
-      const response = await api.GET('/workout-analytics/summary', {
+      const options = {
         params: { query: { range } },
         signal,
-      });
+      };
+      let response = await api.GET('/v1/workout-analytics/summary', options);
+      if (response.response.status === 404 && !signal.aborted) {
+        response = await api.GET('/workout-analytics/summary', options);
+      }
       if (response.response.status === 401) {
         await signOut();
         throw new SessionExpiredError('Сесію завершено.');

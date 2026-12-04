@@ -429,7 +429,7 @@ security settings are intentionally not editable here.
 ## Workout progress dashboard (athlete only)
 
 The protected `/progress` route reads the generated typed
-GET /workout-analytics/summary endpoint and displays completed training
+`GET /v1/workout-analytics/summary` endpoint and displays completed training
 statistics for 7, 30 or 90 days. Each period has a separate account-scoped
 TanStack Query cache. The API is athlete-only, so non-athlete users cannot
 open this route or launch analytics requests. HTTP 401 clears the verified
@@ -439,7 +439,8 @@ The dashboard shows workout count, active days, completed sets, total strength
 volume and a lightweight daily volume chart. Zero-volume days have zero-height
 bars and an all-zero range displays an explicit empty-volume message. Offline
 or server errors offer a manual retry; no other chart library is required.
-The exercise picker opens `/progress/exercises/[id]` for read-only per-exercise statistics and chart/personal-best highlights over the selected period. Device smoke verification remains a separate requirement.
+The exercise picker opens `/progress/exercises/[id]` for read-only per-exercise statistics and chart/personal-best highlights over the selected period. The summary, exercise history and previous-set hints try the
+unversioned URI only when an active v1 request returns `404`. Device smoke verification remains a separate requirement.
 
 ## Native network awareness and safe offline behavior
 
