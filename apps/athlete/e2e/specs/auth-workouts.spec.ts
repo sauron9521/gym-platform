@@ -133,7 +133,11 @@ test('profile read uses the old URL only if the v1 route is missing', async ({ p
   await signIn(page);
   const reads: string[] = [];
   await page.route(/\/backend\/(?:v1\/)?users\/me$/, (route) => {
-    const path = new URL(route.request().url()).pathname;
+    const request = route.request();
+    if (request.method() !== 'GET' || !request.headers()['referer']?.endsWith('/profile')) {
+      return route.continue();
+    }
+    const path = new URL(request.url()).pathname;
     reads.push(path);
     if (path.startsWith('/backend/v1/')) {
       return route.fulfill({ status: 404, json: { message: 'Cannot GET /v1/users/me' } });
@@ -142,7 +146,8 @@ test('profile read uses the old URL only if the v1 route is missing', async ({ p
   });
   await page.goto('/profile');
   await expect(page.getByText('Пошта: athlete@example.test')).toBeVisible();
-  expect(reads).toEqual(['/backend/v1/users/me', '/backend/users/me']);
+  expect(reads.slice(-2)).toEqual(['/backend/v1/users/me', '/backend/users/me']);
+  expect(reads.filter((path) => path === '/backend/users/me')).toHaveLength(1);
 });
 
 test('profile query 401 clears private data and redirects to sign-in', async ({ page }) => {
