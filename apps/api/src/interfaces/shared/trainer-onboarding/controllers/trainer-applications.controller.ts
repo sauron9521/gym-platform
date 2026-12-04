@@ -1,10 +1,11 @@
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
-import { Body, Controller, Get, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Post, Version, VERSION_NEUTRAL } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiCookieAuth,
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 
@@ -32,6 +33,8 @@ export class TrainerApplicationsController {
   constructor(private readonly service: TrainerApplicationsService) {}
 
   @Get('me')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'TrainerApplicationsController_findMine', summary: undefined })
   @RateLimit('read')
   @ApiOkResponse({
     schema: objectSchema({ application: nullable(trainerApplicationOwnResponseSchema) }),

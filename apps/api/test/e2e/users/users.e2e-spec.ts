@@ -192,12 +192,16 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
 
   it('intakes one confirmed deletion request and keeps the receipt private to its owner', async () => {
     const path = '/users/me/account-deletion-request';
+    const versionedPath = `/v1${path}`;
     const http = request(app.getHttpServer());
     const input = { password, confirm: true };
     const readOwn = () => http.get(path).set('Cookie', athleteCookie);
     const submitOwn = () => http.post(path).set('Cookie', athleteCookie);
 
     await http.get(path).expect(401);
+    await http.get(versionedPath).expect(401);
+    await http.get(`/v2${path}`).set('Cookie', athleteCookie).expect(404);
+    await http.post(versionedPath).set('Cookie', athleteCookie).send(input).expect(404);
     await http.post(path).send(input).expect(401);
     expect((await readOwn().expect('Cache-Control', 'no-store').expect(200)).body).toEqual({
       request: null,
@@ -237,6 +241,22 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
     expect(duplicate.body).toEqual(expected);
     expect((await readOwn().expect(200)).body).toEqual(expected);
     expect((await http.get(path).set('Cookie', otherCookie).expect(200)).body).toEqual({
+      request: null,
+    });
+    expect(
+      (
+        await http
+          .get(versionedPath)
+          .set('Cookie', athleteCookie)
+          .expect('Cache-Control', 'no-store')
+          .expect(200)
+      ).body,
+    ).toEqual(expected);
+    expect(
+      (await http.get(versionedPath).set('Authorization', `Bearer ${accessToken}`).expect(200))
+        .body,
+    ).toEqual(expected);
+    expect((await http.get(versionedPath).set('Cookie', otherCookie).expect(200)).body).toEqual({
       request: null,
     });
     // Password confirmation is limited per owner even with the generic IP
