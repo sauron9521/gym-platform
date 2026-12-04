@@ -38,3 +38,16 @@ test('pilot workflows pin every external action to a reviewed immutable commit',
     }
   }
 });
+
+test('workspace composite pins its external actions to reviewed commits', () => {
+  const source = readFileSync(
+    new URL('../.github/actions/setup-workspace/action.yml', import.meta.url),
+    'utf8',
+  );
+  const references = [...source.matchAll(/^\s*(?:-\s*)?uses:\s*([^\s#]+)/gm)];
+  assert.equal(references.length, 2);
+  for (const match of references) {
+    const [action, revision] = match[1].split('@');
+    assert.equal(revision, pinnedActions.get(action));
+  }
+});

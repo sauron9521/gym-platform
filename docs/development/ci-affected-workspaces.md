@@ -208,3 +208,17 @@ coverage and required gates. API build in each Web shard took only about
 7–8 seconds; cross-runner build artifacts or a shared mutable database
 are not justified by this evidence. Re-measure after merge before changing
 shard counts or setup architecture.
+
+## Shared workspace setup (CIO08)
+
+The local composite action `.github/actions/setup-workspace/action.yml`
+centralizes Node 24, pnpm and dependency store setup for 15 install jobs
+across CI and Web integration. Checkouts remain explicit with credentials
+disabled; frozen dependency installs remain explicit in each caller, after
+setup. In particular, the workspace quality job still restores build caches
+before installing dependencies. Hosted Linux and Windows use the pnpm store
+cache, while the trusted Linux self-hosted runner uses its existing local
+store. The nested external actions use the reviewed immutable pins already
+used by the repository. The independent dependency-security audit and
+release workflows are outside this increment. Job names, conditions,
+permissions and required gates are unchanged.
