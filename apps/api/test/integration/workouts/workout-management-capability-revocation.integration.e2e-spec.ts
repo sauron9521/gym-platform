@@ -61,6 +61,59 @@ describe('Workout management capability revocation (PostgreSQL)', () => {
     }
   }, 20_000);
 
+  it('preserves personal workout ownership across independent staff membership changes', async () => {
+    const grantor = await prisma.user.create({
+      data: { email: randomUUID() + '@example.test', passwordHash: 'fixture', role: 'ADMIN' },
+    });
+    const foreign = await prisma.user.create({
+      data: { email: randomUUID() + '@example.test', passwordHash: 'fixture', role: 'ATHLETE' },
+    });
+    const actor = { id: athleteId, role: 'ATHLETE' as const };
+    const other = { id: foreign.id, role: 'ATHLETE' as const };
+    const workout = await prisma.workout.create({
+      data: { title: 'Own workout', athleteId, createdById: athleteId },
+    });
+    workoutIds.push(workout.id);
+    try {
+      const assertScope = async () => {
+        await expect(workouts.findOne(workout.id, actor)).resolves.toMatchObject({
+          id: workout.id,
+        });
+        await expect(workouts.findOne(workout.id, other)).rejects.toBeInstanceOf(NotFoundException);
+      };
+      await assertScope();
+      const membership = await prisma.adminMembership.create({
+        data: {
+          userId: athleteId,
+          role: 'SUPER_ADMIN',
+          status: 'ACTIVE',
+          origin: 'EXPLICIT_ASSIGNMENT',
+          grantedAt: new Date(),
+          grantedById: grantor.id,
+        },
+      });
+      await assertScope();
+      await prisma.adminMembership.update({
+        where: { userId: athleteId },
+        data: { role: 'MODERATOR' },
+      });
+      await assertScope();
+      await prisma.adminMembership.update({
+        where: { userId: athleteId },
+        data: { status: 'REVOKED', revokedAt: membership.grantedAt!, revokedById: grantor.id },
+      });
+      await assertScope();
+      await workouts.update(workout.id, actor, { title: 'Still owned' });
+      expect(await prisma.workout.findUnique({ where: { id: workout.id } })).toMatchObject({
+        title: 'Still owned',
+        athleteId,
+      });
+    } finally {
+      await prisma.adminMembership.deleteMany({ where: { userId: athleteId } });
+      await prisma.user.deleteMany({ where: { id: { in: [grantor.id, foreign.id] } } });
+    }
+  });
+
   it.each(['suspension', 'Admin promotion'] as const)(
     'denies stale positive workout reads after %s',
     async (change) => {

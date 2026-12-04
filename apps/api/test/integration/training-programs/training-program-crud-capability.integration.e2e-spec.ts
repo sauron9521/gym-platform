@@ -69,12 +69,78 @@ describe('Training program lifecycle write capability (PostgreSQL)', () => {
       });
       await prisma.trainingProgram.deleteMany({ where: { trainerId: { in: userIds } } });
       await prisma.exercise.deleteMany({ where: { id: { in: exerciseIds } } });
+      await prisma.adminMembership.deleteMany({ where: { userId: { in: userIds } } });
       await prisma.trainerProfile.deleteMany({ where: { userId: { in: userIds } } });
       await prisma.user.deleteMany({ where: { id: { in: userIds } } });
     } finally {
       await app?.close();
     }
   }, 20_000);
+
+  it('keeps owned program access independent of staff membership without granting foreign access', async () => {
+    const owner = await trainerFixture();
+    const foreign = await trainerFixture();
+    const grantor = await prisma.user.create({
+      data: { email: randomUUID() + '@example.test', passwordHash: 'fixture', role: 'ADMIN' },
+    });
+    userIds.push(grantor.id);
+    const actor = { id: owner.id, role: 'ATHLETE' as const };
+    const foreignActor = { id: foreign.id, role: 'ATHLETE' as const };
+    const program = await repository.createProgramWithDraft({
+      trainerId: owner.id,
+      title: 'Own program',
+    });
+    const other = await repository.createProgramWithDraft({
+      trainerId: foreign.id,
+      title: 'Foreign program',
+    });
+    const assertScope = async () => {
+      await expect(service.findOne(program.id, actor)).resolves.toMatchObject({ id: program.id });
+      await expect(service.findMany(actor, { page: 1, limit: 10 })).resolves.toMatchObject({
+        data: [{ id: program.id }],
+        meta: { total: 1 },
+      });
+      await expect(service.findOne(other.id, actor)).rejects.toBeInstanceOf(NotFoundException);
+      await expect(service.findOne(program.id, foreignActor)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    };
+    await assertScope();
+    const membership = await prisma.adminMembership.create({
+      data: {
+        userId: owner.id,
+        role: 'SUPER_ADMIN',
+        status: 'ACTIVE',
+        origin: 'EXPLICIT_ASSIGNMENT',
+        grantedAt: new Date(),
+        grantedById: grantor.id,
+      },
+    });
+    await assertScope();
+    await prisma.adminMembership.update({
+      where: { userId: owner.id },
+      data: { role: 'MODERATOR' },
+    });
+    await assertScope();
+    await prisma.adminMembership.update({
+      where: { userId: owner.id },
+      data: { status: 'REVOKED', revokedAt: membership.grantedAt!, revokedById: grantor.id },
+    });
+    await assertScope();
+    await prisma.trainerProfile.update({
+      where: { userId: owner.id },
+      data: { isActive: false, revokedAt: new Date(), revokedById: grantor.id },
+    });
+    await expect(service.findOne(program.id, actor)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(
+      repository.createProgramWithDraft({ trainerId: owner.id, title: 'Denied' }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(await prisma.trainingProgram.findUnique({ where: { id: program.id } })).toMatchObject({
+      id: program.id,
+      trainerId: owner.id,
+      status: 'DRAFT',
+    });
+  });
 
   it('creates an initial draft and rejects both lifecycle writes after revocation', async () => {
     const trainer = await trainerFixture();
