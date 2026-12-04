@@ -70,7 +70,9 @@ test('Turbo dry-run typechecks shared source without dependency builds', () => {
 
 test('CI preserves incremental Next cache for all Next applications', () => {
   assert.ok(quality);
-  const cache = quality.split('      - name: Restore Turborepo')[1];
+  const cache = quality
+    .split('      - name: Restore next build cache')[1]
+    ?.split('      - name: Report incremental build cache restore')[0];
   assert.ok(cache);
   for (const name of ['athlete', 'website', 'admin', 'trainer']) {
     assert.ok(cache.includes('apps/' + name + '/.next/cache'));

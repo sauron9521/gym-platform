@@ -67,12 +67,19 @@ publishing. Deployment and release approval remain separate workflows.
 
 ## Build caching and removal of duplicate tests
 
-The `Quality workspaces / Node 24` job restores the Turborepo task cache
-(`.turbo/cache`) and Next.js incremental caches for Web, Landing, Admin and Trainer
-using `actions/cache@v6` when the selector enables workspace checks. Documentation-only runs skip this build cache and still run tooling contracts, formatting and i18n catalog tests. Cache keys are scoped to the operating system,
-Node.js version, lockfile, workspace manifests, Turborepo configuration
-and commit SHA. Restore prefixes allow reuse within the same dependency configuration and then across older dependency configurations; Turbo and Next.js validate their own cache inputs. The existing
-`actions/setup-node@v7` pnpm-store cache remains in place.
+The `Quality workspaces / Node 24` job restores two independent hosted build
+caches: Turborepo task results and the four Next.js incremental caches. API-only
+and mobile-only PRs do not download Next.js caches. Documentation-only runs skip
+both. The new v2 keys include OS, architecture, exact Node version, dependency
+graph and UTC day; restore prefixes never cross the dependency graph. Only
+successful main pushes publish missing daily snapshots. PRs read compatible
+snapshots without creating a new build cache on every commit. A daily snapshot
+is immutable, so same-day runs do not replace it. The first run after migration
+or a graph change can be cold. Self-hosted build cache behavior is unchanged.
+
+API Docker and API migration jobs now explicitly restore the hosted pnpm store
+after setting up pnpm. All installs remain frozen. Compare restore, save and
+build time using the performance report before expanding this policy.
 
 Only build caches are stored. Dependencies (`node_modules`), Prisma
 generated files, credentials, test databases and coverage reports are
