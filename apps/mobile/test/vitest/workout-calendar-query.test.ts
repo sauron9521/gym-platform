@@ -78,7 +78,7 @@ describe('calendar bounded authenticated read', () => {
     const h = harness(page(first, 101), page([item(101)], 101, 100));
     expect(await h.run()).toHaveLength(101);
     const bounds = calendarMonthBounds(month);
-    expect(h.get).toHaveBeenNthCalledWith(2, '/workouts', {
+    expect(h.get).toHaveBeenNthCalledWith(2, '/v1/workouts', {
       signal: h.controller.signal,
       params: {
         query: {
@@ -99,6 +99,24 @@ describe('calendar bounded authenticated read', () => {
       bounds.to,
     ]);
     expect(calendarQueryKey(otherOwner, month)).not.toEqual(calendarQueryKey(ownerId, month));
+  });
+  it('falls back only for a current 404 with the same page options', async () => {
+    const h = harness({ response: { status: 404 } }, page([item(1)], 1));
+    await expect(h.run()).resolves.toEqual([item(1)]);
+    expect(h.get.mock.calls).toEqual([
+      ['/v1/workouts', h.get.mock.calls[0]?.[1]],
+      ['/workouts', h.get.mock.calls[0]?.[1]],
+    ]);
+    const stale = harness();
+    stale.get.mockImplementationOnce(async () => {
+      stale.controller.abort();
+      return { response: { status: 404 } };
+    });
+    await expect(stale.run()).rejects.toMatchObject({ reason: 'scopeChanged' });
+    expect(stale.get).toHaveBeenCalledOnce();
+    const limited = harness({ response: { status: 429 } });
+    await expect(limited.run()).rejects.toThrow();
+    expect(limited.get).toHaveBeenCalledOnce();
   });
   it('supports zero results without requesting extra pages', async () => {
     const h = harness(page([], 0));
@@ -178,7 +196,7 @@ describe('calendar weekly boundaries and query', () => {
     const h = harness(page([first, second], 2));
     expect(await h.run(period)).toEqual([first, second]);
     const bounds = calendarPeriodBounds(period);
-    expect(h.get).toHaveBeenCalledExactlyOnceWith('/workouts', {
+    expect(h.get).toHaveBeenCalledExactlyOnceWith('/v1/workouts', {
       signal: h.controller.signal,
       params: {
         query: {

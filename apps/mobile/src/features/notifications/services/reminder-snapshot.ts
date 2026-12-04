@@ -43,21 +43,26 @@ export async function readReminderWorkouts(scope: InboxScope, anchor: Date, sign
     () => scope.isCurrent() && !signal.aborted && onlineManager.isOnline(),
   );
   if (!api) throw new Error('Reminder session unavailable');
-  const result = await api.GET('/workouts', {
+  const options = {
     signal,
     params: {
       query: {
         page: 1,
         limit: LIMIT,
-        view: 'summary',
-        status: 'PLANNED',
-        sort: 'scheduledAtAsc',
+        view: 'summary' as const,
+        status: 'PLANNED' as const,
+        sort: 'scheduledAtAsc' as const,
         scheduledFrom: anchor.toISOString(),
         scheduledTo: new Date(to).toISOString(),
       },
     },
-  });
+  };
+  let result = await api.GET('/v1/workouts', options);
   check();
+  if (result.response.status === 404) {
+    result = await api.GET('/workouts', options);
+    check();
+  }
   if (result.response.status === 401) {
     await scope.signOut();
     throw new MobileSessionExpiredError();

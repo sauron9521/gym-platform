@@ -442,6 +442,12 @@ or server errors offer a manual retry; no other chart library is required.
 The exercise picker opens `/progress/exercises/[id]` for read-only per-exercise statistics and chart/personal-best highlights over the selected period. The summary, exercise history and previous-set hints try the
 unversioned URI only when an active v1 request returns `404`. Device smoke verification remains a separate requirement.
 
+Workout list, calendar and local reminder snapshot reads prefer `GET /v1/workouts`.
+Only an active/current `404` allows a retry via the original URI with identical
+query parameters. Calendar and reminder scope checks remain in place before and
+after the fallback. Workout detail reads and all mutations retain their existing
+URIs in this slice.
+
 ## Native network awareness and safe offline behavior
 
 - Expo SDK 58 `expo-network@~58.0.5` reports device connectivity and
