@@ -288,6 +288,23 @@ export function createTrustedIsolationCommands({ guard, verifyPath, paths }) {
       assert.ok(ids.length <= allowedServices.length && ids.every((value) => id.test(value)));
       return ids.length ? JSON.parse(docker('container', 'inspect', ...ids)) : [];
     },
+    volumes: () => {
+      const names = list(
+        docker(
+          'volume',
+          'ls',
+          '--filter',
+          'label=com.docker.compose.project=' + project,
+          '--format',
+          '{{.Name}}',
+        ),
+      );
+      assert.deepEqual(
+        sorted(names),
+        sorted(['avatars', 'staging-db', 'staging-redis'].map((name) => project + '_' + name)),
+      );
+      return JSON.parse(docker('volume', 'inspect', ...names));
+    },
     caddyUid: () => Number(run('id', ['-u', 'caddy'])),
     listTables: () =>
       JSON.parse(run('nft', ['-j', 'list', 'tables']))
