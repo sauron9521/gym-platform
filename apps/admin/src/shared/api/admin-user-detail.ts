@@ -1,3 +1,5 @@
+import { readCompatibleFetchRoute } from '@ovranto/api-client';
+
 import { getAdminApiOrigin, readConfiguredApiOrigin } from './upstream.mjs';
 import type { DirectoryRow } from './admin-directory';
 
@@ -59,13 +61,17 @@ export async function readAdminUserDetail(
     const resolved = configured ?? readConfiguredApiOrigin();
     if (!resolved?.trim()) return { kind: 'unavailable' };
     const origin = getAdminApiOrigin(resolved);
-    const response = await send(origin + '/admin/users/' + id, {
-      headers: { cookie: cookieHeader, accept: 'application/json' },
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-    });
-
+    const legacyPath = '/admin/users/' + id;
+    const versionedPath = '/v1' + legacyPath;
+    const signal = AbortSignal.timeout(5000);
+    const response = await readCompatibleFetchRoute(versionedPath, signal, (versioned) =>
+      send(origin + (versioned ? versionedPath : legacyPath), {
+        headers: { cookie: cookieHeader, accept: 'application/json' },
+        cache: 'no-store',
+        redirect: 'error',
+        signal,
+      }),
+    );
     if (response.status === 401) return { kind: 'unauthenticated' };
     if (response.status === 403) return { kind: 'forbidden' };
     if (response.status === 404) return { kind: 'not-found' };

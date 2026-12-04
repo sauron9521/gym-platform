@@ -44,7 +44,7 @@ make this Admin console ready for production.
 ## Admin Users directory UI (#387, follow-up to #592)
 
 The `/users` route verifies the Admin session on the Next.js server **before**
-requesting `GET /admin/users` from a fixed, server-only NestJS origin. The API
+requesting `GET /v1/admin/users` from a fixed, server-only NestJS origin. The API
 independently requires `admin.accounts.read` (persisted ADMIN role **and** explicit
 `SUPERADMIN_USER_IDS` allowlist); ordinary ADMIN sessions receive 403. No session
 cookie, raw API response or upstream address is sent to browser JavaScript.

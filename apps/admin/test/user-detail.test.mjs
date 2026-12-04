@@ -46,7 +46,7 @@ test('operator details sends cookie only to fixed internal endpoint, never cache
     return new Response(JSON.stringify(account), { status: 200 });
   });
   assert.deepEqual(result, { kind: 'ready', user: account });
-  assert.equal(requested, origin + '/admin/users/' + id);
+  assert.equal(requested, origin + '/v1/admin/users/' + id);
   assert.equal(options.headers.cookie, 'sid=private');
   assert.equal(options.headers.accept, 'application/json');
   assert.equal(options.cache, 'no-store');
@@ -126,4 +126,26 @@ test('never render extra PII, mismatched ID or malformed API data', async () => 
     ),
     { kind: 'unavailable' },
   );
+});
+
+test('distinguishes an absent v1 route from a missing Admin account', async () => {
+  const requests = [];
+  const result = await readAdminUserDetail('sid=opaque', id, origin, async (input) => {
+    const path = new URL(input).pathname;
+    requests.push(path);
+    if (requests.length === 1) {
+      return Response.json({ message: 'Cannot GET ' + path }, { status: 404 });
+    }
+    return Response.json(account);
+  });
+  assert.deepEqual(result, { kind: 'ready', user: account });
+  assert.deepEqual(requests, ['/v1/admin/users/' + id, '/admin/users/' + id]);
+
+  let reads = 0;
+  const missing = await readAdminUserDetail('sid=opaque', id, origin, async () => {
+    reads++;
+    return Response.json({ message: 'User not found' }, { status: 404 });
+  });
+  assert.deepEqual(missing, { kind: 'not-found' });
+  assert.equal(reads, 1);
 });
