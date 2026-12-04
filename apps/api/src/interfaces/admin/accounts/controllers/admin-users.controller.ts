@@ -1,6 +1,22 @@
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
-import { Controller, Get, NotFoundException, Param, Query, Req, UseGuards } from '@nestjs/common';
-import { ApiCookieAuth, ApiNotFoundResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  NotFoundException,
+  Param,
+  Query,
+  Req,
+  UseGuards,
+  Version,
+  VERSION_NEUTRAL,
+} from '@nestjs/common';
+import {
+  ApiCookieAuth,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { Request } from 'express';
 import { z } from 'zod';
 
@@ -39,6 +55,8 @@ export class AdminUsersController {
 
   /** Read-only and operator-scoped; does not grant account mutation permissions. */
   @Get()
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'AdminUsersController_list', summary: undefined })
   @UseGuards(AdminUsersReadGuard)
   @RateLimit('read')
   @ApiOkResponse({ schema: adminUserListResponseSchema })
@@ -57,6 +75,8 @@ export class AdminUsersController {
 
   /** Never return soft-deleted users or return a profile's sensitive details. */
   @Get(':userId')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'AdminUsersController_detail', summary: undefined })
   @UseGuards(AdminUsersReadGuard)
   @RateLimit('read')
   @ApiOkResponse({ schema: adminUserDetailResponseSchema })

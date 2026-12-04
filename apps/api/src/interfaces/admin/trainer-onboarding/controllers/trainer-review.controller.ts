@@ -8,8 +8,10 @@ import {
   Param,
   Post,
   UseGuards,
+  Version,
+  VERSION_NEUTRAL,
 } from '@nestjs/common';
-import { ApiCookieAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { RateLimit } from '#common/rate-limit/rate-limit.policies';
 import { AdminSessionPurposeGuard } from '#common/auth/admin-session-purpose.guard';
@@ -41,6 +43,8 @@ export class TrainerReviewController {
   constructor(private readonly service: TrainerReviewService) {}
 
   @Get()
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'TrainerReviewController_findPending', summary: undefined })
   @RateLimit('read')
   @ApiOkResponse({ schema: arraySchema(trainerApplicationAdminResponseSchema) })
   findPending(@CurrentUser() reviewer: Reviewer) {

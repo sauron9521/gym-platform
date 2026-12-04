@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { createHash, randomUUID } from 'node:crypto';
 
 import {
@@ -160,6 +161,7 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
+    enableUriVersioning(app);
     app.useGlobalPipes(new StandardSchemaValidationPipe());
     await app.init();
     prisma = app.get(PrismaService);
@@ -481,6 +483,30 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
     return { cookie, cookieHeader: cookieHeader!, id, row };
   }
 
+  it.each(['/admin/users', `/admin/users/${operatorId}`])(
+    'keeps the v1 %s response and Admin-cookie boundary equivalent',
+    async (path) => {
+      const http = request(app.getHttpServer());
+      const legacy = await http.get(path).set('Cookie', cookies.operator!).expect(200);
+      const versioned = `/v1${path}`;
+      const result = await http
+        .get(versioned)
+        .set('Cookie', cookies.operator!)
+        .expect('Cache-Control', 'no-store')
+        .expect(200);
+      expect(result.body).toEqual(legacy.body);
+      await http.get(versioned).expect(401);
+      await http.get(versioned).set('Cookie', cookies.athlete!).expect(401);
+      await http.get(versioned).set('Cookie', cookies['plain-admin']!).expect(403);
+      await http
+        .get(versioned)
+        .set('Cookie', cookies.operator!)
+        .set('Origin', 'https://untrusted-admin-origin.invalid')
+        .expect(403);
+      await http.get(`/v2${path}`).set('Cookie', cookies.operator!).expect(404);
+    },
+  );
+
   it('enforces Admin-only request origin on login, session inspection and admin directory', async () => {
     const config = app.get(ConfigService);
     const expected = new URL(
@@ -764,7 +790,12 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
     expect(normal.status).toBe(200);
     expect(normal.body.id).toBe(operatorId);
 
-    for (const path of ['/admin/users', '/admin/users/' + operatorId]) {
+    for (const path of [
+      '/admin/users',
+      '/admin/users/' + operatorId,
+      '/v1/admin/users',
+      '/v1/admin/users/' + operatorId,
+    ]) {
       const denied = await request(app.getHttpServer())
         .get(path)
         .set('Authorization', 'Bearer ' + token);
