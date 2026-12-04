@@ -296,7 +296,10 @@ const server = createServer(async (request, response) => {
       });
     }
 
-    if (request.method === 'GET' && route === '/training-programs') {
+    if (
+      request.method === 'GET' &&
+      (route === '/training-programs' || route === '/v1/training-programs')
+    ) {
       if (session.account.role !== 'TRAINER') {
         return send(response, 403, { message: 'Forbidden' });
       }

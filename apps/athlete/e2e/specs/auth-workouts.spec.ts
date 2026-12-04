@@ -364,7 +364,7 @@ test('trainer programs query redirects on 401 without showing cached program con
   page,
 }) => {
   await signIn(page, 'trainer@example.test');
-  await page.route('**/backend/training-programs*', (route) =>
+  await page.route('**/backend/v1/training-programs*', (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/trainer/programs');
@@ -377,7 +377,7 @@ test('trainer program details query redirects on 401 without exposing private co
 }) => {
   await signIn(page, 'trainer@example.test');
   const programId = '00000000-0000-4000-8000-000000000001';
-  await page.route('**/backend/training-programs/' + programId, (route) =>
+  await page.route('**/backend/v1/training-programs/' + programId, (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/trainer/programs/' + programId);

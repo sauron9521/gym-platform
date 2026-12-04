@@ -102,7 +102,7 @@ test('real API: trainer creates a workout day, persists it and another trainer i
 
     // A rejected version fetch must redirect before any private workout is shown.
     await ownerPage.route(
-      '**/backend/training-programs/' + program.id + '/versions/' + versionId,
+      '**/backend/v1/training-programs/' + program.id + '/versions/' + versionId,
       (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
     );
     await ownerPage.reload();
