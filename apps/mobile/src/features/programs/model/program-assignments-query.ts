@@ -32,10 +32,21 @@ export function useProgramAssignments() {
     queryFn: async ({ signal, pageParam }) => {
       const api = getApi();
       if (!api) throw new Error('Немає доступу до API.');
-      const response = await api.GET('/training-programs/assignments', {
-        params: { query: { page: pageParam, limit: 20, status: 'ACTIVE', view: 'summary' } },
+      const options = {
+        params: {
+          query: {
+            page: pageParam,
+            limit: 20,
+            status: 'ACTIVE' as const,
+            view: 'summary' as const,
+          },
+        },
         signal,
-      });
+      };
+      let response = await api.GET('/v1/training-programs/assignments', options);
+      if (response.response.status === 404 && !signal.aborted) {
+        response = await api.GET('/training-programs/assignments', options);
+      }
       if (response.response.status === 401) {
         await signOut();
         throw new SessionExpiredError('Сесію завершено.');
@@ -59,10 +70,19 @@ export function useProgramAssignment(id: string) {
     queryFn: async ({ signal }) => {
       const api = getApi();
       if (!api) throw new Error('Немає доступу до API.');
-      const response = await api.GET('/training-programs/assignments/{assignmentId}', {
-        params: { path: { assignmentId: id } },
-        signal,
-      });
+      const options = { params: { path: { assignmentId: id } }, signal };
+      let response = await api.GET('/v1/training-programs/assignments/{assignmentId}', options);
+      const error: unknown = response.error;
+      if (
+        response.response.status === 404 &&
+        !signal.aborted &&
+        typeof error === 'object' &&
+        error !== null &&
+        'message' in error &&
+        error.message === `Cannot GET /v1/training-programs/assignments/${encodeURIComponent(id)}`
+      ) {
+        response = await api.GET('/training-programs/assignments/{assignmentId}', options);
+      }
       if (response.response.status === 401) {
         await signOut();
         throw new SessionExpiredError('Сесію завершено.');
