@@ -27,9 +27,9 @@ function mockExerciseCatalog(
       return listRequests;
     },
     async register() {
-      await page.route('**/backend/exercises**', (route) => {
+      await page.route(/\/backend\/(?:v1\/)?exercises(?:[/?]|$)/, (route) => {
         const url = new URL(route.request().url());
-        if (url.pathname === '/backend/exercises/muscle-groups') {
+        if (url.pathname === '/backend/v1/exercises/muscle-groups') {
           return route.fulfill({
             status: options.taxonomyRateLimited ? 429 : 200,
             json: options.taxonomyRateLimited
