@@ -1,8 +1,13 @@
-import { StableHttpOperation } from '#common/http/stable-http-operation.decorator';
-import { RATE_LIMIT_POLICIES } from '#common/rate-limit/rate-limit.policies';
+import { RateLimit } from '#common/rate-limit/rate-limit.policies';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import { Controller, Get, Header, Param, Query, VERSION_NEUTRAL } from '@nestjs/common';
-import { ApiBearerAuth, ApiCookieAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCookieAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 
 import {
   WorkoutAnalyticsService,
@@ -25,12 +30,8 @@ import {
 export class WorkoutAnalyticsController {
   constructor(private readonly service: WorkoutAnalyticsService) {}
 
-  @StableHttpOperation(
-    'WorkoutAnalyticsController',
-    'summary',
-    'Workout Analytics',
-    RATE_LIMIT_POLICIES.analytics,
-  )
+  @RateLimit('analytics')
+  @ApiOperation({ operationId: 'WorkoutAnalyticsController_summary', summary: undefined })
   @Get('summary')
   @ApiOkResponse({ schema: workoutAnalyticsSummaryResponseSchema })
   summary(
@@ -40,24 +41,16 @@ export class WorkoutAnalyticsController {
     return this.service.summary(actor, query);
   }
 
-  @StableHttpOperation(
-    'WorkoutAnalyticsController',
-    'personalRecords',
-    'Workout Analytics',
-    RATE_LIMIT_POLICIES.analytics,
-  )
+  @RateLimit('analytics')
+  @ApiOperation({ operationId: 'WorkoutAnalyticsController_personalRecords', summary: undefined })
   @Get('personal-records')
   @ApiOkResponse({ schema: workoutAnalyticsPersonalRecordsResponseSchema })
   personalRecords(@CurrentUser() actor: WorkoutActor) {
     return this.service.personalRecords(actor);
   }
 
-  @StableHttpOperation(
-    'WorkoutAnalyticsController',
-    'previousSets',
-    'Workout Analytics',
-    RATE_LIMIT_POLICIES.analytics,
-  )
+  @RateLimit('analytics')
+  @ApiOperation({ operationId: 'WorkoutAnalyticsController_previousSets', summary: undefined })
   @Get('exercises/:exerciseId/previous-sets')
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({ schema: previousWorkoutSetsResponseSchema })
@@ -69,12 +62,8 @@ export class WorkoutAnalyticsController {
     return this.service.previousSets(actor, exerciseId);
   }
 
-  @StableHttpOperation(
-    'WorkoutAnalyticsController',
-    'exercise',
-    'Workout Analytics',
-    RATE_LIMIT_POLICIES.analytics,
-  )
+  @RateLimit('analytics')
+  @ApiOperation({ operationId: 'WorkoutAnalyticsController_exercise', summary: undefined })
   @Get('exercises/:exerciseId')
   @ApiOkResponse({ schema: workoutAnalyticsExerciseResponseSchema })
   exercise(
