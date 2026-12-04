@@ -154,3 +154,17 @@ history. These are synthetic resource-level fixtures, not authenticated
 HTTP or real staff grant/revocation acceptance. Current eligibility
 predicates, role mapping, permissions and credential checks are unchanged.
 Other resource and client migration gates remain open.
+
+## R4e.4a — ordinary notification query fragment consolidation
+
+The existing program, trainer relationship and trainer review notification
+predicates now share module-local ordinary participant/Trainer query
+fragments. Retain the active, non-deleted, non-legacy-ADMIN condition,
+current TrainerProfile approval and legacy profile-less TRAINER fallback.
+Each call builds a fresh filter. No changes to event routing, source
+status, relationship and owner constraints, USER/ADMIN inbox separation,
+delivery locking or privileged review authority. This is behavior-preserving
+preparation, not cutover. PostgreSQL regression checks ordinary invitation
+visibility across synthetic staff lifecycle changes and still denies after
+independent Trainer approval revocation. Remaining resource and client
+migration gates are unchanged.

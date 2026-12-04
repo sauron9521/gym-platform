@@ -1,5 +1,9 @@
 import type { Prisma, TrainerAthleteRelationshipStatus } from '#prisma/client';
 import { trainerEventTypes, type TrainerEventType } from './outbox-event.policy.js';
+import {
+  ordinaryNotificationParticipantWhere,
+  ordinaryNotificationTrainerWhere,
+} from './ordinary-notification-eligibility.policy.js';
 
 const statuses: Record<TrainerEventType, TrainerAthleteRelationshipStatus> = {
   'trainer.invitation.created': 'PENDING',
@@ -7,19 +11,6 @@ const statuses: Record<TrainerEventType, TrainerAthleteRelationshipStatus> = {
   'trainer.invitation.declined': 'DECLINED',
   'trainer.invitation.cancelled': 'CANCELLED',
   'trainer.relationship.terminated': 'TERMINATED',
-};
-
-const participant: Prisma.UserWhereInput = {
-  status: 'ACTIVE',
-  deletedAt: null,
-  role: { not: 'ADMIN' },
-};
-const trainer: Prisma.UserWhereInput = {
-  ...participant,
-  OR: [
-    { trainerProfile: { is: { isActive: true } } },
-    { role: 'TRAINER', trainerProfile: { is: null } },
-  ],
 };
 
 // One predicate for dispatch and all Inbox reads/writes. Historical notices
@@ -44,13 +35,13 @@ export function trainerNotificationSourceWhere(
         OR: [
           {
             trainerId: recipientId,
-            trainer: { is: trainer },
-            ...(open ? { athlete: { is: participant } } : {}),
+            trainer: { is: ordinaryNotificationTrainerWhere() },
+            ...(open ? { athlete: { is: ordinaryNotificationParticipantWhere() } } : {}),
           },
           {
             athleteId: recipientId,
-            athlete: { is: participant },
-            ...(open ? { trainer: { is: trainer } } : {}),
+            athlete: { is: ordinaryNotificationParticipantWhere() },
+            ...(open ? { trainer: { is: ordinaryNotificationTrainerWhere() } } : {}),
           },
         ],
       },
