@@ -629,3 +629,10 @@ all permissions without legacy fallback. No new session is issued or
 accepted by a live route in this slice. See
 [R4 transition](admin-capability-transition.md) for the remaining MFA,
 cookie, guard and operational cutover requirements.
+
+## R4d.2c.1 — pending session contract
+
+Pure membership-v2 pending metadata classifier and exact owner/session/
+epoch query scope; pending records cannot authorize verified Admin
+routes. No runtime caller, session issuance, rotation or authority
+change. Remaining MFA integration and operational gates stay open.

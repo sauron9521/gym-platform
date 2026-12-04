@@ -408,3 +408,21 @@ fallback or mixed authority rollout. Existing legacy sessions continue
 to work only while legacy authority is deliberately active. Staging
 and actual owner-approved cutover remain R4g; this PR is expand-only
 and does not grant or activate any staff account.
+
+## R4d.2c.1 — pending-session metadata and exact scope
+
+Reserve the membership-v2 pending provenance: purpose=admin,
+adminMfaFlow=membership-v2, current adminMembershipEpoch, mfa=pending
+and no method or recovery fence. The verified TOTP metadata contract
+extends the same base with adminMfaMethod=totp. The pure pending
+classifier and exact Prisma scope require the current epoch; the latter
+also requires the exact session and owner and does not select legacy or
+verified sessions. The scope is only a data filter, not proof of current
+membership, expiry, factor confirmation, password or TOTP. Callers must
+still check all these properties under the established lock order.
+
+This slice adds only the data contract, filters, documentation and
+regression tests. It does not issue, rotate, accept or persist any new
+session in runtime; no changes to current cookie, MFA, authorization or
+database schema. Issuance/rotation and real proof/concurrency acceptance
+are separate R4d.2c.2 and R4d.2c.3 work. Recovery remains isolated.

@@ -10,17 +10,42 @@ import type { AdminMembershipSessionAuthority } from '#core/accounts/public-api'
 export const PERSISTED_ADMIN_MFA_FLOW = 'membership-v2';
 const epochPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-/** Future issuance must construct this from current locked storage and proof,
- * never from inherited/caller-supplied metadata. Not wired to issuance yet.
- */
-export function persistedAdminTotpMetadata(sessionEpoch: string) {
-  if (!epochPattern.test(sessionEpoch)) throw new Error('Invalid membership session epoch');
+/** Data contract only: the epoch must come from locked membership storage. */
+export function persistedAdminPendingMetadata(sessionEpoch: string) {
+  if (typeof sessionEpoch !== 'string' || !epochPattern.test(sessionEpoch)) {
+    throw new Error('Invalid membership session epoch');
+  }
   return {
     purpose: ADMIN_SESSION_PURPOSE,
     adminMfaFlow: PERSISTED_ADMIN_MFA_FLOW,
-    adminMfaMethod: 'totp',
     adminMembershipEpoch: sessionEpoch,
   };
+}
+
+/** Future proof path only; never copy inherited or caller-supplied metadata. */
+export function persistedAdminTotpMetadata(sessionEpoch: string) {
+  return {
+    ...persistedAdminPendingMetadata(sessionEpoch),
+    adminMfaMethod: 'totp',
+  };
+}
+
+/** Classifies stored provenance only. Does not authenticate or authorize. */
+export function isPersistedAdminPendingRecord(
+  record: Pick<SessionRecord, 'mfa' | 'metadata'>,
+  expectedEpoch: string,
+): boolean {
+  const metadata = record.metadata;
+  return (
+    typeof expectedEpoch === 'string' &&
+    epochPattern.test(expectedEpoch) &&
+    record.mfa === 'pending' &&
+    metadata?.purpose === ADMIN_SESSION_PURPOSE &&
+    metadata.adminMfaFlow === PERSISTED_ADMIN_MFA_FLOW &&
+    metadata.adminMembershipEpoch === expectedEpoch &&
+    metadata.adminMfaMethod === undefined &&
+    metadata.adminRecoveryFence === undefined
+  );
 }
 
 /** No password-only, pending, recovery, v1 or malformed session can be a
