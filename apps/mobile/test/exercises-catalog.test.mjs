@@ -18,7 +18,7 @@ test('typed exercise queries scope filters, page sizes and 401 handling', () => 
     new URL('../src/features/exercises/model/exercises-query.ts', import.meta.url),
     'utf8',
   );
-  assert.match(code, /GET\('\/exercises'/);
+  assert.match(code, /GET\('\/v1\/exercises'/);
   assert.match(code, /readTaxonomy\('muscle-groups'/);
   assert.match(code, /readTaxonomy\('equipment'/);
   assert.match(code, /useInfiniteQuery/);

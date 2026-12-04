@@ -282,7 +282,7 @@ test('exercise catalog query redirects after a 401 without showing private resul
   page,
 }) => {
   await signIn(page);
-  await page.route('**/backend/exercises*', (route) =>
+  await page.route('**/backend/v1/exercises*', (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/exercises');
@@ -638,7 +638,7 @@ test('workout exercise picker redirects on 401 without exposing private options'
   page,
 }) => {
   await signIn(page);
-  await page.route('**/backend/exercises*', (route) =>
+  await page.route('**/backend/v1/exercises*', (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/workouts/new');

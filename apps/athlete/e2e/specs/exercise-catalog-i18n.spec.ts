@@ -46,7 +46,7 @@ function mockExerciseCatalog(
         if (url.pathname === '/backend/v1/exercises/equipment') {
           return route.fulfill({ status: 200, json: [] });
         }
-        if (url.pathname !== '/backend/exercises') return route.continue();
+        if (url.pathname !== '/backend/v1/exercises') return route.continue();
         listRequests += 1;
         if (options.failFirst && listRequests === 1) {
           return route.fulfill({ status: 429, json: { message: 'SECRET_EXERCISE_RESPONSE' } });
@@ -135,7 +135,7 @@ test('English catalog localizes 429 errors, hides server text and retries explic
   await expect(page.getByText('Found: 1')).toBeVisible();
   let requests = 0;
   // Exercise filters cause a new query; avoid racing initial hydration requests.
-  await page.route('**/backend/exercises?**', (route) => {
+  await page.route('**/backend/v1/exercises?**', (route) => {
     if (new URL(route.request().url()).searchParams.get('exerciseType') !== 'CARDIO') {
       return route.fallback();
     }
@@ -202,4 +202,28 @@ test('English catalog shows equipment from the legacy endpoint when v1 returns 4
   await page.goto('/exercises');
   const equipment = page.getByLabel('Equipment', { exact: true });
   await expect(equipment.locator('option')).toHaveText(['All equipment', 'Barbell']);
+});
+
+test('English catalog preserves its filters when the current list URI returns 404', async ({
+  page,
+}) => {
+  await signInEnglish(page);
+  await mockExerciseCatalog(page).register();
+  await page.route('**/backend/v1/exercises?**', (route) =>
+    route.fulfill({ status: 404, json: { message: 'Not found' } }),
+  );
+  await page.route('**/backend/exercises?**', (route) => {
+    const search = new URL(route.request().url()).searchParams.get('search');
+    return route.fulfill({
+      status: 200,
+      json: {
+        data: [],
+        meta: { total: search === 'bench' ? 7 : 0, page: 1, limit: 20, totalPages: 1 },
+      },
+    });
+  });
+
+  await page.goto('/exercises');
+  await page.getByRole('searchbox', { name: 'Search by name' }).fill('bench');
+  await expect(page.getByText('Found: 7')).toBeVisible();
 });

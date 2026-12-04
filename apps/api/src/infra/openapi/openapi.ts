@@ -52,11 +52,12 @@ export function createOpenApiDocument(app: INestApplication) {
 
   // The stable operation decorator supplies one explicit ID for the shared
   // handler. Keep that ID on the legacy path and distinguish the v1 entry.
-  for (const [resource, legacyId] of [
-    ['muscle-groups', 'ExercisesController_listMuscleGroups'],
-    ['equipment', 'ExercisesController_listEquipment'],
+  for (const [path, legacyId] of [
+    ['/exercises', 'ExercisesController_findMany'],
+    ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
+    ['/exercises/equipment', 'ExercisesController_listEquipment'],
   ]) {
-    const operation = document.paths[`/v1/exercises/${resource}`]?.get;
+    const operation = document.paths[`/v1${path}`]?.get;
     if (operation) operation.operationId = `${legacyId}_v1`;
   }
 

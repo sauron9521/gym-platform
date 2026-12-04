@@ -59,7 +59,7 @@ test('real API: trainer adds a catalogue exercise to a draft workout and another
       const url = new URL(request.url());
       if (
         request.method() === 'GET' &&
-        url.pathname === '/backend/exercises' &&
+        url.pathname === '/backend/v1/exercises' &&
         url.searchParams.get('search') === 'bench'
       ) {
         benchSearchRequests += 1;
@@ -158,7 +158,7 @@ test('real API: trainer adds a catalogue exercise to a draft workout and another
     // The picker must not keep rendering private results when its GET returns 401.
     await ownerPage.reload();
     await expect(ownerPage.getByRole('heading', { name: workoutTitle })).toBeVisible();
-    await ownerPage.route('**/backend/exercises*', (route) =>
+    await ownerPage.route('**/backend/v1/exercises*', (route) =>
       route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
     );
     await ownerPage.getByRole('button', { name: 'Додати вправу до дня ' + workoutTitle }).click();

@@ -25,7 +25,7 @@ export function exerciseListQueryOptions(filters: ExerciseCatalogFilters) {
     queryKey: exerciseQueryKeys.list(normalized),
     queryFn: async ({ signal }) => {
       try {
-        const { data, response } = await webApi.GET('/exercises', {
+        const options = {
           signal,
           params: {
             query: {
@@ -39,7 +39,12 @@ export function exerciseListQueryOptions(filters: ExerciseCatalogFilters) {
               ...(normalized.equipment ? { equipment: normalized.equipment } : {}),
             },
           },
-        });
+        };
+        let result = await webApi.GET('/v1/exercises', options);
+        if (result.response.status === 404 && !signal.aborted) {
+          result = await webApi.GET('/exercises', options);
+        }
+        const { data, response } = result;
 
         if (response.status !== 200 || !data) {
           throw new ExerciseListRequestError(response.status);
