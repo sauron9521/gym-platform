@@ -237,12 +237,10 @@ test.each([
       [template, options],
     ]);
 
-    get
-      .mockReset()
-      .mockResolvedValueOnce({
-        response: { status: 404 },
-        error: { message: 'Program not found' },
-      });
+    get.mockReset().mockResolvedValueOnce({
+      response: { status: 404 },
+      error: { message: 'Program not found' },
+    });
     await assert.rejects(query.queryFn({ signal }), { status: 404 });
     assert.deepEqual(get.mock.calls, [['/v1' + template, options]]);
   },
