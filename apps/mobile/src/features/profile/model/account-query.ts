@@ -7,21 +7,28 @@ import {
   MobileSessionExpiredError,
   shouldRetryMobileRead,
 } from '@/shared/api/api-error-policy';
+import { readMobileAccount } from '@/shared/api/account-reads';
 import { accountQueryKeys } from '@/shared/api/query-client';
 
-/** Typed GET /users/me, scoped per account and skipped for signed-out users. */
+/** Typed GET /v1/users/me, scoped per account and skipped for signed-out users. */
 export function useAccountQuery() {
-  const { account, getApi, signOut } = useAuth();
+  const { account, getScopedApi, signOut } = useAuth();
 
   return useQuery({
     queryKey: accountQueryKeys.me(account?.id ?? 'signed-out'),
     enabled: Boolean(account),
     initialData: account ?? undefined,
     queryFn: async ({ signal }) => {
-      const api = getApi();
+      const isCurrent = () => !signal.aborted;
+      const api = getScopedApi(isCurrent);
       if (!api) throw new Error('Не налаштовано адресу API.');
 
-      const response = await api.GET('/users/me', { signal });
+      const response = await readMobileAccount(api, isCurrent, signal);
+      if (!isCurrent()) {
+        const error = new Error('Account read cancelled');
+        error.name = 'AbortError';
+        throw error;
+      }
       if (isSessionExpired(response.response.status)) {
         // Only an actual 401 ends the session. Network/5xx errors preserve credentials.
         await signOut();

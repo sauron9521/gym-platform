@@ -54,7 +54,7 @@ test('auth bootstraps both account and live permissions before unlocking screens
   const navigation = read('../src/app/_layout.tsx');
   const tabs = read('../src/app/(tabs)/_layout.tsx');
   assert.equal(
-    ((auth + lifecycle).match(/api\.GET\('\/users\/me\/capabilities'\)/g) ?? []).length,
+    ((auth + lifecycle).match(/readMobileAccountCapabilities\(api, isCurrent\)/g) ?? []).length,
     4,
   );
   assert.ok(auth.includes('setAccount(me.data)'));

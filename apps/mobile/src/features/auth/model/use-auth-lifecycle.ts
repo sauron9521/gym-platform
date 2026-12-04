@@ -2,6 +2,7 @@ import { AppState } from 'react-native';
 import { useEffect, type Dispatch, type SetStateAction } from 'react';
 import type { QueryClient } from '@tanstack/react-query';
 import type { createMobileApi } from '@/shared/api/client';
+import { readMobileAccount, readMobileAccountCapabilities } from '@/shared/api/account-reads';
 import { accountQueryKeys } from '@/shared/api/query-client';
 import {
   hasMobileAccess,
@@ -15,7 +16,7 @@ import type { PrivateDataLifecycle } from './private-data-lifecycle';
 type LifecycleOptions = {
   session: MobileTokenSession;
   privateData: PrivateDataLifecycle;
-  getApi: () => ReturnType<typeof createMobileApi> | null;
+  getScopedApi: (isCurrent: () => boolean) => ReturnType<typeof createMobileApi> | null;
   queryClient: QueryClient;
   setAccount: Dispatch<SetStateAction<Account | null>>;
   setCapabilities: Dispatch<SetStateAction<AccountCapabilities | null>>;
@@ -26,7 +27,7 @@ export function useAuthBootstrap({
   baseUrl,
   privateData,
   session,
-  getApi,
+  getScopedApi,
   queryClient,
   setAccount,
   setCapabilities,
@@ -52,14 +53,15 @@ export function useAuthBootstrap({
         }
 
         const revision = session.revision;
-        const api = getApi();
+        const isCurrent = () => active && session.revision === revision;
+        const api = getScopedApi(isCurrent);
         if (!api) return;
-        const response = await api.GET('/users/me');
-        if (!active || session.revision !== revision) return;
+        const response = await readMobileAccount(api, isCurrent);
+        if (!isCurrent()) return;
 
         if (response.response.status === 200 && response.data) {
-          const grantResult = await api.GET('/users/me/capabilities');
-          if (!active || session.revision !== revision) return;
+          const grantResult = await readMobileAccountCapabilities(api, isCurrent);
+          if (!isCurrent()) return;
           const grants =
             grantResult.response.status === 200 ? parseAccountCapabilities(grantResult.data) : null;
           if (grants && hasMobileAccess(grants)) {
@@ -115,7 +117,7 @@ export function useAuthBootstrap({
   }, [
     baseUrl,
     privateData,
-    getApi,
+    getScopedApi,
     queryClient,
     session,
     setAccount,
@@ -129,7 +131,7 @@ export function useAuthForeground({
   account,
   privateData,
   session,
-  getApi,
+  getScopedApi,
   queryClient,
   setAccount,
   setCapabilities,
@@ -147,11 +149,13 @@ export function useAuthForeground({
       privateData.lock();
       setCapabilities(null);
       queryClient.clear();
+      const isCurrent = () =>
+        alive && currentCheck === checkGeneration && session.revision === revision;
       try {
-        const api = getApi();
+        const api = getScopedApi(isCurrent);
         if (!api) throw new Error('Mobile API unavailable');
-        const response = await api.GET('/users/me/capabilities');
-        if (!alive || currentCheck !== checkGeneration || session.revision !== revision) return;
+        const response = await readMobileAccountCapabilities(api, isCurrent);
+        if (!isCurrent()) return;
         const grants =
           response.response.status === 200 ? parseAccountCapabilities(response.data) : null;
         if (grants && hasMobileAccess(grants)) {
@@ -179,10 +183,10 @@ export function useAuthForeground({
           setRecoveryAvailable(session.canRevalidate());
         }
       } catch {
-        if (!alive || currentCheck !== checkGeneration || session.revision !== revision) return;
+        if (!isCurrent()) return;
         setRecoveryAvailable(session.canRevalidate());
       }
-      if (alive && currentCheck === checkGeneration && session.revision === revision) {
+      if (isCurrent()) {
         setCapabilities(null);
         setAccount(null);
       }
@@ -205,7 +209,7 @@ export function useAuthForeground({
     };
   }, [
     account,
-    getApi,
+    getScopedApi,
     privateData,
     queryClient,
     session,

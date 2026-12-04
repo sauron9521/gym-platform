@@ -11,6 +11,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import type { MobileAuthErrorCode } from '@/shared/i18n/mobile-messages';
 import { createMobileApi } from '@/shared/api/client';
+import { readMobileAccount, readMobileAccountCapabilities } from '@/shared/api/account-reads';
 import {
   hasMobileAccess,
   parseAccountCapabilities,
@@ -44,7 +45,7 @@ const AuthContext = createContext<AuthValue | null>(null);
 
 /**
  * Access tokens are memory-only. A single-use refresh token is persisted only
- * on native platforms, rotated serially, and verified with GET /users/me.
+ * on native platforms, rotated serially, and verified with the current-account and capability reads.
  */
 export function AuthProvider({
   children,
@@ -128,19 +129,25 @@ export function AuthProvider({
   );
 
   // Use a non-rotating token reader for manual post-startup verification.
-  const getVerificationApi = useCallback(() => {
-    if (!baseUrl) return null;
-    try {
-      return createMobileApi(baseUrl, () => session.getRevalidationToken());
-    } catch {
-      return null;
-    }
-  }, [baseUrl, session]);
+  const getVerificationApi = useCallback(
+    (isCurrent: () => boolean) => {
+      if (!baseUrl || !isCurrent()) return null;
+      try {
+        return createMobileApi(baseUrl, () => {
+          if (!isCurrent()) throw new Error('session-changed');
+          return session.getRevalidationToken();
+        });
+      } catch {
+        return null;
+      }
+    },
+    [baseUrl, session],
+  );
 
   useAuthBootstrap({
     baseUrl,
     session,
-    getApi,
+    getScopedApi,
     queryClient,
     setAccount,
     setCapabilities,
@@ -154,18 +161,19 @@ export function AuthProvider({
       setRecoveryAvailable(false);
       return { success: false, code: 'sessionExpired' };
     }
-    const api = getVerificationApi();
+    const revision = session.revision;
+    const isCurrent = () => session.revision === revision;
+    const api = getVerificationApi(isCurrent);
     if (!api) return { success: false, code: 'apiUnavailable' };
 
-    const revision = session.revision;
     try {
-      const result = await api.GET('/users/me');
-      if (session.revision !== revision) {
+      const result = await readMobileAccount(api, isCurrent);
+      if (!isCurrent()) {
         return { success: false, code: 'sessionChanged' };
       }
       if (result.response.status === 200 && result.data) {
-        const grantResult = await api.GET('/users/me/capabilities');
-        if (session.revision !== revision) {
+        const grantResult = await readMobileAccountCapabilities(api, isCurrent);
+        if (!isCurrent()) {
           return { success: false, code: 'sessionChanged' };
         }
         const grants =
@@ -197,6 +205,7 @@ export function AuthProvider({
       }
       return { success: false, code: 'sessionVerificationFailed' };
     } catch {
+      if (!isCurrent()) return { success: false, code: 'sessionChanged' };
       // Retain the rotated refresh token; never retry the one-time refresh call.
       return { success: false, code: 'connectionFailed' };
     }
@@ -209,8 +218,7 @@ export function AuthProvider({
       if (validation) return { success: false, code: validation };
 
       const guestApi = getGuestApi();
-      const api = getApi();
-      if (!guestApi || !api) {
+      if (!guestApi) {
         return { success: false, code: 'apiUnavailable' };
       }
 
@@ -236,13 +244,16 @@ export function AuthProvider({
         // Never unlock based only on token issuance or SecureStore contents.
         stage = 'verify';
         const revision = session.revision;
-        const me = await api.GET('/users/me');
-        if (me.response.status !== 200 || !me.data || session.revision !== revision) {
+        const isCurrent = () => session.revision === revision;
+        const api = getScopedApi(isCurrent);
+        if (!api) return { success: false, code: 'apiUnavailable' };
+        const me = await readMobileAccount(api, isCurrent);
+        if (me.response.status !== 200 || !me.data || !isCurrent()) {
           return { success: false, code: 'verificationFailed' };
         }
 
-        const grantResult = await api.GET('/users/me/capabilities');
-        if (session.revision !== revision || grantResult.response.status !== 200) {
+        const grantResult = await readMobileAccountCapabilities(api, isCurrent);
+        if (!isCurrent() || grantResult.response.status !== 200) {
           return { success: false, code: 'permissionsFailed' };
         }
         const grants = parseAccountCapabilities(grantResult.data);
@@ -279,7 +290,7 @@ export function AuthProvider({
         }
       }
     },
-    [getApi, getGuestApi, privateData, queryClient, restoring, session],
+    [getGuestApi, getScopedApi, privateData, queryClient, restoring, session],
   );
 
   const signOut = useCallback(async () => {
@@ -304,7 +315,7 @@ export function AuthProvider({
   useAuthForeground({
     account,
     session,
-    getApi,
+    getScopedApi,
     queryClient,
     setAccount,
     setCapabilities,
