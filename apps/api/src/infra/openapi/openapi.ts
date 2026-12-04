@@ -30,7 +30,7 @@ export function createOpenApiDocument(app: INestApplication) {
     )
     .build();
 
-  return SwaggerModule.createDocument(app, config, {
+  const document = SwaggerModule.createDocument(app, config, {
     operationIdFactory: (controller, method) => `${controller}_${method}`,
     standardSchemaConverter: (schema, { schemaType }) => {
       if (!schema || typeof schema !== 'object' || !('_zod' in schema)) {
@@ -49,6 +49,15 @@ export function createOpenApiDocument(app: INestApplication) {
       return { schema: jsonSchema };
     },
   });
+
+  // The stable operation decorator supplies one explicit ID for the shared
+  // handler. Keep that ID on the legacy path and distinguish the v1 entry.
+  const versionedTaxonomy = document.paths['/v1/exercises/muscle-groups']?.get;
+  if (versionedTaxonomy) {
+    versionedTaxonomy.operationId = 'ExercisesController_listMuscleGroups_v1';
+  }
+
+  return document;
 }
 
 export function enableOpenApi(app: INestApplication): void {

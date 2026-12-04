@@ -916,6 +916,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/exercises/muscle-groups': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['ExercisesController_listMuscleGroups_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/exercises/equipment': {
     parameters: {
       query?: never;
@@ -5053,6 +5069,30 @@ export interface operations {
     };
   };
   ExercisesController_listMuscleGroups: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            slug: string;
+          }[];
+        };
+      };
+    };
+  };
+  ExercisesController_listMuscleGroups_v1: {
     parameters: {
       query?: never;
       header?: never;
