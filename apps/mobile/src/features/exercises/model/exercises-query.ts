@@ -26,7 +26,11 @@ export function useExerciseFilters() {
     queryFn: async ({ signal }) => {
       const api = getApi();
       if (!api) throw new Error('Немає доступу до API.');
-      const response = await api.GET('/exercises/muscle-groups', { signal });
+      let response = await api.GET('/v1/exercises/muscle-groups', { signal });
+      // An adjacent older API release can still serve the unversioned path.
+      if (response.response.status === 404 && !signal.aborted) {
+        response = await api.GET('/exercises/muscle-groups', { signal });
+      }
       if (response.response.status === 401) {
         await signOut();
         throw new SessionExpiredError('Сесію завершено.');
