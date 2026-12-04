@@ -1309,14 +1309,14 @@ jobs:
         run: docker compose -f infra/docker/compose.prod.yaml config --quiet
 
       - name: Build production runtime image (no deployment)
-        run: docker build -f apps/api/Dockerfile --target runtime -t ovranto-api:runtime-ci .
+        run: docker build -f apps/api/Dockerfile --target runtime --label "org.opencontainers.image.revision=$GITHUB_SHA" --label org.ovranto.ci.target=runtime -t ovranto-api:runtime-ci .
 
       - name: Build one-shot migration image (no migration execution)
-        run: docker build -f apps/api/Dockerfile --target migrate -t ovranto-api:migrate-ci .
+        run: docker build -f apps/api/Dockerfile --target migrate --label "org.opencontainers.image.revision=$GITHUB_SHA" --label org.ovranto.ci.target=migrate -t ovranto-api:migrate-ci .
 
       - name: Rehearse full stack with disposable database (no deployment)
         if: needs.changes.outputs.full == 'true'
-        run: node scripts/full-stack-rehearsal.mjs
+        run: node scripts/full-stack-rehearsal.mjs --reuse-ci-api
 
       - name: Validate reverse proxy and isolated TLS routing
         if: needs.changes.outputs.full == 'true'
