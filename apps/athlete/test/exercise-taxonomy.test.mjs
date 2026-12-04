@@ -14,7 +14,8 @@ vi.mock('../src/shared/api/client.ts', () => ({ webApi: { GET: get } }));
 
 const musclePath = '/v1/exercises/muscle-groups';
 const legacyMusclePath = '/exercises/muscle-groups';
-const equipmentPath = '/exercises/equipment';
+const equipmentPath = '/v1/exercises/equipment';
+const legacyEquipmentPath = '/exercises/equipment';
 const muscleGroups = [{ id: 'chest-id', slug: 'chest', name: 'Chest' }];
 
 function runTaxonomyQuery(signal) {
@@ -34,7 +35,6 @@ test('taxonomy uses one cancellable shared query with safe retry and 401 redirec
   const hook = await source('../src/features/exercises/ui/use-exercise-taxonomy.ts');
   const api = await source('../src/features/exercises/api/exercise-taxonomy-query.ts');
 
-  assert.match(api, /webApi.GET\('\/exercises\/equipment'/);
   assert.match(api, /Promise.all/);
   assert.match(api, /signal/);
   assert.match(api, /staleTime: 5 \* 60_000/);
@@ -49,32 +49,43 @@ test('taxonomy uses one cancellable shared query with safe retry and 401 redirec
   assert.doesNotMatch(hook + api, /localStorage|sessionStorage/);
 });
 
-test.each([200, 404])('handles v1 HTTP %i with a legacy request only on 404', async (status) => {
-  get
-    .mockReset()
-    .mockImplementation(async (path) =>
-      path === musclePath && status !== 200
-        ? { response: { status } }
-        : { response: { status: 200 }, data: path === equipmentPath ? [] : muscleGroups },
-    );
+const equipment = [{ id: 'barbell-id', slug: 'barbell', name: 'Barbell' }];
+
+test.each(
+  [[], [musclePath], [equipmentPath], [musclePath, equipmentPath]].map((missing) => ({ missing })),
+)('falls back for each missing v1 taxonomy route: $missing', async ({ missing }) => {
+  get.mockReset().mockImplementation(async (path) => {
+    if (missing.includes(path)) return { response: { status: 404 } };
+    return {
+      response: { status: 200 },
+      data: path.endsWith('/equipment') ? equipment : muscleGroups,
+    };
+  });
   const { signal } = new AbortController();
 
-  assert.deepEqual(await runTaxonomyQuery(signal), { muscleGroups, equipment: [] });
+  assert.deepEqual(await runTaxonomyQuery(signal), { muscleGroups, equipment });
   const expected = [
     [musclePath, { signal }],
     [equipmentPath, { signal }],
   ];
-  if (status === 404) expected.push([legacyMusclePath, { signal }]);
+  if (missing.includes(musclePath)) expected.push([legacyMusclePath, { signal }]);
+  if (missing.includes(equipmentPath)) expected.push([legacyEquipmentPath, { signal }]);
   assert.deepEqual(get.mock.calls, expected);
 });
 
-test.each([401, 429, 500])(
-  'preserves HTTP %i without retrying against the legacy API',
-  async (status) => {
+test.each(
+  [musclePath, equipmentPath].flatMap((route) =>
+    [401, 429, 500].map((status) => ({ route, status })),
+  ),
+)(
+  'preserves HTTP $status from $route without retrying against the legacy API',
+  async ({ route, status }) => {
     get
       .mockReset()
       .mockImplementation(async (path) =>
-        path === musclePath ? { response: { status } } : { response: { status: 200 }, data: [] },
+        path === route
+          ? { response: { status } }
+          : { response: { status: 200 }, data: muscleGroups },
       );
     const { signal } = new AbortController();
 
@@ -89,22 +100,25 @@ test.each([401, 429, 500])(
   },
 );
 
-test('does not start a legacy request after cancellation', async () => {
-  const controller = new AbortController();
-  get.mockReset().mockImplementation(async (path) => {
-    if (path === musclePath) {
-      controller.abort();
-      return { response: { status: 404 } };
-    }
-    return { response: { status: 200 }, data: [] };
-  });
+test.each([musclePath, equipmentPath])(
+  'does not start a legacy request after cancelling %s',
+  async (route) => {
+    const controller = new AbortController();
+    get.mockReset().mockImplementation(async (path) => {
+      if (path === route) {
+        controller.abort();
+        return { response: { status: 404 } };
+      }
+      return { response: { status: 200 }, data: muscleGroups };
+    });
 
-  await assert.rejects(runTaxonomyQuery(controller.signal), { status: 404 });
-  assert.deepEqual(
-    get.mock.calls.map(([path]) => path),
-    [musclePath, equipmentPath],
-  );
-});
+    await assert.rejects(runTaxonomyQuery(controller.signal), { status: 404 });
+    assert.deepEqual(
+      get.mock.calls.map(([path]) => path),
+      [musclePath, equipmentPath],
+    );
+  },
+);
 
 test('create and edit forms use API-backed choices and disable submission on errors', async () => {
   for (const path of [

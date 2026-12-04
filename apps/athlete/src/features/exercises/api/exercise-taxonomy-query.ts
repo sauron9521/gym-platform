@@ -12,20 +12,23 @@ export class ExerciseTaxonomyRequestError extends Error {
   }
 }
 
+async function readTaxonomy(resource: 'muscle-groups' | 'equipment', signal: AbortSignal) {
+  const response = await webApi.GET(`/v1/exercises/${resource}`, { signal });
+  // An adjacent older API release can still serve the legacy taxonomy path.
+  if (response.response.status === 404 && !signal.aborted) {
+    return webApi.GET(`/exercises/${resource}`, { signal });
+  }
+  return response;
+}
+
 export function exerciseTaxonomyQueryOptions() {
   return queryOptions({
     queryKey: exerciseQueryKeys.taxonomy(),
     queryFn: async ({ signal }) => {
       try {
         const [muscles, equipment] = await Promise.all([
-          webApi.GET('/v1/exercises/muscle-groups', { signal }).then((response) => {
-            // An adjacent older API release can still serve the legacy taxonomy path.
-            if (response.response.status === 404 && !signal.aborted) {
-              return webApi.GET('/exercises/muscle-groups', { signal });
-            }
-            return response;
-          }),
-          webApi.GET('/exercises/equipment', { signal }),
+          readTaxonomy('muscle-groups', signal),
+          readTaxonomy('equipment', signal),
         ]);
 
         if (

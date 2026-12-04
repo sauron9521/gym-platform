@@ -43,7 +43,7 @@ function mockExerciseCatalog(
                 ],
           });
         }
-        if (url.pathname === '/backend/exercises/equipment') {
+        if (url.pathname === '/backend/v1/exercises/equipment') {
           return route.fulfill({ status: 200, json: [] });
         }
         if (url.pathname !== '/backend/exercises') return route.continue();
@@ -182,4 +182,24 @@ test('English taxonomy 429 uses safe locale-specific feedback', async ({ page })
     'Too many requests for exercise filters. Try again later.',
   );
   await expect(page.getByText('SECRET_TAXONOMY_RESPONSE')).toHaveCount(0);
+});
+
+test('English catalog shows equipment from the legacy endpoint when v1 returns 404', async ({
+  page,
+}) => {
+  await signInEnglish(page);
+  await mockExerciseCatalog(page).register();
+  await page.route('**/backend/v1/exercises/equipment', (route) =>
+    route.fulfill({ status: 404, json: { message: 'Not found' } }),
+  );
+  await page.route('**/backend/exercises/equipment', (route) =>
+    route.fulfill({
+      status: 200,
+      json: [{ id: 'equipment-1', slug: 'barbell', name: 'Barbell' }],
+    }),
+  );
+
+  await page.goto('/exercises');
+  const equipment = page.getByLabel('Equipment', { exact: true });
+  await expect(equipment.locator('option')).toHaveText(['All equipment', 'Barbell']);
 });
