@@ -180,3 +180,18 @@ and relationship predicates, archive/source conditions, SQL row locks and
 error contracts unchanged. Global catalog moderation is outside this
 refactor and remains a coordinated Admin authority migration dependency.
 No role mapping, credential, staff permission, API or schema changes.
+
+## R4e.4c — program and relationship query preparation
+
+Program ownership, assignment history/full reads and relationship
+participant/full/dashboard reads now construct fresh module-local
+ordinary eligibility fragments. The existing non-deleted active
+non-legacy-ADMIN predicates, independent TrainerProfile approval and
+profile-less TRAINER fallback are unchanged. No shared mutable
+query-fragment objects between requests or participant branches.
+Existing owner IDs, relationship states, restricted history, full
+contact projections, raw SQL lock order and write capability checks
+remain unchanged. This is pre-cutover refactoring; no new staff
+authority, credential or identity mapping. Existing shape regressions
+and new fresh-filter tests must pass in CI. R4d and the ordinary
+confirmed-factor credential dependency remain open.
