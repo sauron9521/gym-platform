@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 
 import { PasswordHasher } from '@nestjs/authentication';
@@ -69,6 +70,7 @@ describe('Trainer applications (HTTP + PostgreSQL)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
+    enableUriVersioning(app);
     app.useGlobalPipes(new StandardSchemaValidationPipe());
     await app.init();
     prisma = app.get(PrismaService);
@@ -104,6 +106,7 @@ describe('Trainer applications (HTTP + PostgreSQL)', () => {
 
     expect([get.status, post.status, patch.status]).toEqual([401, 401, 401]);
     expect(get.headers['cache-control']).toContain('no-store');
+    await request(app.getHttpServer()).get('/v1/trainer-applications/me').expect(401);
     expect(post.headers['cache-control']).toContain('no-store');
   });
 
@@ -168,6 +171,29 @@ describe('Trainer applications (HTTP + PostgreSQL)', () => {
       .set('Cookie', cookieFor('other'));
     expect(other.status).toBe(200);
     expect(other.body).toEqual({ application: null });
+  });
+
+  it('exposes the same application only to its owner via the versioned GET', async () => {
+    const http = request(app.getHttpServer());
+    const path = '/v1/trainer-applications/me';
+    const ownerCookie = cookieFor('owner');
+    const legacy = await http
+      .get('/trainer-applications/me')
+      .set('Cookie', ownerCookie)
+      .expect(200);
+    const versioned = await http
+      .get(path)
+      .set('Cookie', ownerCookie)
+      .expect('Cache-Control', 'no-store')
+      .expect(200);
+    expect(versioned.body).toEqual(legacy.body);
+    expect(versioned.body.application).toMatchObject({ status: 'PENDING', applicantNote: note });
+    expect((await http.get(path).set('Cookie', cookieFor('other')).expect(200)).body).toEqual({
+      application: null,
+    });
+    await http.get('/v2/trainer-applications/me').set('Cookie', ownerCookie).expect(404);
+    await http.patch(path).set('Cookie', ownerCookie).expect(404);
+    await http.post('/v1/trainer-applications').set('Cookie', ownerCookie).expect(404);
   });
 
   it('prevents a second open application and edits only owner pending notes', async () => {
