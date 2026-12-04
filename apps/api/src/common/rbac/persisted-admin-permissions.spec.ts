@@ -7,6 +7,8 @@ import {
 } from './admin-permissions.js';
 
 describe('Canonical persisted Admin permission policy', () => {
+  const sparse: unknown[] = [];
+  sparse.length = 1;
   const expectedSuperAdmin = [
     'admin.console.read',
     'admin.metrics.read',
@@ -54,7 +56,7 @@ describe('Canonical persisted Admin permission policy', () => {
       'admin.console.read',
       [null],
       ['admin.console.read', 'admin.future.permission'],
-      new Array<unknown>(1),
+      sparse,
     ].map((required) => ({ required })),
   )('denies malformed cumulative requirements %j', ({ required }) => {
     expect(parseAdminPermissionRequirement(required)).toBeNull();

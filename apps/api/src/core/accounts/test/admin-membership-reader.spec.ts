@@ -109,6 +109,8 @@ describe('persisted membership reader and diagnostic shadow', () => {
     expect(await service.hasCurrentPermissions(userId, ADMIN_PERMISSIONS)).toBe(true);
   });
   it('rejects malformed and empty requirements before IO and copies requirements across await', async () => {
+    const sparse: unknown[] = [];
+    sparse.length = 1;
     const query = vi.fn().mockResolvedValue([{ legacyRole: 'ATHLETE', staffRole: 'ADMIN' }]);
     const service = new AdminMembershipReaderService(
       new AdminMembershipRepository({ $queryRaw: query } as unknown as PrismaService),
@@ -122,7 +124,7 @@ describe('persisted membership reader and diagnostic shadow', () => {
     for (const invalid of [
       [],
       ['admin.unknown'],
-      new Array(1),
+      sparse,
       null,
       'admin.console.read',
     ] as unknown as readonly AdminPermission[][]) {
