@@ -1,6 +1,7 @@
 'use client';
 
 import { isLocale, type Locale } from '@ovranto/i18n';
+import { LocaleSelect } from '@ovranto/ui-web';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 
@@ -24,7 +25,7 @@ export function LocaleSwitcher({ disabled, error, onLocaleChange }: LocaleSwitch
 
   return (
     <span className="inline-flex flex-col gap-1">
-      <select
+      <LocaleSelect
         aria-label={t('language')}
         aria-invalid={Boolean(error) || undefined}
         className="rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground disabled:opacity-60"
@@ -40,10 +41,7 @@ export function LocaleSwitcher({ disabled, error, onLocaleChange }: LocaleSwitch
             router.refresh();
           }
         }}
-      >
-        <option value="uk">Українська</option>
-        <option value="en">English</option>
-      </select>
+      />
       {error ? (
         <span role="alert" className="max-w-64 text-xs text-destructive">
           {error}
