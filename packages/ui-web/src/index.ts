@@ -8,3 +8,4 @@ export type { BrandLogoProps } from './brand-logo';
 export { AsyncFeedback } from './async-feedback';
 export type { AsyncFeedbackState } from './async-feedback';
 export { ThemeSelect } from './theme-select';
+export { LocaleSelect } from './locale-select';

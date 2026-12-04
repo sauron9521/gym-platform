@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-type ThemePreference = 'system' | 'light' | 'dark';
+import { parseThemePreference, type ThemePreference } from './theme-preference';
 
 type ThemeSelectProps = {
   initialPreference: ThemePreference;
@@ -10,6 +10,7 @@ type ThemeSelectProps = {
   cookieName: string;
   cookieMaxAgeSeconds: number;
   className?: string;
+  onPreferenceChange?: (preference: ThemePreference) => void;
   'data-slot'?: string;
 };
 
@@ -20,6 +21,7 @@ export function ThemeSelect({
   cookieName,
   cookieMaxAgeSeconds,
   className,
+  onPreferenceChange,
   'data-slot': dataSlot,
 }: ThemeSelectProps) {
   const [preference, setPreference] = useState(initialPreference);
@@ -31,8 +33,7 @@ export function ThemeSelect({
       className={className}
       value={preference}
       onChange={(event) => {
-        const value = event.target.value;
-        const next = value === 'light' || value === 'dark' ? value : 'system';
+        const next = parseThemePreference(event.target.value);
         const root = document.documentElement;
         root.classList.remove('light', 'dark');
         if (next !== 'system') root.classList.add(next);
@@ -40,6 +41,7 @@ export function ThemeSelect({
         const secure = window.location.protocol === 'https:' ? '; Secure' : '';
         document.cookie = `${cookieName}=${next}; Path=/; Max-Age=${cookieMaxAgeSeconds}; SameSite=Lax${secure}`;
         setPreference(next);
+        onPreferenceChange?.(next);
       }}
     >
       <option value="system">{labels.system}</option>

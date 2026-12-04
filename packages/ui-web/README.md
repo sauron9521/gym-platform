@@ -77,3 +77,16 @@ All controls remain shared by the Next.js apps and may inherit current app theme
 variables. No native Expo use of `@ovranto/ui-web`, no migration of marketing visuals,
 and no new runtime dependencies. Verify Light/Dark, uk/en long text, zoom,
 keyboard focus, screen readers and actual mobile touch targets during app rollout.
+
+## Shared appearance and language controls
+
+The four Next.js apps use `ThemeSelect` for browser-local appearance changes.
+`@ovranto/ui-web/theme-preference` is a server-safe subpath for the existing
+cookie constants and parser. App-local SSR imports remain compatibility aliases.
+The cookie stays host-only; HTTPS uses Secure. Admin supplies a callback for its
+existing server refresh. No cross-subdomain preference synchronization is added.
+
+`LocaleSelect` renders the existing Ukrainian and English native options and
+forwards native select props. The consuming app owns localization, cookies,
+account mutations, validation, routing and refresh behavior. Website localized
+routes and native mobile preferences remain independent.

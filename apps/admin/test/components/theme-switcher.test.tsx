@@ -6,7 +6,7 @@ const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 
 import { ThemeSwitcher } from '../../src/shared/ui/theme-switcher';
-import { parseThemePreference } from '../../src/shared/lib/theme-preference';
+import { parseThemePreference, THEME_COOKIE_NAME } from '../../src/shared/lib/theme-preference';
 
 const labels = { title: 'Interface theme', system: 'System', light: 'Light', dark: 'Dark' };
 
@@ -15,7 +15,10 @@ beforeEach(() => {
   document.documentElement.classList.remove('light', 'dark');
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  document.cookie = `${THEME_COOKIE_NAME}=; Path=/; Max-Age=0`;
+});
 
 describe('Admin theme preference', () => {
   it('defaults unknown cookie values to system', () => {
@@ -32,11 +35,13 @@ describe('Admin theme preference', () => {
 
     fireEvent.change(select, { target: { value: 'dark' } });
     expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.cookie).toContain(`${THEME_COOKIE_NAME}=dark`);
     expect(refresh).toHaveBeenCalledOnce();
 
     fireEvent.change(select, { target: { value: 'system' } });
     expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(document.documentElement.classList.contains('light')).toBe(false);
+    expect(document.cookie).toContain(`${THEME_COOKIE_NAME}=system`);
     expect(refresh).toHaveBeenCalledTimes(2);
   });
 });
