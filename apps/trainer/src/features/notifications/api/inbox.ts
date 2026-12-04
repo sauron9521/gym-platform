@@ -103,10 +103,17 @@ export async function resolveClient(owner: string, notificationId: string, signa
   // The existing SSR client page independently checks live trainer ownership
   // and ACTIVE status through the scoped dashboard API.
   const id = data.target.id;
-  const progress = await api.GET('/trainer-dashboard/clients/{relationId}/progress', {
+  const progress = await readCompatibleApiRoute(
+    `/v1/trainer-dashboard/clients/${id}/progress`,
     signal,
-    params: { path: { relationId: id } },
-  });
+    (versioned) =>
+      api.GET(
+        versioned
+          ? '/v1/trainer-dashboard/clients/{relationId}/progress'
+          : '/trainer-dashboard/clients/{relationId}/progress',
+        { signal, params: { path: { relationId: id } } },
+      ),
+  );
   if (progress.response.status === 403 || progress.response.status === 404)
     throw new InboxError(404);
   check(progress.response);
