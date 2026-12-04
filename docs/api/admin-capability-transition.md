@@ -505,3 +505,21 @@ evidence of actual TOTP replay protection or PostgreSQL transaction
 rollback. The next slice must exercise real password/TOTP, replay and
 concurrent transaction acceptance, then separately integrate dedicated
 origin/cookie handling. Existing runtime and legacy authority are unchanged.
+
+## R4d.2c.3b — PostgreSQL challenge acceptance suite
+
+The new internal integration suite constructs the dormant challenge service
+with the actual application providers and isolated test database. Fixtures
+use real password hashing and existing encrypted MFA enrollment, then an
+independent RFC 6238 reference generator for TOTP. Tests cover pending
+issuance, verified rotation, exact persisted session authority, rejection by
+both live cookie realms, concurrent replay across distinct pending tokens,
+membership revocation/regrant, and transaction rollback after the real
+replacement insert. The rollback fault is injected inside the real transaction after the
+session replacement and success audit, before commit. Password and TOTP
+verification are not mocked.
+
+This PR adds test coverage only; results require the PostgreSQL CI run.
+No live provider registration, production execution, cookie cutover or
+environment-specific acceptance is claimed. Recovery/enrollment migration,
+trusted-origin integration and full administrative cutover remain open.
