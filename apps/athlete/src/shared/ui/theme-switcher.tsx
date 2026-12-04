@@ -1,9 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { ThemeSelect } from '@ovranto/ui-web';
 
 import {
-  parseThemePreference,
   THEME_COOKIE_MAX_AGE_SECONDS,
   THEME_COOKIE_NAME,
   type ThemePreference,
@@ -35,28 +34,15 @@ export function ThemeSwitcher({
   initialPreference: ThemePreference;
   locale: string;
 }) {
-  const [preference, setPreference] = useState(initialPreference);
   const labels = locale === 'en' ? copy.en : copy.uk;
 
   return (
-    <select
-      aria-label={labels.label}
+    <ThemeSelect
+      initialPreference={initialPreference}
+      labels={labels}
+      cookieName={THEME_COOKIE_NAME}
+      cookieMaxAgeSeconds={THEME_COOKIE_MAX_AGE_SECONDS}
       className="rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      value={preference}
-      onChange={(event) => {
-        const next = parseThemePreference(event.target.value);
-        const root = document.documentElement;
-        root.classList.remove('light', 'dark');
-        if (next !== 'system') root.classList.add(next);
-
-        const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-        document.cookie = `${THEME_COOKIE_NAME}=${next}; Path=/; Max-Age=${THEME_COOKIE_MAX_AGE_SECONDS}; SameSite=Lax${secure}`;
-        setPreference(next);
-      }}
-    >
-      <option value="system">{labels.system}</option>
-      <option value="light">{labels.light}</option>
-      <option value="dark">{labels.dark}</option>
-    </select>
+    />
   );
 }

@@ -2,11 +2,10 @@
 
 import type { Locale } from '@ovranto/i18n';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { ThemeSelect } from '@ovranto/ui-web';
 
 import { getTrainerCopy } from '@/shared/i18n/copy';
 import {
-  parseThemePreference,
   THEME_COOKIE_MAX_AGE_SECONDS,
   THEME_COOKIE_NAME,
   type ThemePreference,
@@ -25,7 +24,6 @@ export function Preferences({
   initialTheme: ThemePreference;
 }) {
   const router = useRouter();
-  const [theme, setTheme] = useState(initialTheme);
   const t = getTrainerCopy(locale);
 
   return (
@@ -48,22 +46,13 @@ export function Preferences({
       </label>
       <label className="flex items-center gap-2 text-sm text-muted-foreground">
         <span>{t.theme}</span>
-        <select
-          aria-label={t.theme}
-          value={theme}
+        <ThemeSelect
+          initialPreference={initialTheme}
+          labels={{ label: t.theme, system: t.system, light: t.light, dark: t.dark }}
+          cookieName={THEME_COOKIE_NAME}
+          cookieMaxAgeSeconds={THEME_COOKIE_MAX_AGE_SECONDS}
           className="min-h-11 rounded-lg border border-border bg-background px-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          onChange={(event) => {
-            const next = parseThemePreference(event.target.value);
-            document.documentElement.classList.remove('light', 'dark');
-            if (next !== 'system') document.documentElement.classList.add(next);
-            setPreferenceCookie(THEME_COOKIE_NAME, next, THEME_COOKIE_MAX_AGE_SECONDS);
-            setTheme(next);
-          }}
-        >
-          <option value="system">{t.system}</option>
-          <option value="light">{t.light}</option>
-          <option value="dark">{t.dark}</option>
-        </select>
+        />
       </label>
     </div>
   );
