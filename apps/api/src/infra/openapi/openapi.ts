@@ -75,6 +75,13 @@ export function createOpenApiDocument(app: INestApplication) {
       'TrainingProgramAssignmentsController_findOneAssignment',
     ],
     ['/workouts', 'WorkoutsController_findMany'],
+    ['/trainer-athletes', 'TrainerAthletesController_findMany'],
+    ['/trainer-athletes/{id}', 'TrainerAthletesController_findOne'],
+    ['/trainer-dashboard/overview', 'TrainerDashboardController_overview'],
+    [
+      '/trainer-dashboard/clients/{relationId}/progress',
+      'TrainerDashboardController_clientProgress',
+    ],
     ['/notifications', 'NotificationInboxController_list'],
     ['/notifications/unread-count', 'NotificationInboxController_unreadCount'],
     ['/notifications/{id}', 'NotificationInboxController_detail'],

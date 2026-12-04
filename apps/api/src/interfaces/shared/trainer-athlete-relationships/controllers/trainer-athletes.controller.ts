@@ -1,4 +1,15 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Query,
+  Version,
+  VERSION_NEUTRAL,
+} from '@nestjs/common';
 
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import {
@@ -6,6 +17,7 @@ import {
   ApiCookieAuth,
   ApiTags,
   ApiOkResponse,
+  ApiOperation,
   ApiCreatedResponse,
 } from '@nestjs/swagger';
 import {
@@ -46,6 +58,8 @@ export class TrainerAthletesController {
   }
 
   @Get()
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'TrainerAthletesController_findMany', summary: undefined })
   @RateLimit('read')
   @ApiOkResponse({ schema: trainerAthleteListResponseSchema })
   findMany(
@@ -57,6 +71,8 @@ export class TrainerAthletesController {
   }
 
   @Get(':id')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'TrainerAthletesController_findOne', summary: undefined })
   @RateLimit('read')
   @ApiOkResponse({ schema: trainerAthletePublicResponseSchema })
   findOne(
