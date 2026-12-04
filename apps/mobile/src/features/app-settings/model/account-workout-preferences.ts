@@ -7,7 +7,7 @@ import type { paths } from '@ovranto/api-client';
 
 type Resource = paths['/users/me/preferences/workouts'];
 export type StoredWorkoutPreferences =
-  Resource['get']['responses'][200]['content']['application/json'];
+  paths['/v1/users/me/preferences/workouts']['get']['responses'][200]['content']['application/json'];
 export type WorkoutPreferencePatch =
   Resource['patch']['requestBody']['content']['application/json'];
 

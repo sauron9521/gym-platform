@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { workoutReminderLeadMinutes } from '@ovranto/domain';
 
 export type NotificationSettings =
-  paths['/users/me/notification-settings']['get']['responses'][200]['content']['application/json'];
+  paths['/v1/users/me/notification-settings']['get']['responses'][200]['content']['application/json'];
 
 const preferenceSchema = z.union([
   z.strictObject({

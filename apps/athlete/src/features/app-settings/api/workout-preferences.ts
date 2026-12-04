@@ -1,15 +1,15 @@
 import { isRestDuration } from '@ovranto/domain';
-import type { paths } from '@ovranto/api-client';
+import { readCompatibleApiRoute, type paths } from '@ovranto/api-client';
 import { onlineManager, queryOptions } from '@tanstack/react-query';
 
 import { webApi } from '@shared/api/client';
 
-const path = '/users/me/preferences/workouts' as const;
-type Resource = paths[typeof path];
+const path = '/users/me/preferences/workouts';
+const readPath = '/v1/users/me/preferences/workouts';
 export type StoredWorkoutPreferences =
-  Resource['get']['responses'][200]['content']['application/json'];
+  paths[typeof readPath]['get']['responses'][200]['content']['application/json'];
 export type WorkoutPreferencesPatch =
-  Resource['patch']['requestBody']['content']['application/json'];
+  paths[typeof path]['patch']['requestBody']['content']['application/json'];
 
 export class WorkoutPreferencesError extends Error {
   constructor(
@@ -52,7 +52,9 @@ export function workoutPreferencesOptions(accountId: string) {
     queryKey: workoutPreferencesKey(accountId),
     queryFn: async ({ signal }) => {
       await verifyOwner(accountId, signal);
-      const { response, data } = await webApi.GET(path, { signal });
+      const { response, data } = await readCompatibleApiRoute(readPath, signal, (versioned) =>
+        webApi.GET(versioned ? readPath : path, { signal }),
+      );
       if (response.status !== 200) throw new WorkoutPreferencesError(response.status);
       await verifyOwner(accountId, signal);
       return parse(data);

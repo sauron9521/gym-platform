@@ -2,12 +2,17 @@ import type { paths } from '@ovranto/api-client';
 import { onlineManager, queryOptions } from '@tanstack/react-query';
 import { parseNotificationSettings } from '../lib/settings-contract';
 import { accountQueryKeys } from '@/shared/api/query-client';
-import { MobileSessionExpiredError, mobileReadError } from '@/shared/api/api-error-policy';
+import {
+  isMissingMobileReadRoute,
+  MobileSessionExpiredError,
+  mobileReadError,
+} from '@/shared/api/api-error-policy';
 import { assertInboxCurrent, type InboxScope } from './inbox-api';
 
 export type { NotificationSettings } from '../lib/settings-contract';
 
-const path = '/users/me/notification-settings' as const;
+const path = '/users/me/notification-settings';
+const readPath = '/v1/users/me/notification-settings';
 type Resource = paths[typeof path];
 export type SettingsPatch = Resource['patch']['requestBody']['content']['application/json'];
 
@@ -31,7 +36,11 @@ const headers = (scope: InboxScope) => ({ 'x-notification-owner': scope.ownerId 
 
 /** Fresh scoped GET, also used by the reminder preparation boundary. */
 export async function readNotificationSettings(scope: InboxScope, signal: AbortSignal) {
-  const result = await apiFor(scope, signal).GET(path, { headers: headers(scope), signal });
+  const options = { headers: headers(scope), signal };
+  let result = await apiFor(scope, signal).GET(readPath, options);
+  if (isMissingMobileReadRoute(result, readPath)) {
+    result = await apiFor(scope, signal).GET(path, options);
+  }
   return confirmed(scope, result.response.status, result.data, signal);
 }
 

@@ -78,7 +78,7 @@ describe('account workout settings', () => {
     expect(duration(90).checked).toBe(true);
     expect(screen.getByRole('heading', { name: 'App settings' })).toBeTruthy();
     expect(patch).not.toHaveBeenCalled();
-    expect(get.mock.calls.filter(([path]) => path === resource)).toHaveLength(1);
+    expect(get.mock.calls.filter(([path]) => path === '/v1' + resource)).toHaveLength(1);
   });
 
   it('preserves explicit false and uses only the changed field in each PATCH', async () => {
@@ -133,7 +133,7 @@ describe('account workout settings', () => {
     );
     await waitFor(() => expect(toggle().checked).toBe(false));
     expect(patch).toHaveBeenCalledOnce();
-    expect(get.mock.calls.filter(([path]) => path === resource).length).toBeGreaterThan(1);
+    expect(get.mock.calls.filter(([path]) => path === '/v1' + resource).length).toBeGreaterThan(1);
     fireEvent.click(screen.getByRole('button', { name: 'Refresh settings' }));
     await ready();
     expect(patch).toHaveBeenCalledOnce();
@@ -157,7 +157,7 @@ describe('account workout settings', () => {
     owner = 'athlete-b';
     mount();
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('account changed'));
-    expect(get.mock.calls.some(([path]) => path === resource)).toBe(false);
+    expect(get.mock.calls.some(([path]) => path === '/v1' + resource)).toBe(false);
     expect(screen.queryByRole('switch')).toBeNull();
     expect(replace).not.toHaveBeenCalled();
   });

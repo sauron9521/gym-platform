@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotificationSettingsPanel } from '@features/notifications/ui/notification-settings-panel';
 import {
   notificationSettingsKey,
+  readNotificationSettings,
   type NotificationSettings,
   type SettingsPatch,
 } from '@features/notifications/api/settings';
@@ -105,6 +106,23 @@ async function ready() {
 }
 
 describe('Notification preferences panel', () => {
+  it('preserves the expected owner and no-store when the older API lacks the v1 route', async () => {
+    const { signal } = new AbortController();
+    const versioned = '/v1' + resource;
+    get.mockResolvedValueOnce({
+      response: { status: 404 },
+      error: { message: 'Cannot GET ' + versioned },
+    });
+
+    await expect(readNotificationSettings(owner, signal)).resolves.toEqual(defaults);
+    const options = { headers: { 'x-notification-owner': owner }, signal, cache: 'no-store' };
+    expect(get.mock.calls).toEqual([
+      [versioned, options],
+      [resource, options],
+    ]);
+    expect(patch).not.toHaveBeenCalled();
+  });
+
   it('loads server defaults without initializing, native permission or extra profile requests', async () => {
     mount();
     await ready();
@@ -115,7 +133,7 @@ describe('Notification preferences panel', () => {
     expect(screen.getAllByRole('switch')).toHaveLength(5);
     expect(coaching().checked).toBe(false);
     expect(screen.queryByText(/marketing/i)).toBeNull();
-    expect(get).toHaveBeenCalledExactlyOnceWith(resource, {
+    expect(get).toHaveBeenCalledExactlyOnceWith('/v1' + resource, {
       headers: { 'x-notification-owner': owner },
       signal: expect.any(AbortSignal),
       cache: 'no-store',
