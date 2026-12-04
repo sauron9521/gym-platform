@@ -78,6 +78,7 @@ export class PublicExercisesController {
   }
 
   @StableHttpOperation('ExercisesController', 'findOne', 'Exercises', RATE_LIMIT_POLICIES.read)
+  @Version([VERSION_NEUTRAL, '1'])
   @Get(':id')
   @ApiOkResponse({ schema: exerciseResponseSchema })
   @Authenticate({ optional: true })

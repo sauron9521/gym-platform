@@ -54,6 +54,7 @@ export function createOpenApiDocument(app: INestApplication) {
   // handler. Keep that ID on the legacy path and distinguish the v1 entry.
   for (const [path, legacyId] of [
     ['/exercises', 'ExercisesController_findMany'],
+    ['/exercises/{id}', 'ExercisesController_findOne'],
     ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
     ['/exercises/equipment', 'ExercisesController_listEquipment'],
   ]) {
