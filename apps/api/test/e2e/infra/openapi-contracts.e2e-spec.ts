@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 import { PasswordHasher } from '@nestjs/authentication';
 
@@ -192,6 +193,7 @@ describe('OpenAPI / HTTP contract regression (PostgreSQL)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
+    enableUriVersioning(app);
     app.useGlobalPipes(new StandardSchemaValidationPipe());
     enableOpenApi(app);
     await app.init();
@@ -541,6 +543,27 @@ describe('OpenAPI / HTTP contract regression (PostgreSQL)', () => {
         statuses: [String(status)],
       });
     }
+  });
+
+  it.each([
+    ['/exercises', 'ExercisesController_findMany'],
+    ['/exercises/{id}', 'ExercisesController_findOne'],
+    ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
+    ['/exercises/equipment', 'ExercisesController_listEquipment'],
+    ['/trainer-athletes', 'TrainerAthletesController_findMany'],
+    ['/trainer-athletes/{id}', 'TrainerAthletesController_findOne'],
+    ['/trainer-dashboard/overview', 'TrainerDashboardController_overview'],
+    [
+      '/trainer-dashboard/clients/{relationId}/progress',
+      'TrainerDashboardController_clientProgress',
+    ],
+  ])('documents both URI forms of %s with distinct operation IDs', (path, id) => {
+    const legacy = document.paths?.[path]?.get;
+    expect(legacy?.operationId).toBe(id);
+    expect(document.paths?.[`/v1${path}`]?.get).toEqual({
+      ...legacy,
+      operationId: `${id}_v1`,
+    });
   });
 
   it('does not publish the removed legacy root route in OpenAPI', () => {

@@ -79,11 +79,11 @@ describe('Mobile Inbox authenticated API', () => {
     await writeRead(h.scope, notificationId);
     await writeRead(h.scope);
     const headers = { 'x-inbox-owner': owner };
-    expect(h.get).toHaveBeenNthCalledWith(1, '/notifications/unread-count', {
+    expect(h.get).toHaveBeenNthCalledWith(1, '/v1/notifications/unread-count', {
       headers,
       signal: h.signal,
     });
-    expect(h.get).toHaveBeenNthCalledWith(2, '/notifications', {
+    expect(h.get).toHaveBeenNthCalledWith(2, '/v1/notifications', {
       headers,
       signal: h.signal,
       params: { query: { category: 'PROGRAM', unread: 'true', limit: '20', cursor: 'cursor' } },
@@ -95,6 +95,41 @@ describe('Mobile Inbox authenticated API', () => {
     expect(h.post).toHaveBeenCalledExactlyOnceWith('/notifications/read-all', { headers });
     expect(h.client.getQueryDefaults(accountQueryKeys.me(owner)).gcTime).toBe(Infinity);
   });
+  it('retries an explicitly missing inbox list URI with the same cursor and owner', async () => {
+    const h = harness();
+    const page = { data: [], nextCursor: null };
+    h.get
+      .mockResolvedValueOnce({
+        ...fail(404),
+        error: { message: 'Cannot GET /v1/notifications?limit=20&cursor=next' },
+      })
+      .mockResolvedValueOnce(ok(page));
+    await expect(readInbox(h.scope, { category: 'PROGRAM' }, 'next', h.signal)).resolves.toEqual(
+      page,
+    );
+    const options = {
+      headers: { 'x-inbox-owner': owner },
+      params: { query: { limit: '20', category: 'PROGRAM', cursor: 'next' } },
+      signal: h.signal,
+    };
+    expect(h.get.mock.calls).toEqual([
+      ['/v1/notifications', options],
+      ['/notifications', options],
+    ]);
+  });
+
+  it('does not retry a missing versioned unread URI after session replacement', async () => {
+    const h = harness();
+    h.get.mockImplementationOnce(async () => {
+      h.client.clear();
+      h.client.setQueryData(accountQueryKeys.me(owner), { id: owner });
+      return { ...fail(404), error: { message: 'Cannot GET /v1/notifications/unread-count' } };
+    });
+
+    await expect(readUnread(h.scope, h.signal)).rejects.toMatchObject({ name: 'AbortError' });
+    expect(h.get).toHaveBeenCalledOnce();
+  });
+
   it('blocks old scopes even when same owner signs in again, and never queues offline writes', async () => {
     const h = harness();
     onlineManager.setOnline(false);
@@ -144,14 +179,47 @@ describe('Mobile Inbox authenticated API', () => {
       .mockResolvedValueOnce(ok({ id: assignmentId, athleteId: owner }));
     expect(await h.coordinator.open({ notificationId })).toBe('opened');
     expect(h.get.mock.calls.map(([path]) => path)).toEqual([
-      '/notifications/{id}',
-      '/training-programs/assignments/{assignmentId}',
+      '/v1/notifications/{id}',
+      '/v1/training-programs/assignments/{assignmentId}',
     ]);
     expect(h.navigate).toHaveBeenCalledExactlyOnceWith({
       pathname: '/programs/[id]',
       params: { id: assignmentId },
     });
   });
+  it('uses the legacy assignment URI only when the current API reports the route missing', async () => {
+    const h = harness();
+    h.get
+      .mockResolvedValueOnce(ok(item))
+      .mockResolvedValueOnce({
+        ...fail(404),
+        error: { message: 'Cannot GET /v1/training-programs/assignments/' + assignmentId },
+      })
+      .mockResolvedValueOnce(ok({ id: assignmentId, athleteId: owner }));
+    expect(await h.coordinator.open({ notificationId })).toBe('opened');
+    expect(h.get.mock.calls.slice(1)).toEqual([
+      [
+        '/v1/training-programs/assignments/{assignmentId}',
+        { signal: expect.any(AbortSignal), params: { path: { assignmentId } } },
+      ],
+      [
+        '/training-programs/assignments/{assignmentId}',
+        { signal: expect.any(AbortSignal), params: { path: { assignmentId } } },
+      ],
+    ]);
+  });
+
+  it('keeps a resource-level assignment 404 final', async () => {
+    const h = harness();
+    h.get.mockResolvedValueOnce(ok(item)).mockResolvedValueOnce({
+      ...fail(404),
+      error: { message: 'Assignment not found' },
+    });
+    expect(await h.coordinator.open({ notificationId })).not.toBe('opened');
+    expect(h.get).toHaveBeenCalledTimes(2);
+    expect(h.navigate).not.toHaveBeenCalled();
+  });
+
   it('rejects arbitrary envelope before network; denies stale detail, revoked resource, foreign target and wrong owner', async () => {
     const h = harness();
     expect(await h.coordinator.open({ notificationId, url: '/admin' })).toBe('invalid');
@@ -168,22 +236,33 @@ describe('Mobile Inbox authenticated API', () => {
     expect(await h.coordinator.open({ notificationId })).toBe('denied');
     expect(h.navigate).not.toHaveBeenCalled();
   });
-  it('never navigates after background or same-account re-verification during resource read', async () => {
-    const h = harness();
-    let finish!: (value: unknown) => void;
-    h.get.mockResolvedValueOnce(ok(item)).mockReturnValueOnce(
-      new Promise((resolve) => {
-        finish = resolve;
-      }),
-    );
-    const pending = h.coordinator.open({ notificationId });
-    await vi.waitFor(() => expect(h.get).toHaveBeenCalledTimes(2));
-    focusManager.setFocused(false);
-    h.client.clear();
-    h.client.setQueryData(accountQueryKeys.me(owner), { id: owner });
-    focusManager.setFocused(true);
-    finish(ok({ id: assignmentId, athleteId: owner }));
-    expect(await pending).toBe('stale');
-    expect(h.navigate).not.toHaveBeenCalled();
-  });
+  it.each([false, true])(
+    'never navigates after session replacement (legacy fallback: %s)',
+    async (missingRoute) => {
+      const h = harness();
+      let finish!: (value: unknown) => void;
+      h.get.mockResolvedValueOnce(ok(item)).mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+      );
+      const pending = h.coordinator.open({ notificationId });
+      await vi.waitFor(() => expect(h.get).toHaveBeenCalledTimes(2));
+      focusManager.setFocused(false);
+      h.client.clear();
+      h.client.setQueryData(accountQueryKeys.me(owner), { id: owner });
+      focusManager.setFocused(true);
+      finish(
+        missingRoute
+          ? {
+              ...fail(404),
+              error: { message: 'Cannot GET /v1/training-programs/assignments/' + assignmentId },
+            }
+          : ok({ id: assignmentId, athleteId: owner }),
+      );
+      expect(await pending).toBe('stale');
+      expect(h.get).toHaveBeenCalledTimes(2);
+      expect(h.navigate).not.toHaveBeenCalled();
+    },
+  );
 });

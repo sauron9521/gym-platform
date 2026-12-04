@@ -58,6 +58,7 @@ Canonical navigation for operator-controlled release evidence, staging, recovery
 - [OVRANTO transactional SMTP](cloudflare-smtp.md) — Cloudflare configuration and isolated staging recipient restriction.
 
 - [Production reliability foundation](production-reliability-foundation.md) — pool budget, dependency health, lifecycle and replica test boundaries.
+- [Avatar storage readiness](avatar-storage-readiness.md) — adapter requirements, migration and two-replica evidence.
 - [Production Compose baseline](../../infra/docker/production/README.md)
 - [Local development and Docker](../../infra/docker/README.md)
 - [Frozen database baseline and migration policy](../database-baseline-reset.md)

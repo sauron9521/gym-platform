@@ -26,7 +26,7 @@ test('Athlete inbox: localized count, cursor, read status, filtering and safe na
     },
   ];
   let listRequests = 0;
-  await page.route('**/backend/notifications**', async (route) => {
+  await page.route(/\/backend\/(?:v1\/)?notifications(?:[/?]|$)/, async (route) => {
     const url = new URL(route.request().url());
     const method = route.request().method();
     if (url.pathname.endsWith('/unread-count'))
@@ -60,10 +60,12 @@ test('Athlete inbox: localized count, cursor, read status, filtering and safe na
   });
 
   await page.goto('/login');
-  await page.getByLabel('Електронна пошта').fill('athlete@example.test');
+  await page.getByLabel('Електронна пошта').fill('notification-inbox@example.test');
   await page.getByLabel('Пароль').fill('TestPassword123!');
   await page.getByRole('button', { name: 'Увійти' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
+  await page.getByRole('combobox', { name: /^(Мова|Language)$/ }).selectOption('uk');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
   const bell = page.getByRole('link', { name: 'Сповіщення (2 непрочитаних)' });
   await expect(bell).toBeVisible();
   expect(listRequests).toBe(0);

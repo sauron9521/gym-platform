@@ -1,4 +1,8 @@
-import { createBrowserSessionClient, type operations } from '@ovranto/api-client';
+import {
+  createBrowserSessionClient,
+  readCompatibleApiRoute,
+  type operations,
+} from '@ovranto/api-client';
 
 const api = createBrowserSessionClient({
   baseUrl: '/backend',
@@ -6,7 +10,7 @@ const api = createBrowserSessionClient({
   cache: 'no-store',
 });
 export type InboxPage =
-  operations['NotificationInboxController_list']['responses'][200]['content']['application/json'];
+  operations['NotificationInboxController_list_v1']['responses'][200]['content']['application/json'];
 export type InboxItem = InboxPage['data'][number];
 export type InboxFilters = {
   category?: 'ACCOUNT' | 'TRAINER' | 'PROGRAM' | 'WORKOUT';
@@ -29,10 +33,15 @@ export async function readOwner(signal: AbortSignal) {
   return data.id;
 }
 export async function unreadCount(owner: string, signal: AbortSignal) {
-  const { response, data } = await api.GET('/notifications/unread-count', {
-    headers: headers(owner),
+  const { response, data } = await readCompatibleApiRoute(
+    '/v1/notifications/unread-count',
     signal,
-  });
+    (versioned) =>
+      api.GET(versioned ? '/v1/notifications/unread-count' : '/notifications/unread-count', {
+        headers: headers(owner),
+        signal,
+      }),
+  );
   check(response);
   if (!data || !Number.isSafeInteger(data.count) || data.count < 0) throw new InboxError();
   return data.count;
@@ -43,11 +52,16 @@ export async function readInbox(
   cursor: string | null,
   signal: AbortSignal,
 ) {
-  const { response, data } = await api.GET('/notifications', {
-    headers: headers(owner),
+  const { response, data } = await readCompatibleApiRoute(
+    '/v1/notifications',
     signal,
-    params: { query: { limit: '20', ...filters, ...(cursor ? { cursor } : {}) } },
-  });
+    (versioned) =>
+      api.GET(versioned ? '/v1/notifications' : '/notifications', {
+        headers: headers(owner),
+        signal,
+        params: { query: { limit: '20', ...filters, ...(cursor ? { cursor } : {}) } },
+      }),
+  );
   check(response);
   if (!data || !Array.isArray(data.data)) throw new InboxError();
   return data;
@@ -73,21 +87,33 @@ export function canOpenClient(item: InboxItem) {
 }
 export async function resolveClient(owner: string, notificationId: string, signal: AbortSignal) {
   if (!uuid.test(notificationId)) throw new InboxError();
-  const { response, data } = await api.GET('/notifications/{id}', {
-    headers: headers(owner),
+  const { response, data } = await readCompatibleApiRoute(
+    `/v1/notifications/${encodeURIComponent(notificationId)}`,
     signal,
-    params: { path: { id: notificationId } },
-  });
+    (versioned) =>
+      api.GET(versioned ? '/v1/notifications/{id}' : '/notifications/{id}', {
+        headers: headers(owner),
+        signal,
+        params: { path: { id: notificationId } },
+      }),
+  );
   check(response);
   if (!data || data.id !== notificationId || !canOpenClient(data) || !data.target)
     throw new InboxError(404);
   // The existing SSR client page independently checks live trainer ownership
   // and ACTIVE status through the scoped dashboard API.
   const id = data.target.id;
-  const progress = await api.GET('/trainer-dashboard/clients/{relationId}/progress', {
+  const progress = await readCompatibleApiRoute(
+    `/v1/trainer-dashboard/clients/${id}/progress`,
     signal,
-    params: { path: { relationId: id } },
-  });
+    (versioned) =>
+      api.GET(
+        versioned
+          ? '/v1/trainer-dashboard/clients/{relationId}/progress'
+          : '/trainer-dashboard/clients/{relationId}/progress',
+        { signal, params: { path: { relationId: id } } },
+      ),
+  );
   if (progress.response.status === 403 || progress.response.status === 404)
     throw new InboxError(404);
   check(progress.response);

@@ -8,18 +8,18 @@ import { PrismaService } from '../../../src/infra/database/index.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('PostgreSQL pool capacity and recovery', () => {
-  it('bounds queued acquisition, preserves UTC, and recovers after releasing the sole connection', async () => {
+  it('isolates saturated replica pools, preserves UTC, and releases connections at shutdown', async () => {
     useTestDatabase();
     const url = new URL(process.env.DATABASE_URL!);
     url.searchParams.set('options', '-c timezone=Europe/Kyiv');
-    const prisma = new PrismaService(
-      new ConfigService<AppEnv, true>({
-        DATABASE_URL: url.toString(),
-        DATABASE_POOL_MAX: 1,
-        DATABASE_POOL_CONNECT_TIMEOUT_MS: 500,
-        DATABASE_POOL_IDLE_TIMEOUT_MS: 1_000,
-      }),
-    );
+    const config = new ConfigService<AppEnv, true>({
+      DATABASE_URL: url.toString(),
+      DATABASE_POOL_MAX: 1,
+      DATABASE_POOL_CONNECT_TIMEOUT_MS: 500,
+      DATABASE_POOL_IDLE_TIMEOUT_MS: 10_000,
+    });
+    const prisma = new PrismaService(config);
+    const replica = new PrismaService(config);
     let release!: () => void;
     let entered!: () => void;
     const ready = new Promise<void>((resolve) => {
@@ -28,19 +28,22 @@ describe('PostgreSQL pool capacity and recovery', () => {
     const hold = new Promise<void>((resolve) => {
       release = resolve;
     });
+    let shutdown: Promise<void> | undefined;
     try {
       await prisma.onModuleInit();
+      await replica.onModuleInit();
       const transaction = prisma.$transaction(
         async (tx) => {
           const rows = await tx.$queryRaw<
-            Array<{ zone: string }>
-          >`SELECT current_setting('TimeZone') AS zone`;
+            Array<{ pid: number; zone: string }>
+          >`SELECT pg_backend_pid() AS pid, current_setting('TimeZone') AS zone`;
           entered();
           await hold;
           return rows;
         },
         { timeout: 15_000 },
       );
+      let peerPid: number;
       try {
         await Promise.race([
           ready,
@@ -48,19 +51,44 @@ describe('PostgreSQL pool capacity and recovery', () => {
             throw new Error('Transaction ended before acquisition');
           }),
         ]);
+        const [peer] = await replica.$queryRaw<
+          Array<{ pid: number; zone: string }>
+        >`SELECT pg_backend_pid() AS pid, current_setting('TimeZone') AS zone`;
+        expect(peer.zone).toBe('UTC');
         await expect(prisma.$queryRaw`SELECT 1`).rejects.toThrow();
+
+        peerPid = peer.pid;
       } finally {
         release();
-        expect(await transaction).toEqual([{ zone: 'UTC' }]);
+        await transaction;
       }
-      expect(
-        await prisma.$queryRaw<Array<{ zone: string }>>`SELECT current_setting('TimeZone') AS zone`,
-      ).toEqual([{ zone: 'UTC' }]);
+      const [heldConnection] = await transaction;
+      expect(heldConnection.zone).toBe('UTC');
+      expect(heldConnection.pid).not.toBe(peerPid);
+      await expect(
+        prisma.$queryRaw`SELECT pg_backend_pid() AS pid, current_setting('TimeZone') AS zone`,
+      ).resolves.toEqual([heldConnection]);
+
+      const connectionIsOpen = () =>
+        replica.$queryRaw<Array<{ connected: boolean }>>`
+          SELECT EXISTS (
+            SELECT 1 FROM pg_stat_activity WHERE pid = ${heldConnection.pid}
+          ) AS connected
+        `;
+      await expect(connectionIsOpen()).resolves.toEqual([{ connected: true }]);
+      shutdown = prisma.onApplicationShutdown();
+      await shutdown;
+      await vi.waitFor(async () => {
+        await expect(connectionIsOpen()).resolves.toEqual([{ connected: false }]);
+      });
     } finally {
-      await prisma.onApplicationShutdown();
+      await Promise.all([
+        shutdown ?? prisma.onApplicationShutdown(),
+        replica.onApplicationShutdown(),
+      ]);
     }
   }, 20_000);
-  it('keeps PostgreSQL connected until an in-flight HTTP request finishes during app.close', async () => {
+  it('drains an in-flight database request while an independent API still serves traffic', async () => {
     useTestDatabase();
     let entered!: () => void;
     let release!: () => void;
@@ -70,31 +98,49 @@ describe('PostgreSQL pool capacity and recovery', () => {
     const hold = new Promise<void>((resolve) => {
       release = resolve;
     });
-    const prisma = new PrismaService(
-      new ConfigService<AppEnv, true>({
-        DATABASE_URL: process.env.DATABASE_URL!,
-      }),
-    );
+    const config = new ConfigService<AppEnv, true>({
+      DATABASE_URL: process.env.DATABASE_URL!,
+    });
+    const prisma = new PrismaService(config);
+    const peerPrisma = new PrismaService(config);
+
     @Controller('drain-probe')
     class DrainProbeController {
-      @Get()
-      async read() {
+      constructor(private readonly database: PrismaService) {}
+
+      @Get('held')
+      async held() {
         entered();
         await hold;
-        await prisma.$queryRaw`SELECT 1`;
+        return this.read();
+      }
+
+      @Get()
+      async read() {
+        await this.database.$queryRaw`SELECT 1`;
         return { ok: true };
       }
     }
-    const module = await Test.createTestingModule({
-      controllers: [DrainProbeController],
-      providers: [{ provide: PrismaService, useValue: prisma }],
-    }).compile();
-    const app = module.createNestApplication();
+
+    async function createApplication(database: PrismaService) {
+      const module = await Test.createTestingModule({
+        controllers: [DrainProbeController],
+        providers: [{ provide: PrismaService, useValue: database }],
+      }).compile();
+      return module.createNestApplication();
+    }
+
+    const app = await createApplication(prisma);
     const disconnect = vi.spyOn(prisma, '$disconnect');
+    let peer: Awaited<ReturnType<typeof createApplication>> | undefined;
     let closing: Promise<void> | undefined;
     try {
+      peer = await createApplication(peerPrisma);
       await app.listen(0, '127.0.0.1');
-      const response = fetch((await app.getUrl()) + '/drain-probe');
+      await peer.listen(0, '127.0.0.1');
+      const peerUrl = (await peer.getUrl()) + '/drain-probe';
+      const heldUrl = (await app.getUrl()) + '/drain-probe/held';
+      const response = fetch(heldUrl, { signal: AbortSignal.timeout(10_000) });
       await Promise.race([
         started,
         response.then(() => {
@@ -104,16 +150,29 @@ describe('PostgreSQL pool capacity and recovery', () => {
       closing = app.close();
       await vi.waitFor(() => expect(app.getHttpServer().listening).toBe(false));
       expect(disconnect).not.toHaveBeenCalled();
+
+      const duringDrain = await fetch(peerUrl, { signal: AbortSignal.timeout(5_000) });
+      expect(duringDrain.status).toBe(200);
+      expect(await duringDrain.json()).toEqual({ ok: true });
+      expect(disconnect).not.toHaveBeenCalled();
+
       release();
       const result = await response;
       expect(result.status).toBe(200);
       expect(await result.json()).toEqual({ ok: true });
       await closing;
       expect(disconnect).toHaveBeenCalledOnce();
+
+      const afterShutdown = await fetch(peerUrl, { signal: AbortSignal.timeout(5_000) });
+      expect(afterShutdown.status).toBe(200);
+      expect(await afterShutdown.json()).toEqual({ ok: true });
     } finally {
       release();
-      await (closing ?? app.close());
-      disconnect.mockRestore();
+      try {
+        await Promise.all([closing ?? app.close(), peer?.close()]);
+      } finally {
+        disconnect.mockRestore();
+      }
     }
   }, 20_000);
 });

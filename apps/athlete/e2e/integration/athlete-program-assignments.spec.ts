@@ -33,7 +33,13 @@ test('real API: athlete sees only their own published program assignment', async
     await login(athletePage, athlete.email, 'ATHLETE');
     await login(otherPage, outsider.email, 'ATHLETE');
 
+    const listResponse = athletePage.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === '/backend/v1/training-programs/assignments' &&
+        response.request().method() === 'GET',
+    );
     await athletePage.goto('/athlete/programs');
+    expect((await listResponse).status()).toBe(200);
     await expect(athletePage.getByRole('heading', { name: 'Мої програми' })).toBeVisible();
     await expect(athletePage.getByRole('heading', { name: program.title })).toBeVisible();
     await expect(athletePage.getByText('Усього призначень: 1')).toBeVisible();
@@ -72,6 +78,12 @@ test('real API: athlete sees only their own published program assignment', async
       athleteId: athlete.id,
       versionId: program.versionId,
     });
+
+    const detailPath = '/backend/v1/training-programs/assignments/' + assignmentId;
+    const versioned = await athletePage.request.get(detailPath);
+    expect(versioned.status()).toBe(200);
+    expect(await versioned.json()).toEqual(await allowedAssignment.json());
+    expect((await otherPage.request.get(detailPath)).status()).toBe(404);
 
     await athletePage.goto('/trainer/programs');
     await expect(athletePage.getByRole('heading', { name: 'Доступ заборонено' })).toBeVisible();

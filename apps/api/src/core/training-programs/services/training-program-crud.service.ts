@@ -7,6 +7,7 @@ import {
 
 import { Prisma } from '#prisma/client';
 
+import { trainerOwnedProgramWhere } from '../policies/training-program-owner-read.policy.js';
 import { TrainingProgramCrudRepository } from '../repositories/training-program-crud.repository.js';
 import { TrainingProgramAccessService } from './training-program-access.service.js';
 
@@ -48,7 +49,7 @@ export class TrainingProgramCrudService {
 
     return this.repository.findMany({
       where: {
-        trainerId: actor.id,
+        ...trainerOwnedProgramWhere(actor.id),
         ...(query.status ? { status: query.status } : {}),
       },
       skip: (query.page - 1) * query.limit,
@@ -59,9 +60,7 @@ export class TrainingProgramCrudService {
   async findOne(id: string, actor: TrainingProgramActor) {
     await this.accessService.assertTrainer(actor);
 
-    const program = await this.repository.findProgramById(id, {
-      trainerId: actor.id,
-    });
+    const program = await this.repository.findProgramById(id, trainerOwnedProgramWhere(actor.id));
 
     if (!program) {
       throw new NotFoundException('Training program not found');
@@ -78,18 +77,7 @@ export class TrainingProgramCrudService {
     }
 
     try {
-      return await this.repository.updateProgram(
-        {
-          id,
-          trainerId: actor.id,
-          status: {
-            not: 'ARCHIVED',
-          },
-        },
-        {
-          status: 'ARCHIVED',
-        },
-      );
+      return await this.repository.archiveProgram(id, actor.id);
     } catch (error) {
       if (this.isPrismaError(error, 'P2025')) {
         throw new ConflictException('Program state has changed. Reload and try again.');

@@ -33,8 +33,8 @@ test('assigned programs use typed API and never retry writes automatically', () 
     new URL('../src/features/programs/model/program-assignments-query.ts', import.meta.url),
     'utf8',
   );
-  assert.match(file, /GET\('\/training-programs\/assignments'/);
-  assert.match(file, /GET\('\/training-programs\/assignments\/\{assignmentId\}'/);
+  assert.match(file, /GET\('\/v1\/training-programs\/assignments'/);
+  assert.match(file, /GET\('\/v1\/training-programs\/assignments\/\{assignmentId\}'/);
   assert.match(file, /POST\('\/workouts\/from-program'/);
   assert.match(file, /'Idempotency-Key': key/);
   assert.match(file, /getProgramWorkoutAttempt/);

@@ -52,3 +52,19 @@ test('English selector has localized accessible options and persisted initial va
     expect(screen.getByRole('option', { name: option })).toBeTruthy();
   }
 });
+
+test('shared theme control retains the website slot and unrelated root classes', () => {
+  document.documentElement.classList.add('theme-test-unrelated');
+  try {
+    render(<ThemeSwitcher initialPreference="light" locale="en" />);
+    const selector = screen.getByRole('combobox', { name: 'Appearance theme' });
+    expect(selector.getAttribute('data-slot')).toBe('landing-theme-switcher');
+    expect(selector.classList.contains('h-11')).toBe(true);
+
+    fireEvent.change(selector, { target: { value: 'dark' } });
+    expect(document.documentElement.classList.contains('theme-test-unrelated')).toBe(true);
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+  } finally {
+    document.documentElement.classList.remove('theme-test-unrelated');
+  }
+});

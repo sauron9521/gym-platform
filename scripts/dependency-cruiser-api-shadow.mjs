@@ -1,7 +1,10 @@
 import { spawnSync } from 'node:child_process';
-import { posix, resolve } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { isBuiltin } from 'node:module';
+import { join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sourceAliasPath } from '../apps/api/scripts/source-aliases.mjs';
+import { parseModuleImports } from '../apps/api/scripts/import-parser.mjs';
 import {
   applicationPackageNames,
   findNamedApplicationImports,
@@ -158,6 +161,85 @@ export function compareApiSourcePairs(baseline, candidate) {
   };
 }
 
+// AAR15.5a: an independent source inventory detects omissions shared by both graphs.
+// This compares literal specifiers, not runtime evaluation or resolved target identity.
+export function compareApiAstCoverage(root, baseline, candidate) {
+  const files = [];
+  const walk = (directory) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const path = join(directory, entry.name);
+      const source = relative(root, path).split(sep).join('/');
+      if (generatedPath.test(source)) continue;
+      if (entry.isDirectory()) {
+        if (!['node_modules', 'dist', 'build', 'coverage', '.next', '.expo'].includes(entry.name))
+          walk(path);
+      } else if (entry.isFile() && /\.[mc]?ts$/.test(source) && !/\.d\.[mc]?ts$/.test(source)) {
+        files.push(source);
+      }
+    }
+  };
+  walk(join(root, 'apps/api/src'));
+  files.sort();
+
+  const expected = new Map();
+  const computed = [];
+  for (const source of files) {
+    const imports = parseModuleImports(readFileSync(join(root, source), 'utf8'), source, {
+      checkComputedRequire: true,
+    });
+    for (const imported of imports) {
+      if (imported.path === null) {
+        computed.push({ source, kind: imported.kind, line: imported.line });
+        continue;
+      }
+      const key = JSON.stringify([source, imported.path]);
+      if (!expected.has(key)) {
+        expected.set(key, { source, module: imported.path });
+      }
+    }
+  }
+
+  const compare = (graph) => {
+    const present = new Set(graph.modules.filter((m) => !m.couldNotResolve).map((m) => m.source));
+    const all = edges(graph);
+    const pairs = new Set(all.map(({ source, module }) => JSON.stringify([source, module])));
+    const missingPairs = [...expected.keys()]
+      .filter((key) => !pairs.has(key))
+      .sort()
+      .map((key) => expected.get(key));
+    // AAR15.5c: retain exact differences and classify only proven node: representations.
+    const nodeProtocolPairs = new Set(
+      all
+        .filter(
+          (edge) =>
+            edge.protocol === 'node:' &&
+            edge.coreModule === true &&
+            edge.couldNotResolve === false &&
+            typeof edge.module === 'string' &&
+            !edge.module.startsWith('node:') &&
+            isBuiltin('node:' + edge.module),
+        )
+        .map(({ source, module }) => JSON.stringify([source, 'node:' + module])),
+    );
+    const isProtocolMatch = ({ source, module }) =>
+      nodeProtocolPairs.has(JSON.stringify([source, module]));
+    return {
+      missingSources: files.filter((source) => !present.has(source)),
+      missingPairs,
+      nodeProtocolMatches: missingPairs.filter(isProtocolMatch),
+      unexplainedMissingPairs: missingPairs.filter((pair) => !isProtocolMatch(pair)),
+    };
+  };
+
+  return {
+    sourceFiles: files.length,
+    literalPairs: expected.size,
+    computed,
+    baseline: compare(baseline),
+    candidate: compare(candidate),
+  };
+}
+
 export function inspectGeneratedBoundary(graph) {
   const generated = graph.modules.filter((m) => generatedPath.test(m.source));
   return {
@@ -223,6 +305,7 @@ export function inspectApiResolverShadow(root = repositoryRoot) {
         dependencyTypes,
       })),
     originalSpecifierPairs: compareApiSourcePairs(baseline, candidate),
+    astCoverage: compareApiAstCoverage(root, baseline, candidate),
     generatedBoundary: inspectGeneratedBoundary(candidate),
     workspacePolicy: {
       baseline: workspacePolicy(baseline),

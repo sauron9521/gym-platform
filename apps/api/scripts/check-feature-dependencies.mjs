@@ -9,6 +9,20 @@ import {
 } from './import-parser.mjs';
 import { sourceAliasPath } from './source-aliases.mjs';
 
+const strictCapabilityConsumers = new Map([
+  ['workouts', 'Workouts'],
+  ['workout-analytics', 'WorkoutAnalytics'],
+  ['exercises', 'Exercises'],
+  ['training-programs', 'TrainingPrograms'],
+  ['trainer-athlete-relationships', 'TrainerAthleteRelationships'],
+]);
+
+// These repositories derive capabilities from snapshots already read under their own locks.
+const capabilityPolicyRepositories = new Set([
+  'trainer-athlete-relationships/repositories/trainer-athletes.repository.ts',
+  'training-programs/repositories/training-program-assignment.repository.ts',
+]);
+
 function walk(dir) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true })
@@ -343,9 +357,10 @@ export function checkFeatureDependencies(repositoryRoot) {
 
     for (const file of files) {
       const display = relative(resolve(repositoryRoot), file).split(sep).join('/');
+      const strictConsumer = name === 'authentication' || strictCapabilityConsumers.has(name);
       const imports = parseModuleImports(readFileSync(file, 'utf8'), file, {
-        checkComputedRequire: cleanFiles.has(file),
-        includeImportClause: cleanFiles.has(file) || name === 'workout-analytics',
+        checkComputedRequire: cleanFiles.has(file) || strictConsumer,
+        includeImportClause: cleanFiles.has(file) || strictConsumer,
       });
       const usedLegacyImports = new Set();
       for (const imported of imports) {
@@ -429,6 +444,13 @@ export function checkFeatureDependencies(repositoryRoot) {
           const isPublicContract = targetPath === 'public-api';
           // SA02b: preserve DI checks when the existing Auth facade moves to public-api.
           if (name === 'authentication' && targetFeature === 'accounts') {
+            const isMembershipConsumer = [
+              'services/admin-membership-shadow.service.ts',
+              'services/persisted-admin-session-authority.service.ts',
+            ].includes(relative(featureRoot, file).split(sep).join('/'));
+            const allowedAuthProvider = isMembershipConsumer
+              ? 'ADMIN_MEMBERSHIP_READER'
+              : 'UsersAuthFacade';
             if (!isModule && !isPublicContract) {
               errors.push(
                 display +
@@ -437,15 +459,25 @@ export function checkFeatureDependencies(repositoryRoot) {
                   "'",
               );
             }
-            if (isPublicContract && imported.symbols.includes('UsersService')) {
+            if (
+              isPublicContract &&
+              !imported.typeOnly &&
+              (imported.kind !== 'static-import' ||
+                !imported.clause?.startsWith('{') ||
+                imported.symbols.length !== 1 ||
+                imported.symbols[0] !== allowedAuthProvider)
+            ) {
               errors.push(
-                display + ': Authentication-to-Accounts must use UsersAuthFacade, not UsersService',
+                display +
+                  ': Authentication-to-Accounts must use ' +
+                  allowedAuthProvider +
+                  ' as a named value',
               );
             }
             if (
               isPublicContract &&
               !imported.typeOnly &&
-              imported.symbols.includes('UsersAuthFacade')
+              imported.symbols.includes(allowedAuthProvider)
             ) {
               const moduleImports = parseModuleImports(
                 moduleSources.get(name),
@@ -459,17 +491,25 @@ export function checkFeatureDependencies(repositoryRoot) {
                 )
               ) {
                 errors.push(
-                  display + ': UsersAuthFacade requires AccountsModule in authentication.module.ts',
+                  display +
+                    ': ' +
+                    allowedAuthProvider +
+                    ' requires AccountsModule in authentication.module.ts',
                 );
               }
-              if (!moduleMetadata.get(targetFeature).exports.has('UsersAuthFacade')) {
-                errors.push(display + ': UsersAuthFacade must be exported by accounts.module.ts');
+              if (!moduleMetadata.get(targetFeature).exports.has(allowedAuthProvider)) {
+                errors.push(
+                  display + ': ' + allowedAuthProvider + ' must be exported by accounts.module.ts',
+                );
               }
             }
           }
-          // SA02a / AAR15.2: workouts and analytics consume the existing narrow account contract.
-          if (['workouts', 'workout-analytics'].includes(name) && targetFeature === 'accounts') {
-            const consumer = name === 'workouts' ? 'Workouts' : 'WorkoutAnalytics';
+          // SA02a / AAR15.2: migrated feature pairs consume the narrow account contract.
+          if (strictCapabilityConsumers.has(name) && targetFeature === 'accounts') {
+            const consumer = strictCapabilityConsumers.get(name);
+            const allowsPurePolicy = capabilityPolicyRepositories.has(
+              relative(modulesRoot, file).split(sep).join('/'),
+            );
             if (!isModule && !isPublicContract) {
               errors.push(
                 display +
@@ -481,17 +521,23 @@ export function checkFeatureDependencies(repositoryRoot) {
               );
             }
             if (
-              name === 'workout-analytics' &&
               isPublicContract &&
               !imported.typeOnly &&
               (imported.kind !== 'static-import' ||
                 !imported.clause?.startsWith('{') ||
                 imported.symbols.length !== 1 ||
-                imported.symbols[0] !== 'ACCOUNT_CAPABILITIES_READER')
+                (imported.symbols[0] !== 'ACCOUNT_CAPABILITIES_READER' &&
+                  !(allowsPurePolicy && imported.symbols[0] === 'deriveAccountCapabilities')))
             ) {
               errors.push(
                 display +
-                  ': WorkoutAnalytics-to-Accounts must import only ACCOUNT_CAPABILITIES_READER as a named value',
+                  ': ' +
+                  consumer +
+                  '-to-Accounts must import only ' +
+                  (allowsPurePolicy
+                    ? 'ACCOUNT_CAPABILITIES_READER or deriveAccountCapabilities'
+                    : 'ACCOUNT_CAPABILITIES_READER') +
+                  ' as a named value',
               );
             }
             if (isPublicContract && imported.symbols.includes('UsersService')) {
@@ -521,6 +567,181 @@ export function checkFeatureDependencies(repositoryRoot) {
               if (!moduleMetadata.get(targetFeature).exports.has('ACCOUNT_CAPABILITIES_READER')) {
                 errors.push(
                   display + ': ACCOUNT_CAPABILITIES_READER must be exported by accounts.module.ts',
+                );
+              }
+            }
+          }
+          // AAR15.3b: Workouts uses the injected reader and the existing locked-write primitives.
+          if (name === 'workouts' && targetFeature === 'exercises') {
+            const transactionalRepository =
+              relative(featureRoot, file).split(sep).join('/') ===
+              'repositories/workout-creation.repository.ts';
+            const allowed = transactionalRepository
+              ? ['buildExerciseVisibilityWhere', 'workoutExerciseReferenceSelect']
+              : ['WORKOUT_EXERCISE_READER'];
+            if (!isModule && !isPublicContract) {
+              errors.push(
+                display +
+                  ": Workouts-to-Exercises must use public-api or ExercisesModule: '" +
+                  imported.path +
+                  "'",
+              );
+            }
+            if (
+              isPublicContract &&
+              !imported.typeOnly &&
+              (imported.kind !== 'static-import' ||
+                !imported.clause?.startsWith('{') ||
+                imported.symbols.length === 0 ||
+                imported.symbols.some((symbol) => !allowed.includes(symbol)))
+            ) {
+              errors.push(display + ': Workouts-to-Exercises must use the narrow named contract');
+            }
+            if (isPublicContract && imported.symbols.includes('WORKOUT_EXERCISE_READER')) {
+              const moduleImports = parseModuleImports(moduleSources.get(name));
+              if (
+                !moduleImports.some(
+                  (entry) =>
+                    sourceAliasPath(entry.path ?? '') === 'core/exercises/exercises.module' &&
+                    !entry.typeOnly,
+                )
+              ) {
+                errors.push(display + ': WORKOUT_EXERCISE_READER requires ExercisesModule');
+              }
+              if (!moduleMetadata.get(targetFeature).exports.has('WORKOUT_EXERCISE_READER')) {
+                errors.push(
+                  display + ': WORKOUT_EXERCISE_READER must be exported by exercises.module.ts',
+                );
+              }
+            }
+          }
+          // AAR15.3c: Workouts consumes only the relationship access reader.
+          if (name === 'workouts' && targetFeature === 'trainer-athlete-relationships') {
+            if (!isModule && !isPublicContract) {
+              errors.push(
+                display +
+                  ": Workouts-to-Relationships must use public-api or the owning module: '" +
+                  imported.path +
+                  "'",
+              );
+            }
+            if (
+              isPublicContract &&
+              !imported.typeOnly &&
+              (imported.kind !== 'static-import' ||
+                !imported.clause?.startsWith('{') ||
+                imported.symbols.length !== 1 ||
+                imported.symbols[0] !== 'EXERCISE_ACCESS_READER')
+            ) {
+              errors.push(display + ': Workouts-to-Relationships must use EXERCISE_ACCESS_READER');
+            }
+            if (isPublicContract && imported.symbols.includes('EXERCISE_ACCESS_READER')) {
+              const moduleImports = parseModuleImports(moduleSources.get(name));
+              if (
+                !moduleImports.some(
+                  (entry) =>
+                    sourceAliasPath(entry.path ?? '') ===
+                      'core/trainer-athlete-relationships/trainer-athlete-relationships.module' &&
+                    !entry.typeOnly,
+                )
+              ) {
+                errors.push(
+                  display + ': EXERCISE_ACCESS_READER requires TrainerAthleteRelationshipsModule',
+                );
+              }
+              if (!moduleMetadata.get(targetFeature).exports.has('EXERCISE_ACCESS_READER')) {
+                errors.push(
+                  display + ': EXERCISE_ACCESS_READER must be exported by the owning module',
+                );
+              }
+            }
+          }
+          // AAR15.4c: Training Programs consumes only the program exercise reader.
+          if (name === 'training-programs' && targetFeature === 'exercises') {
+            if (!isModule && !isPublicContract) {
+              errors.push(
+                display +
+                  ": TrainingPrograms-to-Exercises must use public-api or ExercisesModule: '" +
+                  imported.path +
+                  "'",
+              );
+            }
+            if (
+              isPublicContract &&
+              !imported.typeOnly &&
+              (imported.kind !== 'static-import' ||
+                !imported.clause?.startsWith('{') ||
+                imported.symbols.length !== 1 ||
+                imported.symbols[0] !== 'TRAINING_PROGRAM_EXERCISE_READER')
+            ) {
+              errors.push(
+                display + ': TrainingPrograms-to-Exercises must use the narrow named reader',
+              );
+            }
+            if (isPublicContract && imported.symbols.includes('TRAINING_PROGRAM_EXERCISE_READER')) {
+              const moduleImports = parseModuleImports(moduleSources.get(name));
+              if (
+                !moduleImports.some(
+                  (entry) =>
+                    sourceAliasPath(entry.path ?? '') === 'core/exercises/exercises.module' &&
+                    !entry.typeOnly,
+                )
+              ) {
+                errors.push(
+                  display + ': TRAINING_PROGRAM_EXERCISE_READER requires ExercisesModule',
+                );
+              }
+              if (
+                !moduleMetadata.get(targetFeature).exports.has('TRAINING_PROGRAM_EXERCISE_READER')
+              ) {
+                errors.push(
+                  display +
+                    ': TRAINING_PROGRAM_EXERCISE_READER must be exported by exercises.module.ts',
+                );
+              }
+            }
+          }
+          // AAR15.4d: Training Programs consumes the relationship read contract only.
+          if (name === 'training-programs' && targetFeature === 'trainer-athlete-relationships') {
+            if (!isModule && !isPublicContract) {
+              errors.push(
+                display +
+                  ": TrainingPrograms-to-Relationships must use public-api or the owning module: '" +
+                  imported.path +
+                  "'",
+              );
+            }
+            if (
+              isPublicContract &&
+              !imported.typeOnly &&
+              (imported.kind !== 'static-import' ||
+                !imported.clause?.startsWith('{') ||
+                imported.symbols.length !== 1 ||
+                imported.symbols[0] !== 'PROGRAM_RELATIONSHIP_READER')
+            ) {
+              errors.push(
+                display +
+                  ': TrainingPrograms-to-Relationships must use PROGRAM_RELATIONSHIP_READER',
+              );
+            }
+            if (isPublicContract && imported.symbols.includes('PROGRAM_RELATIONSHIP_READER')) {
+              const moduleImports = parseModuleImports(moduleSources.get(name));
+              if (
+                !moduleImports.some(
+                  (entry) =>
+                    sourceAliasPath(entry.path ?? '') ===
+                      'core/trainer-athlete-relationships/trainer-athlete-relationships.module' &&
+                    !entry.typeOnly,
+                )
+              ) {
+                errors.push(
+                  display +
+                    ': PROGRAM_RELATIONSHIP_READER requires TrainerAthleteRelationshipsModule',
+                );
+              }
+              if (!moduleMetadata.get(targetFeature).exports.has('PROGRAM_RELATIONSHIP_READER')) {
+                errors.push(
+                  display + ': PROGRAM_RELATIONSHIP_READER must be exported by the owning module',
                 );
               }
             }

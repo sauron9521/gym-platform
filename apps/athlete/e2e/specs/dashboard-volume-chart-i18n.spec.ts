@@ -17,7 +17,7 @@ async function signInEnglish(page: Page) {
 test('English chart shows locale-formatted API data and switches 30d to 7d without stale values', async ({
   page,
 }) => {
-  await page.route('**/backend/workout-analytics/summary*', (route) => {
+  await page.route('**/backend/v1/workout-analytics/summary*', (route) => {
     const range = new URL(route.request().url()).searchParams.get('range');
     return route.fulfill({
       status: 200,
@@ -63,7 +63,7 @@ test('English chart 429 keeps private values hidden and offers a localized retry
   page,
 }) => {
   let requests = 0;
-  await page.route('**/backend/workout-analytics/summary*', (route) => {
+  await page.route('**/backend/v1/workout-analytics/summary*', (route) => {
     requests += 1;
     return route.fulfill({ status: 429, json: {} });
   });

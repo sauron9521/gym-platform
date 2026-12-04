@@ -5,6 +5,11 @@ import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { AccountsModule } from '../../../src/core/accounts/accounts.module.js';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
+} from '../../../src/core/accounts/public-api.js';
 import { PrismaModule, PrismaService } from '../../../src/infra/database/index.js';
 import { ProgramPublicationError } from '../../../src/core/training-programs/domain/publication.policy.js';
 import { TrainingProgramVersionRepository } from '../../../src/core/training-programs/repositories/training-program-version.repository.js';
@@ -131,20 +136,21 @@ describe('Published training program integrity (PostgreSQL)', () => {
   beforeAll(async () => {
     useTestDatabase();
     const moduleRef = await Test.createTestingModule({
-      imports: [await ConfigModule.forRoot({ isGlobal: true }), PrismaModule],
+      imports: [await ConfigModule.forRoot({ isGlobal: true }), PrismaModule, AccountsModule],
     }).compile();
     app = moduleRef.createNestApplication();
     await app.init();
     prisma = app.get(PrismaService);
-    versions = new TrainingProgramVersionRepository(prisma);
     // This suite exercises publication and post-publication updates, not creation.
     const trainerGuard = { assertTrainerCapabilityForWrite: vi.fn() };
+    versions = new TrainingProgramVersionRepository(prisma, trainerGuard);
     exercises = new TrainingProgramExerciseRepository(prisma, trainerGuard as never);
     assignments = new TrainingProgramAssignmentRepository(prisma);
+    const capabilities = app.get<AccountCapabilitiesReader>(ACCOUNT_CAPABILITIES_READER);
     workouts = new WorkoutsRepository(
       prisma,
-      new WorkoutCreationRepository(prisma),
-      new WorkoutLifecycleRepository(prisma),
+      new WorkoutCreationRepository(prisma, capabilities),
+      new WorkoutLifecycleRepository(prisma, capabilities),
       new WorkoutSetsRepository(prisma),
     );
   }, 20_000);
@@ -190,15 +196,26 @@ describe('Published training program integrity (PostgreSQL)', () => {
     }
   }, 20_000);
 
+  it('cannot publish another trainer’s draft at the repository boundary', async () => {
+    const data = await fixture();
+    const foreign = await fixture();
+    await expect(
+      versions.publishVersion(data.programId, data.versionId, foreign.trainerId),
+    ).resolves.toBeNull();
+    expect(
+      await prisma.trainingProgramVersion.findUniqueOrThrow({ where: { id: data.versionId } }),
+    ).toMatchObject({ status: 'DRAFT', publishedAt: null });
+  });
+
   it('rejects invalid locked draft content without publishing either row', async () => {
     const data = await fixture();
     await prisma.trainingProgramSet.deleteMany({
       where: { programExerciseId: data.programExerciseId },
     });
 
-    await expect(versions.publishVersion(data.programId, data.versionId)).rejects.toThrow(
-      new ProgramPublicationError('EMPTY_EXERCISE'),
-    );
+    await expect(
+      versions.publishVersion(data.programId, data.versionId, data.trainerId),
+    ).rejects.toThrow(new ProgramPublicationError('EMPTY_EXERCISE'));
 
     const [version, program] = await Promise.all([
       prisma.trainingProgramVersion.findUniqueOrThrow({
@@ -220,9 +237,9 @@ describe('Published training program integrity (PostgreSQL)', () => {
       where: { id: data.exerciseId },
       data: { isArchived: true },
     });
-    await expect(versions.publishVersion(data.programId, data.versionId)).rejects.toThrow(
-      'A program references unavailable exercises',
-    );
+    await expect(
+      versions.publishVersion(data.programId, data.versionId, data.trainerId),
+    ).rejects.toThrow('A program references unavailable exercises');
 
     const [version, program] = await Promise.all([
       prisma.trainingProgramVersion.findUniqueOrThrow({
@@ -240,9 +257,9 @@ describe('Published training program integrity (PostgreSQL)', () => {
 
   it('rejects a draft with an athlete-owned source even when it is not archived', async () => {
     const data = await fixture('ATHLETE_CUSTOM');
-    await expect(versions.publishVersion(data.programId, data.versionId)).rejects.toThrow(
-      'A program references unavailable exercises',
-    );
+    await expect(
+      versions.publishVersion(data.programId, data.versionId, data.trainerId),
+    ).rejects.toThrow('A program references unavailable exercises');
     expect(
       await prisma.trainingProgramVersion.findUniqueOrThrow({
         where: { id: data.versionId },
@@ -255,7 +272,11 @@ describe('Published training program integrity (PostgreSQL)', () => {
     'publishes valid %s sources, preserves snapshots and prohibits subsequent draft writes',
     async (source) => {
       const data = await fixture(source);
-      const published = await versions.publishVersion(data.programId, data.versionId);
+      const published = await versions.publishVersion(
+        data.programId,
+        data.versionId,
+        data.trainerId,
+      );
       expect(published).toMatchObject({
         id: data.versionId,
         status: 'PUBLISHED',
@@ -279,6 +300,7 @@ describe('Published training program integrity (PostgreSQL)', () => {
           data.programId,
           data.versionId,
           data.programWorkoutId,
+          data.trainerId,
           data.programExerciseId,
           { notes: 'Unauthorized post-publication change' },
         ),
@@ -342,8 +364,8 @@ describe('Published training program integrity (PostgreSQL)', () => {
   it('serializes competing publications so only one can commit', async () => {
     const data = await fixture();
     const results = await Promise.all([
-      versions.publishVersion(data.programId, data.versionId),
-      versions.publishVersion(data.programId, data.versionId),
+      versions.publishVersion(data.programId, data.versionId, data.trainerId),
+      versions.publishVersion(data.programId, data.versionId, data.trainerId),
     ]);
     expect(results.filter((result) => result === null)).toHaveLength(1);
     expect(results.filter((result) => result?.status === 'PUBLISHED')).toHaveLength(1);
@@ -370,7 +392,7 @@ describe('Published training program integrity (PostgreSQL)', () => {
         `;
         expect(holder).toBeDefined();
 
-        publication = versions.publishVersion(data.programId, data.versionId).then(
+        publication = versions.publishVersion(data.programId, data.versionId, data.trainerId).then(
           (result) =>
             result?.status === 'PUBLISHED' ? ('PUBLISHED' as const) : ('OTHER' as const),
           (error: unknown) =>
@@ -432,14 +454,16 @@ describe('Published training program integrity (PostgreSQL)', () => {
       `;
         expect(holder).toBeDefined();
 
-        publishPromise = versions.publishVersion(data.programId, data.versionId).then(
-          (result) =>
-            result?.status === 'PUBLISHED' ? ('PUBLISHED' as const) : ('OTHER' as const),
-          (error: unknown) =>
-            error instanceof ProgramPublicationError && error.code === 'UNAVAILABLE_EXERCISES'
-              ? ('DENIED' as const)
-              : ('OTHER' as const),
-        );
+        publishPromise = versions
+          .publishVersion(data.programId, data.versionId, data.trainerId)
+          .then(
+            (result) =>
+              result?.status === 'PUBLISHED' ? ('PUBLISHED' as const) : ('OTHER' as const),
+            (error: unknown) =>
+              error instanceof ProgramPublicationError && error.code === 'UNAVAILABLE_EXERCISES'
+                ? ('DENIED' as const)
+                : ('OTHER' as const),
+          );
 
         for (let attempt = 0; attempt < 60; attempt++) {
           const [state] = await prisma.$queryRaw<Array<{ blocked: boolean }>>`

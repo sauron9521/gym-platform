@@ -4,6 +4,7 @@ import type { INestApplication } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 
+import { ACCOUNT_CAPABILITIES_READER } from '../../../src/core/accounts/public-api.js';
 import { PrismaModule, PrismaService } from '../../../src/infra/database/index.js';
 import { DraftVersionStateChanged } from '../../../src/core/training-programs/application/draft-version-update.js';
 import { TrainingProgramVersionRepository } from '../../../src/core/training-programs/repositories/training-program-version.repository.js';
@@ -20,7 +21,15 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
 
     const moduleRef = await Test.createTestingModule({
       imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule],
-      providers: [TrainingProgramVersionRepository],
+      providers: [
+        TrainingProgramVersionRepository,
+        {
+          // This suite isolates version persistence and lock ordering. Real
+          // Accounts capability behavior is covered in the AppModule suite.
+          provide: ACCOUNT_CAPABILITIES_READER,
+          useValue: { assertTrainerCapabilityForWrite: async () => undefined },
+        },
+      ],
     }).compile();
 
     app = moduleRef.createNestApplication();
@@ -110,7 +119,7 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
 
       await addPublishableWorkout(versionId);
 
-      const result = await repository.publishVersion(programId, versionId);
+      const result = await repository.publishVersion(programId, versionId, trainerId);
 
       expect(result).toBeNull();
 
@@ -194,7 +203,7 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
       await addPublishableWorkout(versionId);
 
       // Act
-      const result = await repository.publishVersion(programId, versionId);
+      const result = await repository.publishVersion(programId, versionId, trainerId);
 
       // Assert: repository response
       expect(result).toMatchObject({
@@ -269,7 +278,7 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
       programId = program.id;
       const versionId = program.versions[0]!.id;
 
-      await expect(repository.publishVersion(program.id, versionId)).rejects.toThrow(
+      await expect(repository.publishVersion(program.id, versionId, trainer.id)).rejects.toThrow(
         'A program must contain at least one workout',
       );
 
@@ -320,7 +329,7 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
       await addPublishableWorkout(versionId, 5);
 
       await expect(
-        repository.updateDraftVersion(program.id, versionId, { durationWeeks: 4 }),
+        repository.updateDraftVersion(program.id, versionId, trainer.id, { durationWeeks: 4 }),
       ).rejects.toThrow('A workout week cannot exceed the program duration');
 
       const saved = await prisma.trainingProgramVersion.findUniqueOrThrow({
@@ -381,7 +390,9 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
           `;
           expect(holder).toBeDefined();
 
-          const update = repository.updateDraftVersion(program.id, versionId, { durationWeeks: 4 });
+          const update = repository.updateDraftVersion(program.id, versionId, trainer.id, {
+            durationWeeks: 4,
+          });
           shrink = update.then(
             () => null,
             (error: unknown) => error,
@@ -467,10 +478,10 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
       const versionId = program.versions[0]!.id;
       await addPublishableWorkout(versionId);
 
-      const published = await repository.publishVersion(program.id, versionId);
+      const published = await repository.publishVersion(program.id, versionId, trainer.id);
       expect(published?.status).toBe('PUBLISHED');
       await expect(
-        repository.updateDraftVersion(program.id, versionId, { title: 'Stale Edit' }),
+        repository.updateDraftVersion(program.id, versionId, trainer.id, { title: 'Stale Edit' }),
       ).rejects.toBeInstanceOf(DraftVersionStateChanged);
 
       const saved = await prisma.trainingProgramVersion.findUniqueOrThrow({
@@ -667,7 +678,7 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
       expect(sourceBefore).not.toBeNull();
 
       // Act
-      const draft = await repository.createDraftFromLatestPublished(programId);
+      const draft = await repository.createDraftFromLatestPublished(programId, trainer.id);
 
       expect(draft).not.toBeNull();
 
@@ -876,8 +887,8 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
       // the second request observe the first committed draft rather than
       // leaking a uniqueness violation from PostgreSQL.
       const results = await Promise.all([
-        repository.createDraftFromLatestPublished(programId),
-        repository.createDraftFromLatestPublished(programId),
+        repository.createDraftFromLatestPublished(programId, trainer.id),
+        repository.createDraftFromLatestPublished(programId, trainer.id),
       ]);
 
       const created = results.filter((result) => result !== null);
@@ -973,7 +984,7 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
         `;
           expect(holder).toBeDefined();
 
-          clonePromise = repository.createDraftFromLatestPublished(programId!);
+          clonePromise = repository.createDraftFromLatestPublished(programId!, trainer.id);
 
           // Confirm an actual DB lock wait, not a timer-based coincidence.
           for (let attempt = 0; attempt < 60; attempt++) {
@@ -1187,7 +1198,7 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
       await addPublishableWorkout(version2.id);
 
       // Step 1: publish version 2
-      const published = await repository.publishVersion(programId, version2.id);
+      const published = await repository.publishVersion(programId, version2.id, trainerId);
 
       expect(published).toMatchObject({
         id: version2.id,
@@ -1198,7 +1209,7 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
       expect(published?.publishedAt).toBeInstanceOf(Date);
 
       // Step 2: create version 3 from latest published
-      const draft = await repository.createDraftFromLatestPublished(programId);
+      const draft = await repository.createDraftFromLatestPublished(programId, trainer.id);
 
       expect(draft).toMatchObject({
         programId,
@@ -1321,8 +1332,8 @@ describe('TrainingProgramVersionRepository integration (e2e)', () => {
 
       // Act: two simultaneous publication attempts
       const results = await Promise.all([
-        repository.publishVersion(programId, versionId),
-        repository.publishVersion(programId, versionId),
+        repository.publishVersion(programId, versionId, trainerId),
+        repository.publishVersion(programId, versionId, trainerId),
       ]);
 
       // Exactly one operation should succeed

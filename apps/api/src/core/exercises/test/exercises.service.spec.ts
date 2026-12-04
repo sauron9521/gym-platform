@@ -2,7 +2,6 @@ import { BadRequestException, ForbiddenException, NotFoundException } from '@nes
 
 import { ExercisesService } from '../services/exercises.service.js';
 import { ExercisesRepository } from '../repositories/exercises.repository.js';
-import { UsersService } from '#core/accounts/public-api';
 
 import type {
   CreateExerciseInput,
@@ -104,10 +103,7 @@ describe('ExercisesService', () => {
     usersService.getAccountCapabilitiesForWrite.mockImplementation(currentForWrite);
     usersService.hasTrainerCapability.mockImplementation(async (id: string) => id === trainer.id);
 
-    service = new ExercisesService(
-      repository as unknown as ExercisesRepository,
-      usersService as unknown as UsersService,
-    );
+    service = new ExercisesService(repository as unknown as ExercisesRepository, usersService);
   });
 
   describe('public taxonomy', () => {
@@ -625,6 +621,17 @@ describe('ExercisesService', () => {
           {
             source: 'TRAINER_CUSTOM',
             createdById: trainer.id,
+            createdBy: {
+              is: {
+                deletedAt: null,
+                status: 'ACTIVE',
+                role: { not: 'ADMIN' },
+                OR: [
+                  { trainerProfile: { is: { isActive: true } } },
+                  { role: 'TRAINER', trainerProfile: { is: null } },
+                ],
+              },
+            },
           },
         ],
       });
@@ -641,7 +648,21 @@ describe('ExercisesService', () => {
       const scopedLookup = repository.findById.mock.calls[0]?.[1];
       expect(scopedLookup?.isArchived).toBe(false);
       expect(scopedLookup?.OR).toContainEqual({ source: 'GLOBAL' });
-      const ownedTrainer = { source: 'TRAINER_CUSTOM', createdById: athlete.id };
+      const ownedTrainer = {
+        source: 'TRAINER_CUSTOM',
+        createdById: athlete.id,
+        createdBy: {
+          is: {
+            deletedAt: null,
+            status: 'ACTIVE',
+            role: { not: 'ADMIN' },
+            OR: [
+              { trainerProfile: { is: { isActive: true } } },
+              { role: 'TRAINER', trainerProfile: { is: null } },
+            ],
+          },
+        },
+      };
       expect(scopedLookup?.OR).toContainEqual(ownedTrainer);
     });
 
@@ -652,7 +673,21 @@ describe('ExercisesService', () => {
       await service.findAvailableForTrainingProgram('exercise-1', athlete);
 
       const scopedLookup = repository.findById.mock.calls[0]?.[1];
-      const ownedTrainer = { source: 'TRAINER_CUSTOM', createdById: athlete.id };
+      const ownedTrainer = {
+        source: 'TRAINER_CUSTOM',
+        createdById: athlete.id,
+        createdBy: {
+          is: {
+            deletedAt: null,
+            status: 'ACTIVE',
+            role: { not: 'ADMIN' },
+            OR: [
+              { trainerProfile: { is: { isActive: true } } },
+              { role: 'TRAINER', trainerProfile: { is: null } },
+            ],
+          },
+        },
+      };
       expect(scopedLookup?.OR).toContainEqual(ownedTrainer);
     });
 
@@ -704,6 +739,17 @@ describe('ExercisesService', () => {
           {
             source: 'TRAINER_CUSTOM',
             createdById: trainer.id,
+            createdBy: {
+              is: {
+                deletedAt: null,
+                status: 'ACTIVE',
+                role: { not: 'ADMIN' },
+                OR: [
+                  { trainerProfile: { is: { isActive: true } } },
+                  { role: 'TRAINER', trainerProfile: { is: null } },
+                ],
+              },
+            },
           },
         ],
       });

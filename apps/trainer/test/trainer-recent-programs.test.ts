@@ -54,7 +54,7 @@ describe('Trainer recent programs read boundary', () => {
     expect(seen).toBeDefined();
     const url = new URL(seen!.url);
     expect(url.origin).toBe(origin);
-    expect(url.pathname).toBe('/training-programs');
+    expect(url.pathname).toBe('/v1/training-programs');
     expect(Object.fromEntries(url.searchParams)).toEqual({ page: '1', limit: '5' });
     expect(seen!.headers.get('cookie')).toBe(cookie);
     expect(seen!.headers.get('authorization')).toBeNull();
@@ -123,4 +123,25 @@ describe('Trainer recent programs read boundary', () => {
       });
     }
   });
+});
+
+it('reuses the same page and cookie when the older API reports that v1 is missing', async () => {
+  const requests: Request[] = [];
+  expect(
+    await loadTrainerRecentPrograms(cookie, origin, async (input) => {
+      const request = new Request(input);
+      requests.push(request);
+      const url = new URL(request.url);
+      return url.pathname.startsWith('/v1/')
+        ? Response.json({ message: 'Cannot GET ' + url.pathname + url.search }, { status: 404 })
+        : Response.json(response);
+    }),
+  ).toMatchObject({ kind: 'ready', total: 1 });
+  expect(requests.map(({ url }) => new URL(url).pathname)).toEqual([
+    '/v1/training-programs',
+    '/training-programs',
+  ]);
+  expect(new URL(requests[0]!.url).search).toBe(new URL(requests[1]!.url).search);
+  expect(requests[1]!.headers.get('cookie')).toBe(cookie);
+  expect(requests[1]!.cache).toBe('no-store');
 });

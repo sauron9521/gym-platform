@@ -20,40 +20,40 @@ export function useExerciseFilters() {
   const retry = (count: number, error: Error) =>
     !(error instanceof SessionExpiredError) && count < 1;
 
+  async function readTaxonomy(
+    resource: 'muscle-groups' | 'equipment',
+    signal: AbortSignal,
+    failureMessage: string,
+  ) {
+    const api = getApi();
+    if (!api) throw new Error('Немає доступу до API.');
+    let response = await api.GET(`/v1/exercises/${resource}`, { signal });
+    // An adjacent older API release can still serve the unversioned path.
+    if (response.response.status === 404 && !signal.aborted) {
+      response = await api.GET(`/exercises/${resource}`, { signal });
+    }
+    if (response.response.status === 401) {
+      await signOut();
+      throw new SessionExpiredError('Сесію завершено.');
+    }
+    if (response.response.status !== 200 || !response.data) {
+      throw new Error(failureMessage);
+    }
+    return response.data;
+  }
+
   const muscleGroups = useQuery({
     queryKey: [...scope, 'muscle-groups'],
     enabled,
-    queryFn: async ({ signal }) => {
-      const api = getApi();
-      if (!api) throw new Error('Немає доступу до API.');
-      const response = await api.GET('/exercises/muscle-groups', { signal });
-      if (response.response.status === 401) {
-        await signOut();
-        throw new SessionExpiredError('Сесію завершено.');
-      }
-      if (response.response.status !== 200 || !response.data) {
-        throw new Error('Не вдалося завантажити групи м’язів.');
-      }
-      return response.data;
-    },
+    queryFn: ({ signal }) =>
+      readTaxonomy('muscle-groups', signal, 'Не вдалося завантажити групи м’язів.'),
     retry,
   });
   const equipment = useQuery({
     queryKey: [...scope, 'equipment'],
     enabled,
-    queryFn: async ({ signal }) => {
-      const api = getApi();
-      if (!api) throw new Error('Немає доступу до API.');
-      const response = await api.GET('/exercises/equipment', { signal });
-      if (response.response.status === 401) {
-        await signOut();
-        throw new SessionExpiredError('Сесію завершено.');
-      }
-      if (response.response.status !== 200 || !response.data) {
-        throw new Error('Не вдалося завантажити обладнання.');
-      }
-      return response.data;
-    },
+    queryFn: ({ signal }) =>
+      readTaxonomy('equipment', signal, 'Не вдалося завантажити обладнання.'),
     retry,
   });
   return { muscleGroups, equipment };
@@ -76,7 +76,7 @@ export function useExercisesQuery(filters: ExerciseFilters) {
     queryFn: async ({ pageParam, signal }) => {
       const api = getApi();
       if (!api) throw new Error('Немає доступу до API.');
-      const response = await api.GET('/exercises', {
+      const options = {
         params: {
           query: {
             page: pageParam,
@@ -87,7 +87,12 @@ export function useExercisesQuery(filters: ExerciseFilters) {
           },
         },
         signal,
-      });
+      };
+      let result = await api.GET('/v1/exercises', options);
+      if (result.response.status === 404 && !signal.aborted) {
+        result = await api.GET('/exercises', options);
+      }
+      const response = result;
       if (response.response.status === 401) {
         await signOut();
         throw new SessionExpiredError('Сесію завершено.');

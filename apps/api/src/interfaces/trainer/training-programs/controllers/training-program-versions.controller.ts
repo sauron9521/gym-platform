@@ -11,6 +11,8 @@ import {
   Patch,
   Post,
   Query,
+  Version,
+  VERSION_NEUTRAL,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -53,6 +55,7 @@ export class TrainingProgramVersionsController {
     'Training Programs',
     RATE_LIMIT_POLICIES.read,
   )
+  @Version([VERSION_NEUTRAL, '1'])
   @Get(':programId/versions')
   @ApiOkResponse({ schema: { type: 'array', items: trainingProgramVersionListItemSchema } })
   findVersions(
@@ -69,6 +72,7 @@ export class TrainingProgramVersionsController {
     'Training Programs',
     RATE_LIMIT_POLICIES.read,
   )
+  @Version([VERSION_NEUTRAL, '1'])
   @Get(':programId/published-versions')
   @ApiOkResponse({ schema: publishedTrainingProgramVersionsResponseSchema })
   findPublishedVersions(
@@ -93,6 +97,7 @@ export class TrainingProgramVersionsController {
   }
 
   @StableHttpOperation('TrainingProgramVersionsController', 'findVersion', 'Training Programs')
+  @Version([VERSION_NEUTRAL, '1'])
   @Get(':programId/versions/:versionId')
   @ApiOkResponse({ schema: trainingProgramVersionResponseSchema })
   findVersion(

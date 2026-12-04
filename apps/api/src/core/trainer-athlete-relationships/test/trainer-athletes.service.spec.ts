@@ -5,11 +5,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { UsersService } from '#core/accounts/public-api';
 import { InvitationAlreadyExists } from '../application/create-invitation.js';
 import { PendingInvitationConflict } from '../application/pending-invitation-transition.js';
 import { TrainerAthletesRepository } from '../repositories/trainer-athletes.repository.js';
-import { fullRelationshipReadWhere } from '../policies/trainer-athlete-read.policy.js';
+import {
+  fullRelationshipReadWhere,
+  participantRelationshipReadWhere,
+  trainerRelationshipReadWhere,
+} from '../policies/trainer-athlete-read.policy.js';
 import { TrainerAthletesService } from '../services/trainer-athletes.service.js';
 import { TrainerAthleteTerminationService } from '../services/trainer-athlete-termination.service.js';
 
@@ -79,7 +82,7 @@ describe('TrainerAthletesService', () => {
     service = new TrainerAthletesService(
       repository as unknown as TrainerAthletesRepository,
       terminationService as unknown as TrainerAthleteTerminationService,
-      usersService as unknown as UsersService,
+      usersService,
     );
   });
 
@@ -362,7 +365,7 @@ describe('TrainerAthletesService', () => {
       expect(result).toEqual(response);
       expect(repository.findManyForParticipant).toHaveBeenCalledWith(
         {
-          where: { trainerId: trainer.id, status: 'ACTIVE' },
+          where: { ...trainerRelationshipReadWhere(trainer.id, true), status: 'ACTIVE' },
           skip: 8,
           take: 8,
         },
@@ -453,7 +456,7 @@ describe('TrainerAthletesService', () => {
       expect(repository.findManyForParticipant).toHaveBeenCalledWith(
         {
           where: {
-            OR: [{ trainerId: trainer.id }, { athleteId: trainer.id }],
+            ...participantRelationshipReadWhere(trainer.id),
             status: 'PENDING',
           },
           skip: 0,
@@ -500,9 +503,10 @@ describe('TrainerAthletesService', () => {
         activeRelationship.id,
         fullRelationshipReadWhere(trainer.id, false),
       );
-      expect(repository.findRestrictedById).toHaveBeenCalledWith(activeRelationship.id, {
-        trainerId: trainer.id,
-      });
+      expect(repository.findRestrictedById).toHaveBeenCalledWith(
+        activeRelationship.id,
+        trainerRelationshipReadWhere(trainer.id),
+      );
     });
 
     it('allows cleanup reads for revoked trainers with PENDING relationships', async () => {
@@ -559,9 +563,10 @@ describe('TrainerAthletesService', () => {
       repository.findRestrictedById.mockResolvedValue(restricted);
 
       await expect(service.findOne(restricted.id, approvedTrainer)).resolves.toEqual(restricted);
-      expect(repository.findRestrictedById).toHaveBeenCalledWith(restricted.id, {
-        trainerId: trainer.id,
-      });
+      expect(repository.findRestrictedById).toHaveBeenCalledWith(
+        restricted.id,
+        trainerRelationshipReadWhere(trainer.id),
+      );
     });
 
     it('should return a relationship for its participant', async () => {
@@ -619,9 +624,10 @@ describe('TrainerAthletesService', () => {
 
       expect(result).toEqual(historicalRelationship);
 
-      expect(repository.findRestrictedById).toHaveBeenCalledWith(historicalRelationship.id, {
-        trainerId: trainer.id,
-      });
+      expect(repository.findRestrictedById).toHaveBeenCalledWith(
+        historicalRelationship.id,
+        trainerRelationshipReadWhere(trainer.id),
+      );
 
       expect(repository.findById).toHaveBeenCalledWith(
         historicalRelationship.id,
@@ -687,7 +693,11 @@ describe('TrainerAthletesService', () => {
       await expect(service.accept(pendingRelationship.id, approvedTrainer)).resolves.toEqual(
         activeRelationship,
       );
-      expect(repository.acceptPendingInvitation).toHaveBeenCalledOnce();
+      expect(repository.acceptPendingInvitation).toHaveBeenCalledExactlyOnceWith({
+        relationshipId: pendingRelationship.id,
+        actorId: approvedTrainer.id,
+        respondedAt: expect.any(Date),
+      });
     });
 
     it('rejects activation after an actor is promoted to admin', async () => {
@@ -741,6 +751,7 @@ describe('TrainerAthletesService', () => {
 
       expect(repository.acceptPendingInvitation).toHaveBeenCalledExactlyOnceWith({
         relationshipId: pendingRelationship.id,
+        actorId: athlete.id,
         respondedAt: expect.any(Date),
       });
     });
@@ -835,7 +846,7 @@ describe('TrainerAthletesService', () => {
         relationshipId: pendingRelationship.id,
         status: 'DECLINED',
         respondedAt: expect.any(Date),
-        redactForTrainer: false,
+        actorId: athlete.id,
       });
     });
 
@@ -856,7 +867,7 @@ describe('TrainerAthletesService', () => {
         relationshipId: pendingRelationship.id,
         status: 'DECLINED',
         respondedAt: expect.any(Date),
-        redactForTrainer: true,
+        actorId: trainer.id,
       });
     });
 
@@ -907,9 +918,8 @@ describe('TrainerAthletesService', () => {
         relationshipId: pendingRelationship.id,
         status: 'CANCELLED',
         endedAt: expect.any(Date),
-        endedById: trainer.id,
+        actorId: trainer.id,
         endReason: 'Changed my plans',
-        redactForTrainer: true,
       });
     });
 
@@ -927,9 +937,8 @@ describe('TrainerAthletesService', () => {
         relationshipId: pendingRelationship.id,
         status: 'CANCELLED',
         endedAt: expect.any(Date),
-        endedById: trainer.id,
+        actorId: trainer.id,
         endReason: null,
-        redactForTrainer: true,
       });
     });
 

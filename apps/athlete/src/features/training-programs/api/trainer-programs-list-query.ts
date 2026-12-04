@@ -23,7 +23,7 @@ export function trainerProgramsListQueryOptions(status: ProgramStatusFilter, pag
     queryKey: trainingProgramQueryKeys.list(status, page),
     queryFn: async ({ signal }) => {
       try {
-        const { response, data } = await webApi.GET('/training-programs', {
+        const options = {
           signal,
           params: {
             query: {
@@ -32,7 +32,12 @@ export function trainerProgramsListQueryOptions(status: ProgramStatusFilter, pag
               ...(status === 'ALL' ? {} : { status }),
             },
           },
-        });
+        };
+        let result = await webApi.GET('/v1/training-programs', options);
+        if (result.response.status === 404 && !signal.aborted) {
+          result = await webApi.GET('/training-programs', options);
+        }
+        const { response, data } = result;
 
         if (response.status !== 200 || !data) {
           throw new TrainerProgramListRequestError(response.status);

@@ -22,6 +22,8 @@ describe('TrainerAthletesRepository', () => {
 
   const prisma = {
     $transaction: vi.fn(),
+    $queryRaw: vi.fn(),
+    user: { findMany: vi.fn() },
 
     trainerAthleteRelationship: {
       findMany: vi.fn(),
@@ -403,7 +405,7 @@ describe('TrainerAthletesRepository', () => {
       expect(tx.$queryRaw.mock.calls[1]?.[0].join('')).toContain('FOR UPDATE');
       expect(tx.$queryRaw.mock.calls[1]?.[1]).toBe('trainer-1');
       expect(tx.user.findMany).toHaveBeenCalledWith({
-        where: { id: { in: ['athlete-1', 'trainer-1'] }, deletedAt: null },
+        where: { id: { in: ['athlete-1', 'trainer-1'] }, deletedAt: null, status: 'ACTIVE' },
         select: {
           id: true,
           role: true,
@@ -516,35 +518,86 @@ describe('TrainerAthletesRepository', () => {
   describe('acceptPendingInvitation', () => {
     const command = {
       relationshipId: 'relationship-1',
+      actorId: 'athlete-1',
       respondedAt: new Date('2026-11-01T10:00:00.000Z'),
     };
 
-    it('requires a pending invitation and current participant eligibility in the update', async () => {
+    beforeEach(() => {
+      prisma.$queryRaw
+        .mockResolvedValueOnce([
+          { trainerId: 'trainer-1', athleteId: 'athlete-1', initiatedById: 'trainer-1' },
+        ])
+        .mockResolvedValueOnce([{ id: 'athlete-1' }, { id: 'trainer-1' }])
+        .mockResolvedValueOnce([]);
+      prisma.user.findMany.mockResolvedValue([
+        { id: 'trainer-1', role: 'TRAINER', trainerProfile: null },
+        { id: 'athlete-1', role: 'ATHLETE', trainerProfile: null },
+      ]);
+    });
+
+    it('locks the pending relationship, users and trainer profile before acceptance', async () => {
       const accepted = { id: command.relationshipId, status: 'ACTIVE' };
       prisma.trainerAthleteRelationship.update.mockResolvedValueOnce(accepted);
 
       await expect(repository.acceptPendingInvitation(command)).resolves.toBe(accepted);
       expect(publishRelationshipTransition).toHaveBeenCalledExactlyOnceWith(prisma, accepted);
+      expect(prisma.$queryRaw).toHaveBeenCalledTimes(3);
+      expect(prisma.$queryRaw.mock.calls[0]?.[0].join('')).toContain('FOR UPDATE');
+      expect(prisma.$queryRaw.mock.calls[0]?.[0].join('')).toContain('"trainer_athletes"');
+      expect(prisma.$queryRaw.mock.calls[1]?.[1].values).toEqual(['athlete-1', 'trainer-1']);
+      expect(prisma.$queryRaw.mock.calls[2]?.[0].join('')).toContain('"trainer_profiles"');
+      expect(prisma.user.findMany).toHaveBeenCalledWith({
+        where: { id: { in: ['athlete-1', 'trainer-1'] }, deletedAt: null, status: 'ACTIVE' },
+        select: { id: true, role: true, trainerProfile: { select: { isActive: true } } },
+      });
 
       expect(prisma.trainerAthleteRelationship.update).toHaveBeenCalledExactlyOnceWith({
         where: {
           id: command.relationshipId,
           status: 'PENDING',
-          trainer: {
-            is: {
-              deletedAt: null,
-              role: { not: 'ADMIN' },
-              OR: [
-                { trainerProfile: { is: { isActive: true } } },
-                { role: 'TRAINER', trainerProfile: { is: null } },
-              ],
-            },
-          },
-          athlete: { is: { deletedAt: null, role: { not: 'ADMIN' } } },
+          trainerId: 'trainer-1',
+          athleteId: 'athlete-1',
+          initiatedById: 'trainer-1',
         },
         data: { status: 'ACTIVE', respondedAt: command.respondedAt },
         select: trainerAthleteSelect,
       });
+    });
+
+    it.each(['trainer-1', 'outsider'])(
+      'denies acceptance by non-recipient %s before any participant lock or write',
+      async (actorId) => {
+        await expect(
+          repository.acceptPendingInvitation({ ...command, actorId }),
+        ).rejects.toBeInstanceOf(PendingInvitationConflict);
+        expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
+        expect(prisma.user.findMany).not.toHaveBeenCalled();
+        expect(prisma.trainerAthleteRelationship.update).not.toHaveBeenCalled();
+        expect(publishRelationshipTransition).not.toHaveBeenCalled();
+      },
+    );
+
+    it('denies acceptance when either account is no longer eligible', async () => {
+      prisma.user.findMany.mockResolvedValue([
+        { id: 'trainer-1', role: 'TRAINER', trainerProfile: null },
+      ]);
+      await expect(repository.acceptPendingInvitation(command)).rejects.toBeInstanceOf(
+        PendingInvitationConflict,
+      );
+      expect(prisma.trainerAthleteRelationship.update).not.toHaveBeenCalled();
+      expect(publishRelationshipTransition).not.toHaveBeenCalled();
+    });
+
+    it('denies acceptance when the trainer profile is revoked', async () => {
+      prisma.user.findMany.mockResolvedValue([
+        { id: 'trainer-1', role: 'TRAINER', trainerProfile: { isActive: false } },
+        { id: 'athlete-1', role: 'ATHLETE', trainerProfile: null },
+      ]);
+      await expect(repository.acceptPendingInvitation(command)).rejects.toBeInstanceOf(
+        PendingInvitationConflict,
+      );
+      expect(prisma.trainerAthleteRelationship.update).not.toHaveBeenCalled();
+      expect(publishRelationshipTransition).not.toHaveBeenCalled();
     });
 
     it('translates a failed conditional write to an acceptance conflict', async () => {
@@ -575,6 +628,45 @@ describe('TrainerAthletesRepository', () => {
     const relationshipId = 'relationship-1';
     const timestamp = new Date('2026-11-01T10:00:00.000Z');
 
+    beforeEach(() => {
+      prisma.$queryRaw
+        .mockResolvedValueOnce([
+          { trainerId: 'trainer-1', athleteId: 'athlete-1', initiatedById: 'trainer-1' },
+        ])
+        .mockResolvedValueOnce([{ id: 'trainer-1' }]);
+    });
+
+    it('rejects an inactive actor before changing pending state', async () => {
+      prisma.$queryRaw.mockReset();
+      prisma.$queryRaw
+        .mockResolvedValueOnce([
+          { trainerId: 'trainer-1', athleteId: 'athlete-1', initiatedById: 'trainer-1' },
+        ])
+        .mockResolvedValueOnce([]);
+      await expect(
+        repository.closePendingInvitation({
+          relationshipId,
+          actorId: 'athlete-1',
+          status: 'DECLINED',
+          respondedAt: timestamp,
+        }),
+      ).rejects.toBeInstanceOf(PendingInvitationConflict);
+      expect(prisma.trainerAthleteRelationship.update).not.toHaveBeenCalled();
+      expect(publishRelationshipTransition).not.toHaveBeenCalled();
+    });
+
+    it('rejects a decline by the initiator under the relationship lock', async () => {
+      await expect(
+        repository.closePendingInvitation({
+          relationshipId,
+          actorId: 'trainer-1',
+          status: 'DECLINED',
+          respondedAt: timestamp,
+        }),
+      ).rejects.toBeInstanceOf(PendingInvitationConflict);
+      expect(prisma.trainerAthleteRelationship.update).not.toHaveBeenCalled();
+    });
+
     it('records a decline response on a pending invitation with the athlete projection', async () => {
       const declined = { id: relationshipId, status: 'DECLINED' };
       prisma.trainerAthleteRelationship.update.mockResolvedValueOnce(declined);
@@ -584,7 +676,7 @@ describe('TrainerAthletesRepository', () => {
           relationshipId,
           status: 'DECLINED',
           respondedAt: timestamp,
-          redactForTrainer: false,
+          actorId: 'athlete-1',
         }),
       ).resolves.toBe(declined);
       expect(publishRelationshipTransition).toHaveBeenCalledExactlyOnceWith(prisma, declined);
@@ -605,9 +697,8 @@ describe('TrainerAthletesRepository', () => {
           relationshipId,
           status: 'CANCELLED',
           endedAt: timestamp,
-          endedById: 'trainer-1',
+          actorId: 'trainer-1',
           endReason: 'Changed my plans',
-          redactForTrainer: true,
         }),
       ).resolves.toBe(cancelled);
       expect(publishRelationshipTransition).toHaveBeenCalledExactlyOnceWith(prisma, cancelled);
@@ -638,6 +729,7 @@ describe('TrainerAthletesRepository', () => {
         where: {
           athleteId: 'athlete-1',
           status: 'ACTIVE',
+          athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
         },
         select: {
           trainerId: true,
@@ -669,6 +761,17 @@ describe('TrainerAthletesRepository', () => {
         where: {
           trainerId: 'trainer-1',
           status: 'ACTIVE',
+          trainer: {
+            is: {
+              deletedAt: null,
+              status: 'ACTIVE',
+              role: { not: 'ADMIN' },
+              OR: [
+                { trainerProfile: { is: { isActive: true } } },
+                { role: 'TRAINER', trainerProfile: { is: null } },
+              ],
+            },
+          },
         },
         select: {
           athleteId: true,

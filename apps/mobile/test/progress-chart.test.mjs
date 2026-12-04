@@ -43,7 +43,7 @@ test('athlete-only analytics query uses typed endpoint and role guard', () => {
     'utf8',
   );
 
-  assert.match(code, /GET\('\/workout-analytics\/summary'/);
+  assert.match(code, /GET\('\/v1\/workout-analytics\/summary'/);
   assert.match(code, /enabled: hasAthleteAccess\(capabilities\)/);
   assert.match(code, /response\.response\.status === 403/);
   assert.match(code, /SessionExpiredError/);

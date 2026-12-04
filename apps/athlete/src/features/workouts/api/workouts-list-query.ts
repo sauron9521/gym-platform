@@ -29,18 +29,23 @@ export function workoutListQueryOptions(
       : workoutQueryKeys.list(filter, page),
     queryFn: async ({ signal }) => {
       try {
-        const { data, response } = await webApi.GET('/workouts', {
+        const options = {
           signal,
           params: {
             query: {
               page,
               limit: PAGE_SIZE,
-              view: 'summary',
+              view: 'summary' as const,
               ...(filter === 'ALL' ? {} : { status: filter }),
               ...(sort ? { sort } : {}),
             },
           },
-        });
+        };
+        let result = await webApi.GET('/v1/workouts', options);
+        if (result.response.status === 404 && !signal.aborted) {
+          result = await webApi.GET('/workouts', options);
+        }
+        const { data, response } = result;
 
         if (response.status !== 200 || !data) {
           throw new WorkoutListRequestError(response.status);

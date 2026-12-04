@@ -119,6 +119,7 @@ describe('TrainingProgramExerciseService', () => {
     ).resolves.toBe(result);
     expect(repository.updateProgramExercise).toHaveBeenCalledExactlyOnceWith(
       ...ids,
+      actor.id,
       'program-exercise-1',
       { notes: null },
     );
@@ -146,6 +147,7 @@ describe('TrainingProgramExerciseService', () => {
     await expect(service.removeExercise(actor, ...ids, 'program-exercise-2')).resolves.toBe(result);
     expect(repository.deleteProgramExercise).toHaveBeenCalledExactlyOnceWith(
       ...ids,
+      actor.id,
       'program-exercise-2',
     );
   });
@@ -174,7 +176,11 @@ describe('TrainingProgramExerciseService', () => {
     repository.reorderProgramExercises.mockResolvedValue(result);
     const exerciseIds = ['program-exercise-2', 'program-exercise-1'];
     await expect(service.reorderExercises(actor, ...ids, { exerciseIds })).resolves.toBe(result);
-    expect(repository.reorderProgramExercises).toHaveBeenCalledExactlyOnceWith(...ids, exerciseIds);
+    expect(repository.reorderProgramExercises).toHaveBeenCalledExactlyOnceWith(
+      ...ids,
+      actor.id,
+      exerciseIds,
+    );
   });
 
   it('maps a stale order to 400', async () => {

@@ -1,0 +1,545 @@
+# R4 — Administrative capability transition
+
+- **Status:** Proposed implementation plan; owner decision required.
+- **Review baseline:** 2026-12-03, merged main [`fd02f790`](https://github.com/sauron9521/ovranto/commit/fd02f7904ddd6b97c3125e773706903b5e856bdb) (#1292).
+- **Scope:** #288 / #380, within the existing Accounts/Auth and Admin security work.
+
+This is not a new identity system, role engine, or approval of schema
+changes, production rollout, or any new permission. Preserve the accepted
+direction of [ADR-005](../architecture/adr-005-product-ownership-trainer-migration.md),
+the completed scopes of #289, #291, #309, #361 and #363, and the current
+[Permission Matrix](permission-matrix.md). The original #291 acceptance
+explicitly found no new RBAC table necessary for its bounded Athlete/Trainer
+compatibility slice; it is not evidence of a persisted Admin membership.
+
+## 1. Current evidence and target
+
+| Dimension   | Current implementation                                                                                              | Accepted target / proposed implementation constraint                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Identity    | One User, Role ATHLETE/TRAINER/ADMIN, AccountStatus and auth fence                                                  | One User remains; no separate credentials, identity DB or service                                                                  |
+| Athlete     | Current active non-deleted non-ADMIN User                                                                           | Independent Athlete access in ordinary session, only to own resources or explicitly authorized relationships                       |
+| Trainer     | Active TrainerProfile, or legacy TRAINER without a profile; ADMIN excluded                                          | Active approval additive; revocation never removes ordinary Athlete ownership                                                      |
+| Admin       | Current ADMIN role and independent admin-purpose cookie; console permission; elevated configured operator allowlist | Separate persisted administrative membership and explicit scoped permissions; ordinary sessions never authorize privileged actions |
+| Super Admin | SUPERADMIN_USER_IDS, not persisted role                                                                             | Explicit privileged assignment with no implicit promotion, self-elevation or loss of last active Super Admin                       |
+| Client      | Legacy role and /users/me/capabilities compatibility                                                                | Capability-aware app navigation; server remains authoritative                                                                      |
+
+The target is that an identity with TrainerProfile and AdminMembership can
+also use personal workouts as Athlete. Today deriveAccountCapabilities
+returns athlete=false and trainer=false for ADMIN even with an active
+TrainerProfile. Do not fix this by flipping the booleans or adding an
+ADMIN exception to existing resource policies: this would not preserve
+session isolation, legacy client compatibility or live SQL authorization.
+
+### Current boundary inventory (not an exhaustive caller count)
+
+| Boundary               | Source and migration concern                                                                                                                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accounts identity      | prisma/schemas/users.prisma and profiles.prisma; core/accounts/policies/account-capabilities.policy.ts; UsersRepository capability snapshots and locked directory reads                                                 |
+| Admin RBAC             | common/rbac/admin-permissions.ts, operator-superadmin-allowlist; explicit console/read/manage permissions, no client authority                                                                                          |
+| Admin authentication   | AdminSignInService, AdminSessionAuth, AdminSessionPurposeGuard, admin-mfa-session-reader, MFA challenge/enrollment/recovery/replacement services; preserve purpose, TOTP and expiry                                     |
+| Privileged actions     | AdminUsersReadService and current operator row lock (#1292), AdminAccountStatusService, TrainerReviewService/Repository; carry persisted membership authorization through the same transaction                          |
+| Ordinary domain        | Workouts, Exercises, Programs, Trainer–Athlete relationships; current User predicates, locked Accounts readers, relationship and ownership rules; review raw SQL and program snapshots, analytics and body measurements |
+| Notifications          | Admin review recipients, admin inbox policy and mark-read lock; ordinary delivery excludes ADMIN today; must not leak Admin notifications to ordinary realm                                                             |
+| Interfaces and clients | interfaces/admin, shared /users/me and /users/me/capabilities, API contract, Athlete Web/Mobile, Trainer Web, Admin Web; retain old session and role contract until migration gate                                      |
+
+Do not assume a role search is complete authorization coverage: review
+nested SQL/Prisma predicates, raw locks, session providers, caches, DTOs,
+outbox and notifications independently. Preserve all R1–R3 denial regressions.
+
+## 2. Proposed compatibility contract (requires owner approval)
+
+Separate **identity eligibility**, **product capability**, **admin membership
+and permission**, and **session audience/assurance**. A current active,
+non-deleted account is required for any non-public operation. Admin
+membership alone grants neither access to another person's athlete records
+nor Trainer approval. Admin privileged operations require a live Admin
+session, explicit permission and any required fresh step-up; possession
+of an ordinary cookie or bearer token is insufficient. Admin session must
+not become an ordinary Athlete credential. No UI flag, public registration
+or profile update grants membership.
+
+Proposed minimum persisted membership: a unique User reference, explicit
+role assignment (Super Admin/Admin/Moderator per accepted staff roles,
+permission mapping separately reviewed), active/revoked state, grant and
+revocation actor/time, durable audit linkage. Exact Prisma names, cardinality
+and permission catalogue must be reviewed before migration. Do not add a
+generic policy engine, redundant User table or broad grant.
+
+**Legacy account decision:** existing ADMIN accounts remain isolated and
+retain their current effective permissions during the compatibility stage.
+No automatic opening of their ordinary private Athlete/Trainer routes or
+automatic Super Admin backfill merely from role=ADMIN. At cutover, proposed
+ordinary Athlete eligibility follows the active User independently of
+membership, with existing ownership and approved TrainerProfile rules;
+a verified legacy mapping and owner-approved treatment of existing Admin
+accounts are prerequisites. No change to default creation scope based on
+legacy Role before contract compatibility review.
+
+## 3. Sequential delivery plan
+
+| Slice | Bounded scope                                                                                                       | Required evidence / dependency                                                                                                                   |
+| ----- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R4a   | Approve membership lifecycle, explicit permission table, existing Admin account mapping, migration and cutover plan | Owner decision; #288/#380; align #294 role assignment                                                                                            |
+| R4b   | Add schema/constraints and audited deterministic backfill; no runtime grants                                        | Expand-only migration, staging backup/restore, allowlist inventory verified by operator; unknown/missing mappings deny, no privilege widening    |
+| R4c   | Central current membership reader and transaction-lock contract; shadow comparison to legacy                        | Role/status/profile/membership combinations, revocation and lock-order regressions; explicit revoked membership never falls back to legacy grant |
+| R4d   | Migrate Admin auth, guards, MFA, directory, review and notifications to persisted permission authority              | #289 boundary retained, #290 step-up; ordinary cookie/bearer never grants Admin; old/invalid/revoked session negative tests                      |
+| R4e   | Migrate resource predicates and ordinary client gates to independent eligibility; legacy DTO compatibility          | #288 resource ownership, R1–R3 concurrency tests, #361 regression suites across clients; no cross-realm data leakage                             |
+| R4f   | Guarded assignment/revocation and last-Super-Admin protection with audit                                            | #294, #290, #295, #293; self-escalation denied, atomic role/revocation/audit, concurrent last-admin transitions safe                             |
+| R4g   | Staging acceptance, explicit cutover and later contract cleanup                                                     | Exact CI, actual HTTPS staging realm checks, restore evidence, adjacent release compatibility; no automatic production or destructive rollback   |
+
+Slices may be split further. R4b is not authorized by merging this plan.
+No automatic legacy fallback after a membership is explicitly revoked.
+Shadow reads collect mismatches without granting a union of old and new
+permissions. A migration readiness fence must prevent old binaries from
+restoring revoked privilege; no rollout of incompatible old writers.
+Use existing release/DB migration policy: expand and contract, forward-only
+database migrations, staged checks, stop failed rollout, controlled runtime
+rollback only while both versions enforce equivalent security. After
+privileged cutover, rollback must not restore the old allowlist authority;
+restore only under the approved recovery procedure. No automatic DB down
+migration.
+
+## 4. Minimum acceptance matrix
+
+| Principal / session                                        | Ordinary own Workout                                      | Trainer-owned program / active client                     | Privileged Admin directory / action                                       |
+| ---------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Active Athlete, ordinary                                   | Allow own                                                 | Deny without T                                            | Deny                                                                      |
+| Active approved Trainer, ordinary                          | Allow own                                                 | Allow within scope                                        | Deny                                                                      |
+| Revoked Trainer, ordinary                                  | Allow own                                                 | Deny new Trainer actions; authorized cleanup/history only | Deny                                                                      |
+| Active Athlete + Admin member, ordinary (target)           | Allow own                                                 | Deny without T                                            | Deny even with membership                                                 |
+| Active Athlete + Trainer + Admin member, ordinary (target) | Allow own                                                 | Allow within scope                                        | Deny                                                                      |
+| Same identity, valid Admin session                         | Not an ordinary product credential                        | Not a Trainer credential                                  | Allow only explicit scoped permissions, with fresh step-up where required |
+| Revoked Admin membership                                   | Ordinary rights unaffected if otherwise eligible (target) | Current T only                                            | Deny, no fallback                                                         |
+| Suspended/deleted identity or invalid/revoked session      | Deny private access                                       | Deny                                                      | Deny                                                                      |
+| Any eligible actor with foreign private ID                 | Deny without explicit resource policy                     | Deny outside ownership/relationship                       | Deny absent an explicit audited Admin permission                          |
+
+Test both positive and negative paths at actual API boundaries and real
+PostgreSQL transaction boundaries. Cover grant/revoke under contention,
+stale snapshots, missing/invalid membership, last Super Admin concurrency,
+operator allowlist mismatch, no self-grant, cookie realm isolation, MFA
+freshness, session revocation and unchanged historical workouts/cleanup.
+Prove admin notification isolation and minimal directory projections. Use
+Web/Trainer/Admin browser tests and Mobile ordinary bearer/refresh regression;
+native device checks remain separately owned. Migration tests include
+duplicate/conflicting legacy records, idempotent rerun and preservation of
+existing audit data. CI is necessary but not sufficient for staging or Beta.
+
+## 5. Review and disposition
+
+Existing issue ownership: #288 permission matrix and resource-policy
+acceptance; #380 architecture roadmap; #290 sensitive step-up; #294 role
+assignment/revocation; #295 audit; #293 account status/revocation; #292
+directory acceptance. No new epic or duplicate backlog; #289/#291/#361
+completed scopes remain completed. #351/#352 are independent release gates.
+
+At review, exact baseline [CI 47201981937](https://github.com/sauron9521/ovranto/actions/runs/47201981937)
+and [Web / Integration E2E 47201982335](https://github.com/sauron9521/ovranto/actions/runs/47201982335)
+were in progress, not certified successful. This proposal introduces no
+runtime, schema, API, role, configuration or deployment change.
+
+**Recommended disposition:** approve the staged R4a–R4g migration as the
+next bounded identity work rather than grant Admin Athlete access directly
+or declare #288 complete. The owner may explicitly defer the migration with
+scope, risk and follow-up recorded in #288/#380/#294, preserving current
+Admin isolation. A documentation merge alone is not that disposition.
+R4 remains open; R5 must record the final approved scope and actual evidence.
+
+## R4a–R4b.1 — owner-approved direction and storage expansion (2026-12-03)
+
+The owner approved proceeding with the full staged R4 migration after
+#1293. This first implementation slice introduces one AdminMembership per
+User, roles SUPER_ADMIN/ADMIN/MODERATOR, lifecycle PENDING_REVIEW/ACTIVE/
+REVOKED and origin LEGACY_ADMIN_INVENTORY/EXPLICIT_ASSIGNMENT. Explicit
+grant/revoke evidence and non-self-grant are database constraints; referenced
+identity rows are retained by restrictive FKs. The origin and timestamp of
+inventory are not a historical grant or an invented human approval.
+Durable mutation audit and authorization remain #294/#295 work; database
+constraints alone are not permission enforcement.
+
+The additive migration inventories non-deleted legacy ADMIN users
+(including suspended accounts) as PENDING_REVIEW with role ADMIN and no
+grant/revoke metadata. Deleted accounts are excluded. No legacy role or
+session is rewritten, no Super Admin is inferred, no application code
+consults membership for grants. Inventory is deterministic and conflict-safe;
+Prisma tracks application once. Existing legacy privileges and ordinary
+Admin exclusion remain exactly as before. A pending row must never be
+interpreted as a grant by the future reader.
+
+R4b.2 still requires an operator-reviewed environment-specific mapping of
+SUPERADMIN_USER_IDS, reconciliation of legacy changes since the migration,
+and the approved first-Super-Admin bootstrap procedure (including founder-only
+case without fabricated or self-assigned grants). Do not read production
+configuration or activate rows during this slice. Explicit role/permission
+mapping, grant/revoke audit and last-Super-Admin concurrency precede any
+cutover. Staging backup/restore and runtime compatibility evidence remain
+release prerequisites; no production migration is authorized by this PR.
+
+## R4b.2 — offline reconciliation and bootstrap review
+
+Run the new read-only command only from an approved operator environment
+with the correct host, TLS/connection policy and explicit database name:
+
+```bash
+pnpm --filter @ovranto/api admin:membership:reconcile
+```
+
+Supply DATABASE_URL, ADMIN_MEMBERSHIP_EXPECTED_DATABASE and the existing
+SUPERADMIN_USER_IDS via the approved secret/config delivery mechanism.
+The command does not load .env automatically, accept positional arguments,
+start the API or write any data. It verifies current_database() inside a
+read-only repeatable-read transaction, bounds the inventory to 1000
+accounts and uses the existing strict allowlist parser. The report contains
+account IDs, minimal lifecycle state, proposed role, blockers and SHA-256
+snapshot fingerprint; do not send raw reports to shared logs, GitHub or
+public channels. No email, credentials or raw configuration is printed.
+Exit 0 means REVIEW_REQUIRED, not approved or ready for cutover; exit 2
+means blocked/error. Both outcomes leave runtime privileges unchanged.
+
+A proposed SUPER_ADMIN is only a current active non-deleted legacy ADMIN
+explicitly configured as an operator. Pending inventory never grants rights.
+Unknown, suspended, deleted or non-ADMIN configured operators, invalid or
+missing configuration, missing inventory, noncanonical identity, revoked
+membership, or mismatched active membership block review. Never recreate
+or reactivate a revoked membership through reconciliation. The report
+fingerprint changes when the relevant persisted state/config changes;
+re-read under locks before any later application, and bind approval to
+environment identity and exact reviewed fingerprint. The database-name
+check does not replace verifying the host or environment.
+
+### First Super Admin bootstrap gate (no apply implementation)
+
+1. In the isolated target environment, verify backup/restore, configuration
+   source and the existing operator's live legacy ADMIN identity. Resolve
+   blockers through separately reviewed operations. Record the exact
+   private report, environment identity and fingerprint in restricted
+   change evidence. Do not expose account IDs or connection strings in PRs.
+2. Owner explicitly approves which existing configured operators migrate,
+   the exact mapping and a one-time bootstrap decision. No implicit
+   promotion from User.role, automatic seed, startup write, or public API.
+3. The existing lifecycle constraint forbids a self grant and requires a
+   real grantor. For a founder-only installation this cannot be satisfied by
+   fabricating another User or using the founder's ID as its own grantor.
+   The next schema/command slice must represent the distinct one-time
+   operator bootstrap origin and durable approval receipt (no fictitious
+   user actor), narrowly constrained to the verified legacy authority.
+   Normal grants retain the non-self-grant constraint. Define the exact
+   evidence, audit and rollback policy before writing any activation.
+4. The apply path must revalidate legacy eligibility/config, compare the
+   reviewed fingerprint, lock the relevant User and membership rows in
+   stable order, serialize first-bootstrap decisions, reject existing or
+   revoked conflicting membership and write membership + immutable receipt
+   atomically. An already-applied exact receipt is idempotent; a different
+   receipt fails closed. No privilege union or legacy fallback after
+   cutover. Live permissions remain unchanged until the later reader and
+   audience migration gates.
+
+This slice provides only the executable reconciliation report and bootstrap
+procedure; no environment-specific review, first grant, receipt schema or
+activation command has been executed or delivered. R4b.3 will implement
+the bounded bootstrap evidence/transaction after reviewing the contract;
+R4c–R4g and R5 remain open.
+
+## R4b.3 — first-operator bootstrap primitive
+
+The one-time receipt and atomic offline command are now implemented. Two
+additive migrations expand the origin enum, then add a singleton immutable
+receipt and constrain the exceptional OPERATOR_BOOTSTRAP origin to a
+SUPER_ADMIN membership linked to its own receipt, with no fictitious
+grantor. Existing ordinary grants still require a distinct real grantor.
+The database owner can bypass triggers; restricted DB roles and backup
+controls remain essential. No legacy runtime permission changes.
+
+Use only during an approved maintenance window after the R4b.2 review,
+verified backup/restore, trusted environment configuration and explicit
+owner approval. The operator must verify the target host independently
+of the database-name check. The approved external artifact must bind
+environment, database, candidate ID, exact review fingerprint and decision.
+Compute its SHA-256 digest and retain the artifact privately; the command
+records the supplied digest, not a cryptographic signature or independent
+proof of human approval. Do not fabricate approval or a second User.
+Supply these variables via the restricted operator environment:
+
+- DATABASE_URL, SUPERADMIN_USER_IDS, ADMIN_MEMBERSHIP_EXPECTED_DATABASE.
+- ADMIN_MEMBERSHIP_ENVIRONMENT, ADMIN_MEMBERSHIP_BOOTSTRAP_USER_ID.
+- ADMIN_MEMBERSHIP_REVIEW_FINGERPRINT, ADMIN_MEMBERSHIP_APPROVAL_DIGEST.
+- ADMIN_MEMBERSHIP_CONFIRM=APPLY_FIRST_SUPER_ADMIN.
+
+Run `pnpm --filter @ovranto/api admin:membership:bootstrap` deliberately.
+No dotenv auto-load, arguments, startup hook or HTTP route. It locks the
+User, membership and receipt tables in a fixed order using NOWAIT to
+prevent concurrent writes and inventory phantoms; this is intentionally
+maintenance-only, not a normal request lock strategy. It compares the
+review fingerprint inside that transaction, requires a clean review and
+a configured active legacy ADMIN with pending inventory, rejects any
+existing active membership, and atomically writes only the first receipt
+and membership. The same exact receipt may return already_applied only
+while its candidate remains eligible and active; no repeat mutation or
+reactivation. A different or consumed conflicting receipt is refused.
+No automatic rollback or deletion of receipts; reconcile ambiguous
+outcomes read-only. Other candidates remain pending for later audited
+assignment. Before runtime cutover, review the remaining mapping and
+existing role/session compatibility, step-up and last-admin safeguards.
+This PR delivers code only; no actual approval artifact, live bootstrap,
+staging acceptance or production execution is claimed.
+
+## R4c — persisted staff membership reader and shadow comparison
+
+Accounts owns a narrow ADMIN_MEMBERSHIP_READER contract. The normal read
+uses a single current SQL snapshot of active, non-deleted User and ACTIVE
+membership; it is independent of legacy User.role. Missing, pending,
+revoked and suspended state returns null, never the old allowlist.
+Transaction-scoped checks lock User first and membership second with FOR
+SHARE, retaining both locks through the caller's transaction; resource-first
+callers can use SKIP LOCKED and deny on contention. Future membership
+writers must follow the same user-before-membership lock order. An absent
+membership never authorizes anything, even if a concurrent insert occurs.
+
+The diagnostic compareLegacyPermissions operation returns only the legacy-
+only and membership-only registered permissions from a single snapshot.
+For compatibility its provisional shadow map is ADMIN console-only,
+SUPER_ADMIN the eight explicit existing registered permissions, and
+MODERATOR none until scoped moderation permission review. A future
+registry entry does not automatically widen the persisted shadow map.
+The comparison is not a permission grant or fallback; it is not wired
+to requests, startup, telemetry or application authorization. Auth
+session audience and assurance, explicit permission gates, transactional
+enforcement and approved cutover remain R4d–R4g work. No live role changes
+or permission decisions in this slice. No new schema.
+
+## R4d.1 — Admin authentication shadow wiring
+
+Authentication owns a private AdminMembershipShadowService.
+Its narrow Accounts reader dependency is allowed only from that service by
+the architecture ratchet; other Auth callers retain UsersAuthFacade.
+With ADMIN_MEMBERSHIP_SHADOW_MODE=off (default) no comparison query runs.
+The explicit compare mode calls the existing diagnostic comparison only
+after fresh credential verification at Admin sign-in (including a valid
+non-Admin identity) and after a valid Admin-purpose session/fresh user
+read; malformed, recovery, pending or ordinary-realm sessions never
+reach that observation. The existing legacy role gates, cookie issuance,
+purpose, assurance, revocation and MFA checks remain unchanged.
+
+The observer awaits at most one comparison at a time per API process,
+skips concurrent observations without a queue, and returns no permission
+decision. Logs contain a fixed event, boundary and two numeric mismatch
+counts; reader errors produce a fixed unavailable event without details.
+No user IDs, tokens, email, permission names or raw configuration.
+Compare mode is opt-in for controlled staging evidence, not a complete
+audit or readiness certificate; sampling by concurrent admission is
+incomplete and the admitted request incurs one database comparison.
+An unavailable observer never changes the existing authority.
+Do not enable by default or introduce an enforce flag in this slice.
+
+R4d.2 must finish the explicit persisted permission policy, migrate
+Admin session/guard/MFA boundaries and transaction checks coherently,
+and verify that a revoked membership cannot fall back to legacy at
+cutover. Directory, trainer review, notifications, role assignment,
+ordinary resource compatibility and staged operational acceptance remain
+separate gates. No runtime permission change or live environment
+configuration in this PR.
+
+## R4d.2a — canonical persisted permission policy
+
+The provisional shadow matrix is now a single explicit persisted staff
+permission policy in common/rbac/admin-permissions.ts. SUPER_ADMIN receives
+the eight existing enumerated permissions, ADMIN console-read only,
+MODERATOR none pending a separately approved moderation scope. New or
+unknown permissions, unknown staff roles, absent membership, and empty or
+malformed requirements deny. All requirements are cumulative. The shadow
+comparison uses precisely this policy; the legacy function is unchanged.
+The narrow Accounts reader exposes current permission checks and the
+caller-owned locked variant, validates and copies requirements before IO,
+and never falls back to legacy role or SUPERADMIN_USER_IDS. Storage failure
+propagates (no successful permission decision); callers must not catch and
+grant. A regular read observes a current committed snapshot; use the locked
+variant through protected reads/writes when revocation must serialize.
+
+These are staff-facet primitives, not authentication or permission to enter
+the Admin realm. Never call them with a role supplied by an HTTP client,
+JWT claim, cached session or ordinary product authorization. The reader
+must derive the membership from storage and future Admin routes must still
+verify purpose, principal/session identity, expiry, origin and assurance.
+No existing guard or endpoint is switched, no membership activated, no
+new configuration or schema, and no permission scope approved by merging
+this PR. Next R4d.2b: define the dedicated Admin session authorization
+boundary and migration fence; then migrate MFA, guards and resource
+transactions behind the complete compatibility gate before cutover.
+
+## R4d.2b — persisted Admin session authority and migration fence
+
+Add a database-generated opaque sessionEpoch to each membership. A
+PostgreSQL BEFORE INSERT/UPDATE trigger replaces the epoch on every
+membership write, including raw SQL, no-op updates and replacement rows.
+This deliberately invalidates persisted Admin sessions conservatively;
+do not perform periodic membership touches. No legacy session or grant
+is rewritten. The trigger is not protection from a privileged DB owner
+who can disable it; restoring old snapshots requires the existing
+credential invalidation/recovery runbook and new proof before service.
+
+Reserve purpose=admin with adminMfaFlow=membership-v2, verified TOTP,
+adminMfaMethod=totp and the exact adminMembershipEpoch from current
+locked storage. Keep the same purpose so the adjacent ordinary provider
+rejects a renamed Admin cookie. The distinct flow is not accepted by
+the legacy challenge-v1 reader or legacy password-only cookie reader.
+Password-only, pending, recovery, unknown flow, wrong owner, stale
+epoch, expired and authInvalidatedAt-fenced records deny in the new
+boundary. A membership alone, role claim or metadata alone is never
+sufficient. Moderator has no effective permissions.
+
+The private PersistedAdminSessionAuthorityService checks the current
+owner and membership under shared locks, then the exact stored session
+under a shared lock, with current confirmed MFA factor and cumulative
+permissions. Caller-owned transaction keeps all three locks for the
+protected operation; optional SKIP LOCKED denies contention. Future
+issuers and MFA writers must maintain owner -> membership -> session
+lock order. This is an authorization primitive for a server-derived
+principal from the dedicated cookie provider, not a cookie parser,
+origin guard, MFA keyring/step-up verifier or HTTP handler. It performs
+no touch or rotation. No public export, existing request wiring, or
+runtime issuance of the new format. Legacy authority unchanged.
+
+Next: migrate Admin MFA challenge/enrollment/recovery/rotation and
+cookie/guard integration coherently, preserving trusted origin, keyring,
+auth invalidation and proof fences. The cutover must require fresh
+proof and reject all legacy Admin sessions (including in-flight old
+issuance), stop/drain incompatible binaries, and prohibit rollback
+to legacy authorization after membership revocation. No per-instance
+fallback or mixed authority rollout. Existing legacy sessions continue
+to work only while legacy authority is deliberately active. Staging
+and actual owner-approved cutover remain R4g; this PR is expand-only
+and does not grant or activate any staff account.
+
+## R4d.2c.1 — pending-session metadata and exact scope
+
+Reserve the membership-v2 pending provenance: purpose=admin,
+adminMfaFlow=membership-v2, current adminMembershipEpoch, mfa=pending
+and no method or recovery fence. The verified TOTP metadata contract
+extends the same base with adminMfaMethod=totp. The pure pending
+classifier and exact Prisma scope require the current epoch; the latter
+also requires the exact session and owner and does not select legacy or
+verified sessions. The scope is only a data filter, not proof of current
+membership, expiry, factor confirmation, password or TOTP. Callers must
+still check all these properties under the established lock order.
+
+This slice adds only the data contract, filters, documentation and
+regression tests. It does not issue, rotate, accept or persist any new
+session in runtime; no changes to current cookie, MFA, authorization or
+database schema. Issuance/rotation and real proof/concurrency acceptance
+are separate R4d.2c.2 and R4d.2c.3 work. Recovery remains isolated.
+
+### R4d.2c.1 — PostgreSQL scope regression evidence
+
+The exact pending selector is exercised against real PostgreSQL JSONB
+records for matching and mismatched owner, session, purpose, flow,
+epoch and MFA state. A membership update rotates the epoch; an old
+pending row no longer matches the current epoch. The query is not
+authorization: a selected record may still contain malformed method
+or recovery metadata, which the separate classifier must reject.
+These synthetic data fixtures do not establish real password/TOTP
+proof or session issuance. No production code or configuration change.
+
+## R4e.1 — ordinary product compatibility inventory
+
+See [R4e ordinary product compatibility inventory](ordinary-product-compatibility.md)
+for the reviewed baseline, direct legacy dependencies across domain and
+client boundaries, pending DTO/mapping decision and proposed acceptance
+sequence. This is independent of the incomplete R4d.2c.2 issuance work;
+no current permission, route, schema or client behavior changes.
+
+## R4d.2c.2a — pending challenge eligibility before proof
+
+The membership-v2 pending proof policy now requires the exact cookie-derived
+session and owner, current console-eligible membership and matching epoch,
+pending-only provenance, a finite and ordered lifetime, and a creation time
+strictly after the account credential fence. The five-minute pending deadline
+is shared with the legacy challenge writer; touches cannot extend it. This
+policy checks eligibility for attempting proof, never grants Admin access.
+The caller must still verify the current confirmed factor and fresh TOTP
+under owner -> membership -> session locks, and atomically rotate after proof.
+No live issuance, rotation, recovery, HTTP integration or authority switch
+is introduced. Unit regressions cover the deadline boundary, stale epochs,
+wrong owners/sessions, revoked authority, malformed provenance and fences.
+Real password/TOTP and transaction acceptance remain open.
+
+## R4d.2c.2b — transaction-bound challenge persistence
+
+The internal challenge persistence adapter writes canonical membership-v2
+pending records with a capped five-minute lifetime. After successful TOTP
+proof, a caller-owned transaction can lock and consume the exact pending
+row and insert a distinct verified record with the same original creation
+time and capped Admin absolute lifetime. Current membership authority must
+be supplied under the established owner -> membership locks; the adapter
+locks the exact pending session and checks the eligibility policy again.
+Inherited metadata is discarded. Missing, expired, fenced, stale or
+malformed pending rows cannot rotate. Failed consumption or insertion
+must abort the whole transaction, including proof accounting.
+
+This is a private persistence primitive only. It does not generate tokens,
+verify passwords or TOTP, register a global SessionStore, change existing
+issuance or expose an HTTP endpoint. The next proof orchestration slice
+must bind the adapter to verified credentials, current factor/keyring,
+throttling, fresh TOTP replay protection and transaction rollback. It must
+return the canonical capped record for cookie lifetime. Unit tests cover
+persistence boundaries; real PostgreSQL contention and proof/rotation
+acceptance remain open. No membership activation or authority cutover.
+
+## R4d.2c.3a — internal password and TOTP proof orchestration
+
+The dormant membership-v2 challenge service reuses the password hasher,
+confirmed factor store, encrypted keyring, existing account throttling
+namespaces and TOTP verifier. Fresh password proof is followed by locked
+membership and credential-snapshot checks before pending issuance. An
+opaque random token is returned internally; only its SHA-256 base64url
+digest is persisted, matching the existing session ID contract.
+
+Completion resolves the exact pending token, locks owner, membership and
+session in that order, checks current eligibility, and verifies TOTP using
+the transaction-bound factor store. Failed proof accounting commits without
+a session grant. Successful replay-step claim, pending consumption, new
+session and existing MFA success audit must commit atomically; expiry or
+rotation failure throws to roll back. No recovery-code completion.
+
+The service is not registered with the module, exposed by a controller,
+or used to issue cookies. Unit tests mock proof outcomes; they are not
+evidence of actual TOTP replay protection or PostgreSQL transaction
+rollback. The next slice must exercise real password/TOTP, replay and
+concurrent transaction acceptance, then separately integrate dedicated
+origin/cookie handling. Existing runtime and legacy authority are unchanged.
+
+## R4d.2c.3b — PostgreSQL challenge acceptance suite
+
+The new internal integration suite constructs the dormant challenge service
+with the actual application providers and isolated test database. Fixtures
+use real password hashing and existing encrypted MFA enrollment, then an
+independent RFC 6238 reference generator for TOTP. Tests cover pending
+issuance, verified rotation, exact persisted session authority, rejection by
+both live cookie realms, concurrent replay across distinct pending tokens,
+membership revocation/regrant, and transaction rollback after the real
+replacement insert. The rollback fault is injected inside the real transaction after the
+session replacement and success audit, before commit. Password and TOTP
+verification are not mocked.
+
+This PR adds test coverage only; results require the PostgreSQL CI run.
+No live provider registration, production execution, cookie cutover or
+environment-specific acceptance is claimed. Recovery/enrollment migration,
+trusted-origin integration and full administrative cutover remain open.
+
+## R4d.2c.4a — dormant browser cookie boundary
+
+The internal membership-v2 browser adapter requires POST and explicit exact
+Admin Origin for credential writes, in addition to the existing origin
+policy. It reads only one canonical dedicated Admin cookie; duplicate,
+malformed and ordinary cookies cannot supply a pending token. Successful
+proof returns only the MFA-required flag to the future HTTP adapter.
+The committed token is serialized with Secure, HttpOnly, Path=/,
+SameSite=Strict, no Domain, and Max-Age bounded by the persisted deadline.
+The server's idle expiry remains authoritative. No cookie is emitted on
+failed proof, and completion requires a distinct rotated token.
+
+This is deliberately not registered as a live provider or routed controller.
+A future adapter must resolve the owner from server-side credentials, retain
+HTTP quotas, preserve the browser Origin through the Admin Next.js proxy,
+and prove HTTPS host isolation. Exact-cookie verified principal resolution,
+transaction-bound guards, scoped sign-out, activity renewal, enrollment and
+recovery migration remain separate prerequisites. No legacy fallback or
+authority cutover is introduced.

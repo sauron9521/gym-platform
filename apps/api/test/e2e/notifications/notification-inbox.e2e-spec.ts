@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 import { PasswordHasher } from '@nestjs/authentication';
 import { StandardSchemaValidationPipe, type INestApplication } from '@nestjs/common';
@@ -67,6 +68,7 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
       .compile();
     app = module.createNestApplication();
     app.useGlobalPipes(new StandardSchemaValidationPipe());
+    enableUriVersioning(app);
     await app.init();
     prisma = app.get(PrismaService);
     const passwordHash = await app.get(PasswordHasher).hash(password);
@@ -153,6 +155,24 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
         .expect(404);
     }
     expect((await get(path + '/unread-count').expect(200)).body).toEqual({ count: 1 });
+    for (const [route, payload] of [
+      [path, { data: [expected], nextCursor: null }],
+      [path + '/unread-count', { count: 1 }],
+      [path + '/' + row.id, expected],
+    ] as const) {
+      const v1 = '/v1' + route;
+      await http().get(v1).expect(401);
+      await get(v1).expect('Cache-Control', 'no-store').expect(200, payload);
+      await http().get(v1).set('Authorization', bearer).expect(200, payload);
+      await get(v1).set('x-inbox-owner', other).expect(409);
+      await get(v1).set('x-inbox-audience', 'trainer').expect(403);
+    }
+    await get('/v1' + path + '/' + foreign.id).expect(404);
+    await http()
+      .post('/v1' + path + '/read-all')
+      .set('Cookie', cookie)
+      .expect(404);
+
     expect(
       await prisma.notification.count({
         where: { readAt: { not: null }, recipientId: { in: [owner, other] } },

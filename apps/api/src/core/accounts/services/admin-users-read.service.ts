@@ -29,11 +29,11 @@ export class AdminUsersReadService {
 
   listForAdmin(query: AdminUsersQuery, actor: AdminUsersReadActor) {
     this.assertOperator(actor);
-    return this.repository.listForAdmin(query);
+    return this.repository.listForAdmin(query, actor.id);
   }
 
   findForAdminDetails(userId: string, actor: AdminUsersReadActor) {
     this.assertOperator(actor);
-    return this.repository.findForAdminDetails(userId);
+    return this.repository.findForAdminDetails(userId, actor.id);
   }
 }

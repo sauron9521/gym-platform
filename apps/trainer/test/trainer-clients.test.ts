@@ -68,7 +68,7 @@ describe('Trainer dashboard read boundary', () => {
     expect(seen).toBeDefined();
     const url = new URL(seen!.url);
     expect(url.origin).toBe(apiOrigin);
-    expect(url.pathname).toBe('/trainer-athletes');
+    expect(url.pathname).toBe('/v1/trainer-athletes');
     expect(Object.fromEntries(url.searchParams)).toEqual({
       page: '2',
       limit: '8',
@@ -81,6 +81,25 @@ describe('Trainer dashboard read boundary', () => {
     expect(seen!.redirect).toBe('error');
     expect(seen!.cache).toBe('no-store');
     expect(seen!.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('preserves trainer scope, filters and pagination on the legacy fallback', async () => {
+    const urls: URL[] = [];
+    const result = await loadTrainerClients(cookie, 2, apiOrigin, async (input) => {
+      const url = new URL(new Request(input).url);
+      urls.push(url);
+      if (url.pathname === '/v1/trainer-athletes') {
+        return Response.json(
+          { message: 'Cannot GET ' + url.pathname + url.search },
+          { status: 404 },
+        );
+      }
+      return Response.json(pageResponse);
+    });
+    expect(result.kind).toBe('ready');
+    expect(urls.map((url) => url.pathname)).toEqual(['/v1/trainer-athletes', '/trainer-athletes']);
+    expect(urls[1]!.search).toBe(urls[0]!.search);
+    expect(urls[1]!.searchParams.get('scope')).toBe('trainer');
   });
 
   it.each([

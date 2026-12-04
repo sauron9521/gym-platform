@@ -79,6 +79,28 @@ const accounts = {
     displayName: 'Catalog Locale QA',
     preferredLocale: null,
   },
+  // Dedicated identities for tests that change persisted account locale.
+  'notification-inbox@example.test': {
+    id: '00000000-0000-4000-8000-000000000012',
+    email: 'notification-inbox@example.test',
+    role: 'ATHLETE',
+    displayName: 'Notification Inbox QA',
+    preferredLocale: null,
+  },
+  'profile-i18n-save@example.test': {
+    id: '00000000-0000-4000-8000-000000000013',
+    email: 'profile-i18n-save@example.test',
+    role: 'ATHLETE',
+    displayName: 'Profile Save QA',
+    preferredLocale: null,
+  },
+  'profile-i18n-conflict@example.test': {
+    id: '00000000-0000-4000-8000-000000000014',
+    email: 'profile-i18n-conflict@example.test',
+    role: 'ATHLETE',
+    displayName: 'Profile Conflict QA',
+    preferredLocale: null,
+  },
   'trainer@example.test': {
     id: '00000000-0000-4000-8000-000000000002',
     email: 'trainer@example.test',
@@ -195,16 +217,19 @@ const server = createServer(async (request, response) => {
     if (!session) return send(response, 401, { message: 'Unauthenticated' });
 
     if (
-      route.startsWith('/notifications') &&
+      (route.startsWith('/notifications') || route.startsWith('/v1/notifications')) &&
       request.headers['x-inbox-owner'] !== undefined &&
       request.headers['x-inbox-owner'] !== session.account.id
     ) {
       return send(response, 409, { message: 'Notification account changed' });
     }
-    if (request.method === 'GET' && route === '/notifications/unread-count') {
+    if (
+      request.method === 'GET' &&
+      (route === '/notifications/unread-count' || route === '/v1/notifications/unread-count')
+    ) {
       return send(response, 200, { count: 0 });
     }
-    if (request.method === 'GET' && route === '/notifications') {
+    if (request.method === 'GET' && (route === '/notifications' || route === '/v1/notifications')) {
       return send(response, 200, { data: [], nextCursor: null });
     }
     if (request.method === 'GET' && route === '/users/me') {
@@ -251,7 +276,7 @@ const server = createServer(async (request, response) => {
       return send(response, 200);
     }
 
-    if (request.method === 'GET' && route === '/workouts') {
+    if (request.method === 'GET' && (route === '/workouts' || route === '/v1/workouts')) {
       // Personal workouts remain an Athlete feature for legacy trainers too.
       // This fixture only includes non-admin authenticated identities.
       const matching = workouts.filter(
@@ -274,7 +299,10 @@ const server = createServer(async (request, response) => {
       });
     }
 
-    if (request.method === 'GET' && route === '/training-programs') {
+    if (
+      request.method === 'GET' &&
+      (route === '/training-programs' || route === '/v1/training-programs')
+    ) {
       if (session.account.role !== 'TRAINER') {
         return send(response, 403, { message: 'Forbidden' });
       }

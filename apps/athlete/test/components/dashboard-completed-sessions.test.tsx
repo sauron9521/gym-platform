@@ -106,7 +106,7 @@ test('requests a server-sorted completed page rather than sorting an incomplete 
   };
   const signal = new AbortController().signal;
   await options.queryFn({ signal });
-  expect(apiGetMock).toHaveBeenCalledWith('/workouts', {
+  expect(apiGetMock).toHaveBeenCalledWith('/v1/workouts', {
     signal,
     params: {
       query: {

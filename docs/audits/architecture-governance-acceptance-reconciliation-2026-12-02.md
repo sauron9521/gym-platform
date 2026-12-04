@@ -202,3 +202,161 @@ Retain eight approved phases: publication, baseline, Core/naming reconciliation 
 Next bounded review (AAR15.2 candidate): reconcile remaining #919 cross-feature symbol/DI contracts, #920 inner-layer enforcement and resolver parity, and #370 shared package consumers against actual current source. Select only concrete material gaps and preserve existing guards; no automatic new refactor. Then review AAR12/AAR14 documentation/debt evidence and confirm applicable AAR13 checks. Preserve #921–#923 as independent horizontal readiness work, #924 as optional DX, and critical security #948/#288/#290/#293 plus #324 ahead of optional cleanup. Do not require K8s or service extraction to accept the modular-monolith baseline.
 
 **Disposition:** evidence reconciliation proposed; final Architecture Acceptance remains pending, Production/Beta NO_GO. Use owner review after green CI. No new approval, architecture issue closure, actual deployment, security or scalability acceptance is implied.
+
+## AAR15.5d / AAR15.6 — Incremental evidence update
+
+Reviewed main [1337bf0](https://github.com/sauron9521/ovranto/commit/1337bf0077dd99be2f71064b35bac2ef22ad6d47), 2026-12-03. This addendum supersedes only the evidence counts and bounded dispositions below, not the historical AAR15.1 registry or its status totals.
+
+- AAR07 / BM07 / DCX04 / DME05: AAR15.2–4 delivered the targeted narrow injected read contracts and strict pair guards for the reviewed Accounts, Workouts, Exercises, Authentication, Training Programs and Relationships consumers. See the [public contract reconciliation](architecture-public-contracts-reconciliation-2026-12-02.md). Remain Partial pending complete consumer/operation evidence and owner review #919.
+- AAR08 / DME06–08 / DME10: AAR15.5d verifies scoped API literal coverage: zero unexplained missing pairs, zero unresolved candidate records and zero retained violations at the pinned SHA. Supersedes the older 77-classification observation with 70 raw classifications (60 alias and ten exact metadata-test edges), retained as advisory. Remain Partial for blocking-rule parity/cutover and broader legacy inner-layer scope #920. No required gate replaced.
+- AAR10 / DME03: AAR15.6 verifies actual consumer sets for all six shared packages, explicit export/dependency alignment in the bounded literal inventory, workspace boundaries, ten client profiles and existing package tests/typechecks. See [ADR-006](../architecture/adr-006-shared-package-boundaries.md). AAR10 remains Partial for runtime/device/version compatibility and owner acceptance #370; DME03 remains Verified for scoped workspace boundary enforcement.
+
+On the pinned checkout: API architecture fixtures 144/144, selected root architecture fixtures 34/34, shared package tests 97/97, two package typechecks and required workspace/client guards passed. This update records the evidence without declaring a new implementation percentage, closing issues, changing production infrastructure, approving release gates or granting AAR15. Remaining AAR12 documentation/maps/ADR consistency, AAR14 debt and applicable AAR13 evidence need review; prioritize independent security and Beta blockers over optional architecture cleanup.
+
+## AAR12 / AAR14 — Documentation, residual debt and acceptance handoff
+
+Reviewed main [64da6a8](https://github.com/sauron9521/ovranto/commit/64da6a8f3cb305aa51bd3ba4685046b65a2bbb3a), 2026-12-03, following merged #1251. PR #1251 CI and Web / Integration E2E were successful ([CI](https://github.com/sauron9521/ovranto/actions/runs/47097872165), [E2E](https://github.com/sauron9521/ovranto/actions/runs/47097871924)); independent main workflows [CI](https://github.com/sauron9521/ovranto/actions/runs/47098214358) and [E2E](https://github.com/sauron9521/ovranto/actions/runs/47098214239) were running at initial review.
+
+### AAR12 — Architecture documentation
+
+The [current system maps](../architecture/current-system-maps.md) index all ten AM scopes, with source-based C4-style context and container views, module composition, schema responsibility groups, and links to existing detailed contracts and evidence. The [ADR register](../architecture/README.md) retains historic decisions and adds implementation readback for ADR-005–011. Six application and six package READMEs are present. Existing documentation ownership, AGENTS.md and canonical strategies remain authoritative. The maps describe source/configuration, not a deployed topology or verified authorization behavior. Scope is a current documentation baseline; complete operation-level data ownership, exception lifecycle and ongoing maintenance remain separately reviewable.
+
+### AAR14 — GitHub-first residual debt review
+
+GitHub issues remain the registry of record, with their existing priorities and owners. This snapshot groups assessed residuals for review; issue numbers are stable debt references, not new tickets. Categories use TD01–TD10. Effort and named individual assignees are not inferred; estimate and assign in the owning issue before implementation. No change to issue state, priority or accepted exceptions.
+
+| Existing issue(s)      | Category         | Observed residual / impact                                                                                            | Resolution and acceptance / review trigger                                                                                                               |
+| ---------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #288, #290, #293, #948 | TD07, TD04       | Open P0 security and authorization evidence; release exposure                                                         | Continue existing permission, MFA, session revocation and deletion checks; require scoped regression and independent security acceptance before release. |
+| #324                   | TD04, TD06       | Open P0 native workout reconciliation; data integrity                                                                 | Device resume/reopen and real API regression evidence before native acceptance.                                                                          |
+| #919                   | TD01, TD04       | Narrow reviewed contracts delivered; remaining operation/consumer evidence incomplete                                 | Review actual consumers and DI/transaction evidence before any additional pair-specific refactor.                                                        |
+| #920, #918             | TD01, TD04       | Scoped resolver coverage proven, 70 raw classifications retained; broader inner-layer/exception review outstanding    | Keep current blocking guards; require negative fixtures, current source evidence and owner approval before rule cutover.                                 |
+| #370, #1006, #367      | TD01, TD04       | Six package consumer sets and ten client profiles verified; residual native/browser/runtime and compatibility cleanup | Targeted cross-platform/version evidence and actual usage review before changing exports or removing compatibility paths.                                |
+| #921, #922, #923       | TD05, TD06       | Horizontal avatar storage, connection budget and two-replica coordination                                             | Independent readiness checks under intended deployment topology; not a prerequisite for a single-instance architecture solely by symmetry.               |
+| #568, #569, #579, #563 | TD04, TD06, TD05 | Outbox, dispatch and retention source exists; delivery/recovery/operation acceptance open                             | Verify claim fencing, retries, ambiguous transport outcomes and recovery using isolated fixtures and applicable operations gates.                        |
+| #351, #352             | TD05, TD04       | Staging/restore and independent Beta authorization still open                                                         | Actual qualifying environment evidence and explicit owner decision; do not substitute architecture or CI evidence.                                       |
+| #924, #711             | TD10, TD02       | Optional DX/generator evaluation and library adoption                                                                 | Proceed only for a concrete recurring benefit and existing tooling reuse; stop under SC01–SC08 if not justified.                                         |
+| #380                   | TD08, TD01       | Maps/ADR/registry refreshed; ongoing maintenance and final owner acceptance pending                                   | Review material architecture changes, stale evidence and residual dispositions; preserve separate decision and release states.                           |
+
+All listed issues were read back as open at review. #718, #909, #727 and #359 were read back as closed; their scoped decisions are not reopened. Retain the approved AG06 review cadence, risk-based capacity allocation and SC01–SC08 stop criteria. No global rewrite, new package, microservice or Kubernetes adoption is required to resolve documentation or conclude a bounded modular-monolith review.
+
+### Remaining AAR dispositions
+
+This addendum is an evidence update, not a replacement of the 100-group registry, acceptance matrix or historic status totals.
+
+| Gate  | Updated scoped evidence / remaining condition                                                                                                                                                            |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AAR02 | ADR-005–011 implementation readback refreshed; exception ownership/lifecycle review remains Partial.                                                                                                     |
+| AAR06 | AM03/04/07 maps source responsibilities; operation-specific ownership, invariants and transactions remain Partial.                                                                                       |
+| AAR07 | Targeted public contract and guard migration verified in prior evidence; broader consumer and runtime review remains Partial (#919).                                                                     |
+| AAR08 | Scoped API resolver shadow parity verified; blocking-rule migration and broader inner layers remain Partial (#920).                                                                                      |
+| AAR10 | Actual consumer and source-export alignment verified; runtime/device/version acceptance remains Partial (#370).                                                                                          |
+| AAR12 | Current context/container maps, AM01–AM10 index and ADR implementation readback implemented in this PR; scoped docs checks and owner review required; ongoing consistency is Continuous.                 |
+| AAR13 | Exact prior merged PR workflows green; independent current main CI pending at review. Fresh applicable runtime/security/device evidence remains separate; do not claim comprehensive runtime acceptance. |
+| AAR14 | Issue-backed residual inventory and review triggers recorded; owner dispositions and estimates remain pending.                                                                                           |
+| AAR15 | Not accepted. Explicit owner review required after applicable evidence, CI and residual dispositions.                                                                                                    |
+
+The next review should distinguish mandatory architecture exit evidence from independent security, Beta, staging, horizontal and optional DX gates. Check actual current issue evidence, not only open/closed status, before proposing closure. Preserve #352 NO_GO. No deployment or new release authorization, issue mutations or runtime changes in this documentation PR.
+
+## AAR15.7 — Architecture exit evidence and residual composition cleanup
+
+Reviewed main [dd0bf3e](https://github.com/sauron9521/ovranto/commit/dd0bf3e3cbfba12767e617817ccac4d5004e8515), following merged #1252. Both independent main [CI](https://github.com/sauron9521/ovranto/actions/runs/47099456993) and [Web / Integration E2E](https://github.com/sauron9521/ovranto/actions/runs/47099457035) completed successfully. Local review used the clean pinned checkout on sauron-MS with unchanged locked dependencies and generated Prisma client.
+
+### Current Core contracts and residual allowances
+
+A targeted AST readback of 252 tracked non-test Core TypeScript files found 17 distinct cross-feature alias pairs, no computed calls and no alias deep imports outside the owning module entrypoint or public-api. Eleven public entrypoints are present. The observed runtime symbols use narrow readers, UsersAuthFacade, pure policy/projection helpers and caller-transaction outbox helpers; no broad injected cross-feature service was identified by this inventory. Type-only references are not equivalent to runtime DI edges. This is a literal source inventory, not proof of every dynamic framework dependency or operation invariant.
+
+One module-only edge was unnecessary: ExercisesModule imported TrainerAthleteRelationshipsModule, but the four local class providers use only local repositories, PrismaService and ACCOUNT_CAPABILITIES_READER. Remove that direct module import, update the exact metadata regression and AM06 map. Relationship modules remain independently composed by their audience and legitimate consumer modules. No changes to relationship row locks, exercise visibility, persisted capability checks, HTTP contracts, schema or queries. The candidate full resolver shadow retains zero unexplained AST pairs, unresolved records and retained errors; raw classifications reduce from 70 to 68 (58 alias and ten existing metadata-test edges). The two removed literal references were the module import and its matching unit-test import. The candidate inventory has 588 files and 2584 literal pairs.
+
+All 11 existing exact inner-layer allowance clauses remain observed across eight files. No allowance was added, widened or removed. Review ownership remains #920, with the feature owners and related security/data contracts; these are existing code-level exceptions, not newly approved waivers.
+
+| Existing allowance group                                                                                    | Clauses | Review trigger                                                                                                                             |
+| ----------------------------------------------------------------------------------------------------------- | ------: | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Notifications: Prisma type-only query/transition projections in admin, program, review and trainer policies |       4 | Change to projection ownership, Prisma contract or event payload; verify equivalent selection and transactional behavior before migration. |
+| Notifications: exact admin permissions and operator allowlist helpers                                       |       2 | RBAC/allowlist policy change or #288/#290 review; no weakening of admin authorization.                                                     |
+| Notifications: Zod in inbox, settings and outbox policies                                                   |       3 | Validation boundary or event-contract change; preserve parsing and failure behavior.                                                       |
+| Notifications: exact shared domain reminder/time functions                                                  |       1 | Shared domain or datetime contract change; preserve timezone semantics.                                                                    |
+| Trainer Onboarding: Prisma status type in lifecycle policy                                                  |       1 | Application lifecycle/transition review; verify exhaustive status compatibility before replacement.                                        |
+
+Retain the single-use exact import fixtures and existing inward checks. Reassess these allowances at the next material feature/contract change or architecture review, not through a blanket rewrite. Resolver remains shadow-only; the blocking gates are unchanged.
+
+### AAR13 — Applicable local and CI verification
+
+On the pinned main, both API typechecks, lint and all 2100 unit tests passed. After the module-only change, reran both API typechecks, lint (686 files, zero warnings/errors), API conventions/dependency guards, all 144 architecture fixtures and the full 2100 unit tests (228 files). A separate loopback-only disposable PostgreSQL 17 container received the existing migrations and seed; the real AppModule bootstrap, composition and Exercises HTTP suites passed 110/110 (16 + 73 + 21). No pre-existing local service or database was used for those E2E tests; the temporary container was removed. Full resolver shadow was rerun on the candidate. Prior AAR15.6 package/client and AAR12 documentation evidence remains applicable to the unchanged scopes. Full candidate CI, complete DB/E2E, OpenAPI generated-contract verification, device and deployed-environment tests remain independent; the local run is not a substitute.
+
+### Owner decision boundary
+
+The scoped modular-monolith migration now has current source, composition, guard and runtime regression evidence. Recommend stopping speculative architectural restructuring under SC01/SC06/SC07 and considering a bounded architecture acceptance review once this PR's required CI passes. The recommendation is not an owner GO. Record the reviewed merged SHA, applicable green checks, explicit scope and residual dispositions before granting any AAR15 acceptance. Do not mark all 100 registry groups complete or close #919/#920/#370 automatically. Their remaining operation, broader enforcement and cross-runtime evidence belongs to the existing owning issues.
+
+P0 #288/#290/#293/#948/#324 retain priority; where a security or data-integrity defect affects the accepted architecture scope, resolve it before acceptance rather than classifying it away. Otherwise keep independent security, native, staging/restore, multi-instance and Beta gates separate. No production or Beta authorization; #352 stays NO_GO. Horizontal #921–923 and optional #924/#711 do not mandate a redesign merely to exit the scoped single-instance migration. Owner should choose whether to accept the bounded baseline with explicitly tracked residuals or request additional targeted evidence. No issue closure, resolver switch, new infrastructure or release permission follows from merging this PR.
+
+## AAR15.8 — Owner acceptance candidate and product handoff
+
+**Decision status: pending owner review.** Reviewed merged main [da80db08](https://github.com/sauron9521/ovranto/commit/da80db0879c117a9441b2be6a03bc5985e623dcf), 2026-12-03, after #1253. Its PR [CI](https://github.com/sauron9521/ovranto/actions/runs/47100724962) and [Web / Integration E2E](https://github.com/sauron9521/ovranto/actions/runs/47100724720) passed; independent merged-main [CI](https://github.com/sauron9521/ovranto/actions/runs/47102125828) and [Web / Integration E2E](https://github.com/sauron9521/ovranto/actions/runs/47102125844) were running at initial readback. Check their final results before any owner GO.
+
+Fresh checks on the clean merged SHA on sauron-MS: pnpm api:contract:check rebuilt Nest, regenerated canonical OpenAPI and generated API-client types, and returned zero tracked artifact diff. API architecture conventions, dependency guard and 144/144 architecture fixtures passed. API resolver shadow reproduced 588 files, 2584 literal pairs, zero computed calls, missing source files, unresolved records and unexplained missing pairs; 68 raw classifications remain visible (58 alias and ten known metadata-test edges), zero retained violations. This complements #1253 candidate's 2100 unit and 110 isolated PostgreSQL E2E tests, #1251 package/client evidence and #1252 documentation review. No operational database or deployed service was used for the fresh checks.
+
+### Proposed scope and mandatory decision checks
+
+Propose accepting the existing modular-monolith implementation as the bounded baseline for product-driven development, not claiming every architecture, product or release issue is complete. Keep the existing architecture and security gates, contracts and owner-only merge. Before recording acceptance:
+
+1. Verify green required checks on the reviewed merged code SHA and the acceptance candidate; if main changes materially, reconcile the delta or rerun affected evidence.
+2. Review AAR01–14 evidence and explicitly distinguish scoped verified items from partial/continuous items. Confirm existing ABI08, selected ADR-007, Core/Naming, current public interfaces, dependency rules, shared package boundaries and runtime composition. Do not promote partial items to comprehensive acceptance.
+3. Review the eleven existing exact inner-layer clauses and 68 advisory classifications with their owning issues. Retention is proposed only under the existing non-growing rules and review triggers; no new waiver or blocking resolver replacement.
+4. Check current security and data-integrity issue evidence for any defect that invalidates the proposed scope. An unresolved applicable critical violation prevents acceptance. The status of an issue alone neither proves nor disproves a defect.
+5. Record an explicit dated owner decision, reviewed SHA, scope, linked checks, residual dispositions and review triggers in the existing register. Merging this decision-candidate document is not the decision.
+
+### Existing issue handoff, reviewed against current issue bodies
+
+| Issue / scope                  | Evidence and proposed treatment                                                                                                                                                                                                                                               |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #918, SA01 inventory           | Pinned source/composition/runtime inventories, resolver evidence and ownership mapping are available. Review the bounded inventory DoD and remaining cross-tool exception scope before considering closure.                                                                   |
+| #919, SA02 contracts           | Targeted reader/facade migration, exact guards, actual Core inventory and real composition evidence delivered. Review selected-pair DoD and operation-specific authorization/transaction evidence; no further broad-service rewrite without a concrete consumer.              |
+| #920, SA03 guardrails          | Automatic opt-in by explicit inner directories and non-growing exact clauses implemented; fixture/source checks passed. Owner review of legacy allowances and remaining cross-tool policy scope required. Shadow promotion is a separate decision, not mandatory by symmetry. |
+| #370, shared packages          | Actual consumers, manifest exports, package tests and scoped client profiles reviewed. Complete applicable native/browser/server compatibility evidence under existing owners before closure. No speculative extraction.                                                      |
+| #354 and #380, epic / roadmap  | Preserve until child issue and security/product acceptance criteria actually pass. A bounded baseline decision does not complete the epic or milestone.                                                                                                                       |
+| #288, #290, #293, #948, #324   | P0 security and data-integrity work retains priority; inspect owning issues and implement only verified gaps. No release waiver.                                                                                                                                              |
+| #921–923, horizontal readiness | Continue independent storage, DB budget and replica evidence when required by the intended topology. Not a reason to introduce a second service for the single-instance baseline.                                                                                             |
+| #351, #352, staging / Beta     | Require actual restore and deployment evidence and explicit independent owner GO. Remain NO_GO.                                                                                                                                                                               |
+| #924, optional DX              | Evaluate only a concrete recurring scaffolding benefit under SC01–SC08.                                                                                                                                                                                                       |
+
+All listed issues were open at review. No issue status, milestone, priority or owner assignment changed. No fixed implementation percentage or blanket issue closure is proposed.
+
+### Recommended owner decision
+
+Choose bounded acceptance only after the mandatory checks and residual review above, or retain AAR15 pending with the specific missing evidence identified. If accepted, transition to AG10 continuous governance and product-driven work: security/data-integrity first; then the approved Trainer/Athlete product and staging sequence. Keep current checks, risk-driven architecture review, debt triggers and independent release authorization. No new framework, package, architecture abstraction, microservice, Kubernetes deployment or production GO is implied.
+
+## AAR15.9 — Owner decision record for the single-instance baseline
+
+**Owner approved the scoped baseline on 2026-12-03, conditional on green required checks and manual merge of the decision PR.** Review baseline [`f6dd2245`](https://github.com/sauron9521/ovranto/commit/f6dd224550e6263f8403ecd95bb0ebd0e676fc35), 2026-12-03. The decision covers the modular-monolith baseline for product-driven development, including the API audience boundaries, migrated Core and naming, selected ADR-007 application boundaries, explicit workspace exports, and the currently enforced architecture checks.
+
+### Evidence and residual dispositions
+
+| Gates          | Evidence and proposed disposition                                                                                                                                                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AAR01/03/04/05 | Retain AG01–AG10 publication, scoped ABI08 and CA09 acceptance, Core migration and scoped NM12.                                                                                                                                                                   |
+| AAR02/06/07    | Use the existing ADR and ownership maps and scoped runtime/composition evidence. Keep operation-level invariants, cross-feature consumer contracts and exception lifecycle under #354, #919 and #568. Review them upon a relevant contract or transaction change. |
+| AAR08/09/11    | Retain enforced API and client checks and the SA01 inventory. Carry the eleven exact inner-layer allowances and 68 advisory classifications from AAR15.7 under #918/#920 with their existing review triggers. Keep the API resolver in shadow mode.               |
+| AAR10/12       | Retain scoped package export and documentation evidence. Carry browser/native/server consumer compatibility under #370. Update the architecture maps and ADR evidence when their implementation changes.                                                          |
+| AAR13/14       | Use the reviewed-main and candidate CI results and the existing runtime evidence. Carry partial items and their ownership in the existing registry. Record the applicable checks and any blocking findings with the decision.                                     |
+
+The delta after AAR15.8 includes transaction-time Trainer capability checks in #1255–#1259 and SA04–SA06 evidence in #1260–#1268. The latter adds the local avatar storage contract, pool lifecycle coverage, session revocation, auth cleanup, workout idempotency, Redis throttling and shutdown regressions. Shared object storage, representative capacity measurements and remaining separate-container workflows stay with #921–#923. The proposed single-instance scope can proceed independently of those topology-specific criteria.
+
+Fresh local checks on the reviewed code passed API architecture conventions, dependency rules and all 144 architecture fixtures. The decision record also passed the repository documentation checks.
+
+### Final verification and follow-up
+
+1. Reviewed-main [CI](https://github.com/sauron9521/ovranto/actions/runs/47136848436) and [Web / Integration E2E](https://github.com/sauron9521/ovranto/actions/runs/47136848456) both passed. The [decision-record PR #1269](https://github.com/sauron9521/ovranto/pull/1269/checks) also passed both workflows. Verify [current main CI](https://github.com/sauron9521/ovranto/actions/runs/47138949087), [current main Web / Integration E2E](https://github.com/sauron9521/ovranto/actions/runs/47138948699) and the decision PR's required checks before merging. Reconcile material changes if the reviewed SHA moves.
+2. Retain the P0 acceptance criteria under the existing issues. #288 has the new transaction-time checks and retains its permission-matrix acceptance. #290 retains Admin step-up and recovery acceptance. #293 retains privileged account-status invariants. #948 retains acceptance of the intended MFA rollout composition for deletion intake. #324 retains Android/iOS device reconciliation evidence. All five issues remain open. Any applicable critical defect found before merge blocks acceptance.
+3. Carry forward the residual dispositions above. Keep #351 staging/restore and #352 Beta approval independent. The existing Beta disposition is NO_GO.
+
+| Decision field          | Value                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| Reviewed code revision  | `f6dd224550e6263f8403ecd95bb0ebd0e676fc35`                                          |
+| Decision packet in main | `6c669d230ec747073122343f2dacd146e640de6b` (#1269, documentation delta)             |
+| Accepted scope          | Single-instance modular-monolith architecture baseline                              |
+| Owner decision          | Scoped acceptance approved, effective after required green checks and manual merge. |
+| Owner and date          | Ruslan, 2026-12-03                                                                  |
+| Residual work           | Existing issues and priorities above carry forward.                                 |
+
+After the decision takes effect, use AG10 continuous governance for product-driven work and keep the listed issues open until their respective criteria are met.

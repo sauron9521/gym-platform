@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'vitest';
-import { replicaProxyConfig } from './full-stack-replicas.mjs';
+import { assertReplicaStopped, replicaProxyConfig } from './full-stack-replicas.mjs';
 
 test('disposable load balancer allows only two explicit upstreams and read-only probes', () => {
   const config = replicaProxyConfig(['172.20.0.2', '172.20.0.3']);
@@ -32,6 +32,8 @@ test('two replicas stay within a validated disposable project and scale down bef
   assert.match(script, /i<60/);
   assert.match(script, /r.status,429/);
   assert.match(script, /pg_stat_activity/);
+  assert.match(script, /docker\('stop', '--signal', 'SIGTERM', '--timeout', '30', secondId\)/);
+  assert.match(script, /assertReplicaStopped\(inspect\(secondId\).State\)/);
   assert.match(script, /Original API must remain after scale-down/);
   assert.doesNotMatch(script, /--privileged|docker\.sock|--publish|docker system prune/);
   const runner = read('scripts/full-stack-rehearsal.mjs');
@@ -42,4 +44,20 @@ test('two replicas stay within a validated disposable project and scale down bef
     runner.indexOf('await probeFullStackReplicas(') <
       runner.indexOf('await probeFullStackRecovery('),
   );
+});
+
+test('accepts a normal or SIGTERM exit and rejects forced kills and crashes', () => {
+  for (const ExitCode of [0, 143]) {
+    assert.doesNotThrow(() =>
+      assertReplicaStopped({ Status: 'exited', OOMKilled: false, ExitCode }),
+    );
+  }
+  for (const state of [
+    { Status: 'running', OOMKilled: false, ExitCode: 0 },
+    { Status: 'exited', OOMKilled: true, ExitCode: 143 },
+    { Status: 'exited', OOMKilled: false, ExitCode: 137 },
+    { Status: 'exited', OOMKilled: false, ExitCode: 1 },
+  ]) {
+    assert.throws(() => assertReplicaStopped(state));
+  }
 });

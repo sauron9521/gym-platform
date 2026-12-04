@@ -168,7 +168,11 @@ fresh database (excluding the observation connection), validates a one-API
 plan and rejects a hypothetical over-budget plan. It emits only numeric
 capacity evidence, never query text, addresses or credentials. The observed
 count is a point-in-time sample, not a saturation measurement. Existing
-Prisma integration tests cover acquisition timeout/recovery and UTC.
+Prisma integration tests hold the sole connection in one Prisma pool,
+verify acquisition failure there and successful UTC queries through an
+independent pool, then verify recovery and backend disconnection at
+shutdown. Both pools run in one test process against disposable
+PostgreSQL.
 Realistic concurrent load, peak connection use, p95/p99 acquisition and
 request latency, migration/worker overlap, provider restrictions and
 two-container acceptance remain separate evidence under #922/#923.
@@ -240,10 +244,46 @@ The real anonymous equipment catalogue endpoint must return identical
 responses across replicas, and 60 requests must succeed before the
 61st is rejected with HTTP 429 by the shared Redis limit. No production
 rate-limit setting is modified. PostgreSQL client counts must fit the
-two-process pool and advisory-lock allowance. The test stops the second
-container, verifies readiness via the surviving upstream, restarts it
-and verifies distribution again. Finally it scales down to the original
-container before running the existing recovery drill.
+two-process pool and advisory-lock allowance. The test sends SIGTERM to
+the second container with a 30-second stop timeout, checks for a normal
+or SIGTERM exit, and rejects forced kills and OOM exits. It verifies the
+readiness body and upstream identity through the surviving replica. After
+restarting the second container, it verifies distribution again and scales
+down to the original container before running the existing recovery drill.
+
+The PostgreSQL-backed session management integration test also initializes
+two independent API applications in one test process. Each application
+accepts a cookie issued by the other. Revocation through the peer is
+immediately visible to both applications, and the other session survives.
+The test isolates session behavior from IP throttling. Cross-container
+session acceptance remains part of the replica rehearsal backlog.
+
+The PostgreSQL auth retention regression holds the cleanup lock through an
+independent database connection. The scheduled worker skips the busy lock,
+then removes the expired session after release. A subsequent run preserves
+the active session. This covers overlapping worker calls in the integration
+suite. The separate-container scheduler and shared avatar cleanup remain
+part of the replica rehearsal backlog.
+
+The workout HTTP test suite submits concurrent create requests to two
+independent API applications in one process backed by disposable PostgreSQL.
+Identical requests with the same idempotency key return the same persisted
+workout. Different payloads using one key yield one creation and one
+conflict. Cross-container write acceptance remains part of the replica
+rehearsal backlog.
+
+The Redis-backed HTTP throttling regression disconnects one application's
+Redis client while its peer remains reachable. The disconnected application
+returns HTTP 503. The peer continues enforcing the shared quota, and the
+reconnected application observes the same exhausted quota.
+
+The PostgreSQL-backed drain regression holds a real HTTP request open
+while one test application stops accepting connections. The peer executes
+database-backed HTTP requests during and after shutdown. Releasing the held
+request lets it finish its database query before the draining pool closes.
+This validates the Nest shutdown lifecycle in one test process. The
+container rehearsal covers signal exit and routing after the stop. It
+does not hold an in-flight request during a container shutdown.
 
 This is same-version replica recovery and scale-down, not a cross-version
 application rollback or a zero-downtime guarantee during failure onset.

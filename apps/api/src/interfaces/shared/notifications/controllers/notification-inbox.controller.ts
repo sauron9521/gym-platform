@@ -11,6 +11,8 @@ import {
   Patch,
   Post,
   Query,
+  Version,
+  VERSION_NEUTRAL,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -20,6 +22,7 @@ import {
   ApiForbiddenResponse,
   ApiNoContentResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 import { z } from 'zod';
@@ -115,6 +118,8 @@ export class NotificationInboxController {
     });
   }
 
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'NotificationInboxController_list', summary: undefined })
   @Get()
   @ApiInboxOwner()
   @ApiInboxAudience()
@@ -132,6 +137,8 @@ export class NotificationInboxController {
     return this.withAudience(userId, audience, () => this.service.list(userId, query));
   }
 
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'NotificationInboxController_unreadCount', summary: undefined })
   @Get('unread-count')
   @ApiInboxOwner()
   @ApiInboxAudience()
@@ -147,6 +154,8 @@ export class NotificationInboxController {
     return this.withAudience(userId, audience, () => this.service.unreadCount(userId));
   }
 
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'NotificationInboxController_detail', summary: undefined })
   @Get(':id')
   @ApiInboxOwner()
   @ApiInboxAudience()

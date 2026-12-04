@@ -83,13 +83,13 @@ beforeEach(() => {
     ) => {
       if (path === '/users/me')
         return sessionStatus === 200 ? ok({ id: owner, role: 'ATHLETE' }) : fail(sessionStatus);
-      if (path.startsWith('/notifications')) {
+      if (path.startsWith('/v1/notifications')) {
         if (sessionStatus !== 200) return fail(sessionStatus);
         if (options?.headers?.['x-inbox-owner'] !== owner) return fail(409);
       }
-      if (path === '/notifications/unread-count')
+      if (path === '/v1/notifications/unread-count')
         return ok({ count: rows.filter((row) => !row.readAt).length });
-      if (path === '/notifications') {
+      if (path === '/v1/notifications') {
         if (listStatus !== 200) return fail(listStatus);
         const q = options?.params?.query;
         const filtered = rows.filter(
@@ -137,9 +137,9 @@ function mount(locale: 'en' | 'uk' = 'en') {
   );
 }
 const countCalls = () =>
-  get.mock.calls.filter(([path]) => path === '/notifications/unread-count').length;
+  get.mock.calls.filter(([path]) => path === '/v1/notifications/unread-count').length;
 const profileCalls = () => get.mock.calls.filter(([path]) => path === '/users/me').length;
-const listCalls = () => get.mock.calls.filter(([path]) => path === '/notifications').length;
+const listCalls = () => get.mock.calls.filter(([path]) => path === '/v1/notifications').length;
 async function loaded() {
   await screen.findByRole('heading', { name: 'A training program was assigned' });
   await screen.findByRole('link', { name: 'Notifications (2 unread)' });
@@ -158,7 +158,7 @@ describe('Athlete notifications', () => {
     await screen.findByRole('heading', { name: 'Your account security settings changed' });
     expect(
       get.mock.calls.some(
-        ([path, opts]) => path === '/notifications' && opts.params.query.cursor === 'cursor-two',
+        ([path, opts]) => path === '/v1/notifications' && opts.params.query.cursor === 'cursor-two',
       ),
     ).toBe(true);
     fireEvent.click(

@@ -14,12 +14,14 @@ describe('TrainingProgramCrudRepository', () => {
     },
   };
 
+  const capability = { assertTrainerCapabilityForWrite: vi.fn() };
   let repository: TrainingProgramCrudRepository;
 
   beforeEach(() => {
     vi.resetAllMocks();
 
-    repository = new TrainingProgramCrudRepository(models as never);
+    repository = new TrainingProgramCrudRepository(models as never, capability);
+    models.$transaction.mockImplementation(async (callback) => callback(models));
   });
 
   describe('programs', () => {
@@ -76,49 +78,64 @@ describe('TrainingProgramCrudRepository', () => {
       expect(result).toEqual(program);
     });
 
-    it('should create a program', async () => {
-      const data = {
-        id: 'program-1',
-        trainerId: 'trainer-1',
-      };
-
+    it('creates the first draft under the current Trainer capability lock', async () => {
+      const data = { id: 'program-1' };
       models.trainingProgram.create.mockResolvedValue(data);
-
-      const result = await repository.createProgram({
-        trainer: {
-          connect: { id: 'trainer-1' },
-        },
-      });
-
-      expect(models.trainingProgram.create).toHaveBeenCalledWith({
+      await expect(
+        repository.createProgramWithDraft({ trainerId: 'trainer-1', title: 'Push' }),
+      ).resolves.toBe(data);
+      expect(capability.assertTrainerCapabilityForWrite).toHaveBeenCalledExactlyOnceWith(
+        models,
+        'trainer-1',
+      );
+      expect(models.trainingProgram.create).toHaveBeenCalledExactlyOnceWith({
         data: {
-          trainer: {
-            connect: { id: 'trainer-1' },
+          trainer: { connect: { id: 'trainer-1' } },
+          versions: {
+            create: {
+              version: 1,
+              title: 'Push',
+              description: null,
+              durationWeeks: null,
+              status: 'DRAFT',
+            },
           },
         },
         select: trainingProgramSelect,
       });
-
-      expect(result).toEqual(data);
     });
 
-    it('should update a program', async () => {
-      const updated = {
-        id: 'program-1',
-        status: 'ARCHIVED',
-      };
-
+    it('archives only the owned non-archived program under the Trainer capability lock', async () => {
+      const updated = { id: 'program-1', status: 'ARCHIVED' };
       models.trainingProgram.update.mockResolvedValue(updated);
-
-      const result = await repository.updateProgram({ id: 'program-1' }, { status: 'ARCHIVED' });
-
-      expect(models.trainingProgram.update).toHaveBeenCalledWith({
-        where: { id: 'program-1' },
+      await expect(repository.archiveProgram('program-1', 'trainer-1')).resolves.toBe(updated);
+      expect(capability.assertTrainerCapabilityForWrite).toHaveBeenCalledExactlyOnceWith(
+        models,
+        'trainer-1',
+      );
+      expect(models.trainingProgram.update).toHaveBeenCalledExactlyOnceWith({
+        where: { id: 'program-1', trainerId: 'trainer-1', status: { not: 'ARCHIVED' } },
         data: { status: 'ARCHIVED' },
         select: trainingProgramSelect,
       });
-
-      expect(result).toEqual(updated);
     });
+
+    it.each(['create', 'archive'] as const)(
+      'rejects %s before any write when capability is revoked',
+      async (action) => {
+        capability.assertTrainerCapabilityForWrite.mockRejectedValueOnce(new Error('REVOKED'));
+        const call =
+          action === 'create'
+            ? repository.createProgramWithDraft({ trainerId: 'trainer-1', title: 'Denied' })
+            : repository.archiveProgram('program-1', 'trainer-1');
+        await expect(call).rejects.toThrow('REVOKED');
+        expect(capability.assertTrainerCapabilityForWrite).toHaveBeenCalledExactlyOnceWith(
+          models,
+          'trainer-1',
+        );
+        expect(models.trainingProgram.create).not.toHaveBeenCalled();
+        expect(models.trainingProgram.update).not.toHaveBeenCalled();
+      },
+    );
   });
 });

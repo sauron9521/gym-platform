@@ -58,9 +58,36 @@ async function readExercise(page: Page, id: string) {
 test('real API: athlete creates and edits a private exercise with persisted taxonomy', async ({
   page,
 }) => {
-  const { id, name, ownerId } = await createPrivateExercise(page);
+  const taxonomyResources = ['muscle-groups', 'equipment'] as const;
+  const taxonomyResponses = taxonomyResources.map((resource) =>
+    page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === `/backend/v1/exercises/${resource}` &&
+        response.request().method() === 'GET',
+    ),
+  );
+  const [{ id, name, ownerId }, ...versioned] = await Promise.all([
+    createPrivateExercise(page),
+    ...taxonomyResponses,
+  ]);
+
+  for (const [index, resource] of taxonomyResources.entries()) {
+    expect(versioned[index].status()).toBe(200);
+    const legacy = await page.request.get(`/backend/exercises/${resource}`);
+    expect(legacy.status()).toBe(200);
+    expect(await versioned[index].json()).toEqual(await legacy.json());
+  }
 
   const created = await readExercise(page, id);
+  const versionedDetail = await page.request.get('/backend/v1/exercises/' + id);
+  expect(versionedDetail.status()).toBe(200);
+  expect(await versionedDetail.json()).toEqual(created);
+
+  const unsupportedPath = '/v2/exercises/' + id;
+  const unsupported = await page.request.get('/backend' + unsupportedPath);
+  expect(unsupported.status()).toBe(404);
+  expect(await unsupported.json()).toMatchObject({ message: 'Cannot GET ' + unsupportedPath });
+
   expect(created).toMatchObject({
     id,
     name,
@@ -112,9 +139,22 @@ test('real API: athlete creates and edits a private exercise with persisted taxo
   });
 
   // Query cache must reflect a successful edit, and filtering must use the real API.
+  const versionedList = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      url.pathname === '/backend/v1/exercises' && url.searchParams.get('search') === updatedName
+    );
+  });
   await page.goto('/exercises');
   await page.getByLabel('Пошук за назвою').fill(updatedName);
   await expect(page.getByRole('article').filter({ hasText: updatedName })).toBeVisible();
+  const listResponse = await versionedList;
+  expect(listResponse.status()).toBe(200);
+  const legacyList = await page.request.get(
+    '/backend/exercises' + new URL(listResponse.url()).search,
+  );
+  expect(legacyList.status()).toBe(200);
+  expect(await listResponse.json()).toEqual(await legacyList.json());
   await page.getByLabel('Пошук за назвою').fill('no-such-exercise-' + randomUUID());
   await expect(page.getByRole('article').filter({ hasText: updatedName })).toHaveCount(0);
   await expect(page.getByText('Вправ не знайдено')).toBeVisible();
@@ -157,8 +197,13 @@ test('real API: another athlete and a guest cannot read or mutate private exerci
     const otherId = await signInNewAthlete(otherPage);
     expect(otherId).not.toBe(ownerId);
 
-    const hidden = await otherPage.request.get('/backend/exercises/' + id);
+    const hidden = await otherPage.request.get('/backend/v1/exercises/' + id);
+    const missing = await otherPage.request.get('/backend/v1/exercises/' + randomUUID());
     expect(hidden.status()).toBe(404);
+    expect(missing.status()).toBe(404);
+    const { code, message } = await hidden.json();
+    expect(await missing.json()).toMatchObject({ code, message });
+    expect(message).toBe('Exercise not found');
     const list = await otherPage.request.get(
       '/backend/exercises?search=' + encodeURIComponent(name),
     );

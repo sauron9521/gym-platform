@@ -116,10 +116,15 @@ describe('Trainer relationship notification transitions (PostgreSQL)', () => {
       const invitation = await assertOnly(invited, 'trainer.invitation.created');
       await relationships.acceptPendingInvitation({
         relationshipId: row.id,
+        actorId: invited,
         respondedAt: new Date(),
       });
       await expect(
-        relationships.acceptPendingInvitation({ relationshipId: row.id, respondedAt: new Date() }),
+        relationships.acceptPendingInvitation({
+          relationshipId: row.id,
+          actorId: invited,
+          respondedAt: new Date(),
+        }),
       ).rejects.toThrow();
       await dispatch(row.id, 'trainer.invitation.accepted');
       await assertOnly(
@@ -143,16 +148,15 @@ describe('Trainer relationship notification transitions (PostgreSQL)', () => {
           relationshipId: row.id,
           status,
           respondedAt: new Date(),
-          redactForTrainer: true,
+          actorId: trainerId,
         });
       } else {
         await relationships.closePendingInvitation({
           relationshipId: row.id,
           status,
           endedAt: new Date(),
-          endedById: athleteId,
+          actorId: athleteId,
           endReason: 'private reason',
-          redactForTrainer: false,
         });
       }
       await dispatch(row.id, 'trainer.invitation.created', 'skipped');
@@ -163,6 +167,46 @@ describe('Trainer relationship notification transitions (PostgreSQL)', () => {
       await assertOnly(status === 'DECLINED' ? athleteId : trainerId, type);
     },
   );
+
+  it('preserves ordinary invitation visibility across staff membership changes', async () => {
+    const grantor = await prisma.user.create({
+      data: { email: randomUUID() + '@example.test', passwordHash: 'fixture', role: 'ADMIN' },
+    });
+    try {
+      const row = await create(athleteId);
+      const membership = await prisma.adminMembership.create({
+        data: {
+          userId: trainerId,
+          role: 'SUPER_ADMIN',
+          status: 'ACTIVE',
+          origin: 'EXPLICIT_ASSIGNMENT',
+          grantedAt: new Date(),
+          grantedById: grantor.id,
+        },
+      });
+      await dispatch(row.id, 'trainer.invitation.created');
+      const item = await assertOnly(trainerId, 'trainer.invitation.created');
+      await prisma.adminMembership.update({
+        where: { userId: trainerId },
+        data: { role: 'MODERATOR' },
+      });
+      await assertOnly(trainerId, 'trainer.invitation.created');
+      await prisma.adminMembership.update({
+        where: { userId: trainerId },
+        data: { status: 'REVOKED', revokedAt: membership.grantedAt!, revokedById: grantor.id },
+      });
+      await assertOnly(trainerId, 'trainer.invitation.created');
+      await prisma.trainerProfile.update({
+        where: { userId: trainerId },
+        data: { isActive: false },
+      });
+      expect(await inbox.unreadCount(trainerId)).toEqual({ count: 0 });
+      await expect(inbox.detail(trainerId, item.id)).rejects.toThrow('Notification not found');
+    } finally {
+      await prisma.adminMembership.deleteMany({ where: { userId: trainerId } });
+      await prisma.user.delete({ where: { id: grantor.id } });
+    }
+  });
 
   it('hides invitations after trainer revocation, including list/count/detail/read', async () => {
     const row = await create(athleteId);
@@ -191,6 +235,7 @@ describe('Trainer relationship notification transitions (PostgreSQL)', () => {
     await dispatch(row.id, 'trainer.invitation.created');
     await relationships.acceptPendingInvitation({
       relationshipId: row.id,
+      actorId: athleteId,
       respondedAt: new Date(),
     });
     await dispatch(row.id, 'trainer.invitation.accepted');

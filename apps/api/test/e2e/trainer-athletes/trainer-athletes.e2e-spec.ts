@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
@@ -103,6 +104,7 @@ describe('TrainerAthletes (HTTP + PostgreSQL)', () => {
 
     app = moduleRef.createNestApplication();
 
+    enableUriVersioning(app);
     app.useGlobalPipes(new StandardSchemaValidationPipe());
 
     await app.init();
@@ -336,6 +338,30 @@ describe('TrainerAthletes (HTTP + PostgreSQL)', () => {
         .get(`/trainer-dashboard/clients/${relationId}/progress`)
         .set('Cookie', trainerTwoCookie);
       expect(otherTrainerDenied.status).toBe(404);
+
+      const versionedOverview = await request(app!.getHttpServer())
+        .get('/v1/trainer-dashboard/overview')
+        .set('Cookie', trainerOneCookie);
+      expect(versionedOverview.status).toBe(200);
+      expect(versionedOverview.body).toMatchObject({
+        activeClients: me.body.activeClients,
+        activeProgramAssignments: me.body.activeProgramAssignments,
+        completedProgramWorkouts30d: me.body.completedProgramWorkouts30d,
+      });
+
+      const versionedProgress = await request(app!.getHttpServer())
+        .get(`/v1/trainer-dashboard/clients/${relationId}/progress`)
+        .set('Cookie', trainerOneCookie);
+      expect(versionedProgress.status).toBe(200);
+      expect(versionedProgress.body).toMatchObject({
+        activeProgramAssignments: mine.body.activeProgramAssignments,
+        completedProgramWorkouts30d: mine.body.completedProgramWorkouts30d,
+      });
+
+      await request(app!.getHttpServer())
+        .get(`/v1/trainer-dashboard/clients/${relationId}/progress`)
+        .set('Cookie', trainerTwoCookie)
+        .expect(404);
 
       // Only the currently approved trainer can request a DB-scoped client
       // assignment page. Other trainers, athletes and ended relations must
@@ -1337,23 +1363,26 @@ describe('TrainerAthletes (HTTP + PostgreSQL)', () => {
       }
     }, 40_000);
 
-    it('should return relationships for the trainer', async () => {
-      const response = await request(app!.getHttpServer())
-        .get('/trainer-athletes')
-        .set('Cookie', trainerOneCookie)
-        .query({
-          status: 'PENDING',
-          page: 1,
-          limit: 10,
-        });
+    it.each(['', '/v1'])(
+      'should return relationships for the trainer (prefix %s)',
+      async (prefix) => {
+        const response = await request(app!.getHttpServer())
+          .get(`${prefix}/trainer-athletes`)
+          .set('Cookie', trainerOneCookie)
+          .query({
+            status: 'PENDING',
+            page: 1,
+            limit: 10,
+          });
 
-      expect(response.status).toBe(200);
+        expect(response.status).toBe(200);
 
-      const ids = response.body.data.map((relationship: { id: string }) => relationship.id);
+        const ids = response.body.data.map((relationship: { id: string }) => relationship.id);
 
-      expect(ids).toContain(trainerInitiatedRelationshipId);
-      expect(ids).toContain(athleteInitiatedRelationshipId);
-    });
+        expect(ids).toContain(trainerInitiatedRelationshipId);
+        expect(ids).toContain(athleteInitiatedRelationshipId);
+      },
+    );
 
     it('should return relationships for the athlete', async () => {
       const response = await request(app!.getHttpServer())
@@ -1377,23 +1406,41 @@ describe('TrainerAthletes (HTTP + PostgreSQL)', () => {
     });
   });
 
+  it('keeps relationship writes on legacy URIs and rejects unsupported majors', async () => {
+    await request(app!.getHttpServer()).get('/v1/trainer-athletes').expect(401);
+    await request(app!.getHttpServer())
+      .get('/v2/trainer-athletes')
+      .set('Cookie', trainerOneCookie)
+      .expect(404);
+    await request(app!.getHttpServer())
+      .post('/v1/trainer-athletes')
+      .set('Cookie', trainerOneCookie)
+      .expect(404);
+  });
+
   describe('GET /trainer-athletes/:id', () => {
-    it('should return relationship details to a participant', async () => {
-      const response = await request(app!.getHttpServer())
-        .get(`/trainer-athletes/${trainerInitiatedRelationshipId}`)
-        .set('Cookie', athleteOneCookie);
+    it.each(['', '/v1'])(
+      'should return relationship details to a participant (prefix %s)',
+      async (prefix) => {
+        const response = await request(app!.getHttpServer())
+          .get(`${prefix}/trainer-athletes/${trainerInitiatedRelationshipId}`)
+          .set('Cookie', athleteOneCookie);
 
-      expect(response.status).toBe(200);
-      expect(response.body.id).toBe(trainerInitiatedRelationshipId);
-    });
+        expect(response.status).toBe(200);
+        expect(response.body.id).toBe(trainerInitiatedRelationshipId);
+      },
+    );
 
-    it('should hide a relationship from an unrelated user', async () => {
-      const response = await request(app!.getHttpServer())
-        .get(`/trainer-athletes/${trainerInitiatedRelationshipId}`)
-        .set('Cookie', outsiderCookie);
+    it.each(['', '/v1'])(
+      'should hide a relationship from an unrelated user (prefix %s)',
+      async (prefix) => {
+        const response = await request(app!.getHttpServer())
+          .get(`${prefix}/trainer-athletes/${trainerInitiatedRelationshipId}`)
+          .set('Cookie', outsiderCookie);
 
-      expect(response.status).toBe(404);
-    });
+        expect(response.status).toBe(404);
+      },
+    );
   });
 
   describe('Accept and decline', () => {

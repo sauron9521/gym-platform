@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '#prisma/client';
 import { canTransitionWorkout, workoutCompletionFailure } from '@ovranto/domain';
-import { ExercisesService } from '#core/exercises/public-api';
+import { WORKOUT_EXERCISE_READER, type WorkoutExerciseReader } from '#core/exercises/public-api';
 import {
   ACCOUNT_CAPABILITIES_READER,
   type AccountCapabilitiesReader,
@@ -23,6 +23,7 @@ import { WorkoutStartStateChanged } from '../application/workout-start.js';
 import { WorkoutsRepository } from '../repositories/workouts.repository.js';
 import {
   assertWorkoutAthlete,
+  ownedWorkoutReadWhere,
   validateWorkoutPagination,
 } from '../policies/workout-access.policy.js';
 import type {
@@ -34,7 +35,10 @@ import type {
   WorkoutListQuery,
   WorkoutRecord,
 } from '../types/workout.types.js';
-import { TrainerAthletesService } from '#core/trainer-athlete-relationships/public-api';
+import {
+  EXERCISE_ACCESS_READER,
+  type ExerciseAccessReader,
+} from '#core/trainer-athlete-relationships/public-api';
 import type { WorkoutExportQuery } from '../dto/workout.schemas.js';
 import { buildWorkoutExport } from '../utils/workout-export.js';
 import { workoutIdempotency } from '../utils/workout-idempotency.js';
@@ -44,8 +48,10 @@ import type { WorkoutIdempotency } from '../utils/workout-idempotency.js';
 export class WorkoutsService {
   constructor(
     private readonly workoutsRepository: WorkoutsRepository,
-    private readonly exercisesService: ExercisesService,
-    private readonly trainerAthletesService: TrainerAthletesService,
+    @Inject(WORKOUT_EXERCISE_READER)
+    private readonly workoutExerciseReader: WorkoutExerciseReader,
+    @Inject(EXERCISE_ACCESS_READER)
+    private readonly exerciseAccessReader: ExerciseAccessReader,
     @Inject(ACCOUNT_CAPABILITIES_READER)
     private readonly accountCapabilities: AccountCapabilitiesReader,
   ) {}
@@ -68,9 +74,9 @@ export class WorkoutsService {
 
       const exerciseIds = input.exercises.map((item) => item.exerciseId);
 
-      const access = await this.trainerAthletesService.getExerciseAccessContext(actor);
+      const access = await this.exerciseAccessReader.getExerciseAccessContext(actor);
 
-      const availableExercises = await this.exercisesService.findAvailableForWorkout(
+      const availableExercises = await this.workoutExerciseReader.findAvailableForWorkout(
         actor,
         exerciseIds,
         access,
@@ -196,7 +202,7 @@ export class WorkoutsService {
     }
 
     const where: Prisma.WorkoutWhereInput = {
-      athleteId: actor.id,
+      ...ownedWorkoutReadWhere(actor.id),
 
       ...(query.status ? { status: query.status } : {}),
 
@@ -240,9 +246,7 @@ export class WorkoutsService {
   async findOne(id: string, actor: WorkoutActor) {
     assertWorkoutAthlete(await this.accountCapabilities.getAccountCapabilities(actor.id));
 
-    const workout = await this.workoutsRepository.findById(id, {
-      athleteId: actor.id,
-    });
+    const workout = await this.workoutsRepository.findById(id, ownedWorkoutReadWhere(actor.id));
 
     if (!workout) {
       throw new NotFoundException('Workout not found');
@@ -466,7 +470,7 @@ export class WorkoutsService {
 
     // Return the current representation of the original workout. Clients
     // can resume it even if its status changed since initial creation.
-    return this.workoutsRepository.findById(original.id, { athleteId });
+    return this.workoutsRepository.findById(original.id, ownedWorkoutReadWhere(athleteId));
   }
 
   private async createIdempotently(

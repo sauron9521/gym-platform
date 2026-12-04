@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type TrainerCapabilityWriteCheck,
+} from '#core/accounts/public-api';
 import { assertPublishableVersion, ProgramPublicationError } from '../domain/publication.policy.js';
 import { isWorkoutOutsideDuration } from '../domain/duration.policy.js';
 import { DraftVersionCreationConflict } from '../application/draft-version-creation.js';
@@ -7,6 +11,7 @@ import {
   type DraftVersionChanges,
 } from '../application/draft-version-update.js';
 import { PrismaService } from '#infra/database/index';
+import { trainerOwnedProgramWhere } from '../policies/training-program-owner-read.policy.js';
 import { trainingProgramVersionSelect } from '../selects/training-program-version.select.js';
 import { trainingProgramDraftAccessSelect } from '../selects/training-program-access.select.js';
 import { trainingProgramVersionListSelect } from '../selects/training-program-query.select.js';
@@ -19,11 +24,15 @@ class PublicationRolledBack extends Error {}
 
 @Injectable()
 export class TrainingProgramVersionRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(ACCOUNT_CAPABILITIES_READER)
+    private readonly accountCapabilities: TrainerCapabilityWriteCheck,
+  ) {}
 
-  async findVersions(programId: string) {
+  async findVersions(programId: string, trainerId: string) {
     return this.prisma.trainingProgramVersion.findMany({
-      where: { programId },
+      where: { programId, program: trainerOwnedProgramWhere(trainerId) },
       orderBy: { version: 'desc' },
       select: trainingProgramVersionListSelect,
     });
@@ -37,7 +46,7 @@ export class TrainingProgramVersionRepository {
     return this.prisma.trainingProgramVersion.findMany({
       where: {
         programId,
-        program: { trainerId },
+        program: trainerOwnedProgramWhere(trainerId),
         status: 'PUBLISHED',
         ...(beforeVersion === undefined ? {} : { version: { lt: beforeVersion } }),
       },
@@ -81,10 +90,14 @@ export class TrainingProgramVersionRepository {
     });
   }
 
-  async findDraftVersion(programId: string): Promise<TrainingProgramVersionPayload | null> {
+  async findDraftVersion(
+    programId: string,
+    trainerId: string,
+  ): Promise<TrainingProgramVersionPayload | null> {
     return this.prisma.trainingProgramVersion.findFirst({
       where: {
         programId,
+        program: trainerOwnedProgramWhere(trainerId),
         status: 'DRAFT',
       },
       select: trainingProgramVersionSelect,
@@ -103,10 +116,28 @@ export class TrainingProgramVersionRepository {
   async updateDraftVersion(
     programId: string,
     versionId: string,
+    trainerId: string,
     changes: DraftVersionChanges,
   ): Promise<TrainingProgramVersionPayload> {
     try {
-      return await this.updateVersion({ id: versionId, programId, status: 'DRAFT' }, changes);
+      return await this.prisma.$transaction(async (tx) => {
+        await this.accountCapabilities.assertTrainerCapabilityForWrite(tx, trainerId);
+
+        if (typeof changes.durationWeeks === 'number') {
+          await this.assertDraftDuration(tx, versionId, changes.durationWeeks);
+        }
+
+        return tx.trainingProgramVersion.update({
+          where: {
+            id: versionId,
+            programId,
+            status: 'DRAFT',
+            program: { trainerId, status: { not: 'ARCHIVED' } },
+          },
+          data: changes,
+          select: trainingProgramVersionSelect,
+        });
+      });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
         throw new DraftVersionStateChanged();
@@ -115,62 +146,35 @@ export class TrainingProgramVersionRepository {
     }
   }
 
-  async updateVersion(
-    where: Prisma.TrainingProgramVersionWhereUniqueInput,
-    data: Prisma.TrainingProgramVersionUpdateInput,
-  ): Promise<TrainingProgramVersionPayload> {
-    // Only a numeric duration change needs the additional invariant check.
-    // All other writes retain their existing conditional update semantics.
-    if (typeof data.durationWeeks !== 'number' || typeof where.id !== 'string') {
-      return this.prisma.trainingProgramVersion.update({
-        where,
-        data,
-        select: trainingProgramVersionSelect,
-      });
-    }
+  private async assertDraftDuration(
+    tx: Prisma.TransactionClient,
+    versionId: string,
+    requestedWeeks: number,
+  ): Promise<void> {
+    // Serialize duration changes with publication and other draft edits.
+    const rows = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT "id"
+      FROM "training_program_versions"
+      WHERE "id" = ${versionId}
+      FOR UPDATE
+    `;
 
-    const versionId = where.id;
-    const requestedWeeks = data.durationWeeks;
+    if (rows.length === 0) return;
 
-    return this.prisma.$transaction(async (tx) => {
-      // Serialize duration changes with publication and all draft edits.
-      const rows = await tx.$queryRaw<Array<{ id: string }>>`
-        SELECT "id"
-        FROM "training_program_versions"
-        WHERE "id" = ${versionId}
-        FOR UPDATE
-      `;
-
-      if (rows.length === 0) {
-        // Preserve Prisma's normal not-found / conditional-update semantics.
-        return tx.trainingProgramVersion.update({
-          where,
-          data,
-          select: trainingProgramVersionSelect,
-        });
-      }
-
-      const latestWorkout = await tx.trainingProgramWorkout.findFirst({
-        where: { versionId },
-        orderBy: { weekNumber: 'desc' },
-        select: { weekNumber: true },
-      });
-
-      if (latestWorkout && isWorkoutOutsideDuration(latestWorkout.weekNumber, requestedWeeks)) {
-        throw new BadRequestException('A workout week cannot exceed the program duration');
-      }
-
-      return tx.trainingProgramVersion.update({
-        where,
-        data,
-        select: trainingProgramVersionSelect,
-      });
+    const latestWorkout = await tx.trainingProgramWorkout.findFirst({
+      where: { versionId },
+      orderBy: { weekNumber: 'desc' },
+      select: { weekNumber: true },
     });
+
+    if (latestWorkout && isWorkoutOutsideDuration(latestWorkout.weekNumber, requestedWeeks)) {
+      throw new BadRequestException('A workout week cannot exceed the program duration');
+    }
   }
 
-  async createDraftFromLatestPublished(programId: string) {
+  async createDraftFromLatestPublished(programId: string, trainerId: string) {
     try {
-      return await this.cloneLatestPublished(programId);
+      return await this.cloneLatestPublished(programId, trainerId);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new DraftVersionCreationConflict();
@@ -179,8 +183,9 @@ export class TrainingProgramVersionRepository {
     }
   }
 
-  private async cloneLatestPublished(programId: string) {
+  private async cloneLatestPublished(programId: string, trainerId: string) {
     return this.prisma.$transaction(async (tx) => {
+      await this.accountCapabilities.assertTrainerCapabilityForWrite(tx, trainerId);
       // Serialize cloning requests on the parent program row. The partial
       // unique DRAFT index remains a second line of defence, but concurrent
       // requests now observe the first committed draft instead of racing to
@@ -190,6 +195,7 @@ export class TrainingProgramVersionRepository {
         SELECT "id"
         FROM "training_programs"
         WHERE "id" = ${programId}
+          AND "trainer_id" = ${trainerId}
           AND "status" <> 'ARCHIVED'
         FOR UPDATE
       `;
@@ -283,9 +289,11 @@ export class TrainingProgramVersionRepository {
     });
   }
 
-  async publishVersion(programId: string, versionId: string) {
+  async publishVersion(programId: string, versionId: string, trainerId: string) {
     return this.prisma
       .$transaction(async (tx) => {
+        await this.accountCapabilities.assertTrainerCapabilityForWrite(tx, trainerId);
+
         // Every draft mutator writes to the version row, so this lock makes
         // the authoritative validation and publication atomic.
         const drafts = await tx.$queryRaw<Array<{ id: string }>>`
@@ -294,6 +302,10 @@ export class TrainingProgramVersionRepository {
           WHERE "id" = ${versionId}
             AND "program_id" = ${programId}
             AND "status" = 'DRAFT'
+            AND EXISTS (
+              SELECT 1 FROM "training_programs"
+              WHERE "id" = ${programId} AND "trainer_id" = ${trainerId}
+            )
           FOR UPDATE
         `;
 
@@ -383,6 +395,7 @@ export class TrainingProgramVersionRepository {
         const programUpdate = await tx.trainingProgram.updateMany({
           where: {
             id: programId,
+            trainerId,
             status: { not: 'ARCHIVED' },
           },
           data: {

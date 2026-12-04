@@ -1,7 +1,6 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 
-import { UsersService } from '#core/accounts/public-api';
 import { TrainerDashboardRepository } from '../repositories/trainer-dashboard.repository.js';
 import { TrainerDashboardService } from '../services/trainer-dashboard.service.js';
 
@@ -11,10 +10,7 @@ const now = new Date('2026-11-20T14:30:00.000Z');
 describe('Trainer dashboard overview capability boundary', () => {
   const users = { getAccountCapabilities: vi.fn() };
   const repo = { countOverview: vi.fn() };
-  const service = new TrainerDashboardService(
-    users as unknown as UsersService,
-    repo as unknown as TrainerDashboardRepository,
-  );
+  const service = new TrainerDashboardService(users, repo as unknown as TrainerDashboardRepository);
 
   it('allows approved trainer capability even if the old session role is ATHLETE', async () => {
     users.getAccountCapabilities.mockResolvedValueOnce({
@@ -66,10 +62,7 @@ describe('Trainer dashboard overview capability boundary', () => {
 describe('Trainer individual-client progress permission boundary', () => {
   const users = { getAccountCapabilities: vi.fn() };
   const repo = { countClientProgress: vi.fn() };
-  const service = new TrainerDashboardService(
-    users as unknown as UsersService,
-    repo as unknown as TrainerDashboardRepository,
-  );
+  const service = new TrainerDashboardService(users, repo as unknown as TrainerDashboardRepository);
 
   it('reads only the live trainer-owned relationship and a bounded 30-day window', async () => {
     users.getAccountCapabilities.mockResolvedValueOnce({

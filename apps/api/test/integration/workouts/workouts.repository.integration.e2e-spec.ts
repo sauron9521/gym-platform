@@ -1,17 +1,18 @@
 import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 import { TrainingProgramsModule } from '../../../src/core/training-programs/training-programs.module.js';
 import { PrismaModule, PrismaService } from '../../../src/infra/database/index.js';
 import { WorkoutsModule } from '../../../src/core/workouts/workouts.module.js';
 import { WorkoutStartStateChanged } from '../../../src/core/workouts/application/workout-start.js';
+import { WorkoutsService } from '../../../src/core/workouts/services/workouts.service.js';
 import { WorkoutsRepository } from '../../../src/core/workouts/repositories/workouts.repository.js';
 import { TrainingProgramAssignmentRepository } from '../../../src/core/training-programs/repositories/training-program-assignment.repository.js';
 
@@ -271,6 +272,126 @@ describe('WorkoutsRepository.createFromProgram integration (e2e)', () => {
       await app?.close();
     }
   }, 20_000);
+
+  it.each(['create', 'start', 'complete'] as const)(
+    'denies stale Athlete %s after Admin promotion at the write boundary',
+    async (operation) => {
+      const fixture = await createFixture();
+      const service = app!.get(WorkoutsService);
+      const actor = { id: fixture.athleteId, role: 'ATHLETE' as const };
+      const input = {
+        assignmentId: fixture.assignmentId,
+        programWorkoutId: fixture.programWorkoutId,
+      };
+      const workout =
+        operation === 'create'
+          ? null
+          : await repository.createFromProgram({ athleteId: actor.id, ...input });
+      if (operation === 'complete') {
+        await repository.startWorkout({
+          id: workout!.id,
+          athleteId: actor.id,
+          startedAt: new Date(),
+        });
+        await prisma.workoutSet.updateMany({
+          where: { workoutExercise: { workoutId: workout!.id } },
+          data: { status: 'COMPLETED', actualReps: 8, completedAt: new Date() },
+        });
+      }
+      const assignmentBefore = await prisma.trainingProgramAssignment.findUniqueOrThrow({
+        where: { id: fixture.assignmentId },
+      });
+      const workoutBefore = workout
+        ? await prisma.workout.findUniqueOrThrow({ where: { id: workout.id } })
+        : null;
+      const promote = async () =>
+        prisma.user.update({ where: { id: actor.id }, data: { role: 'ADMIN' } });
+      const create = repository.createFromProgram.bind(repository);
+      const start = repository.startWorkout.bind(repository);
+      const complete = repository.completeWorkout.bind(repository);
+      const spy =
+        operation === 'create'
+          ? vi.spyOn(repository, 'createFromProgram').mockImplementationOnce(async (command) => {
+              await promote();
+              return create(command);
+            })
+          : operation === 'start'
+            ? vi.spyOn(repository, 'startWorkout').mockImplementationOnce(async (command) => {
+                await promote();
+                return start(command);
+              })
+            : vi.spyOn(repository, 'completeWorkout').mockImplementationOnce(async (command) => {
+                await promote();
+                return complete(command);
+              });
+      try {
+        const result =
+          operation === 'create'
+            ? service.createFromProgram(actor, input)
+            : operation === 'start'
+              ? service.start(workout!.id, actor)
+              : service.complete(workout!.id, actor);
+        await expect(result).rejects.toBeInstanceOf(ForbiddenException);
+        expect(spy).toHaveBeenCalledOnce();
+        expect(
+          await prisma.trainingProgramAssignment.findUniqueOrThrow({
+            where: { id: fixture.assignmentId },
+          }),
+        ).toEqual(assignmentBefore);
+        if (workoutBefore) {
+          expect(await prisma.workout.findUniqueOrThrow({ where: { id: workout!.id } })).toEqual(
+            workoutBefore,
+          );
+        } else {
+          expect(await prisma.workout.count({ where: { athleteId: actor.id } })).toBe(0);
+        }
+      } finally {
+        spy.mockRestore();
+        await prisma.user.update({ where: { id: actor.id }, data: { role: 'ATHLETE' } });
+      }
+    },
+  );
+
+  it.each(['create', 'start'] as const)(
+    'fails closed for resource-first %s without waiting on a concurrent owner suspension',
+    async (operation) => {
+      const fixture = await createFixture();
+      const input = {
+        athleteId: fixture.athleteId,
+        assignmentId: fixture.assignmentId,
+        programWorkoutId: fixture.programWorkoutId,
+      };
+      const workout = operation === 'start' ? await repository.createFromProgram(input) : null;
+      await prisma.$transaction(
+        async (tx) => {
+          await tx.user.update({ where: { id: fixture.athleteId }, data: { status: 'SUSPENDED' } });
+          const result =
+            operation === 'create'
+              ? repository.createFromProgram(input)
+              : repository.startWorkout({
+                  id: workout!.id,
+                  athleteId: fixture.athleteId,
+                  startedAt: new Date(),
+                });
+          await expect(result).rejects.toBeInstanceOf(NotFoundException);
+          expect(
+            await tx.trainingProgramAssignment.findUniqueOrThrow({
+              where: { id: fixture.assignmentId },
+              select: { startedAt: true },
+            }),
+          ).toEqual({ startedAt: null });
+          expect(await tx.workout.count({ where: { athleteId: fixture.athleteId } })).toBe(
+            workout ? 1 : 0,
+          );
+          if (workout)
+            expect(await tx.workout.findUniqueOrThrow({ where: { id: workout.id } })).toMatchObject(
+              { status: 'PLANNED', startedAt: null },
+            );
+        },
+        { timeout: 10_000 },
+      );
+    },
+  );
 
   it('creates a workout with exercises and planned sets from an active program', async () => {
     const fixture = await createFixture();

@@ -1,7 +1,7 @@
 import { AdminNotificationInboxRepository } from '../../../src/core/notifications/repositories/admin-notification-inbox.repository.js';
 import { AdminNotificationInboxController } from '../../../src/interfaces/admin/notifications/controllers/admin-notification-inbox.controller.js';
 import { AdminNotificationsApiModule } from '../../../src/interfaces/admin/notifications/admin-notifications-api.module.js';
-import { Injectable, Module, type INestApplication } from '@nestjs/common';
+import { Inject, Injectable, Module, type INestApplication } from '@nestjs/common';
 import { ModulesContainer } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { Test, type TestingModule } from '@nestjs/testing';
@@ -48,6 +48,10 @@ import { ExercisesModule } from '../../../src/core/exercises/exercises.module.js
 import {
   ExercisesService,
   ExerciseTrainerAccessService,
+  WORKOUT_EXERCISE_READER,
+  type WorkoutExerciseReader,
+  TRAINING_PROGRAM_EXERCISE_READER,
+  type TrainingProgramExerciseReader,
 } from '../../../src/core/exercises/public-api.js';
 import { ExercisesRepository } from '../../../src/core/exercises/repositories/exercises.repository.js';
 import { ExerciseTrainerAccessRepository } from '../../../src/core/exercises/repositories/exercise-trainer-access.repository.js';
@@ -61,6 +65,10 @@ import { TrainerAthleteRelationshipsModule } from '../../../src/core/trainer-ath
 import {
   TrainerAthletesService,
   TrainerDashboardService,
+  EXERCISE_ACCESS_READER,
+  type ExerciseAccessReader,
+  PROGRAM_RELATIONSHIP_READER,
+  type ProgramRelationshipReader,
 } from '../../../src/core/trainer-athlete-relationships/public-api.js';
 import { TrainerAthletesRepository } from '../../../src/core/trainer-athlete-relationships/repositories/trainer-athletes.repository.js';
 import { TrainerDashboardRepository } from '../../../src/core/trainer-athlete-relationships/repositories/trainer-dashboard.repository.js';
@@ -174,6 +182,8 @@ class TrainerAthletesBoundaryProbe {
   constructor(
     readonly relationships: TrainerAthletesService,
     readonly dashboard: TrainerDashboardService,
+    @Inject(EXERCISE_ACCESS_READER) readonly reader: ExerciseAccessReader,
+    @Inject(PROGRAM_RELATIONSHIP_READER) readonly programReader: ProgramRelationshipReader,
   ) {}
 }
 
@@ -185,6 +195,8 @@ class ExercisesBoundaryProbe {
   constructor(
     readonly exercises: ExercisesService,
     readonly access: ExerciseTrainerAccessService,
+    @Inject(WORKOUT_EXERCISE_READER) readonly reader: WorkoutExerciseReader,
+    @Inject(TRAINING_PROGRAM_EXERCISE_READER) readonly programReader: TrainingProgramExerciseReader,
   ) {}
 }
 
@@ -606,6 +618,10 @@ describe('App (e2e)', () => {
       modules.filter((module) => module.metatype === TrainerAthleteRelationshipsModule),
     ).toHaveLength(1);
     expect(probe.relationships).toBe(core.get(TrainerAthletesService, { strict: true }));
+    expect(probe.reader).toBe(probe.relationships);
+    expect(core.get(EXERCISE_ACCESS_READER, { strict: true })).toBe(probe.relationships);
+    expect(probe.programReader).toBe(probe.relationships);
+    expect(core.get(PROGRAM_RELATIONSHIP_READER, { strict: true })).toBe(probe.relationships);
     expect(probe.dashboard).toBe(core.get(TrainerDashboardService, { strict: true }));
     for (const provider of [
       TrainerAthletesService,
@@ -673,6 +689,10 @@ describe('App (e2e)', () => {
       .get(ExercisesBoundaryProbe, { strict: true });
     expect(modules.filter((module) => module.metatype === ExercisesModule)).toHaveLength(1);
     expect(probe.exercises).toBe(core.get(ExercisesService, { strict: true }));
+    expect(probe.reader).toBe(probe.exercises);
+    expect(core.get(WORKOUT_EXERCISE_READER, { strict: true })).toBe(probe.exercises);
+    expect(probe.programReader).toBe(probe.exercises);
+    expect(core.get(TRAINING_PROGRAM_EXERCISE_READER, { strict: true })).toBe(probe.exercises);
     expect(probe.access).toBe(core.get(ExerciseTrainerAccessService, { strict: true }));
     for (const provider of [
       ExercisesService,

@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { AuthenticationStorage } from '@nestjs/authentication';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AuthCleanupLockService } from '../../../src/core/authentication/services/auth-cleanup-lock.service.js';
+import { TokenCleanupService } from '../../../src/core/authentication/services/token-cleanup.service.js';
 import { PrismaSessionStore } from '../../../src/core/authentication/stores/prisma-session.store.js';
 import { PrismaTokenStore } from '../../../src/core/authentication/stores/prisma-token.store.js';
 import { PrismaModule, PrismaService } from '../../../src/infra/database/index.js';
@@ -26,6 +27,7 @@ describe('Auth retention batching and cross-replica lock (PostgreSQL)', () => {
         PrismaTokenStore,
         PrismaSessionStore,
         AuthCleanupLockService,
+        TokenCleanupService,
         { provide: AuthenticationStorage, useValue: { registerSource: () => undefined } },
       ],
     }).compile();
@@ -175,7 +177,27 @@ describe('Auth retention batching and cross-replica lock (PostgreSQL)', () => {
     );
   });
 
-  it('allows one PostgreSQL session lock holder and releases it on completion', async () => {
+  it('skips scheduled cleanup while a peer holds the lock and resumes after release', async () => {
+    const peerLock = new AuthCleanupLockService(app.get(ConfigService));
+    const cleanup = app.get(TokenCleanupService);
+    const expired = new Date('2000-01-01T00:00:00.000Z');
+    const activeExpiry = new Date('2100-01-01T00:00:00.000Z');
+    const expiredId = randomUUID();
+    const activeId = randomUUID();
+    await prisma.session.createMany({
+      data: [
+        { id: expiredId, userId, createdAt: expired, lastActiveAt: expired, expiresAt: expired },
+        {
+          id: activeId,
+          userId,
+          createdAt: new Date(),
+          lastActiveAt: new Date(),
+          expiresAt: activeExpiry,
+        },
+      ],
+    });
+    const persisted = () => prisma.session.count({ where: { id: { in: [expiredId, activeId] } } });
+
     let release!: () => void;
     let entered!: () => void;
     const holding = new Promise<void>((resolve) => {
@@ -185,22 +207,30 @@ describe('Auth retention batching and cross-replica lock (PostgreSQL)', () => {
       entered = resolve;
     });
 
-    const first = advisory.runExclusive(async () => {
+    const first = peerLock.runExclusive(async () => {
       entered();
       await holding;
     });
     try {
-      await acquired;
-      const second = await advisory.runExclusive(async () => {
-        throw new Error('A competing replica must not execute cleanup');
-      });
-      expect(second).toBe(false);
+      await Promise.race([
+        acquired,
+        first.then(() => {
+          throw new Error('Peer returned before holding the cleanup lock');
+        }),
+      ]);
+      await cleanup.cleanupExpiredTokens();
+      expect(await persisted()).toBe(2);
     } finally {
       release();
       await first;
     }
 
-    await expect(advisory.runExclusive(async () => undefined)).resolves.toBe(true);
+    await cleanup.cleanupExpiredTokens();
+    expect(await prisma.session.findUnique({ where: { id: expiredId } })).toBeNull();
+    expect(await persisted()).toBe(1);
+
+    await cleanup.cleanupExpiredTokens();
+    expect(await persisted()).toBe(1);
   });
 
   it('releases the advisory lock even when cleanup fails', async () => {

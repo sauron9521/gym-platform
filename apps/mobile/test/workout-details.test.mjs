@@ -24,14 +24,14 @@ test('protected detail route uses typed API and account-scoped invalidation', ()
   const screen = read('../src/screens/workouts/ui/workout-details-screen.tsx');
   assert.ok(existsSync(new URL('../src/app/workouts/[id].tsx', import.meta.url)));
   assert.match(root, /name="workouts\/\[id\]"/);
-  assert.match(query, /api\.GET\('\/workouts\/\{id\}'/);
+  assert.match(query, /api\.GET\('\/v1\/workouts\/\{id\}'/);
   assert.match(query, /api\.POST\('\/workouts\/\{id\}\/start'/);
   assert.match(query, /api\.POST\('\/workouts\/\{id\}\/complete'/);
   assert.match(query, /accountQueryKeys\.workoutDetail/);
   assert.match(query, /accountQueryKeys\.workouts\(request\.accountId\)/);
   assert.match(query, /isSessionExpired\(response\.response\.status\)/);
   assert.match(query, /mobileReadError\(response\.response\.status/);
-  assert.match(query, /getQueryData\(accountQueryKeys\.me\(account\.id\)\)/);
+  assert.match(query, /getQueryData\(markerKey\)/);
   assert.match(list, /testID="workouts-refresh"/);
   assert.match(list, /router\.push/);
   const controller = read('../src/screens/workouts/model/use-workout-details.ts');

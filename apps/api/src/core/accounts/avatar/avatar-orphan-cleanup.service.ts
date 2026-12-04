@@ -1,8 +1,8 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 
 import { UsersRepository } from '../repositories/users.repository.js';
-import { AvatarDiskStorage } from './avatar-disk.storage.js';
+import { AVATAR_STORAGE, type AvatarStorage } from './avatar-storage.contract.js';
 
 const GRACE_PERIOD_MS = 24 * 60 * 60 * 1000;
 const MAX_CLEANUP_BATCH = 100;
@@ -17,7 +17,7 @@ export class AvatarOrphanCleanupService {
 
   constructor(
     private readonly usersRepository: UsersRepository,
-    private readonly storage: AvatarDiskStorage,
+    @Inject(AVATAR_STORAGE) private readonly storage: AvatarStorage,
   ) {}
 
   @Cron('0 4 * * *', { timeZone: 'Europe/Kyiv', waitForCompletion: true })

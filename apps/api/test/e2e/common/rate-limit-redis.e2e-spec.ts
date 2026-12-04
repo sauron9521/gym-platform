@@ -4,8 +4,9 @@ import { Controller, Get, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import type { Redis } from 'ioredis';
 import request from 'supertest';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 
 import { StableHttpOperation } from '../../../src/common/http/stable-http-operation.decorator.js';
 
@@ -102,6 +103,34 @@ redisDescribe('distributed throttling (Redis + HTTP)', () => {
     await request(a.getHttpServer()).get('/distributed-rate-test').expect(429);
     await request(b.getHttpServer()).get('/distributed-rate-test').expect(429);
   });
+
+  it('fails closed on a disconnected replica and preserves the shared quota after reconnecting', async () => {
+    const first = storageForRedis();
+    const second = storageForRedis();
+    storages.push(first, second);
+    const prefix = randomUUID();
+    const a = await makeApp(first, prefix);
+    apps.push(a);
+    const b = await makeApp(second, prefix);
+    apps.push(b);
+
+    const client = (first as unknown as { redis: Redis | null }).redis;
+    if (!client) throw new Error('Redis must be enabled for this suite');
+
+    const aHttp = request(a.getHttpServer());
+    const bHttp = request(b.getHttpServer());
+    await aHttp.get('/distributed-rate-test').expect(200);
+
+    // Disconnect only one replica's client, leaving Redis and the peer reachable.
+    client.disconnect();
+    await vi.waitFor(() => expect(client.status).toBe('end'), { timeout: 5_000 });
+    await aHttp.get('/distributed-rate-test').expect(503);
+    await bHttp.get('/distributed-rate-test').expect(200);
+    await bHttp.get('/distributed-rate-test').expect(429);
+
+    await client.connect();
+    await aHttp.get('/distributed-rate-test').expect(429);
+  }, 20_000);
 
   it('preserves an existing stock Nest counter across a controller/handler rename without sharing unrelated buckets', async () => {
     const tracker = randomUUID();

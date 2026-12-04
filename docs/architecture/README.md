@@ -59,6 +59,27 @@ These refine ADR-008 and retain its implementation and security gates.
 
 - [OVRANTO Naming & Terminology Strategy v1.0](naming/README.md): owner-approved N01–N10, including interfaces, aliases and export boundaries; implementation and release acceptance remain separate.
 
+## Current architecture evidence
+
+- [System context, containers and architecture maps](current-system-maps.md): AM01–AM10, scoped source snapshot and links to canonical contracts.
+- [Architecture acceptance reconciliation](../audits/architecture-governance-acceptance-reconciliation-2026-12-02.md): current AAR evidence addenda and issue-backed residual debt review.
+
+### Decision implementation readback — 2026-12-03
+
+Reviewed main [64da6a8](https://github.com/sauron9521/ovranto/commit/64da6a8f3cb305aa51bd3ba4685046b65a2bbb3a). The original table above is historical; the decision identifiers, approval dates and rationale remain unchanged. The following evidence supersedes stale implementation descriptions, not the decisions:
+
+| ADR | Current implementation disposition                                                                                                                                                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 005 | #359 closed; #367 remains open for compatibility cleanup after Trainer cutover.                                                                                                       |
+| 006 | Actual consumer and export inventory and scoped runtime profiles verified in [AAR15.6](adr-006-shared-package-boundaries.md); #370 remains open for remaining cross-runtime evidence. |
+| 007 | CA09 and epic #718 closed (#727 closed); accepted selected operations, not all legacy paths. #920 remains open for broader enforcement.                                               |
+| 008 | Notifications module, outbox, inbox, settings and email/retention services exist; #563/#568/#569/#579 open for remaining delivery/operational acceptance.                             |
+| 009 | Existing limited state-store pilots remain accepted within scope; native acceptance remains separate.                                                                                 |
+| 010 | ABI08 accepted within recorded scope, #909 closed; Core move and NM12 evidence recorded.                                                                                              |
+| 011 | Ten scoped resolver profiles and peer ratchets verified in AAR15.6; #1006 remains open for remaining scope.                                                                           |
+
+The seven registered identifiers ADR-005–011 retain their existing paths, including ADR-008 at notifications.md. Do not infer missing ADR-001–004 or infer release GO from an implementation review. Existing scoped evidence and unresolved exceptions remain linked from their owner issues.
+
 ## Maintaining the register
 
 Assign a unique new identifier for each new decision, record its date, scope, owner review status, related issue and implementation evidence. Distinguish Proposed, Accepted, Superseded and Rejected decisions; keep evidence and partial delivery status separate. Preserve old document paths or update references deliberately. Do not overwrite the historical rationale, infer owner approval from a merge, or claim production readiness from architecture acceptance. Update this index in the same PR when an ADR or its status changes.

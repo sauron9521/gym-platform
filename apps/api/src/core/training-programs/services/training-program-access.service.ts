@@ -1,11 +1,16 @@
 import {
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 
-import { UsersService } from '#core/accounts/public-api';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilityChecks,
+} from '#core/accounts/public-api';
+import { trainerOwnedProgramWhere } from '../policies/training-program-owner-read.policy.js';
 import { TrainingProgramCrudRepository } from '../repositories/training-program-crud.repository.js';
 import { TrainingProgramVersionRepository } from '../repositories/training-program-version.repository.js';
 
@@ -16,19 +21,23 @@ export class TrainingProgramAccessService {
   constructor(
     private readonly crudRepository: TrainingProgramCrudRepository,
     private readonly versionRepository: TrainingProgramVersionRepository,
-    private readonly usersService: UsersService,
+    @Inject(ACCOUNT_CAPABILITIES_READER)
+    private readonly accountCapabilities: Pick<
+      AccountCapabilityChecks,
+      'getAccountCapabilities' | 'hasTrainerCapability'
+    >,
   ) {}
 
   /** Check the persisted account on every operation, not an outdated session role. */
   async assertTrainer(actor: TrainingProgramActor): Promise<void> {
-    if (!(await this.usersService.hasTrainerCapability(actor.id))) {
+    if (!(await this.accountCapabilities.hasTrainerCapability(actor.id))) {
       throw new ForbiddenException('Only active trainers can manage training programs');
     }
   }
 
   /** Fresh persisted account check for read/list access; no session role gating. */
   async assertAssignmentParticipant(actor: TrainingProgramActor): Promise<void> {
-    const capabilities = await this.usersService.getAccountCapabilities(actor.id);
+    const capabilities = await this.accountCapabilities.getAccountCapabilities(actor.id);
     if (!capabilities.athlete || capabilities.admin) {
       throw new ForbiddenException('Only active participants can access program assignments');
     }
@@ -37,9 +46,10 @@ export class TrainingProgramAccessService {
   async assertEditableDraft(actor: TrainingProgramActor, programId: string, versionId: string) {
     await this.assertTrainer(actor);
 
-    const program = await this.crudRepository.findProgramById(programId, {
-      trainerId: actor.id,
-    });
+    const program = await this.crudRepository.findProgramById(
+      programId,
+      trainerOwnedProgramWhere(actor.id),
+    );
 
     if (!program) {
       throw new NotFoundException('Training program not found.');
@@ -51,6 +61,7 @@ export class TrainingProgramAccessService {
 
     const version = await this.versionRepository.findVersionForEditing(versionId, {
       programId,
+      program: trainerOwnedProgramWhere(actor.id),
     });
 
     if (!version) {

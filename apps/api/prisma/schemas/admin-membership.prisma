@@ -1,0 +1,61 @@
+// #288 R4b: additive storage only. Not a runtime authorization source.
+enum AdminStaffRole {
+  SUPER_ADMIN
+  ADMIN
+  MODERATOR
+}
+
+enum AdminMembershipStatus {
+  PENDING_REVIEW
+  ACTIVE
+  REVOKED
+}
+
+enum AdminMembershipOrigin {
+  LEGACY_ADMIN_INVENTORY
+  EXPLICIT_ASSIGNMENT
+  OPERATOR_BOOTSTRAP
+}
+
+model AdminMembership {
+  userId String @id @map("user_id")
+  role AdminStaffRole @default(ADMIN)
+  status AdminMembershipStatus @default(PENDING_REVIEW)
+  origin AdminMembershipOrigin
+  sessionEpoch String @default(dbgenerated("gen_random_uuid()")) @map("session_epoch") @db.Uuid
+
+  grantedAt DateTime? @map("granted_at") @db.Timestamptz(3)
+  grantedById String? @map("granted_by_id")
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokedById String? @map("revoked_by_id")
+  bootstrapReceiptUserId String? @unique @map("bootstrap_receipt_user_id")
+
+  user User @relation("AdminMembershipOwner", fields: [userId], references: [id], onDelete: Restrict)
+  grantedBy User? @relation("AdminMembershipGrantor", fields: [grantedById], references: [id], onDelete: Restrict)
+  revokedBy User? @relation("AdminMembershipRevoker", fields: [revokedById], references: [id], onDelete: Restrict)
+  bootstrapReceipt AdminMembershipBootstrapReceipt? @relation(fields: [bootstrapReceiptUserId], references: [userId], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, role])
+  @@index([grantedById])
+  @@index([revokedById])
+  @@map("admin_memberships")
+}
+
+// One immutable offline bootstrap receipt per database, not a grantor User.
+model AdminMembershipBootstrapReceipt {
+  userId String @id @map("user_id")
+  slot Int @unique @default(1)
+  environment String @db.VarChar(64)
+  databaseName String @map("database_name") @db.VarChar(63)
+  reviewFingerprint String @map("review_fingerprint") @db.VarChar(64)
+  approvalDigest String @map("approval_digest") @db.VarChar(64)
+  occurredAt DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  membership AdminMembership?
+
+  @@map("admin_membership_bootstrap_receipts")
+}

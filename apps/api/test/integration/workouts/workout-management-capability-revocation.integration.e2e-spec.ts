@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto';
 
-import { ForbiddenException, type INestApplication } from '@nestjs/common';
+import { ForbiddenException, NotFoundException, type INestApplication } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
+import { WorkoutsRepository } from '../../../src/core/workouts/repositories/workouts.repository.js';
 import { WorkoutsService } from '../../../src/core/workouts/services/workouts.service.js';
 import { UsersRepository } from '../../../src/core/accounts/repositories/users.repository.js';
 import { UsersService } from '../../../src/core/accounts/services/users.service.js';
@@ -59,6 +60,133 @@ describe('Workout management capability revocation (PostgreSQL)', () => {
       await app?.close();
     }
   }, 20_000);
+
+  it('preserves personal workout ownership across independent staff membership changes', async () => {
+    const grantor = await prisma.user.create({
+      data: { email: randomUUID() + '@example.test', passwordHash: 'fixture', role: 'ADMIN' },
+    });
+    const foreign = await prisma.user.create({
+      data: { email: randomUUID() + '@example.test', passwordHash: 'fixture', role: 'ATHLETE' },
+    });
+    const actor = { id: athleteId, role: 'ATHLETE' as const };
+    const other = { id: foreign.id, role: 'ATHLETE' as const };
+    const workout = await prisma.workout.create({
+      data: { title: 'Own workout', athleteId, createdById: athleteId },
+    });
+    workoutIds.push(workout.id);
+    try {
+      const assertScope = async () => {
+        await expect(workouts.findOne(workout.id, actor)).resolves.toMatchObject({
+          id: workout.id,
+        });
+        await expect(workouts.findOne(workout.id, other)).rejects.toBeInstanceOf(NotFoundException);
+      };
+      await assertScope();
+      const membership = await prisma.adminMembership.create({
+        data: {
+          userId: athleteId,
+          role: 'SUPER_ADMIN',
+          status: 'ACTIVE',
+          origin: 'EXPLICIT_ASSIGNMENT',
+          grantedAt: new Date(),
+          grantedById: grantor.id,
+        },
+      });
+      await assertScope();
+      await prisma.adminMembership.update({
+        where: { userId: athleteId },
+        data: { role: 'MODERATOR' },
+      });
+      await assertScope();
+      await prisma.adminMembership.update({
+        where: { userId: athleteId },
+        data: { status: 'REVOKED', revokedAt: membership.grantedAt!, revokedById: grantor.id },
+      });
+      await assertScope();
+      await workouts.update(workout.id, actor, { title: 'Still owned' });
+      expect(await prisma.workout.findUnique({ where: { id: workout.id } })).toMatchObject({
+        title: 'Still owned',
+        athleteId,
+      });
+    } finally {
+      await prisma.adminMembership.deleteMany({ where: { userId: athleteId } });
+      await prisma.user.deleteMany({ where: { id: { in: [grantor.id, foreign.id] } } });
+    }
+  });
+
+  it.each(['suspension', 'Admin promotion'] as const)(
+    'denies stale positive workout reads after %s',
+    async (change) => {
+      await prisma.user.update({
+        where: { id: athleteId },
+        data: { status: 'ACTIVE', role: 'ATHLETE' },
+      });
+      const workout = await prisma.workout.create({
+        data: {
+          title: `Read eligibility ${suffix}`,
+          athleteId,
+          createdById: athleteId,
+          status: 'COMPLETED',
+          completedAt: new Date(),
+          idempotencyKey: randomUUID(),
+          idempotencyFingerprint: 'fixture',
+        },
+        select: { id: true, idempotencyKey: true },
+      });
+      workoutIds.push(workout.id);
+      const repository = app!.get(WorkoutsRepository);
+      const actor = { id: athleteId, role: 'ATHLETE' as const };
+      const query = { page: 1, limit: 100 };
+      const original = usersRepository.findCapabilitySnapshot.bind(usersRepository);
+      const data =
+        change === 'suspension' ? { status: 'SUSPENDED' as const } : { role: 'ADMIN' as const };
+      const spy = vi.spyOn(usersRepository, 'findCapabilitySnapshot');
+      async function stalePreflight() {
+        await prisma.user.update({
+          where: { id: athleteId },
+          data: { status: 'ACTIVE', role: 'ATHLETE' },
+        });
+        spy.mockImplementationOnce(async (id) => {
+          const snapshot = await original(id);
+          await prisma.user.update({ where: { id }, data });
+          return snapshot;
+        });
+      }
+      try {
+        expect(await workouts.findOne(workout.id, actor)).toMatchObject({ id: workout.id });
+        expect(await repository.findCompletedExport(workout.id, athleteId)).not.toBeNull();
+        expect(
+          await repository.findByIdempotencyKey(athleteId, workout.idempotencyKey!),
+        ).not.toBeNull();
+
+        await stalePreflight();
+        expect(await workouts.findMany(actor, query)).toMatchObject({
+          data: [],
+          meta: { total: 0 },
+        });
+        await stalePreflight();
+        expect(await workouts.findMany(actor, { ...query, view: 'summary' })).toMatchObject({
+          data: [],
+          meta: { total: 0 },
+        });
+        await stalePreflight();
+        await expect(workouts.findOne(workout.id, actor)).rejects.toBeInstanceOf(NotFoundException);
+        await stalePreflight();
+        await expect(
+          workouts.exportCompleted(workout.id, actor, { locale: 'en' }),
+        ).rejects.toBeInstanceOf(NotFoundException);
+        expect(
+          await repository.findByIdempotencyKey(athleteId, workout.idempotencyKey!),
+        ).toBeNull();
+      } finally {
+        spy.mockRestore();
+        await prisma.user.update({
+          where: { id: athleteId },
+          data: { status: 'ACTIVE', role: 'ATHLETE' },
+        });
+      }
+    },
+  );
 
   it.each(['edit', 'cancel'] as const)(
     'denies a stale Athlete %s when promotion commits before the locked write',

@@ -124,3 +124,69 @@ test('external routes, operation IDs, authentication realms and retry headers st
     }
   }
 });
+
+test('API03 versioned read routes preserve their legacy contracts and have distinct v1 operation IDs', () => {
+  for (const [path, id] of [
+    ['/exercises', 'ExercisesController_findMany'],
+    ['/exercises/{id}', 'ExercisesController_findOne'],
+    ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
+    ['/exercises/equipment', 'ExercisesController_listEquipment'],
+    ['/body-measurements', 'BodyMeasurementsController_findMany'],
+    ['/training-programs', 'TrainingProgramsController_findMany'],
+    ['/training-programs/{programId}', 'TrainingProgramsController_findOne'],
+    ['/training-programs/{programId}/versions', 'TrainingProgramVersionsController_findVersions'],
+    [
+      '/training-programs/{programId}/published-versions',
+      'TrainingProgramVersionsController_findPublishedVersions',
+    ],
+    [
+      '/training-programs/{programId}/versions/{versionId}',
+      'TrainingProgramVersionsController_findVersion',
+    ],
+    ['/training-programs/assignments', 'TrainingProgramAssignmentsController_findManyAssignments'],
+    [
+      '/training-programs/assignments/{assignmentId}',
+      'TrainingProgramAssignmentsController_findOneAssignment',
+    ],
+    ['/workouts', 'WorkoutsController_findMany'],
+    ['/notifications', 'NotificationInboxController_list'],
+    ['/notifications/unread-count', 'NotificationInboxController_unreadCount'],
+    ['/notifications/{id}', 'NotificationInboxController_detail'],
+    ['/admin/notifications', 'AdminNotificationInboxController_list'],
+    ['/admin/notifications/unread-count', 'AdminNotificationInboxController_unreadCount'],
+    ['/admin/notifications/{id}', 'AdminNotificationInboxController_detail'],
+    ['/workouts/{id}', 'WorkoutsController_findOne'],
+    ['/workouts/{id}/export', 'WorkoutsController_exportCompleted'],
+    ['/body-measurements/statistics', 'BodyMeasurementsController_statistics'],
+    ['/body-measurements/{id}', 'BodyMeasurementsController_findOne'],
+    ['/workout-analytics/summary', 'WorkoutAnalyticsController_summary'],
+    ['/workout-analytics/personal-records', 'WorkoutAnalyticsController_personalRecords'],
+    [
+      '/workout-analytics/exercises/{exerciseId}/previous-sets',
+      'WorkoutAnalyticsController_previousSets',
+    ],
+    ['/workout-analytics/exercises/{exerciseId}', 'WorkoutAnalyticsController_exercise'],
+  ]) {
+    const legacy = openapi.paths[path]?.get;
+    assert.ok(legacy);
+    assert.equal(legacy.operationId, id);
+    assert.deepEqual(openapi.paths[`/v1${path}`]?.get, {
+      ...legacy,
+      operationId: `${id}_v1`,
+    });
+  }
+
+  const operations = Object.entries(openapi.paths).flatMap(([path, item]) =>
+    Object.entries(item)
+      .filter(([method]) =>
+        ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'].includes(method),
+      )
+      .map(([method, operation]) => [method + ' ' + path, operation.operationId]),
+  );
+  const byId = new Map();
+  for (const [route, id] of operations) {
+    assert.ok(id, route + ' is missing an operation ID');
+    assert.ok(!byId.has(id), id + ' is shared by ' + byId.get(id) + ' and ' + route);
+    byId.set(id, route);
+  }
+});

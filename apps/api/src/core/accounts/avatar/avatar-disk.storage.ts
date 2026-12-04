@@ -6,6 +6,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { AppConfigService } from '#common/config/app-config.types';
 
+import type { AvatarStorage } from './avatar-storage.contract.js';
 import { assertAvatarKey, type AvatarExtension } from './avatar-validation.js';
 
 /**
@@ -13,7 +14,7 @@ import { assertAvatarKey, type AvatarExtension } from './avatar-validation.js';
  * Replace with persistent object storage for multi-instance production.
  */
 @Injectable()
-export class AvatarDiskStorage {
+export class AvatarDiskStorage implements AvatarStorage {
   private readonly directory: string;
 
   constructor(@Inject(ConfigService) config: AppConfigService) {

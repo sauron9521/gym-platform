@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
@@ -49,6 +50,7 @@ describe('Body Measurements (HTTP + PostgreSQL)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
+    enableUriVersioning(app);
     app.useGlobalPipes(new StandardSchemaValidationPipe());
     await app.init();
 
@@ -198,6 +200,70 @@ describe('Body Measurements (HTTP + PostgreSQL)', () => {
       .get('/body-measurements/' + measurementId)
       .set('Cookie', firstCookie)
       .expect(200);
+  });
+
+  it('serves the same versioned measurement reads to the owner using a cookie or bearer token', async () => {
+    const http = request(app.getHttpServer());
+    const issued = await http.post('/auth/token').send({ email: firstEmail, password }).expect(200);
+    const ownerBearer = 'Bearer ' + String(issued.body.accessToken);
+    for (const path of [
+      '/body-measurements?page=1&limit=10',
+      '/body-measurements/statistics?metric=weightKg&range=30d',
+      '/body-measurements/' + measurementId,
+    ]) {
+      const legacy = await http.get(path).set('Cookie', firstCookie).expect(200);
+      await http.get('/v1' + path).expect(401);
+      const session = await http
+        .get('/v1' + path)
+        .set('Cookie', firstCookie)
+        .expect(200);
+      const bearer = await http
+        .get('/v1' + path)
+        .set('Authorization', ownerBearer)
+        .expect(200);
+      const { asOf: _legacyAsOf, ...expected } = legacy.body;
+      for (const versioned of [session, bearer]) {
+        const { asOf, ...actual } = versioned.body;
+        expect(actual).toEqual(expected);
+        if (legacy.body.asOf !== undefined) expect(asOf).toEqual(expect.any(String));
+      }
+    }
+  });
+
+  it('retains owner isolation and leaves writes on the existing URIs', async () => {
+    const http = request(app.getHttpServer());
+    const detailPath = '/v1/body-measurements/' + measurementId;
+    const foreign = await http.get(detailPath).set('Cookie', secondCookie).expect(404);
+    const absent = await http
+      .get('/v1/body-measurements/' + randomUUID())
+      .set('Cookie', secondCookie)
+      .expect(404);
+    expect(absent.body).toMatchObject({ code: foreign.body.code, message: foreign.body.message });
+    expect(
+      (await http.get('/v1/body-measurements').set('Cookie', secondCookie).expect(200)).body.data,
+    ).toEqual([]);
+    expect(
+      (
+        await http
+          .get('/v1/body-measurements/statistics?metric=weightKg')
+          .set('Cookie', secondCookie)
+          .expect(200)
+      ).body.series,
+    ).toEqual([]);
+
+    await http
+      .get('/v1/body-measurements/statistics?metric=unknown')
+      .set('Cookie', firstCookie)
+      .expect(400);
+    await http.get('/v2/body-measurements').set('Cookie', firstCookie).expect(404);
+    await http
+      .post('/v1/body-measurements')
+      .set('Cookie', firstCookie)
+      .send({ weightKg: 90 })
+      .expect(404);
+    await http.patch(detailPath).set('Cookie', firstCookie).send({ weightKg: 90 }).expect(404);
+    await http.delete(detailPath).set('Cookie', firstCookie).expect(404);
+    await http.get(detailPath).set('Cookie', firstCookie).expect(200);
   });
 
   it('supports partial update and prevents clearing the final metric', async () => {

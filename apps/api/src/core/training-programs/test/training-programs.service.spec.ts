@@ -9,8 +9,6 @@ import { AssignmentCreationError } from '../application/assignment-creation.js';
 import { DraftVersionCreationConflict } from '../application/draft-version-creation.js';
 import { TrainingProgramsService } from '../services/training-programs.service.js';
 import type { TrainingProgramActor } from '../types/training-program.types.js';
-import { ExercisesService } from '#core/exercises/public-api';
-import { TrainerAthletesService } from '#core/trainer-athlete-relationships/public-api';
 import { TrainingProgramAccessService } from '../services/training-program-access.service.js';
 import { TrainingProgramWorkoutService } from '../services/training-program-workout.service.js';
 import { TrainingProgramExerciseService } from '../services/training-program-exercise.service.js';
@@ -44,7 +42,7 @@ describe('TrainingProgramsService', () => {
     createDraftFromLatestPublished: vi.fn(),
     updateDraftVersion: vi.fn(),
     publishVersion: vi.fn(),
-    updateProgram: vi.fn(),
+    archiveProgram: vi.fn(),
     createWorkout: vi.fn(),
     updateWorkout: vi.fn(),
     deleteWorkout: vi.fn(),
@@ -164,7 +162,7 @@ describe('TrainingProgramsService', () => {
       findMany: repository.findMany,
       findProgramById: repository.findProgramById,
       createProgram: vi.fn(),
-      updateProgram: repository.updateProgram,
+      archiveProgram: repository.archiveProgram,
     } as unknown as TrainingProgramCrudRepository;
 
     const versionRepositoryMock = {
@@ -221,7 +219,7 @@ describe('TrainingProgramsService', () => {
           trainer: false,
           admin: false,
         })),
-      } as never,
+      },
     );
 
     const crudService = new TrainingProgramCrudService(crudRepositoryMock, accessService);
@@ -232,13 +230,11 @@ describe('TrainingProgramsService', () => {
       createPublishProgramUseCase(versionRepositoryMock, crudService),
     );
 
-    const exercisesService = exercisesServiceMock as unknown as ExercisesService;
-
     const workoutService = new TrainingProgramWorkoutService(workoutRepositoryMock, accessService);
 
     const exerciseService = new TrainingProgramExerciseService(
       exerciseRepositoryMock,
-      exercisesService,
+      exercisesServiceMock,
       accessService,
     );
 
@@ -249,7 +245,7 @@ describe('TrainingProgramsService', () => {
       crudService,
       versionService,
       accessService,
-      trainerAthletesServiceMock as unknown as TrainerAthletesService,
+      trainerAthletesServiceMock,
     );
 
     service = new TrainingProgramsService(
@@ -396,6 +392,21 @@ describe('TrainingProgramsService', () => {
     });
   });
 
+  const expectedOwnerWhere = {
+    trainerId: trainer.id,
+    trainer: {
+      is: {
+        deletedAt: null,
+        status: 'ACTIVE',
+        role: { not: 'ADMIN' },
+        OR: [
+          { trainerProfile: { is: { isActive: true } } },
+          { role: 'TRAINER', trainerProfile: { is: null } },
+        ],
+      },
+    },
+  };
+
   describe('findMany', () => {
     it('should return only programs belonging to the trainer', async () => {
       const response = {
@@ -417,10 +428,7 @@ describe('TrainingProgramsService', () => {
       });
 
       expect(repository.findMany).toHaveBeenCalledWith({
-        where: {
-          trainerId: trainer.id,
-          status: 'DRAFT',
-        },
+        where: { ...expectedOwnerWhere, status: 'DRAFT' },
         skip: 0,
         take: 20,
       });
@@ -446,9 +454,7 @@ describe('TrainingProgramsService', () => {
 
       const result = await service.findOne('program-1', trainer);
 
-      expect(repository.findProgramById).toHaveBeenCalledWith('program-1', {
-        trainerId: trainer.id,
-      });
+      expect(repository.findProgramById).toHaveBeenCalledWith('program-1', expectedOwnerWhere);
 
       expect(result).toEqual(program);
     });
@@ -470,7 +476,7 @@ describe('TrainingProgramsService', () => {
 
       const result = await service.findVersions('program-1', trainer);
 
-      expect(repository.findVersions).toHaveBeenCalledWith('program-1');
+      expect(repository.findVersions).toHaveBeenCalledWith('program-1', trainer.id);
       expect(result).toEqual(versions);
     });
   });
@@ -490,9 +496,12 @@ describe('TrainingProgramsService', () => {
 
       const result = await service.createNextDraft('program-1', trainer);
 
-      expect(repository.findDraftVersion).toHaveBeenCalledWith('program-1');
+      expect(repository.findDraftVersion).toHaveBeenCalledWith('program-1', trainer.id);
 
-      expect(repository.createDraftFromLatestPublished).toHaveBeenCalledWith('program-1');
+      expect(repository.createDraftFromLatestPublished).toHaveBeenCalledWith(
+        'program-1',
+        trainer.id,
+      );
 
       expect(result.version).toBe(2);
     });
@@ -562,9 +571,14 @@ describe('TrainingProgramsService', () => {
         title: 'Updated Beginner Program',
       });
 
-      expect(repository.updateDraftVersion).toHaveBeenCalledWith('program-1', 'version-1', {
-        title: 'Updated Beginner Program',
-      });
+      expect(repository.updateDraftVersion).toHaveBeenCalledWith(
+        'program-1',
+        'version-1',
+        trainer.id,
+        {
+          title: 'Updated Beginner Program',
+        },
+      );
 
       expect(result.title).toBe('Updated Beginner Program');
     });
@@ -629,7 +643,7 @@ describe('TrainingProgramsService', () => {
 
       const result = await service.publishVersion('program-1', 'version-1', trainer);
 
-      expect(repository.publishVersion).toHaveBeenCalledWith('program-1', 'version-1');
+      expect(repository.publishVersion).toHaveBeenCalledWith('program-1', 'version-1', trainer.id);
 
       expect(result).toEqual(published);
     });
@@ -728,20 +742,11 @@ describe('TrainingProgramsService', () => {
         status: 'ARCHIVED',
       };
 
-      repository.updateProgram.mockResolvedValue(archived);
+      repository.archiveProgram.mockResolvedValue(archived);
 
       const result = await service.archive('program-1', trainer);
 
-      expect(repository.updateProgram).toHaveBeenCalledWith(
-        {
-          id: 'program-1',
-          trainerId: trainer.id,
-          status: { not: 'ARCHIVED' },
-        },
-        {
-          status: 'ARCHIVED',
-        },
-      );
+      expect(repository.archiveProgram).toHaveBeenCalledWith('program-1', trainer.id);
 
       expect(result).toEqual(archived);
     });
@@ -754,7 +759,7 @@ describe('TrainingProgramsService', () => {
 
       await expect(service.archive('program-1', trainer)).rejects.toThrow(ConflictException);
 
-      expect(repository.updateProgram).not.toHaveBeenCalled();
+      expect(repository.archiveProgram).not.toHaveBeenCalled();
     });
   });
 

@@ -1,7 +1,12 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 
 import { Prisma } from '#prisma/client';
 import { PrismaService } from '#infra/database/index';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
+} from '#core/accounts/public-api';
+import { assertWorkoutAthlete } from '../policies/workout-access.policy.js';
 import {
   buildExerciseVisibilityWhere,
   workoutExerciseReferenceSelect,
@@ -12,7 +17,11 @@ import { lockActiveTrainerRelationships, lockExerciseReferences } from './workou
 /** Transactional workout creation, including program snapshots and access checks. */
 @Injectable()
 export class WorkoutCreationRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(ACCOUNT_CAPABILITIES_READER)
+    private readonly accountCapabilities: AccountCapabilitiesReader,
+  ) {}
 
   // CREATE
   /**
@@ -235,6 +244,17 @@ export class WorkoutCreationRepository {
         currentIds.some((id) => !referenceIds.includes(id))
       )
         return null;
+
+      // Existing exercise/relationship/assignment locks precede the actor
+      // check. Never wait for an actor lock in the opposite order to manual
+      // creation or moderation. All locks remain held through the insert.
+      assertWorkoutAthlete(
+        await this.accountCapabilities.getAccountCapabilitiesForWrite(
+          tx,
+          input.athleteId,
+          'skip-locked',
+        ),
+      );
 
       return tx.workout.create({
         data: {

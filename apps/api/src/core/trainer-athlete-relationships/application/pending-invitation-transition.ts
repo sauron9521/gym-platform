@@ -1,14 +1,15 @@
 export type AcceptInvitationCommand = {
   relationshipId: string;
+  actorId: string;
   respondedAt: Date;
 };
 
 export type ClosePendingInvitationCommand = {
   relationshipId: string;
-  redactForTrainer: boolean;
+  actorId: string;
 } & (
   | { status: 'DECLINED'; respondedAt: Date }
-  | { status: 'CANCELLED'; endedAt: Date; endedById: string; endReason: string | null }
+  | { status: 'CANCELLED'; endedAt: Date; endReason: string | null }
 );
 
 export class PendingInvitationConflict extends Error {

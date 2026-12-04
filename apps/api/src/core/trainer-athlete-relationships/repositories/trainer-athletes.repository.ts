@@ -11,8 +11,13 @@ import {
   type AcceptInvitationCommand,
   type ClosePendingInvitationCommand,
 } from '../application/pending-invitation-transition.js';
+import { lockActiveRelationshipActor } from './lock-active-relationship-actor.js';
 import { publishRelationshipTransition } from './publish-relationship-transition.js';
-import { fullRelationshipReadWhere } from '../policies/trainer-athlete-read.policy.js';
+import {
+  athleteExerciseRelationshipWhere,
+  fullRelationshipReadWhere,
+  trainerRelationshipReadWhere,
+} from '../policies/trainer-athlete-read.policy.js';
 import { Prisma } from '#prisma/client';
 import {
   trainerAthleteHistoricalSelect,
@@ -106,51 +111,7 @@ export class TrainerAthletesRepository {
     }
 
     return this.prisma.$transaction(async (tx) => {
-      // Lock accounts in stable order to avoid deadlocks when two users send
-      // invitations simultaneously. FOR UPDATE also blocks FK-backed profile
-      // creation until this transaction has committed.
-      const ids = [trainerId, athleteId].sort();
-      const lockedUsers = await tx.$queryRaw<Array<{ id: string }>>`
-        SELECT "id"
-        FROM "users"
-        WHERE "id" IN (${Prisma.join(ids)})
-        ORDER BY "id"
-        FOR UPDATE
-      `;
-
-      if (lockedUsers.length !== 2) {
-        throw new ConflictException('Relationship participants are no longer eligible');
-      }
-
-      // User row locks alone do not block updates to an *existing*
-      // TrainerProfile. Lock its row too, so is_active cannot change between
-      // the capability snapshot and the INSERT. A missing profile remains
-      // protected from concurrent creation by the user FK lock above.
-      await tx.$queryRaw`
-        SELECT "id"
-        FROM "trainer_profiles"
-        WHERE "user_id" = ${trainerId}
-        FOR UPDATE
-      `;
-
-      const participants = await tx.user.findMany({
-        where: { id: { in: ids }, deletedAt: null },
-        select: {
-          id: true,
-          role: true,
-          trainerProfile: { select: { isActive: true } },
-        },
-      });
-
-      const trainer = participants.find((person) => person.id === trainerId);
-      const athlete = participants.find((person) => person.id === athleteId);
-
-      if (
-        !trainer ||
-        !athlete ||
-        !deriveAccountCapabilities(trainer).trainer ||
-        !deriveAccountCapabilities(athlete).athlete
-      ) {
+      if (!(await this.lockEligibleParticipants(tx, trainerId, athleteId))) {
         throw new ConflictException('Relationship participants are no longer eligible');
       }
 
@@ -167,57 +128,131 @@ export class TrainerAthletesRepository {
     });
   }
 
-  async acceptPendingInvitation({ relationshipId, respondedAt }: AcceptInvitationCommand) {
-    return this.updatePendingInvitation(
-      {
-        id: relationshipId,
-        status: 'PENDING',
-        // Recheck eligibility in the write after the service capability lookup.
-        trainer: {
-          is: {
-            deletedAt: null,
-            role: { not: 'ADMIN' },
-            OR: [
-              { trainerProfile: { is: { isActive: true } } },
-              { role: 'TRAINER', trainerProfile: { is: null } },
-            ],
-          },
-        },
-        athlete: { is: { deletedAt: null, role: { not: 'ADMIN' } } },
+  /** Account and profile locks must be held until the invitation write commits. */
+  private async lockEligibleParticipants(
+    tx: Prisma.TransactionClient,
+    trainerId: string,
+    athleteId: string,
+  ): Promise<boolean> {
+    if (trainerId === athleteId) return false;
+    const ids = [trainerId, athleteId].sort();
+    const lockedUsers = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT "id"
+      FROM "users"
+      WHERE "id" IN (${Prisma.join(ids)})
+      ORDER BY "id"
+      FOR UPDATE
+    `;
+    if (lockedUsers.length !== 2) return false;
+
+    // The user lock prevents a new profile; the existing profile needs its own lock.
+    await tx.$queryRaw`
+      SELECT "id"
+      FROM "trainer_profiles"
+      WHERE "user_id" = ${trainerId}
+      FOR UPDATE
+    `;
+
+    const participants = await tx.user.findMany({
+      where: { id: { in: ids }, deletedAt: null, status: 'ACTIVE' },
+      select: {
+        id: true,
+        role: true,
+        trainerProfile: { select: { isActive: true } },
       },
-      { status: 'ACTIVE', respondedAt },
+    });
+    const trainer = participants.find((person) => person.id === trainerId);
+    const athlete = participants.find((person) => person.id === athleteId);
+    return Boolean(
+      trainer &&
+      athlete &&
+      deriveAccountCapabilities(trainer).trainer &&
+      deriveAccountCapabilities(athlete).athlete,
     );
+  }
+
+  async acceptPendingInvitation({ relationshipId, actorId, respondedAt }: AcceptInvitationCommand) {
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        // Serialize pending transitions on the relationship, then lock users
+        // in stable order and the trainer profile, as for assignment writes.
+        const [pending] = await tx.$queryRaw<
+          Array<{ trainerId: string; athleteId: string; initiatedById: string }>
+        >`
+          SELECT "trainer_id" AS "trainerId", "athlete_id" AS "athleteId", "initiated_by_id" AS "initiatedById"
+          FROM "trainer_athletes"
+          WHERE "id" = ${relationshipId} AND "status" = 'PENDING'
+          FOR UPDATE
+        `;
+        if (
+          !pending ||
+          ![pending.trainerId, pending.athleteId].includes(pending.initiatedById) ||
+          ![pending.trainerId, pending.athleteId].includes(actorId) ||
+          pending.initiatedById === actorId ||
+          !(await this.lockEligibleParticipants(tx, pending.trainerId, pending.athleteId))
+        ) {
+          throw new PendingInvitationConflict();
+        }
+
+        const relationship = await tx.trainerAthleteRelationship.update({
+          where: {
+            id: relationshipId,
+            status: 'PENDING',
+            trainerId: pending.trainerId,
+            athleteId: pending.athleteId,
+            initiatedById: pending.initiatedById,
+          },
+          data: { status: 'ACTIVE', respondedAt },
+          select: trainerAthleteSelect,
+        });
+        await publishRelationshipTransition(tx, relationship);
+        return relationship;
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        throw new PendingInvitationConflict();
+      }
+      throw error;
+    }
   }
 
   async closePendingInvitation(command: ClosePendingInvitationCommand) {
-    const data =
-      command.status === 'DECLINED'
-        ? { status: command.status, respondedAt: command.respondedAt }
-        : {
-            status: command.status,
-            endedAt: command.endedAt,
-            endedBy: { connect: { id: command.endedById } },
-            endReason: command.endReason,
-          };
-
-    return this.updatePendingInvitation(
-      { id: command.relationshipId, status: 'PENDING' },
-      data,
-      command.redactForTrainer,
-    );
-  }
-
-  private async updatePendingInvitation(
-    where: Prisma.TrainerAthleteRelationshipWhereUniqueInput & { status: 'PENDING' },
-    data: Prisma.TrainerAthleteRelationshipUpdateInput,
-    redactForTrainer = false,
-  ) {
     try {
       return await this.prisma.$transaction(async (tx) => {
+        const [pending] = await tx.$queryRaw<
+          Array<{ trainerId: string; athleteId: string; initiatedById: string }>
+        >`
+          SELECT "trainer_id" AS "trainerId", "athlete_id" AS "athleteId", "initiated_by_id" AS "initiatedById"
+          FROM "trainer_athletes"
+          WHERE "id" = ${command.relationshipId} AND "status" = 'PENDING'
+          FOR UPDATE
+        `;
+        if (
+          !pending ||
+          ![pending.trainerId, pending.athleteId].includes(command.actorId) ||
+          (command.status === 'DECLINED'
+            ? pending.initiatedById === command.actorId
+            : pending.initiatedById !== command.actorId) ||
+          !(await lockActiveRelationshipActor(tx, command.actorId))
+        ) {
+          throw new PendingInvitationConflict();
+        }
+        const data =
+          command.status === 'DECLINED'
+            ? { status: command.status, respondedAt: command.respondedAt }
+            : {
+                status: command.status,
+                endedAt: command.endedAt,
+                endedBy: { connect: { id: command.actorId } },
+                endReason: command.endReason,
+              };
         const relationship = await tx.trainerAthleteRelationship.update({
-          where,
+          where: { id: command.relationshipId, status: 'PENDING' },
           data,
-          select: redactForTrainer ? trainerAthleteHistoricalSelect : trainerAthleteSelect,
+          select:
+            pending.trainerId === command.actorId
+              ? trainerAthleteHistoricalSelect
+              : trainerAthleteSelect,
         });
         await publishRelationshipTransition(tx, relationship);
         return relationship;
@@ -233,10 +268,7 @@ export class TrainerAthletesRepository {
   // ACTIVE TRAINERS FOR ATHLETE
   async findActiveTrainerIdsForAthlete(athleteId: string): Promise<string[]> {
     const relationships = await this.prisma.trainerAthleteRelationship.findMany({
-      where: {
-        athleteId,
-        status: 'ACTIVE',
-      },
+      where: athleteExerciseRelationshipWhere(athleteId),
       select: {
         trainerId: true,
       },
@@ -249,7 +281,7 @@ export class TrainerAthletesRepository {
   async findActiveAthleteIdsForTrainer(trainerId: string): Promise<string[]> {
     const relationships = await this.prisma.trainerAthleteRelationship.findMany({
       where: {
-        trainerId,
+        ...trainerRelationshipReadWhere(trainerId, true),
         status: 'ACTIVE',
       },
       select: {

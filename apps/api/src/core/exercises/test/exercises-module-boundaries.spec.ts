@@ -1,6 +1,5 @@
 import { MODULE_METADATA } from '@nestjs/common/constants';
 import { expectTypeOf } from 'vitest';
-import { TrainerAthleteRelationshipsModule } from '#core/trainer-athlete-relationships/trainer-athlete-relationships.module';
 import { AccountsModule } from '#core/accounts/accounts.module';
 import { ExercisesModule } from '../exercises.module.js';
 import { ExercisesRepository } from '../repositories/exercises.repository.js';
@@ -19,28 +18,33 @@ import {
 } from '../dto/exercise-trainer-access.dto.js';
 import type { ExerciseActor, ExerciseAccessContext } from '../types/exercise.types.js';
 import * as publicApi from '../public-api.js';
+import { WORKOUT_EXERCISE_READER } from '../types/workout-exercise-reader.contract.js';
+import { TRAINING_PROGRAM_EXERCISE_READER } from '../types/training-program-exercise-reader.contract.js';
 
 describe('ExercisesModule public boundary', () => {
-  it('registers no controllers and exports only the two application services', () => {
-    expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, ExercisesModule)).toEqual([
-      TrainerAthleteRelationshipsModule,
-      AccountsModule,
-    ]);
+  it('registers no controllers and exports the services and narrow reader tokens', () => {
+    expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, ExercisesModule)).toEqual([AccountsModule]);
     expect(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, ExercisesModule)).toEqual([]);
     expect(Reflect.getMetadata(MODULE_METADATA.PROVIDERS, ExercisesModule)).toEqual([
       ExercisesRepository,
       ExercisesService,
+      { provide: WORKOUT_EXERCISE_READER, useExisting: ExercisesService },
+      { provide: TRAINING_PROGRAM_EXERCISE_READER, useExisting: ExercisesService },
       ExerciseTrainerAccessRepository,
       ExerciseTrainerAccessService,
     ]);
     expect(Reflect.getMetadata(MODULE_METADATA.EXPORTS, ExercisesModule)).toEqual([
       ExercisesService,
       ExerciseTrainerAccessService,
+      WORKOUT_EXERCISE_READER,
+      TRAINING_PROGRAM_EXERCISE_READER,
     ]);
   });
 
   it('preserves exact public identities including the transactional visibility predicate and projection', () => {
     const expected = {
+      WORKOUT_EXERCISE_READER,
+      TRAINING_PROGRAM_EXERCISE_READER,
       ExercisesService,
       ExerciseTrainerAccessService,
       buildExerciseVisibilityWhere,
@@ -56,6 +60,12 @@ describe('ExercisesModule public boundary', () => {
     for (const key of Object.keys(expected) as (keyof typeof expected)[]) {
       expect(publicApi[key]).toBe(expected[key]);
     }
+    type Reader = publicApi.WorkoutExerciseReader;
+    expectTypeOf<keyof Reader>().toEqualTypeOf<'findAvailableForWorkout'>();
+    expectTypeOf<ExercisesService>().toExtend<Reader>();
+    type ProgramReader = publicApi.TrainingProgramExerciseReader;
+    expectTypeOf<keyof ProgramReader>().toEqualTypeOf<'findAvailableForTrainingProgram'>();
+    expectTypeOf<ExercisesService>().toExtend<ProgramReader>();
     expectTypeOf<publicApi.ExerciseActor>().toEqualTypeOf<ExerciseActor>();
     expectTypeOf<publicApi.ExerciseAccessContext>().toEqualTypeOf<ExerciseAccessContext>();
   });

@@ -24,8 +24,8 @@ describe('AdminUsersReadService', () => {
 
     await expect(service.listForAdmin(query, actor)).resolves.toEqual({ data: [], meta: {} });
     await expect(service.findForAdminDetails(otherId, actor)).resolves.toBeNull();
-    expect(repository.listForAdmin).toHaveBeenCalledExactlyOnceWith(query);
-    expect(repository.findForAdminDetails).toHaveBeenCalledExactlyOnceWith(otherId);
+    expect(repository.listForAdmin).toHaveBeenCalledExactlyOnceWith(query, operatorId);
+    expect(repository.findForAdminDetails).toHaveBeenCalledExactlyOnceWith(otherId, operatorId);
   });
 
   it('denies nonoperators before accessing persistence', () => {

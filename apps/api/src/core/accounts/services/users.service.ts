@@ -8,10 +8,13 @@ import type { UpdateMyPreferencesDto } from '../dto/update-my-preferences.dto.js
 import { mapProfileUpdateInput, mapUserWithProfile } from '../mappers/user-profile.mapper.js';
 import { UsersRepository } from '../repositories/users.repository.js';
 import { deriveAccountCapabilities } from '../policies/account-capabilities.policy.js';
-import type { AccountCapabilitiesReader } from '../types/account-capabilities.contract.js';
+import type {
+  AccountCapabilityChecks,
+  TrainerCapabilityWriteCheck,
+} from '../types/account-capabilities.contract.js';
 
 @Injectable()
-export class UsersService implements AccountCapabilitiesReader {
+export class UsersService implements AccountCapabilityChecks, TrainerCapabilityWriteCheck {
   constructor(
     private readonly usersRepository: UsersRepository,
     private readonly avatarService: AvatarService,
@@ -37,8 +40,14 @@ export class UsersService implements AccountCapabilitiesReader {
   }
 
   /** A held User/Profile row-lock snapshot for a caller's write transaction. */
-  async getAccountCapabilitiesForWrite(tx: Prisma.TransactionClient, userId: string) {
-    const account = await this.usersRepository.findCapabilitySnapshotForWrite(tx, userId);
+  async getAccountCapabilitiesForWrite(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    lockMode?: 'skip-locked',
+  ) {
+    const account = lockMode
+      ? await this.usersRepository.findCapabilitySnapshotForWrite(tx, userId, lockMode)
+      : await this.usersRepository.findCapabilitySnapshotForWrite(tx, userId);
     if (!account) throw new NotFoundException('User not found');
     return deriveAccountCapabilities(account);
   }
