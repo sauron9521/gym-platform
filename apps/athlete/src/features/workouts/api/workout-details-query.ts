@@ -17,10 +17,12 @@ export function workoutDetailsQueryOptions(id: string) {
     queryKey: workoutQueryKeys.detail(id),
     queryFn: async ({ signal }) => {
       try {
-        const { data, response } = await webApi.GET('/workouts/{id}', {
-          signal,
-          params: { path: { id } },
-        });
+        const options = { signal, params: { path: { id } } };
+        let result = await webApi.GET('/v1/workouts/{id}', options);
+        if (result.response.status === 404 && !signal.aborted) {
+          result = await webApi.GET('/workouts/{id}', options);
+        }
+        const { data, response } = result;
 
         if (response.status !== 200 || !data) {
           throw new WorkoutDetailsRequestError(response.status);

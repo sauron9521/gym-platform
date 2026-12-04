@@ -65,7 +65,7 @@ async function openActiveWorkout(page: Page) {
   await expect(page).toHaveURL(/\/dashboard$/);
 
   const workout = makeWorkout();
-  await page.route('**/backend/workouts/' + workoutId, (route) =>
+  await page.route('**/backend/v1/workouts/' + workoutId, (route) =>
     route.fulfill({ status: 200, json: workout }),
   );
 

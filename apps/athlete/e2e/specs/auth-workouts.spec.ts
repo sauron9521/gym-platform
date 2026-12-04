@@ -499,7 +499,7 @@ test('workout details query handles 401 without revealing private workout data',
 }) => {
   await signIn(page);
   const id = '00000000-0000-4000-8000-000000000001';
-  await page.route('**/backend/workouts/' + id, (route) =>
+  await page.route('**/backend/v1/workouts/' + id, (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/workouts/' + id);
@@ -515,7 +515,7 @@ test('workout details retry is explicit and preserves 403 privacy errors', async
   // the server error stable until the user explicitly asks to retry.
   let responseStatus = 503;
   let requests = 0;
-  await page.route('**/backend/workouts/' + id, (route) => {
+  await page.route('**/backend/v1/workouts/' + id, (route) => {
     requests += 1;
     return route.fulfill({
       status: responseStatus,
@@ -552,7 +552,7 @@ test('Sonner notifies successful workout edit and start without duplicating form
     exercises: [],
   };
 
-  await page.route('**/backend/workouts/' + id, (route) => {
+  await page.route(new RegExp('/backend/(v1/)?workouts/' + id + '$'), (route) => {
     if (route.request().method() === 'PATCH') {
       return route.fulfill({
         status: 200,
@@ -597,7 +597,7 @@ test('workout edit mutation preserves unsaved values after a 409 conflict', asyn
   await signIn(page);
   const id = '00000000-0000-4000-8000-000000000101';
   let attempts = 0;
-  await page.route('**/backend/workouts/' + id, (route) => {
+  await page.route(new RegExp('/backend/(v1/)?workouts/' + id + '$'), (route) => {
     if (route.request().method() === 'PATCH') {
       attempts += 1;
       return route.fulfill({ status: 409, contentType: 'application/json', body: '{}' });
