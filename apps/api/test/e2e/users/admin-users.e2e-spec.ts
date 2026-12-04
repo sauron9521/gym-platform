@@ -10,6 +10,7 @@ import {
 import type { INestApplication } from '@nestjs/common';
 import {
   StandardSchemaValidationPipe,
+  ForbiddenException,
   Body,
   Controller,
   HttpCode,
@@ -22,7 +23,7 @@ import { Test } from '@nestjs/testing';
 import { ModulesContainer } from '@nestjs/core';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { AppModule } from '../../../src/app.module.js';
 import { AdminAuthController } from '../../../src/interfaces/admin/authentication/controllers/admin-auth.controller.js';
@@ -38,7 +39,12 @@ import { AdminOriginGuard } from '../../../src/common/auth/admin-origin.guard.js
 import { AdminAccountsApiModule } from '../../../src/interfaces/admin/accounts/admin-accounts-api.module.js';
 import { AdminUsersController } from '../../../src/interfaces/admin/accounts/controllers/admin-users.controller.js';
 import { AccountsModule } from '../../../src/core/accounts/accounts.module.js';
-import { AdminUsersReadService } from '../../../src/core/accounts/public-api.js';
+import { UsersRepository } from '../../../src/core/accounts/repositories/users.repository.js';
+import {
+  ADMIN_MEMBERSHIP_READER,
+  AdminUsersReadService,
+  type AdminMembershipReader,
+} from '../../../src/core/accounts/public-api.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { AdminMfaChallengeService } from '../../../src/core/authentication/services/admin-mfa-challenge.service.js';
 import { AdminMfaEnrollmentService } from '../../../src/core/authentication/services/admin-mfa-enrollment.service.js';
@@ -180,6 +186,71 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
       else process.env.SUPERADMIN_USER_IDS = priorAllowlist;
     }
   }, 20_000);
+
+  it('observes real membership drift without switching Admin session authority', async () => {
+    const config = app.get(ConfigService);
+    const previous = config.get('ADMIN_MEMBERSHIP_SHADOW_MODE');
+    const reader = app.get<AdminMembershipReader>(ADMIN_MEMBERSHIP_READER);
+    const compare = vi.spyOn(reader, 'compareLegacyPermissions');
+    const athlete = await prisma.user.findUniqueOrThrow({
+      where: { email: `admin-list-athlete-${suffix}@example.test` },
+      select: { id: true, email: true },
+    });
+    try {
+      config.set('ADMIN_MEMBERSHIP_SHADOW_MODE', 'off');
+      expect(
+        (
+          await request(app.getHttpServer())
+            .get('/auth/admin-session')
+            .set('Cookie', cookies.operator!)
+        ).status,
+      ).toBe(200);
+      expect(compare).not.toHaveBeenCalled();
+
+      config.set('ADMIN_MEMBERSHIP_SHADOW_MODE', 'compare');
+      expect(
+        (
+          await request(app.getHttpServer())
+            .get('/auth/admin-session')
+            .set('Cookie', cookies.operator!)
+        ).status,
+      ).toBe(200);
+      expect(compare).toHaveBeenCalledExactlyOnceWith(operatorId);
+      const legacy = await compare.mock.results[0]!.value;
+      expect(legacy.legacyOnly).toContain('admin.accounts.read');
+      expect(legacy.membershipOnly).toEqual([]);
+
+      await prisma.adminMembership.create({
+        data: {
+          userId: athlete.id,
+          role: 'SUPER_ADMIN',
+          status: 'ACTIVE',
+          origin: 'EXPLICIT_ASSIGNMENT',
+          grantedAt: new Date(),
+          grantedById: operatorId,
+        },
+      });
+      const rejected = await request(app.getHttpServer())
+        .post('/auth/admin-login')
+        .send({ email: athlete.email, password });
+      expect(rejected.status).toBe(401);
+      expect(rejected.headers['set-cookie']).toBeUndefined();
+      expect(compare).toHaveBeenLastCalledWith(athlete.id);
+      const persisted = await compare.mock.results.at(-1)!.value;
+      expect(persisted.legacyOnly).toEqual([]);
+      expect(persisted.membershipOnly).toContain('admin.accounts.read');
+      const beforeOrdinary = compare.mock.calls.length;
+      expect(
+        (await request(app.getHttpServer()).get('/users/me').set('Cookie', cookies.athlete!))
+          .status,
+      ).toBe(200);
+      expect(compare).toHaveBeenCalledTimes(beforeOrdinary);
+    } finally {
+      compare.mockRestore();
+      config.set('ADMIN_MEMBERSHIP_SHADOW_MODE', previous);
+      await prisma.adminMembership.deleteMany({ where: { userId: athlete.id } });
+    }
+  });
 
   it('registers the directory controller once in the Admin API module with a shared Users provider', () => {
     const modules = app.get(ModulesContainer);
@@ -920,6 +991,112 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
       }
     }
   });
+
+  it.each(['suspend', 'demote', 'delete'] as const)(
+    'denies stale authenticated operator after %s before directory queries',
+    async (change) => {
+      const repo = app.get(UsersRepository);
+      const target = await prisma.user.findFirstOrThrow({
+        where: { email: { contains: `admin-list-athlete-${suffix}` } },
+        select: { id: true, email: true },
+      });
+      const data =
+        change === 'suspend'
+          ? { status: 'SUSPENDED' as const }
+          : change === 'demote'
+            ? { role: 'ATHLETE' as const }
+            : { deletedAt: new Date() };
+      const originalList = repo.listForAdmin.bind(repo);
+      const originalDetail = repo.findForAdminDetails.bind(repo);
+      const reset = () =>
+        prisma.user.update({
+          where: { id: operatorId },
+          data: { status: 'ACTIVE', role: 'ADMIN', deletedAt: null },
+        });
+      const revoke = () => prisma.user.update({ where: { id: operatorId }, data });
+      const listSpy = vi.spyOn(repo, 'listForAdmin').mockImplementationOnce(async (...args) => {
+        await revoke();
+        return originalList(...args);
+      });
+      try {
+        const denied = await list(cookies.operator!, { search: target.email });
+        expect(denied.status).toBe(403);
+        expect(listSpy).toHaveBeenCalledOnce();
+        expect(denied.body).not.toHaveProperty('data');
+        expect(denied.body).not.toHaveProperty('meta');
+      } finally {
+        listSpy.mockRestore();
+        await reset();
+      }
+      const detailSpy = vi
+        .spyOn(repo, 'findForAdminDetails')
+        .mockImplementationOnce(async (...args) => {
+          await revoke();
+          return originalDetail(...args);
+        });
+      try {
+        const denied = await request(app.getHttpServer())
+          .get(`/admin/users/${target.id}`)
+          .set('Cookie', cookies.operator!);
+        expect(denied.status).toBe(403);
+        expect(detailSpy).toHaveBeenCalledOnce();
+        expect(JSON.stringify(denied.body)).not.toContain(target.email);
+      } finally {
+        detailSpy.mockRestore();
+        await reset();
+      }
+    },
+  );
+
+  it.each(['list', 'detail'] as const)(
+    'serializes directory %s against an uncommitted operator suspension',
+    async (operation) => {
+      const service = app.get(AdminUsersReadService);
+      const actor = { id: operatorId, role: 'ADMIN' as const };
+      let pending: Promise<unknown> | undefined;
+      try {
+        await prisma.$transaction(
+          async (tx) => {
+            const [holder] = await tx.$queryRaw<
+              Array<{ pid: number }>
+            >`SELECT pg_backend_pid() AS pid`;
+            await tx.user.update({ where: { id: operatorId }, data: { status: 'SUSPENDED' } });
+            const attempt =
+              operation === 'list'
+                ? service.listForAdmin({ page: 1, limit: 20 }, actor)
+                : service.findForAdminDetails(operatorId, actor);
+            pending = attempt.then(
+              (value) => value,
+              (error: unknown) => error,
+            );
+            let blocked = false;
+            for (let i = 0; i < 100; i++) {
+              // Observe from a separate autocommit connection to avoid a cached
+              // pg_stat_activity snapshot in the lock-holding transaction.
+              const rows = await prisma.$queryRaw<Array<{ blocked: boolean }>>`
+              SELECT EXISTS (
+                SELECT 1 FROM pg_stat_activity AS activity
+                WHERE activity.query LIKE '%FOR SHARE%'
+                  AND ${holder!.pid} = ANY(pg_blocking_pids(activity.pid))
+              ) AS blocked
+            `;
+              if (rows[0]?.blocked) {
+                blocked = true;
+                break;
+              }
+              await new Promise((resolve) => setTimeout(resolve, 20));
+            }
+            expect(blocked).toBe(true);
+          },
+          { timeout: 10_000 },
+        );
+        await expect(pending).resolves.toBeInstanceOf(ForbiddenException);
+      } finally {
+        await pending;
+        await prisma.user.update({ where: { id: operatorId }, data: { status: 'ACTIVE' } });
+      }
+    },
+  );
 
   it('revokes privileged read on the very next request if the persisted ADMIN role changes', async () => {
     await prisma.user.update({ where: { id: operatorId }, data: { role: 'ATHLETE' } });

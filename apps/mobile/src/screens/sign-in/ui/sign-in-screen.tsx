@@ -14,8 +14,8 @@ import {
   View,
 } from 'react-native';
 
-import { signInSchema, type SignInValues } from '@/features/auth/lib/login-flow';
-import { useAuth } from '@/features/auth/model/auth-context';
+import { signInSchema, type SignInValues } from '@/features/auth/sign-in';
+import { useAuth } from '@/features/auth';
 import { getMobileAuthErrorMessageId } from '@/shared/i18n/mobile-messages';
 import { createThemedStyles, useMobileTheme } from '@/shared/config/theme-provider';
 

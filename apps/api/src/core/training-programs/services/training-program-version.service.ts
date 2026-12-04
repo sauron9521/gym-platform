@@ -14,6 +14,7 @@ import {
   DraftVersionStateChanged,
   normalizeDraftVersionChanges,
 } from '../application/draft-version-update.js';
+import { trainerOwnedProgramWhere } from '../policies/training-program-owner-read.policy.js';
 import { rethrowPublicationHttpError } from '../policies/training-program-publication.policy.js';
 import { PUBLISH_PROGRAM_USE_CASE } from '../publication.provider.js';
 import type { TrainingProgramVersionPayload } from '../types/training-program-payload.types.js';
@@ -40,7 +41,7 @@ export class TrainingProgramVersionService {
   async findVersions(programId: string, actor: TrainingProgramActor) {
     await this.crudService.findOne(programId, actor);
 
-    return this.repository.findVersions(programId);
+    return this.repository.findVersions(programId, actor.id);
   }
 
   async findPublishedVersions(
@@ -66,6 +67,7 @@ export class TrainingProgramVersionService {
 
     const version = await this.repository.findVersionById(versionId, {
       programId,
+      program: trainerOwnedProgramWhere(actor.id),
     });
 
     if (!version) {
@@ -85,7 +87,7 @@ export class TrainingProgramVersionService {
       throw new ConflictException('An archived program cannot be edited');
     }
 
-    const existingDraft = await this.repository.findDraftVersion(programId);
+    const existingDraft = await this.repository.findDraftVersion(programId, actor.id);
 
     if (existingDraft) {
       throw new ConflictException('This program already has a draft version');
@@ -94,7 +96,7 @@ export class TrainingProgramVersionService {
     let draft: TrainingProgramVersionPayload | null;
 
     try {
-      draft = await this.repository.createDraftFromLatestPublished(programId);
+      draft = await this.repository.createDraftFromLatestPublished(programId, actor.id);
     } catch (error) {
       if (error instanceof DraftVersionCreationConflict) {
         throw new ConflictException(error.message);
@@ -150,7 +152,7 @@ export class TrainingProgramVersionService {
     const changes = normalizeDraftVersionChanges(input);
 
     try {
-      return await this.repository.updateDraftVersion(programId, versionId, changes);
+      return await this.repository.updateDraftVersion(programId, versionId, actor.id, changes);
     } catch (error) {
       if (error instanceof DraftVersionStateChanged) {
         throw new ConflictException(error.message);

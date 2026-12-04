@@ -1,4 +1,4 @@
-import { HomeScreen } from '@widgets/home/ui/home-screen';
+import { HomeScreen } from '@widgets/home';
 import { getMessages } from '@ovranto/i18n';
 import type { Metadata } from 'next';
 import { localizedMetadata } from '@i18n/seo';

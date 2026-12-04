@@ -1,4 +1,5 @@
 import { Controller, Get, Param, Res, StreamableFile } from '@nestjs/common';
+import { ApiOkResponse } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { Public } from '@nestjs/authentication';
 
@@ -11,6 +12,14 @@ export class AvatarPublicController {
 
   /** Public by unguessable key, but only while assigned to an active user. */
   @Get(':key')
+  @ApiOkResponse({
+    description: 'Current public avatar image.',
+    content: {
+      'image/png': { schema: { type: 'string', format: 'binary' } },
+      'image/jpeg': { schema: { type: 'string', format: 'binary' } },
+      'image/webp': { schema: { type: 'string', format: 'binary' } },
+    },
+  })
   async get(@Param('key') key: string, @Res({ passthrough: true }) response: Response) {
     const avatar = await this.avatarService.readPublic(key);
     response.setHeader('X-Content-Type-Options', 'nosniff');

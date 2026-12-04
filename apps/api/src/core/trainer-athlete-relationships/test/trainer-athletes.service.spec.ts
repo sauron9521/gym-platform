@@ -5,11 +5,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { UsersService } from '#core/accounts/public-api';
 import { InvitationAlreadyExists } from '../application/create-invitation.js';
 import { PendingInvitationConflict } from '../application/pending-invitation-transition.js';
 import { TrainerAthletesRepository } from '../repositories/trainer-athletes.repository.js';
-import { fullRelationshipReadWhere } from '../policies/trainer-athlete-read.policy.js';
+import {
+  fullRelationshipReadWhere,
+  participantRelationshipReadWhere,
+  trainerRelationshipReadWhere,
+} from '../policies/trainer-athlete-read.policy.js';
 import { TrainerAthletesService } from '../services/trainer-athletes.service.js';
 import { TrainerAthleteTerminationService } from '../services/trainer-athlete-termination.service.js';
 
@@ -36,7 +39,7 @@ describe('TrainerAthletesService', () => {
   };
 
   const usersService = {
-    findMyCapabilities: vi.fn(),
+    getAccountCapabilities: vi.fn(),
   };
 
   const trainer: TrainerAthleteActor = {
@@ -69,7 +72,7 @@ describe('TrainerAthletesService', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    usersService.findMyCapabilities.mockImplementation(async (id: string) => ({
+    usersService.getAccountCapabilities.mockImplementation(async (id: string) => ({
       athlete: id !== admin.id,
       trainer: id.startsWith('trainer-'),
       admin: id === admin.id,
@@ -79,7 +82,7 @@ describe('TrainerAthletesService', () => {
     service = new TrainerAthletesService(
       repository as unknown as TrainerAthletesRepository,
       terminationService as unknown as TrainerAthleteTerminationService,
-      usersService as unknown as UsersService,
+      usersService,
     );
   });
 
@@ -94,7 +97,7 @@ describe('TrainerAthletesService', () => {
         ConflictException,
       );
 
-      expect(usersService.findMyCapabilities).toHaveBeenCalledTimes(2);
+      expect(usersService.getAccountCapabilities).toHaveBeenCalledTimes(2);
       expect(repository.createWithCurrentCapabilities).toHaveBeenCalledExactlyOnceWith({
         trainerId: trainer.id,
         athleteId: athlete.id,
@@ -115,7 +118,7 @@ describe('TrainerAthletesService', () => {
     });
 
     it('approved ATHLETE can invite an athlete without changing session role', async () => {
-      usersService.findMyCapabilities.mockImplementation(async (id: string) => ({
+      usersService.getAccountCapabilities.mockImplementation(async (id: string) => ({
         athlete: true,
         trainer: id === athlete.id,
         admin: false,
@@ -135,7 +138,7 @@ describe('TrainerAthletesService', () => {
     });
 
     it('allows a regular athlete to invite a newly approved ATHLETE-role trainer', async () => {
-      usersService.findMyCapabilities.mockImplementation(async (id: string) => ({
+      usersService.getAccountCapabilities.mockImplementation(async (id: string) => ({
         athlete: true,
         trainer: id === 'approved-1',
         admin: false,
@@ -149,7 +152,7 @@ describe('TrainerAthletesService', () => {
     });
 
     it('rejects a revoked TRAINER session trying to invite an athlete', async () => {
-      usersService.findMyCapabilities.mockImplementation(async () => ({
+      usersService.getAccountCapabilities.mockImplementation(async () => ({
         athlete: true,
         trainer: false,
         admin: false,
@@ -163,7 +166,7 @@ describe('TrainerAthletesService', () => {
     });
 
     it('rejects an athlete inviting a trainer whose capability was revoked', async () => {
-      usersService.findMyCapabilities.mockImplementation(async () => ({
+      usersService.getAccountCapabilities.mockImplementation(async () => ({
         athlete: true,
         trainer: false,
         admin: false,
@@ -176,7 +179,7 @@ describe('TrainerAthletesService', () => {
     });
 
     it('rejects ambiguous dual-trainer invitations', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: true,
         trainer: true,
         admin: false,
@@ -189,7 +192,7 @@ describe('TrainerAthletesService', () => {
     });
 
     it('does not permit a new invitation after an account capability lookup fails', async () => {
-      usersService.findMyCapabilities.mockRejectedValue(new Error('Database unavailable'));
+      usersService.getAccountCapabilities.mockRejectedValue(new Error('Database unavailable'));
 
       await expect(service.create(trainer, { userId: athlete.id })).rejects.toThrow(
         'Database unavailable',
@@ -199,7 +202,7 @@ describe('TrainerAthletesService', () => {
     });
 
     it('does not permit an athlete to invite an admin target', async () => {
-      usersService.findMyCapabilities.mockImplementation(async (id: string) => ({
+      usersService.getAccountCapabilities.mockImplementation(async (id: string) => ({
         athlete: id !== admin.id,
         trainer: false,
         admin: id === admin.id,
@@ -253,12 +256,12 @@ describe('TrainerAthletesService', () => {
         new BadRequestException('You cannot create a relationship with yourself'),
       );
 
-      expect(usersService.findMyCapabilities).not.toHaveBeenCalled();
+      expect(usersService.getAccountCapabilities).not.toHaveBeenCalled();
       expect(repository.createWithCurrentCapabilities).not.toHaveBeenCalled();
     });
 
     it('should reject a missing target user', async () => {
-      usersService.findMyCapabilities
+      usersService.getAccountCapabilities
         .mockResolvedValueOnce({ athlete: true, trainer: true, admin: false })
         .mockRejectedValueOnce(new NotFoundException('User not found'));
 
@@ -291,7 +294,7 @@ describe('TrainerAthletesService', () => {
         new ForbiddenException('Only athletes and active trainers can invite participants'),
       );
 
-      expect(usersService.findMyCapabilities).toHaveBeenCalledExactlyOnceWith(admin.id);
+      expect(usersService.getAccountCapabilities).toHaveBeenCalledExactlyOnceWith(admin.id);
       expect(repository.findOpenByPair).not.toHaveBeenCalled();
       expect(repository.createWithCurrentCapabilities).not.toHaveBeenCalled();
     });
@@ -362,7 +365,7 @@ describe('TrainerAthletesService', () => {
       expect(result).toEqual(response);
       expect(repository.findManyForParticipant).toHaveBeenCalledWith(
         {
-          where: { trainerId: trainer.id, status: 'ACTIVE' },
+          where: { ...trainerRelationshipReadWhere(trainer.id, true), status: 'ACTIVE' },
           skip: 8,
           take: 8,
         },
@@ -373,7 +376,7 @@ describe('TrainerAthletesService', () => {
 
     it('rejects trainer-scoped reads for athletes and revoked trainers before querying', async () => {
       for (const actor of [athlete, trainer]) {
-        usersService.findMyCapabilities.mockResolvedValueOnce({
+        usersService.getAccountCapabilities.mockResolvedValueOnce({
           athlete: true,
           trainer: false,
           admin: false,
@@ -386,7 +389,7 @@ describe('TrainerAthletesService', () => {
     });
 
     it('keeps only redacted trainer-side reads after TrainerProfile revocation', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -406,7 +409,7 @@ describe('TrainerAthletesService', () => {
     });
 
     it('rejects reading relationships with an obsolete ATHLETE session after admin promotion', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: false,
         trainer: false,
         admin: true,
@@ -419,7 +422,9 @@ describe('TrainerAthletesService', () => {
     });
 
     it('fails closed when the current account is deleted or unavailable', async () => {
-      usersService.findMyCapabilities.mockRejectedValue(new NotFoundException('User not found'));
+      usersService.getAccountCapabilities.mockRejectedValue(
+        new NotFoundException('User not found'),
+      );
 
       await expect(service.findMany(athlete, { page: 1, limit: 20 })).rejects.toThrow(
         NotFoundException,
@@ -451,7 +456,7 @@ describe('TrainerAthletesService', () => {
       expect(repository.findManyForParticipant).toHaveBeenCalledWith(
         {
           where: {
-            OR: [{ trainerId: trainer.id }, { athleteId: trainer.id }],
+            ...participantRelationshipReadWhere(trainer.id),
             status: 'PENDING',
           },
           skip: 0,
@@ -476,7 +481,7 @@ describe('TrainerAthletesService', () => {
 
   describe('findOne', () => {
     it('returns redacted details for a revoked trainer with an ACTIVE relationship', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -498,13 +503,14 @@ describe('TrainerAthletesService', () => {
         activeRelationship.id,
         fullRelationshipReadWhere(trainer.id, false),
       );
-      expect(repository.findRestrictedById).toHaveBeenCalledWith(activeRelationship.id, {
-        trainerId: trainer.id,
-      });
+      expect(repository.findRestrictedById).toHaveBeenCalledWith(
+        activeRelationship.id,
+        trainerRelationshipReadWhere(trainer.id),
+      );
     });
 
     it('allows cleanup reads for revoked trainers with PENDING relationships', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -518,7 +524,7 @@ describe('TrainerAthletesService', () => {
     });
 
     it('rejects detail reads for newly promoted admins even with an old TRAINER session', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: false,
         trainer: false,
         admin: true,
@@ -557,9 +563,10 @@ describe('TrainerAthletesService', () => {
       repository.findRestrictedById.mockResolvedValue(restricted);
 
       await expect(service.findOne(restricted.id, approvedTrainer)).resolves.toEqual(restricted);
-      expect(repository.findRestrictedById).toHaveBeenCalledWith(restricted.id, {
-        trainerId: trainer.id,
-      });
+      expect(repository.findRestrictedById).toHaveBeenCalledWith(
+        restricted.id,
+        trainerRelationshipReadWhere(trainer.id),
+      );
     });
 
     it('should return a relationship for its participant', async () => {
@@ -617,9 +624,10 @@ describe('TrainerAthletesService', () => {
 
       expect(result).toEqual(historicalRelationship);
 
-      expect(repository.findRestrictedById).toHaveBeenCalledWith(historicalRelationship.id, {
-        trainerId: trainer.id,
-      });
+      expect(repository.findRestrictedById).toHaveBeenCalledWith(
+        historicalRelationship.id,
+        trainerRelationshipReadWhere(trainer.id),
+      );
 
       expect(repository.findById).toHaveBeenCalledWith(
         historicalRelationship.id,
@@ -662,7 +670,7 @@ describe('TrainerAthletesService', () => {
   describe('accept', () => {
     it('rejects accepting when the trainer capability has been revoked', async () => {
       repository.findById.mockResolvedValue(pendingRelationship);
-      usersService.findMyCapabilities.mockImplementation(async () => ({
+      usersService.getAccountCapabilities.mockImplementation(async () => ({
         athlete: true,
         trainer: false,
         admin: false,
@@ -685,12 +693,16 @@ describe('TrainerAthletesService', () => {
       await expect(service.accept(pendingRelationship.id, approvedTrainer)).resolves.toEqual(
         activeRelationship,
       );
-      expect(repository.acceptPendingInvitation).toHaveBeenCalledOnce();
+      expect(repository.acceptPendingInvitation).toHaveBeenCalledExactlyOnceWith({
+        relationshipId: pendingRelationship.id,
+        actorId: approvedTrainer.id,
+        respondedAt: expect.any(Date),
+      });
     });
 
     it('rejects activation after an actor is promoted to admin', async () => {
       repository.findById.mockResolvedValue(pendingRelationship);
-      usersService.findMyCapabilities.mockImplementation(async (id: string) => ({
+      usersService.getAccountCapabilities.mockImplementation(async (id: string) => ({
         athlete: id !== athlete.id ? true : false,
         trainer: false,
         admin: id === athlete.id,
@@ -707,7 +719,7 @@ describe('TrainerAthletesService', () => {
         ...pendingRelationship,
         initiatedById: athlete.id,
       });
-      usersService.findMyCapabilities.mockImplementation(async (id: string) => ({
+      usersService.getAccountCapabilities.mockImplementation(async (id: string) => ({
         athlete: id !== athlete.id,
         trainer: id === trainer.id,
         admin: false,
@@ -721,7 +733,7 @@ describe('TrainerAthletesService', () => {
 
     it('does not activate a pending relationship when capability lookup fails', async () => {
       repository.findById.mockResolvedValue(pendingRelationship);
-      usersService.findMyCapabilities.mockRejectedValue(new Error('Database unavailable'));
+      usersService.getAccountCapabilities.mockRejectedValue(new Error('Database unavailable'));
 
       await expect(service.accept(pendingRelationship.id, athlete)).rejects.toThrow(
         'Database unavailable',
@@ -739,6 +751,7 @@ describe('TrainerAthletesService', () => {
 
       expect(repository.acceptPendingInvitation).toHaveBeenCalledExactlyOnceWith({
         relationshipId: pendingRelationship.id,
+        actorId: athlete.id,
         respondedAt: expect.any(Date),
       });
     });
@@ -788,7 +801,7 @@ describe('TrainerAthletesService', () => {
         ...pendingRelationship,
         initiatedById: athlete.id,
       });
-      usersService.findMyCapabilities.mockImplementation(async () => ({
+      usersService.getAccountCapabilities.mockImplementation(async () => ({
         athlete: true,
         trainer: false,
         admin: false,
@@ -805,7 +818,7 @@ describe('TrainerAthletesService', () => {
 
     it('denies a stale session when the participant becomes admin', async () => {
       repository.findById.mockResolvedValue(pendingRelationship);
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: false,
         trainer: false,
         admin: true,
@@ -833,7 +846,7 @@ describe('TrainerAthletesService', () => {
         relationshipId: pendingRelationship.id,
         status: 'DECLINED',
         respondedAt: expect.any(Date),
-        redactForTrainer: false,
+        actorId: athlete.id,
       });
     });
 
@@ -854,7 +867,7 @@ describe('TrainerAthletesService', () => {
         relationshipId: pendingRelationship.id,
         status: 'DECLINED',
         respondedAt: expect.any(Date),
-        redactForTrainer: true,
+        actorId: trainer.id,
       });
     });
 
@@ -872,7 +885,7 @@ describe('TrainerAthletesService', () => {
   describe('cancel', () => {
     it('allows revoked trainer initiator to cancel instead of being stuck pending', async () => {
       repository.findById.mockResolvedValue(pendingRelationship);
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -905,9 +918,8 @@ describe('TrainerAthletesService', () => {
         relationshipId: pendingRelationship.id,
         status: 'CANCELLED',
         endedAt: expect.any(Date),
-        endedById: trainer.id,
+        actorId: trainer.id,
         endReason: 'Changed my plans',
-        redactForTrainer: true,
       });
     });
 
@@ -925,9 +937,8 @@ describe('TrainerAthletesService', () => {
         relationshipId: pendingRelationship.id,
         status: 'CANCELLED',
         endedAt: expect.any(Date),
-        endedById: trainer.id,
+        actorId: trainer.id,
         endReason: null,
-        redactForTrainer: true,
       });
     });
 
@@ -945,7 +956,7 @@ describe('TrainerAthletesService', () => {
   describe('terminate', () => {
     it('allows a revoked trainer to terminate an active relationship', async () => {
       repository.findById.mockResolvedValue(activeRelationship);
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -962,7 +973,7 @@ describe('TrainerAthletesService', () => {
 
     it('denies termination when the current account is admin', async () => {
       repository.findById.mockResolvedValue(activeRelationship);
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: false,
         trainer: false,
         admin: true,
@@ -1072,7 +1083,7 @@ describe('TrainerAthletesService', () => {
 
   describe('getExerciseAccessContext', () => {
     it('allows an approved ATHLETE to exercise both athlete and trainer access', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: true,
         trainer: true,
         admin: false,
@@ -1086,11 +1097,11 @@ describe('TrainerAthletesService', () => {
         activeTrainerIds: ['own-trainer'],
         activeAthleteIds: ['own-athlete'],
       });
-      expect(usersService.findMyCapabilities).toHaveBeenCalledExactlyOnceWith(athlete.id);
+      expect(usersService.getAccountCapabilities).toHaveBeenCalledExactlyOnceWith(athlete.id);
     });
 
     it('revokes trainer-side access even with a stale TRAINER session role', async () => {
-      usersService.findMyCapabilities.mockResolvedValue({
+      usersService.getAccountCapabilities.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -1107,7 +1118,7 @@ describe('TrainerAthletesService', () => {
     });
 
     it('refuses to query relationships when account capability lookup fails', async () => {
-      usersService.findMyCapabilities.mockRejectedValue(new Error('Database unavailable'));
+      usersService.getAccountCapabilities.mockRejectedValue(new Error('Database unavailable'));
 
       await expect(service.getExerciseAccessContext(trainer)).rejects.toThrow(
         'Database unavailable',

@@ -1,6 +1,6 @@
-import { useAuth } from '@/features/auth/model/auth-context';
-import { hasAthleteAccess } from '@/features/auth/model/account-capabilities';
-import { CreateWorkoutScreen } from '@/screens/workouts/ui/create-workout-screen';
+import { useAuth } from '@/features/auth';
+import { hasAthleteAccess } from '@/features/auth/capabilities';
+import { CreateWorkoutScreen } from '@/screens/workouts/create';
 
 export default function CreateWorkoutRoute() {
   const { account, capabilities } = useAuth();

@@ -62,7 +62,7 @@ function harness() {
   client.setQueryData(accountQueryKeys.me(owner), { id: owner });
   const controller = new AbortController();
   const get = vi.fn(async (path: string, _options: unknown) =>
-    path === '/workouts' ? page([item()]) : { response: { status: 200 }, data: settings },
+    path === '/v1/workouts' ? page([item()]) : { response: { status: 200 }, data: settings },
   );
   const signOut = vi.fn(async () => undefined);
   const scope = captureInboxScope(
@@ -113,7 +113,7 @@ describe('bounded reminder workout snapshot', () => {
     expect(await h.read()).toEqual([
       { id: id(1), athleteId: owner, status: 'PLANNED', scheduledAt: item().scheduledAt },
     ]);
-    expect(h.get).toHaveBeenCalledExactlyOnceWith('/workouts', {
+    expect(h.get).toHaveBeenCalledExactlyOnceWith('/v1/workouts', {
       signal: h.controller.signal,
       params: {
         query: {
@@ -127,6 +127,23 @@ describe('bounded reminder workout snapshot', () => {
         },
       },
     });
+  });
+  it('falls back only for a current 404 with the same snapshot options', async () => {
+    const h = harness();
+    h.get.mockResolvedValueOnce({ response: { status: 404 } } as never);
+    h.get.mockResolvedValueOnce(page([item()]));
+    await expect(h.read()).resolves.toHaveLength(1);
+    expect(h.get.mock.calls).toEqual([
+      ['/v1/workouts', h.get.mock.calls[0]?.[1]],
+      ['/workouts', h.get.mock.calls[0]?.[1]],
+    ]);
+    h.get.mockClear();
+    h.get.mockImplementationOnce(async () => {
+      h.controller.abort();
+      return { response: { status: 404 } } as never;
+    });
+    await expect(h.read()).rejects.toMatchObject({ name: 'AbortError' });
+    expect(h.get).toHaveBeenCalledOnce();
   });
   it('accepts empty complete snapshot and inclusive horizon boundaries', async () => {
     const h = harness();
@@ -178,7 +195,7 @@ describe('fresh prepared reminder evidence', () => {
     });
     expect(h.get.mock.calls.map(([path]) => path)).toEqual([
       '/users/me/notification-settings',
-      '/workouts',
+      '/v1/workouts',
     ]);
     expect(h.get.mock.calls[0]?.[1]).toMatchObject({ headers: { 'x-notification-owner': owner } });
     expect(h.client.getQueryData(accountQueryKeys.notificationSettings(owner))).toEqual({
@@ -230,7 +247,7 @@ describe('fresh prepared reminder evidence', () => {
     expect(second.isCurrent()).toBe(false);
     second.dispose();
     h.get.mockImplementation(async (path) =>
-      path === '/workouts' ? page([]) : { response: { status: 200 }, data: settings },
+      path === '/v1/workouts' ? page([]) : { response: { status: 200 }, data: settings },
     );
     const third = await h.prepare();
     expect(third.plan).toEqual({ kind: 'ready', reminders: [] });
@@ -279,7 +296,7 @@ describe('fresh prepared reminder evidence', () => {
       entered = resolve;
     });
     h.get.mockImplementation(async (path) => {
-      if (path !== '/workouts') return { response: { status: 200 }, data: settings };
+      if (path !== '/v1/workouts') return { response: { status: 200 }, data: settings };
       entered();
       await new Promise<void>((resolve) => {
         release = resolve;

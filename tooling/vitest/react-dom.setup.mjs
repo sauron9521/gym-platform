@@ -7,9 +7,11 @@ import { isAbsolute } from 'node:path';
 // a second React dispatcher. This setup is test-only; production is untouched.
 // The owning application resolves its declared renderer before starting Vitest.
 // Use that same path for both the Vite alias and externalized CommonJS modules.
-const rendererPath = process.env.GYM_VITEST_DOM_RENDERER;
+const rendererPath = process.env.OVRANTO_VITEST_DOM_RENDERER;
 if (!rendererPath || !isAbsolute(rendererPath)) {
-  throw new Error('Missing absolute GYM_VITEST_DOM_RENDERER from the application Vitest config');
+  throw new Error(
+    'Missing absolute OVRANTO_VITEST_DOM_RENDERER from the application Vitest config',
+  );
 }
 const rendererRequire = createRequire(rendererPath);
 const reactEntries = new Map(

@@ -46,7 +46,7 @@ test('workout detail route enforces session, and client uses typed cookie API', 
     new URL('../src/features/workouts/api/workout-details-query.ts', import.meta.url),
     'utf8',
   );
-  assert.match(query, /webApi\.GET\('\/workouts\/\{id\}'/);
+  assert.match(query, /webApi\.GET\('\/v1\/workouts\/\{id\}'/);
   assert.match(query, /signal,/);
   assert.match(query, /response.status !== 200/);
   assert.match(query, /WorkoutDetailsRequestError/);

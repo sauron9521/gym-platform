@@ -117,7 +117,7 @@ describe('Trainer published program/version read-only chooser', () => {
     const r = calls[0]!;
     const url = new URL(r.url);
     expect(url.origin).toBe(origin);
-    expect(url.pathname).toBe('/training-programs');
+    expect(url.pathname).toBe('/v1/training-programs');
     expect(url.searchParams.get('status')).toBe('PUBLISHED');
     expect(url.searchParams.get('limit')).toBe('8');
     expect(url.searchParams.get('page')).toBe('1');
@@ -154,8 +154,8 @@ describe('Trainer published program/version read-only chooser', () => {
       },
     });
     expect(calls.map((r) => new URL(r.url).pathname)).toEqual([
-      '/training-programs',
-      `/training-programs/${programId}/published-versions`,
+      '/v1/training-programs',
+      `/v1/training-programs/${programId}/published-versions`,
     ]);
     const versionQuery = new URL(calls[1]!.url).searchParams;
     expect(versionQuery.get('limit')).toBe('40');

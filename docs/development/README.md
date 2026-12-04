@@ -11,6 +11,10 @@ This is the canonical navigation for repository development and quality checks. 
 | [Build-time environment](turbo-build-environment.md)         | Turborepo cache inputs and environment boundaries                      |
 | [Tooling diagnostic guide](tooling-audit.md)                 | Knip, Turbo and dependency-cruiser diagnostics and recorded findings   |
 
+## Dependency management
+
+- [Dependency update review](dependency-governance.md)
+
 ## Frontend and delivery
 
 - [Frontend FSD boundaries](frontend-fsd-boundaries.md)

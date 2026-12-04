@@ -21,6 +21,26 @@ This index separates dated observations from current operating procedures. Revie
 
 [Architecture baseline acceptance — 2026-11-30 (SA01e)](architecture-baseline-acceptance-2026-11-30.md) — cumulative SA01 evidence, scoped acceptance recommendation and ordered follow-ups.
 
+[Client import graph baseline — 2026-12-01 (F01.2)](client-import-graph-baseline-2026-12-01.md) — five client roots, profile-specific resolution and file-level cycle evidence.
+
+[Client FSD tooling evaluation — 2026-12-01 (F01.3)](client-fsd-tooling-evaluation-2026-12-01.md) — measured tool comparison, runtime limits and proposed Athlete Exercises pilot.
+
+[Athlete Exercises public entrypoint pilot (F01.4)](athlete-exercises-public-entrypoint-pilot-2026-12-01.md) — public imports, shadow findings and build comparison.
+
+[Athlete Workouts public entrypoints (F01.5a)](athlete-workouts-public-entrypoints-2026-12-01.md) — Workouts and Dashboard consumer migration with cumulative shadow evidence.
+
+[Athlete remaining feature entrypoints (F01.5b/c)](athlete-feature-entrypoints-2026-12-01.md) — cumulative eight-feature shadow coverage and remaining slice public APIs.
+
+[Trainer, Admin and Website slice entrypoints (F01.5d/e)](web-client-slice-entrypoints-2026-12-01.md) — web feature/widget boundaries and per-app resolver evidence.
+
+[Mobile Auth and Profile entrypoints (F01.5f)](mobile-auth-profile-entrypoints-2026-12-01.md) — explicit session contracts and native/web resolver evidence.
+
+[Mobile Workouts and Programs entrypoints (F01.5g)](mobile-workouts-programs-entrypoints-2026-12-01.md) — draft/timer public contracts and platform resolver parity.
+
+[Mobile remaining slice entrypoints (F01.5h)](mobile-remaining-slice-entrypoints-2026-12-01.md) — complete Mobile feature and screen public boundaries.
+
+[Client boundary enforcement (F01.6)](client-boundary-enforcement-2026-12-01.md) — ten required resolver profiles and exact peer contract ratchet.
+
 ## Living guides and evidence in owning domains
 
 - [Development tooling diagnostics and follow-up runs](../development/tooling-audit.md) — repeatable commands and subsequent Knip/Turbo evidence; kept with the development workflow rather than duplicated here.
@@ -33,3 +53,7 @@ This index separates dated observations from current operating procedures. Revie
 Use the [development and CI guides](../development/README.md), [database migration policy](../database-baseline-reset.md), [migration quality gates](../migration-quality-gates.md), [operations runbooks](../operations/README.md), [security index](../security/README.md) and [Beta evidence gates](../beta-readiness-gates.md) for current procedures and requirements. These remain independent of an audit snapshot. Follow current issue/PR evidence before changing status.
 
 Preserve original measurements, SHAs, run IDs, dates and caveats when relocating reports. Record later findings with their own evidence and distinguish superseded recommendations from still-applicable constraints. Former root paths retain compatibility notices; new links should use the canonical paths.
+
+[Architecture Governance acceptance reconciliation — 2026-12-02 (AAR15.1)](architecture-governance-acceptance-reconciliation-2026-12-02.md) — 100 work-group dispositions, 15 acceptance gates and existing issue ownership; final owner acceptance remains pending.
+
+[AAR15.2a — Public contract and boundary reconciliation](architecture-public-contracts-reconciliation-2026-12-02.md) — scoped Analytics capability-reader migration, graph enforcement and actual shared-package consumers.

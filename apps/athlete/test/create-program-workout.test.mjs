@@ -124,7 +124,7 @@ test('program details loads version workouts; creation uses the typed API path',
   assert.match(list, /queryClient.setQueryData/);
   assert.match(list, /editable && version.status === 'DRAFT'/);
   assert.match(query, /GET\(/);
-  assert.match(query, /'\/training-programs\/\{programId\}\/versions\/\{versionId\}'/);
+  assert.match(query, /'\/v1\/training-programs\/\{programId\}\/versions\/\{versionId\}'/);
   assert.match(query, /signal,/);
   assert.match(query, /response.status !== 200/);
   assert.match(query, /retry: false/);

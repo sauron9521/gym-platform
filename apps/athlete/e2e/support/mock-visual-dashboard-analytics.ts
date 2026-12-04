@@ -4,14 +4,14 @@ import type { Page } from '@playwright/test';
 // Keep this isolated from the shared HTTP fixture so error/429 browser tests
 // can continue exercising their original behavior.
 export async function mockVisualDashboardAnalytics(page: Page) {
-  await page.route('**/backend/workout-analytics/personal-records*', (route) =>
+  await page.route('**/backend/v1/workout-analytics/personal-records*', (route) =>
     route.fulfill({
       status: 200,
       json: { exerciseCount: 3, asOf: '2026-11-19T09:00:00.000Z' },
     }),
   );
 
-  await page.route('**/backend/workout-analytics/summary*', (route) =>
+  await page.route('**/backend/v1/workout-analytics/summary*', (route) =>
     route.fulfill({
       status: 200,
       json: {

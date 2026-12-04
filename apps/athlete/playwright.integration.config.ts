@@ -61,7 +61,7 @@ export default defineConfig({
       url: `${webOrigin}/login`,
       reuseExistingServer: false,
       timeout: 180_000,
-      env: { GYM_API_INTERNAL_URL: apiOrigin },
+      env: { OVRANTO_API_INTERNAL_URL: apiOrigin, GYM_API_INTERNAL_URL: apiOrigin },
     },
     ...(process.env.WEB_E2E_TRAINER === '1'
       ? [
@@ -73,7 +73,7 @@ export default defineConfig({
             url: `${trainerOrigin}/login`,
             reuseExistingServer: false,
             timeout: 180_000,
-            env: { GYM_API_INTERNAL_URL: apiOrigin },
+            env: { OVRANTO_API_INTERNAL_URL: apiOrigin, GYM_API_INTERNAL_URL: apiOrigin },
           },
         ]
       : []),

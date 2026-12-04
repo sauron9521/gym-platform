@@ -23,17 +23,22 @@ export function athleteAssignmentsListQueryOptions(status: AssignmentStatusFilte
     queryKey: trainingProgramQueryKeys.assignmentList(status, page),
     queryFn: async ({ signal }) => {
       try {
-        const { response, data } = await webApi.GET('/training-programs/assignments', {
+        const options = {
           signal,
           params: {
             query: {
               page,
               limit: PAGE_SIZE,
-              view: 'summary',
+              view: 'summary' as const,
               ...(status === 'ALL' ? {} : { status }),
             },
           },
-        });
+        };
+        let result = await webApi.GET('/v1/training-programs/assignments', options);
+        if (result.response.status === 404 && !signal.aborted) {
+          result = await webApi.GET('/training-programs/assignments', options);
+        }
+        const { response, data } = result;
 
         if (response.status !== 200 || !data) {
           throw new AthleteAssignmentsListRequestError(response.status);

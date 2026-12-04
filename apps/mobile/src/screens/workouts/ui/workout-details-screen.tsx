@@ -12,14 +12,14 @@ import {
   View,
 } from 'react-native';
 
-import { workoutTitleError } from '@/features/workouts/lib/workout-edit-policy';
-import { workoutStatusLabel } from '@/features/workouts/lib/workout-presentation';
-import { usePreviousSetHints } from '@/features/workouts/model/previous-set-hints-query';
-import { previousSetHint } from '@/features/workouts/lib/previous-set-hints';
-import { RestTimer } from '@/features/workouts/ui/rest-timer';
+import { workoutTitleError } from '@/features/workouts/title-policy';
+import { workoutStatusLabel } from '@/features/workouts/presentation';
+import { usePreviousSetHints } from '@/features/workouts/previous-set-query';
+import { previousSetHint } from '@/features/workouts/previous-sets';
+import { RestTimer } from '@/features/workouts/timer-view';
 import { useWorkoutDetails } from '../model/use-workout-details';
 import { createThemedStyles } from '@/shared/config/theme-provider';
-import { useAppSettings } from '@/features/app-settings/model/app-settings-context';
+import { useAppSettings } from '@/features/app-settings';
 import { WorkoutExerciseCard } from './workout-exercise-card';
 import { WorkoutSetRow } from './workout-set-row';
 

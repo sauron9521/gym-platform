@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 
 import { PasswordHasher } from '@nestjs/authentication';
@@ -77,6 +78,7 @@ describe('Admin notification inbox (HTTP + PostgreSQL)', () => {
       .compile();
     app = moduleRef.createNestApplication();
     app.useGlobalPipes(new StandardSchemaValidationPipe());
+    enableUriVersioning(app);
     await app.init();
     prisma = app.get(PrismaService);
 
@@ -160,6 +162,20 @@ describe('Admin notification inbox (HTTP + PostgreSQL)', () => {
     expect((await get('operator', path + '/unread-count').expect(200)).body).toEqual({ count: 1 });
     await get('operator', path + '/' + other.id).expect(404);
     await get('second', path + '/' + own.id).expect(404);
+    for (const [route, payload] of [
+      [path, { data: [projection], nextCursor: null }],
+      [path + '/unread-count', { count: 1 }],
+      [path + '/' + own.id, projection],
+    ] as const) {
+      const v1 = '/v1' + route;
+      await get('operator', v1).expect('Cache-Control', 'no-store').expect(200, payload);
+      await request(app.getHttpServer()).get(v1).expect(401);
+      await get('athlete', v1).expect(401);
+      await get('plain-admin', v1).expect(403);
+      await get('operator', v1).set('x-inbox-owner', secondOperator).expect(409);
+    }
+    await get('operator', '/v1' + path + '/' + other.id).expect(404);
+
     // A stale browser owner must never read or mutate the new authenticated owner.
     for (const url of [path, path + '/unread-count', path + '/' + other.id])
       await get('second', url).set('x-inbox-owner', operatorId).expect(409);
@@ -235,6 +251,10 @@ describe('Admin notification inbox (HTTP + PostgreSQL)', () => {
       .find((v) => v?.startsWith('__Host-sid='));
     expect(ordinary).toBeTruthy();
     await request(app.getHttpServer()).get(path).set('Cookie', ordinary!).expect(401);
+    await request(app.getHttpServer())
+      .get('/v1' + path)
+      .set('Cookie', ordinary!)
+      .expect(401);
   });
 
   it('rechecks current permission for all operations and hides a decided application', async () => {

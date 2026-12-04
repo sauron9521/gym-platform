@@ -3,15 +3,15 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { useAuth } from '@/features/auth/model/auth-context';
-import { hasAthleteAccess } from '@/features/auth/model/account-capabilities';
-import { useAccountQuery } from '@/features/profile/model/account-query';
-import { useProgramAssignments } from '@/features/programs/model/program-assignments-query';
-import { useWorkoutSummary } from '@/features/progress/model/workout-summary-query';
-import { workoutStatusLabel } from '@/features/workouts/lib/workout-presentation';
-import { useWorkoutsQuery } from '@/features/workouts/model/workouts-query';
+import { useAuth } from '@/features/auth';
+import { hasAthleteAccess } from '@/features/auth/capabilities';
+import { useAccountQuery } from '@/features/profile';
+import { useProgramAssignments } from '@/features/programs';
+import { useWorkoutSummary } from '@/features/progress';
+import { workoutStatusLabel } from '@/features/workouts/presentation';
+import { useWorkoutsQuery } from '@/features/workouts';
 import { accountQueryKeys } from '@/shared/api/query-client';
-import { ActiveWorkoutCard } from '@/features/workouts/ui/active-workout-card';
+import { ActiveWorkoutCard } from '@/features/workouts/active-card';
 import { createThemedStyles } from '@/shared/config/theme-provider';
 import { AsyncResourceState } from '@/shared/ui/async-resource-state';
 

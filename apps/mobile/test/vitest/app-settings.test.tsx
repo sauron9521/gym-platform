@@ -83,7 +83,7 @@ const getScopedApi = (isCurrent: () => boolean) => {
 };
 const getApi = () => ({ PATCH: state.patch });
 const verifiedCapabilities = { athlete: true, trainer: false, admin: false };
-vi.mock('@/features/auth/model/auth-context', () => ({
+vi.mock('@/features/auth', () => ({
   useAuth: () => ({
     account: state.account,
     capabilities: verifiedCapabilities,

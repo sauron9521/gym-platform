@@ -121,7 +121,7 @@ test('program detail/editor use typed paths and allow only active draft updates'
   assert.match(details, /router.replace\('\/login'\)/);
   assert.match(details, /if \(unauthenticated\) return null/);
   assert.match(details, /query.refetch\(\)/);
-  assert.match(query, /GET\('\/training-programs\/\{programId\}'/);
+  assert.match(query, /GET\('\/v1\/training-programs\/\{programId\}'/);
   assert.match(query, /signal,/);
   assert.match(query, /response.status !== 200/);
   assert.match(query, /getTrainingProgramDetailsError/);

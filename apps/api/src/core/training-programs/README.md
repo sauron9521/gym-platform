@@ -14,7 +14,7 @@ trainer can request:
 GET /training-programs/assignments?trainerAthleteId=<relationship-uuid>&view=summary&page=1&limit=8
 ```
 
-- `trainerAthleteId` must be the validated **TrainerAthlete relationship UUID**,
+- `trainerAthleteId` must be the validated **TrainerAthleteRelationship UUID**,
   not a bare athlete ID. `view=summary` is **required** whenever this filter
   is supplied; full assignment payloads can contain arbitrarily many workouts,
   and are deliberately unavailable in the preview.

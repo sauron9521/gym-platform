@@ -1,8 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { canCompleteWorkout } from '@ovranto/domain';
 
 import { Prisma } from '#prisma/client';
 import { PrismaService } from '#infra/database/index';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
+} from '#core/accounts/public-api';
+import { assertWorkoutAthlete } from '../policies/workout-access.policy.js';
 import {
   WorkoutCompletionStateChanged,
   type CompleteWorkoutCommand,
@@ -23,7 +28,11 @@ import { lockActiveTrainerRelationships } from './workout-locks.js';
 /** Lifecycle transitions retain transaction and relationship lock boundaries. */
 @Injectable()
 export class WorkoutLifecycleRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(ACCOUNT_CAPABILITIES_READER)
+    private readonly accountCapabilities: AccountCapabilitiesReader,
+  ) {}
 
   async completeWorkout(
     input: CompleteWorkoutCommand,
@@ -42,6 +51,10 @@ export class WorkoutLifecycleRepository {
     input: CompleteWorkoutCommand,
   ): Promise<WorkoutCompletionResult<WorkoutRecord>> {
     return this.prisma.$transaction(async (tx) => {
+      // Match set/edit writes: current actor first, then the parent workout.
+      assertWorkoutAthlete(
+        await this.accountCapabilities.getAccountCapabilitiesForWrite(tx, input.athleteId),
+      );
       // Use the same parent-row lock as updateSet().
       const workouts = await tx.$queryRaw<Array<{ id: string; status: string }>>`
       SELECT "id", "status"
@@ -203,6 +216,7 @@ export class WorkoutLifecycleRepository {
         return null;
       }
 
+      let assignmentToStart: string | undefined;
       if (workout.programAssignmentId) {
         // Lock-order discipline: relationship(s) first, assignment second.
         // This serializes with cancellation, completion and termination.
@@ -233,15 +247,26 @@ export class WorkoutLifecycleRepository {
 
         // Preserve the timestamp of the first workout start.
         if (!assignment.startedAt) {
-          await tx.trainingProgramAssignment.update({
-            where: {
-              id: assignment.id,
-            },
-            data: {
-              startedAt: input.startedAt,
-            },
-          });
+          assignmentToStart = assignment.id;
         }
+      }
+
+      // Resource locks are already held. Fail closed on actor/profile lock
+      // contention instead of waiting in reverse order; no timestamp is
+      // written before authorization.
+      assertWorkoutAthlete(
+        await this.accountCapabilities.getAccountCapabilitiesForWrite(
+          tx,
+          input.athleteId,
+          'skip-locked',
+        ),
+      );
+
+      if (assignmentToStart) {
+        await tx.trainingProgramAssignment.update({
+          where: { id: assignmentToStart },
+          data: { startedAt: input.startedAt },
+        });
       }
 
       return tx.workout.update({

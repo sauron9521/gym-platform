@@ -1,16 +1,15 @@
 import type { Prisma, TrainingProgramAssignmentStatus } from '#prisma/client';
 import { programEventTypes, type ProgramEventType } from './outbox-event.policy.js';
+import {
+  ordinaryNotificationParticipantWhere,
+  ordinaryNotificationTrainerWhere,
+} from './ordinary-notification-eligibility.policy.js';
 
 const statuses: Record<ProgramEventType, TrainingProgramAssignmentStatus> = {
   'program.assigned': 'ACTIVE',
   'program.assignment.cancelled': 'CANCELLED',
   'program.assignment.terminated': 'TERMINATED',
   'program.assignment.completed': 'COMPLETED',
-};
-const participant: Prisma.UserWhereInput = {
-  status: 'ACTIVE',
-  deletedAt: null,
-  role: { not: 'ADMIN' },
 };
 
 export function programEventStatus(type: ProgramEventType) {
@@ -26,7 +25,7 @@ export function programNotificationSourceWhere(
   return {
     athleteId: recipientId,
     status: statuses[type],
-    athlete: { is: participant },
+    athlete: { is: ordinaryNotificationParticipantWhere() },
     trainerAthlete: {
       is: {
         athleteId: recipientId,
@@ -34,13 +33,7 @@ export function programNotificationSourceWhere(
           ? {
               status: 'ACTIVE' as const,
               trainer: {
-                is: {
-                  ...participant,
-                  OR: [
-                    { trainerProfile: { is: { isActive: true } } },
-                    { role: 'TRAINER', trainerProfile: { is: null } },
-                  ],
-                },
+                is: ordinaryNotificationTrainerWhere(),
               },
             }
           : {}),

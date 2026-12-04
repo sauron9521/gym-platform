@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import type { Prisma } from '#prisma/client';
 import { PrismaService } from '#infra/database/index';
+import { activeDashboardRelationshipWhere } from '../policies/trainer-athlete-read.policy.js';
 
 /**
  * Fixed-count, DB-scoped aggregate reads. Never load athlete rows then count
@@ -14,21 +15,7 @@ export class TrainerDashboardRepository {
   async countOverview(trainerId: string, from: Date, asOf: Date) {
     // Re-check current approval inside every query, including after the
     // service's capability lookup, so revocation cannot restore private data.
-    const relation: Prisma.TrainerAthleteWhereInput = {
-      trainerId,
-      status: 'ACTIVE',
-      trainer: {
-        is: {
-          deletedAt: null,
-          role: { not: 'ADMIN' },
-          OR: [
-            { trainerProfile: { is: { isActive: true } } },
-            { role: 'TRAINER', trainerProfile: { is: null } },
-          ],
-        },
-      },
-      athlete: { is: { deletedAt: null, role: { not: 'ADMIN' } } },
-    };
+    const relation = activeDashboardRelationshipWhere(trainerId);
 
     const assignment: Prisma.TrainingProgramAssignmentWhereInput = {
       status: 'ACTIVE',
@@ -40,7 +27,7 @@ export class TrainerDashboardRepository {
     // or workouts exist; the database performs all tenant and time filtering.
     const [activeClients, activeProgramAssignments, completedProgramWorkouts30d] =
       await this.prisma.$transaction([
-        this.prisma.trainerAthlete.count({ where: relation }),
+        this.prisma.trainerAthleteRelationship.count({ where: relation }),
         this.prisma.trainingProgramAssignment.count({ where: assignment }),
         this.prisma.workout.count({
           where: {
@@ -65,25 +52,13 @@ export class TrainerDashboardRepository {
    * Never load unbounded client workouts or disclose athlete identifiers.
    */
   async countClientProgress(trainerId: string, relationId: string, from: Date, asOf: Date) {
-    const relation: Prisma.TrainerAthleteWhereInput = {
+    const relation: Prisma.TrainerAthleteRelationshipWhereInput = {
       id: relationId,
-      trainerId,
-      status: 'ACTIVE',
-      trainer: {
-        is: {
-          deletedAt: null,
-          role: { not: 'ADMIN' },
-          OR: [
-            { trainerProfile: { is: { isActive: true } } },
-            { role: 'TRAINER', trainerProfile: { is: null } },
-          ],
-        },
-      },
-      athlete: { is: { deletedAt: null, role: { not: 'ADMIN' } } },
+      ...activeDashboardRelationshipWhere(trainerId),
     };
     const [activeRelationship, activeProgramAssignments, completedProgramWorkouts30d] =
       await this.prisma.$transaction([
-        this.prisma.trainerAthlete.findFirst({
+        this.prisma.trainerAthleteRelationship.findFirst({
           where: relation,
           select: { id: true },
         }),

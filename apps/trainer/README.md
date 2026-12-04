@@ -23,7 +23,7 @@ pnpm install --frozen-lockfile
 pnpm dev:trainer
 ```
 
-Open http://localhost:3004. Other local ports remain API 3001, Landing 3002, Admin 3003 and Athlete Web as configured. Set `GYM_API_INTERNAL_URL` using `.env.example` only to a trusted server origin; never use `NEXT_PUBLIC_*` for an internal API URL.
+Open http://localhost:3004. Other local ports remain API 3001, Landing 3002, Admin 3003 and Athlete Web as configured. Set `OVRANTO_API_INTERNAL_URL` using `.env.example` only to a trusted server origin; never use `NEXT_PUBLIC_*` for an internal API URL. Legacy `GYM_API_INTERNAL_URL` is accepted during transition; configured aliases must agree.
 
 ```bash
 pnpm --filter @ovranto/trainer lint
@@ -38,13 +38,15 @@ The protected dynamic `/workspace` performs a fresh persisted Trainer capability
 check before requesting private data. It then runs two independent, uncached
 read models via the shared typed `@ovranto/api-client` transport:
 
-- `GET /trainer-athletes?scope=trainer&status=ACTIVE&limit=8&page=N`:
+- `GET /v1/trainer-athletes?scope=trainer&status=ACTIVE&limit=8&page=N`:
   bounded client list and pagination, where API SQL scopes active relationships
   to the trainer **before** COUNT/LIMIT/OFFSET. Existing callers are unchanged.
-- `GET /trainer-dashboard/overview` (backend #312, merged #473): three
+- `GET /v1/trainer-dashboard/overview` (backend #312, merged #473): three
   bounded PostgreSQL counts: active clients; active program assignments;
   **completed assigned-program** workouts in the last 30 days. Progress is
   _not_ all personal workouts, and program count is _not_ a number of templates.
+
+Trainer Web retries a relationship or dashboard read on the legacy URI once if the API explicitly reports the requested versioned route is missing.
 
 The shared SSR transport accepts only a configured trusted origin, forwards
 host-only session cookies to that origin only, rejects redirects, uses
@@ -88,9 +90,9 @@ one owned and one foreign trainer program and asserts only the owned preview.
 The protected dynamic `/workspace/clients/[relationId]` route is linked only
 from the server-validated, paginated **active trainer-owned client list**.
 It first checks the current Trainer grant. It then uses the existing typed
-`GET /trainer-dashboard/clients/:relationId/progress` backend authorization
+`GET /v1/trainer-dashboard/clients/:relationId/progress` backend authorization
 (approved trainer + ACTIVE owner relationship + assigned-program counts) and,
-**only after success**, reads `GET /trainer-athletes/:id` for the client's
+**only after success**, reads `GET /v1/trainer-athletes/:id` for the client's
 contact email. Both requests share the existing strict host-only cookie,
 trusted-origin, no-cache, no-redirect, five-second timeout transport.
 
@@ -118,7 +120,7 @@ a separate **bounded read-only** list of programs assigned to that active
 client. It calls only the existing
 `GET /training-programs/assignments?trainerAthleteId=...&view=summary&page=N&limit=8`
 API introduced in #489 **after** fresh trainer capability and
-`/trainer-dashboard/clients/:relationId/progress` plus ACTIVE relationship
+`/v1/trainer-dashboard/clients/:relationId/progress` plus ACTIVE relationship
 checks. The Nest API filters rows and count by trainer/relationship in SQL
 _before_ pagination; no client-side filter of participant-wide history.
 
@@ -253,8 +255,8 @@ Architecture: [ADR-005](../../docs/architecture/adr-005-product-ownership-traine
 From the repository root:
 
 ```bash
-docker build -f apps/trainer/Dockerfile -t gym-platform-trainer:pilot .
-node apps/trainer/scripts/docker-smoke.mjs gym-platform-trainer:pilot
+docker build -f apps/trainer/Dockerfile -t ovranto-trainer:pilot .
+node apps/trainer/scripts/docker-smoke.mjs ovranto-trainer:pilot
 ```
 
 Optional standalone build preserves local dev/start. The non-root container

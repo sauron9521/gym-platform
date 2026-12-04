@@ -2,13 +2,17 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 
 import type { Prisma } from '#prisma/client';
 
-import { UsersService } from '#core/accounts/public-api';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
+} from '#core/accounts/public-api';
 import { InvitationAlreadyExists } from '../application/create-invitation.js';
 import {
   PendingInvitationConflict,
@@ -19,7 +23,11 @@ import {
   isSelfInvitation,
   resolveInvitationDirection,
 } from '../domain/invitation-policy.js';
-import { fullRelationshipReadWhere } from '../policies/trainer-athlete-read.policy.js';
+import {
+  fullRelationshipReadWhere,
+  participantRelationshipReadWhere,
+  trainerRelationshipReadWhere,
+} from '../policies/trainer-athlete-read.policy.js';
 import { TrainerAthletesRepository } from '../repositories/trainer-athletes.repository.js';
 import { TrainerAthleteTerminationService } from './trainer-athlete-termination.service.js';
 
@@ -31,13 +39,16 @@ import type {
   TrainerAthleteActor,
   TrainerAthleteListQuery,
 } from '../types/trainer-athlete.types.js';
+import type { ExerciseAccessReader } from '../types/exercise-access-reader.contract.js';
+import type { ProgramRelationshipReader } from '../types/program-relationship-reader.contract.js';
 
 @Injectable()
-export class TrainerAthletesService {
+export class TrainerAthletesService implements ExerciseAccessReader, ProgramRelationshipReader {
   constructor(
     private readonly trainerAthletesRepository: TrainerAthletesRepository,
     private readonly terminationService: TrainerAthleteTerminationService,
-    private readonly usersService: UsersService,
+    @Inject(ACCOUNT_CAPABILITIES_READER)
+    private readonly accountCapabilities: Pick<AccountCapabilitiesReader, 'getAccountCapabilities'>,
   ) {}
 
   // CREATE REQUEST
@@ -48,11 +59,11 @@ export class TrainerAthletesService {
 
     // Read both current DB capabilities: a JWT role or a public client flag
     // must never grant trainer privileges after approval is revoked.
-    const actorCapabilities = await this.usersService.findMyCapabilities(actor.id);
+    const actorCapabilities = await this.accountCapabilities.getAccountCapabilities(actor.id);
     if (!canInitiateInvitation(actorCapabilities)) {
       throw new ForbiddenException('Only athletes and active trainers can invite participants');
     }
-    const targetCapabilities = await this.usersService.findMyCapabilities(input.userId);
+    const targetCapabilities = await this.accountCapabilities.getAccountCapabilities(input.userId);
 
     const direction = resolveInvitationDirection(
       actor.id,
@@ -105,10 +116,10 @@ export class TrainerAthletesService {
       throw new ForbiddenException('Current trainer approval is required');
     }
 
-    const where: Prisma.TrainerAthleteWhereInput = {
+    const where: Prisma.TrainerAthleteRelationshipWhereInput = {
       ...(query.scope === 'trainer'
-        ? { trainerId: actor.id }
-        : { OR: [{ trainerId: actor.id }, { athleteId: actor.id }] }),
+        ? trainerRelationshipReadWhere(actor.id, true)
+        : participantRelationshipReadWhere(actor.id)),
       ...(query.status ? { status: query.status } : {}),
     };
 
@@ -143,9 +154,10 @@ export class TrainerAthletesService {
     // A revoked trainer must still be able to view the minimal relationship
     // state needed to decline, cancel, or terminate it, without contact fields.
     // This applies to PENDING / ACTIVE as well as historical relationships.
-    const restricted = await this.trainerAthletesRepository.findRestrictedById(id, {
-      trainerId: actor.id,
-    });
+    const restricted = await this.trainerAthletesRepository.findRestrictedById(
+      id,
+      trainerRelationshipReadWhere(actor.id),
+    );
 
     if (!restricted) {
       throw new NotFoundException('Relationship not found');
@@ -165,6 +177,7 @@ export class TrainerAthletesService {
     try {
       return await this.trainerAthletesRepository.acceptPendingInvitation({
         relationshipId: id,
+        actorId: actor.id,
         respondedAt: new Date(),
       });
     } catch (error) {
@@ -187,7 +200,7 @@ export class TrainerAthletesService {
       relationshipId: id,
       status: 'DECLINED',
       respondedAt: new Date(),
-      redactForTrainer: relationship.trainerId === actor.id,
+      actorId: actor.id,
     });
   }
 
@@ -206,9 +219,8 @@ export class TrainerAthletesService {
       relationshipId: id,
       status: 'CANCELLED',
       endedAt: new Date(),
-      endedById: actor.id,
+      actorId: actor.id,
       endReason: input.reason ?? null,
-      redactForTrainer: relationship.trainerId === actor.id,
     });
   }
 
@@ -239,7 +251,7 @@ export class TrainerAthletesService {
     // Trust the current persisted account, never the role captured in a session.
     // An approved trainer can also be an athlete; a revoked trainer cannot read
     // athlete-owned exercises through previously active trainer relationships.
-    const capabilities = await this.usersService.findMyCapabilities(actor.id);
+    const capabilities = await this.accountCapabilities.getAccountCapabilities(actor.id);
 
     const activeTrainerIds = capabilities.athlete
       ? await this.trainerAthletesRepository.findActiveTrainerIdsForAthlete(actor.id)
@@ -253,7 +265,7 @@ export class TrainerAthletesService {
 
   // HELPERS
   private async assertCurrentParticipant(actor: TrainerAthleteActor) {
-    const capabilities = await this.usersService.findMyCapabilities(actor.id);
+    const capabilities = await this.accountCapabilities.getAccountCapabilities(actor.id);
     if (!capabilities.athlete || capabilities.admin) {
       throw new ForbiddenException('Only active participants can manage relationships');
     }
@@ -269,11 +281,11 @@ export class TrainerAthletesService {
     const trainer =
       relationship.trainerId === actor.id
         ? current
-        : await this.usersService.findMyCapabilities(relationship.trainerId);
+        : await this.accountCapabilities.getAccountCapabilities(relationship.trainerId);
     const athlete =
       relationship.athleteId === actor.id
         ? current
-        : await this.usersService.findMyCapabilities(relationship.athleteId);
+        : await this.accountCapabilities.getAccountCapabilities(relationship.athleteId);
 
     if (!trainer.trainer || !athlete.athlete) {
       throw new ConflictException('Relationship participants are no longer eligible');

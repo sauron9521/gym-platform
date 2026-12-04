@@ -10,8 +10,39 @@ import { probeConnectionBudget } from './full-stack-connection-budget.mjs';
 import { probeFullStackReplicas } from './full-stack-replicas.mjs';
 import { probeFullStackRecovery } from './full-stack-recovery.mjs';
 import { probeStagingEdge } from './full-stack-staging-edge.mjs';
+import { validateFullStackDigests } from './full-stack-digest-identity.mjs';
+import { legacyRepository } from './repository-identity.mjs';
+
+// Only invoked after the random Compose project has passed isolation validation.
+// Diagnostics are bounded, best-effort and must not replace the startup failure.
+export function reportRehearsalStartupFailure({ read, report, redact = [] }) {
+  const secrets = redact.filter(Boolean).sort((a, b) => b.length - a.length);
+  for (const [label, command] of [
+    [
+      'service states',
+      ['ps', '--all', '--format', '{{.Service}} {{.State}} {{.Health}} {{.ExitCode}}'],
+    ],
+    ['PostgreSQL logs', ['logs', '--no-color', '--tail', '80', 'postgres']],
+  ]) {
+    try {
+      let detail = read(...command);
+      for (const secret of secrets) detail = detail.replaceAll(secret, '[redacted]');
+      report('Rehearsal ' + label + ':\n' + detail.slice(-16_000));
+    } catch {
+      report('Rehearsal ' + label + ': unavailable');
+    }
+  }
+}
 
 export async function runFullStackRehearsal({ signedImages, loadProfile = false } = {}) {
+  if (signedImages) {
+    validateFullStackDigests(
+      Object.fromEntries(
+        Object.entries(signedImages).map(([component, image]) => [component, image.ref]),
+      ),
+      legacyRepository,
+    );
+  }
   const root = fileURLToPath(new URL('../', import.meta.url));
   const project = 'ovranto-rehearsal-' + randomBytes(8).toString('hex');
   const directory = mkdtempSync(join(tmpdir(), 'ovranto-rehearsal-'));
@@ -152,7 +183,22 @@ export async function runFullStackRehearsal({ signedImages, loadProfile = false 
     }
     validated = true;
     if (!signedImages) compose('--profile', 'ops', 'build', ...imageServices);
-    compose('up', '-d', '--wait', '--wait-timeout', '120', 'postgres', 'redis', 'mailpit');
+    try {
+      compose('up', '-d', '--wait', '--wait-timeout', '120', 'postgres', 'redis', 'mailpit');
+    } catch (error) {
+      reportRehearsalStartupFailure({
+        read: (...command) =>
+          execFileSync('docker', [...args, ...command], {
+            ...options,
+            timeout: 10_000,
+            maxBuffer: 256 * 1024,
+            stdio: ['ignore', 'pipe', 'pipe'],
+          }).trim(),
+        report: (message) => console.error(message),
+        redact: [password, values.JWT_SECRET, values.DATABASE_URL],
+      });
+      throw error;
+    }
     // Explicit one-shot migration into the new disposable database, never auto-seed.
     compose('--profile', 'ops', 'run', '--rm', '--no-deps', '--pull', 'never', 'migrate');
     compose('up', '-d', '--no-build', '--wait', '--wait-timeout', '180', ...services);

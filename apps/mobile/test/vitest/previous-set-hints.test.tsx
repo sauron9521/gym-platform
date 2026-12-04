@@ -28,7 +28,7 @@ const state = vi.hoisted(() => ({
   signOut: vi.fn(),
 }));
 const getScopedApi = () => ({ GET: state.get }) as never;
-vi.mock('@/features/auth/model/auth-context', () => ({
+vi.mock('@/features/auth', () => ({
   useAuth: () => ({
     account: { id: state.account },
     capabilities: { athlete: state.athlete, trainer: false, admin: false },
@@ -143,7 +143,7 @@ describe('previous sets query lifecycle', () => {
     await view.rerender(app(data));
     await waitFor(() => expect(view.getByText('hint')).toBeTruthy());
     expect(state.get).toHaveBeenCalledExactlyOnceWith(
-      '/workout-analytics/exercises/{exerciseId}/previous-sets',
+      '/v1/workout-analytics/exercises/{exerciseId}/previous-sets',
       { params: { path: { exerciseId } }, signal: expect.any(AbortSignal) },
     );
     state.enabled = false;
@@ -165,6 +165,21 @@ describe('previous sets query lifecycle', () => {
     expect(view.getByText('no hint')).toBeTruthy();
   });
 
+  it('falls back to the same exercise on the legacy API after a current 404', async () => {
+    state.get.mockResolvedValueOnce({ response: { status: 404 } }).mockResolvedValueOnce({
+      response: { status: 200 },
+      data: history,
+    });
+    await expect(client.fetchQuery(previousSetsOptions(scope(), exerciseId))).resolves.toEqual(
+      history,
+    );
+    const options = { params: { path: { exerciseId } }, signal: expect.any(AbortSignal) };
+    expect(state.get.mock.calls).toEqual([
+      ['/v1/workout-analytics/exercises/{exerciseId}/previous-sets', options],
+      ['/workout-analytics/exercises/{exerciseId}/previous-sets', options],
+    ]);
+  });
+
   it('does not retry rate-limited optional history or sign out on 403/429', async () => {
     for (const status of [403, 429]) {
       state.get.mockResolvedValueOnce({ response: { status } });
@@ -177,25 +192,29 @@ describe('previous sets query lifecycle', () => {
     expect(state.signOut).not.toHaveBeenCalled();
   });
 
-  it('fences late responses from a previous session with the same account ID', async () => {
-    let finish!: (value: unknown) => void;
-    state.get.mockReturnValueOnce(
-      new Promise((resolve) => {
-        finish = resolve;
-      }),
-    );
-    const query = client.fetchQuery(previousSetsOptions(scope(), exerciseId));
-    const rejected = expect(query).rejects.toThrow();
-    await waitFor(() => expect(state.get).toHaveBeenCalledOnce());
-    client.clear();
-    client.setQueryData(accountQueryKeys.me(accountId), { id: accountId });
-    await act(async () => finish({ response: { status: 401 } }));
-    await rejected;
-    expect(state.signOut).not.toHaveBeenCalled();
-    expect(
-      client.getQueryData(accountQueryKeys.previousSets(accountId, 'workout-a', exerciseId)),
-    ).toBeUndefined();
-  });
+  it.each([401, 404])(
+    'fences late HTTP %i from a previous session with the same account ID',
+    async (status) => {
+      let finish!: (value: unknown) => void;
+      state.get.mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+      );
+      const query = client.fetchQuery(previousSetsOptions(scope(), exerciseId));
+      const rejected = expect(query).rejects.toThrow();
+      await waitFor(() => expect(state.get).toHaveBeenCalledOnce());
+      client.clear();
+      client.setQueryData(accountQueryKeys.me(accountId), { id: accountId });
+      await act(async () => finish({ response: { status } }));
+      await rejected;
+      expect(state.get).toHaveBeenCalledOnce();
+      expect(state.signOut).not.toHaveBeenCalled();
+      expect(
+        client.getQueryData(accountQueryKeys.previousSets(accountId, 'workout-a', exerciseId)),
+      ).toBeUndefined();
+    },
+  );
 
   it('uses distinct account and workout keys and signs out on a current 401', async () => {
     expect(accountQueryKeys.previousSets(accountId, 'workout-a', exerciseId)).not.toEqual(

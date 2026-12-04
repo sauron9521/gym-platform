@@ -5,11 +5,11 @@ import { TrainerDashboardRepository } from '../repositories/trainer-dashboard.re
 
 describe('Trainer dashboard bounded SQL aggregates', () => {
   it('issues exactly 3 scoped count queries, no per-athlete queries or row fetches', async () => {
-    const trainerAthlete = { count: vi.fn().mockResolvedValue(2) };
+    const trainerAthleteRelationship = { count: vi.fn().mockResolvedValue(2) };
     const trainingProgramAssignment = { count: vi.fn().mockResolvedValue(3) };
     const workout = { count: vi.fn().mockResolvedValue(4) };
     const $transaction = vi.fn(async (operations: Promise<number>[]) => Promise.all(operations));
-    const prisma = { trainerAthlete, trainingProgramAssignment, workout, $transaction };
+    const prisma = { trainerAthleteRelationship, trainingProgramAssignment, workout, $transaction };
     const repo = new TrainerDashboardRepository(prisma as unknown as PrismaService);
     const from = new Date('2026-10-21T00:00:00.000Z');
     const asOf = new Date('2026-11-20T00:00:00.000Z');
@@ -22,7 +22,7 @@ describe('Trainer dashboard bounded SQL aggregates', () => {
     });
     expect($transaction).toHaveBeenCalledTimes(1);
     expect($transaction.mock.calls[0]?.[0]).toHaveLength(3);
-    expect(trainerAthlete.count).toHaveBeenCalledTimes(1);
+    expect(trainerAthleteRelationship.count).toHaveBeenCalledTimes(1);
     expect(trainingProgramAssignment.count).toHaveBeenCalledTimes(1);
     expect(workout.count).toHaveBeenCalledTimes(1);
     const scope = {
@@ -31,6 +31,7 @@ describe('Trainer dashboard bounded SQL aggregates', () => {
       trainer: {
         is: {
           deletedAt: null,
+          status: 'ACTIVE',
           role: { not: 'ADMIN' },
           OR: [
             { trainerProfile: { is: { isActive: true } } },
@@ -38,9 +39,9 @@ describe('Trainer dashboard bounded SQL aggregates', () => {
           ],
         },
       },
-      athlete: { is: { deletedAt: null, role: { not: 'ADMIN' } } },
+      athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
     };
-    expect(trainerAthlete.count).toHaveBeenCalledWith({ where: scope });
+    expect(trainerAthleteRelationship.count).toHaveBeenCalledWith({ where: scope });
     expect(trainingProgramAssignment.count).toHaveBeenCalledWith({
       where: {
         status: 'ACTIVE',
@@ -66,11 +67,11 @@ describe('Trainer dashboard bounded SQL aggregates', () => {
 
 describe('Trainer dashboard individual client SQL scope', () => {
   it('executes one bounded relationship lookup and two owner-scoped counts', async () => {
-    const trainerAthlete = { findFirst: vi.fn().mockResolvedValue({ id: 'r1' }) };
+    const trainerAthleteRelationship = { findFirst: vi.fn().mockResolvedValue({ id: 'r1' }) };
     const trainingProgramAssignment = { count: vi.fn().mockResolvedValue(2) };
     const workout = { count: vi.fn().mockResolvedValue(4) };
     const $transaction = vi.fn(async (reads: Promise<unknown>[]) => Promise.all(reads));
-    const db = { trainerAthlete, trainingProgramAssignment, workout, $transaction };
+    const db = { trainerAthleteRelationship, trainingProgramAssignment, workout, $transaction };
     const repo = new TrainerDashboardRepository(db as unknown as PrismaService);
     const from = new Date('2026-10-22T12:00:00Z');
     const now = new Date('2026-11-21T12:00:00Z');
@@ -87,6 +88,7 @@ describe('Trainer dashboard individual client SQL scope', () => {
       trainer: {
         is: {
           deletedAt: null,
+          status: 'ACTIVE',
           role: { not: 'ADMIN' },
           OR: [
             { trainerProfile: { is: { isActive: true } } },
@@ -94,9 +96,9 @@ describe('Trainer dashboard individual client SQL scope', () => {
           ],
         },
       },
-      athlete: { is: { deletedAt: null, role: { not: 'ADMIN' } } },
+      athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
     };
-    expect(trainerAthlete.findFirst).toHaveBeenCalledWith({
+    expect(trainerAthleteRelationship.findFirst).toHaveBeenCalledWith({
       where: relation,
       select: { id: true },
     });
@@ -124,7 +126,7 @@ describe('Trainer dashboard individual client SQL scope', () => {
 
   it('does not disclose counts for missing or ended relationships', async () => {
     const db = {
-      trainerAthlete: { findFirst: vi.fn().mockResolvedValue(null) },
+      trainerAthleteRelationship: { findFirst: vi.fn().mockResolvedValue(null) },
       trainingProgramAssignment: { count: vi.fn().mockResolvedValue(9) },
       workout: { count: vi.fn().mockResolvedValue(16) },
       $transaction: async (reads: Promise<unknown>[]) => Promise.all(reads),

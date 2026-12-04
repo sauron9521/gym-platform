@@ -1,4 +1,4 @@
-import { createTrainerServerApiClient } from './trainer-server-api';
+import { createTrainerServerApiClient, isMissingTrainerReadRoute } from './trainer-server-api';
 
 const ASSIGNMENTS_PER_PAGE = 8;
 const MAX_PAGE = 10_000;
@@ -36,7 +36,7 @@ export async function loadTrainerClientAssignments(
   cookieHeader: string,
   relationId: string,
   page: number,
-  configuredOrigin: string | undefined = process.env.GYM_API_INTERNAL_URL,
+  configuredOrigin?: string,
   send: typeof fetch = fetch,
 ): Promise<TrainerClientAssignmentsResult> {
   if (!cookieHeader) return { kind: 'unauthenticated' };
@@ -47,16 +47,20 @@ export async function loadTrainerClientAssignments(
 
   try {
     const api = createTrainerServerApiClient(cookieHeader, configuredOrigin, send);
-    const response = await api.GET('/training-programs/assignments', {
+    const options = {
       params: {
         query: {
           trainerAthleteId: relationId,
           page,
           limit: ASSIGNMENTS_PER_PAGE,
-          view: 'summary',
+          view: 'summary' as const,
         },
       },
-    });
+    };
+    let response = await api.GET('/v1/training-programs/assignments', options);
+    if (isMissingTrainerReadRoute(response, '/v1/training-programs/assignments')) {
+      response = await api.GET('/training-programs/assignments', options);
+    }
 
     if (response.response.status === 401) return { kind: 'unauthenticated' };
     if (response.response.status === 403) return { kind: 'forbidden' };

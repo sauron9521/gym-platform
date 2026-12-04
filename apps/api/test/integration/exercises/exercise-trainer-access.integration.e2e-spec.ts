@@ -1,14 +1,22 @@
 import { randomUUID } from 'node:crypto';
 
 import { PasswordHasher } from '@nestjs/authentication';
-import { StandardSchemaValidationPipe, type INestApplication } from '@nestjs/common';
+import {
+  NotFoundException,
+  StandardSchemaValidationPipe,
+  type INestApplication,
+} from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
+import { TrainerAthletesService } from '../../../src/core/trainer-athlete-relationships/services/trainer-athletes.service.js';
+import { TrainerAthletesRepository } from '../../../src/core/trainer-athlete-relationships/repositories/trainer-athletes.repository.js';
 import { AppModule } from '../../../src/app.module.js';
+import { ExerciseTrainerAccessRepository } from '../../../src/core/exercises/repositories/exercise-trainer-access.repository.js';
+import { ExercisesService } from '../../../src/core/exercises/services/exercises.service.js';
 import { buildExerciseVisibilityWhere } from '../../../src/core/exercises/policies/exercise-access.policy.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
@@ -85,7 +93,7 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
     otherTrainerId = otherTrainer.id;
     outsiderId = outsider.id;
 
-    const relationship = await prisma.trainerAthlete.create({
+    const relationship = await prisma.trainerAthleteRelationship.create({
       data: {
         trainerId,
         athleteId: ownerId,
@@ -128,7 +136,7 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
       where: { id: sharedId },
       data: { visibility: 'SELECTED_TRAINERS', isArchived: false },
     });
-    await prisma.trainerAthlete.update({
+    await prisma.trainerAthleteRelationship.update({
       where: { id: relationshipId },
       data: { status: 'ACTIVE', endedAt: null, endedById: null },
     });
@@ -146,7 +154,7 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
           await prisma.exercise.deleteMany({ where: { id: { in: exerciseIds } } });
         }
         if (relationshipId) {
-          await prisma.trainerAthlete.delete({ where: { id: relationshipId } });
+          await prisma.trainerAthleteRelationship.delete({ where: { id: relationshipId } });
         }
         if (ids.length) await prisma.user.deleteMany({ where: { id: { in: ids } } });
       }
@@ -165,9 +173,9 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
           .set('Cookie', trainerCookie)
           .send({ trainerId })
       ).status,
-    ).toBe(403);
+    ).toBe(404);
     expect((await request(app.getHttpServer()).get(path).set('Cookie', trainerCookie)).status).toBe(
-      403,
+      404,
     );
     expect(
       (
@@ -357,6 +365,310 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
       await prisma.exercise.delete({ where: { id: own.id } });
       await prisma.trainerProfile.deleteMany({ where: { userId: trainerId } });
       await prisma.user.update({ where: { id: trainerId }, data: { role: 'TRAINER' } });
+    }
+  });
+
+  it('rejects suspended requester relationship context and stale cross-account exercise reads', async () => {
+    const repository = app.get(TrainerAthletesRepository);
+    const custom = await prisma.exercise.create({
+      data: {
+        name: `${base}-trainer-custom-context`,
+        source: 'TRAINER_CUSTOM',
+        createdById: trainerId,
+      },
+      select: { id: true },
+    });
+    try {
+      await prisma.exerciseTrainerAccess.upsert({
+        where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+        create: { exerciseId: sharedId, trainerId },
+        update: { revokedAt: null },
+      });
+      const trainerActor = { id: trainerId, role: 'TRAINER' as const };
+      const athleteActor = { id: ownerId, role: 'ATHLETE' as const };
+      const trainerContext = { activeTrainerIds: [], activeAthleteIds: [ownerId] };
+      const athleteContext = { activeTrainerIds: [trainerId], activeAthleteIds: [] };
+      const trainerWhere = {
+        AND: [{ id: sharedId }, buildExerciseVisibilityWhere(trainerActor, trainerContext)],
+      };
+      const athleteWhere = {
+        AND: [{ id: custom.id }, buildExerciseVisibilityWhere(athleteActor, athleteContext)],
+      };
+      expect(await repository.findActiveAthleteIdsForTrainer(trainerId)).toContain(ownerId);
+      expect(await repository.findActiveTrainerIdsForAthlete(ownerId)).toContain(trainerId);
+      expect(await prisma.exercise.findFirst({ where: trainerWhere })).not.toBeNull();
+      expect(await prisma.exercise.findFirst({ where: athleteWhere })).not.toBeNull();
+
+      await prisma.user.update({ where: { id: trainerId }, data: { status: 'SUSPENDED' } });
+      expect(await repository.findActiveAthleteIdsForTrainer(trainerId)).toEqual([]);
+      expect(await prisma.exercise.findFirst({ where: trainerWhere })).toBeNull();
+      // The active athlete keeps existing collaboration rights when the other account is suspended.
+      expect(await repository.findActiveTrainerIdsForAthlete(ownerId)).toContain(trainerId);
+      expect(await prisma.exercise.findFirst({ where: athleteWhere })).not.toBeNull();
+
+      await prisma.user.update({ where: { id: trainerId }, data: { status: 'ACTIVE' } });
+      await prisma.user.update({ where: { id: ownerId }, data: { status: 'SUSPENDED' } });
+      expect(await repository.findActiveTrainerIdsForAthlete(ownerId)).toEqual([]);
+      expect(await prisma.exercise.findFirst({ where: athleteWhere })).toBeNull();
+    } finally {
+      await prisma.user.updateMany({
+        where: { id: { in: [ownerId, trainerId] } },
+        data: { status: 'ACTIVE' },
+      });
+      await prisma.exercise.delete({ where: { id: custom.id } });
+    }
+  });
+
+  it('keeps Athlete collaboration access identical for legacy and approved Trainers', async () => {
+    const exercises = app.get(ExercisesService);
+    const relationships = app.get(TrainerAthletesService);
+    const relationship = await prisma.trainerAthleteRelationship.create({
+      data: {
+        trainerId: otherTrainerId,
+        athleteId: trainerId,
+        initiatedById: trainerId,
+        status: 'ACTIVE',
+      },
+    });
+    const custom = await prisma.exercise.create({
+      data: {
+        name: `${base}-dual-role-collaboration`,
+        source: 'TRAINER_CUSTOM',
+        createdById: otherTrainerId,
+      },
+    });
+    try {
+      await prisma.exerciseTrainerAccess.upsert({
+        where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+        create: { exerciseId: sharedId, trainerId },
+        update: { revokedAt: null },
+      });
+      const legacyActor = { id: trainerId, role: 'TRAINER' as const };
+      const legacyContext = await relationships.getExerciseAccessContext(legacyActor);
+      expect(legacyContext.activeTrainerIds).toContain(otherTrainerId);
+      expect(legacyContext.activeAthleteIds).toContain(ownerId);
+      const query = { page: 1, limit: 10, search: custom.name };
+      expect(await exercises.findMany(legacyActor, query, legacyContext)).toMatchObject({
+        data: [{ id: custom.id }],
+        meta: { total: 1 },
+      });
+      expect(await exercises.findOne(custom.id, legacyActor, legacyContext)).toMatchObject({
+        id: custom.id,
+      });
+      expect(
+        await exercises.findAvailableForWorkout(legacyActor, [custom.id], legacyContext),
+      ).toHaveLength(1);
+      expect(await exercises.findOne(sharedId, legacyActor, legacyContext)).toMatchObject({
+        id: sharedId,
+      });
+
+      await prisma.user.update({ where: { id: trainerId }, data: { role: 'ATHLETE' } });
+      await prisma.trainerProfile.create({
+        data: { userId: trainerId, isActive: true, approvedAt: new Date(), approvedById: ownerId },
+      });
+      const approvedActor = { id: trainerId, role: 'ATHLETE' as const };
+      const approvedContext = await relationships.getExerciseAccessContext(approvedActor);
+      expect(approvedContext).toEqual(legacyContext);
+      expect(await exercises.findOne(custom.id, approvedActor, approvedContext)).toMatchObject({
+        id: custom.id,
+      });
+      expect(await exercises.findOne(sharedId, approvedActor, approvedContext)).toMatchObject({
+        id: sharedId,
+      });
+
+      // A revoked Trainer keeps Athlete-side access but loses Trainer-side grants.
+      await prisma.trainerProfile.update({
+        where: { userId: trainerId },
+        data: { isActive: false, revokedAt: new Date(), revokedById: ownerId },
+      });
+      await prisma.user.update({ where: { id: trainerId }, data: { role: 'TRAINER' } });
+      expect(await exercises.findOne(custom.id, legacyActor, legacyContext)).toMatchObject({
+        id: custom.id,
+      });
+      await expect(exercises.findOne(sharedId, legacyActor, legacyContext)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      await prisma.trainerAthleteRelationship.update({
+        where: { id: relationship.id },
+        data: { status: 'TERMINATED', endedAt: new Date(), endedById: trainerId },
+      });
+      await expect(exercises.findOne(custom.id, legacyActor, legacyContext)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(await exercises.findMany(legacyActor, query, legacyContext)).toMatchObject({
+        data: [],
+        meta: { total: 0 },
+      });
+    } finally {
+      await prisma.trainerProfile.deleteMany({ where: { userId: trainerId } });
+      await prisma.user.update({ where: { id: trainerId }, data: { role: 'TRAINER' } });
+      await prisma.exercise.delete({ where: { id: custom.id } });
+      await prisma.trainerAthleteRelationship.delete({ where: { id: relationship.id } });
+    }
+  });
+
+  it.each(['ATHLETE_CUSTOM', 'TRAINER_CUSTOM'] as const)(
+    'rechecks current ownership eligibility for %s list, detail and workout selection',
+    async (source) => {
+      const service = app.get(ExercisesService);
+      const name = `${base}-own-current-${source}`;
+      const own = await prisma.exercise.create({
+        data: {
+          name,
+          source,
+          createdById: trainerId,
+          visibility: source === 'ATHLETE_CUSTOM' ? 'PRIVATE' : null,
+        },
+        select: { id: true },
+      });
+      const actor = { id: trainerId, role: 'TRAINER' as const };
+      const access = { activeTrainerIds: [], activeAthleteIds: [] };
+      const query = { page: 1, limit: 10, search: name };
+      try {
+        await prisma.trainerProfile.create({
+          data: {
+            userId: trainerId,
+            isActive: false,
+            approvedAt: new Date(),
+            approvedById: ownerId,
+          },
+        });
+        // Revoked Trainer remains an active Athlete and retains their own exercises.
+        expect(await service.findOne(own.id, actor, access)).toMatchObject({ id: own.id });
+        expect(await service.findMany(actor, query, access)).toMatchObject({
+          data: [{ id: own.id }],
+          meta: { total: 1 },
+        });
+        expect(await service.findAvailableForWorkout(actor, [own.id], access)).toHaveLength(1);
+
+        for (const change of [
+          { status: 'SUSPENDED' as const },
+          { status: 'ACTIVE' as const, role: 'ADMIN' as const },
+        ]) {
+          await prisma.user.update({ where: { id: trainerId }, data: change });
+          await expect(service.findOne(own.id, actor, access)).rejects.toBeInstanceOf(
+            NotFoundException,
+          );
+          expect(await service.findMany(actor, query, access)).toMatchObject({
+            data: [],
+            meta: { total: 0 },
+          });
+          await expect(service.findAvailableForWorkout(actor, [own.id], access)).rejects.toThrow(
+            'One or more exercises are not available',
+          );
+          // Public catalog remains public even with a stale actor.
+          expect(await service.findOne(globalId, actor, access)).toMatchObject({ id: globalId });
+        }
+      } finally {
+        await prisma.user.update({
+          where: { id: trainerId },
+          data: { status: 'ACTIVE', role: 'TRAINER' },
+        });
+        await prisma.trainerProfile.deleteMany({ where: { userId: trainerId } });
+        await prisma.exercise.delete({ where: { id: own.id } });
+      }
+    },
+  );
+
+  it('denies stale owner grants, lists and revocations after suspension or Admin promotion', async () => {
+    const repository = app.get(ExerciseTrainerAccessRepository);
+    const grant = await repository.grant(sharedId, ownerId, trainerId);
+    expect(grant.status).toBe('GRANTED');
+    const before = await prisma.exerciseTrainerAccess.findUniqueOrThrow({
+      where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+    });
+    try {
+      for (const change of [
+        { status: 'SUSPENDED' as const },
+        { status: 'ACTIVE' as const, role: 'ADMIN' as const },
+      ]) {
+        await prisma.user.update({ where: { id: ownerId }, data: change });
+        await expect(repository.grant(sharedId, ownerId, trainerId)).resolves.toEqual({
+          status: 'NOT_FOUND',
+        });
+        await expect(repository.list(sharedId, ownerId)).resolves.toBeNull();
+        await expect(repository.revoke(sharedId, ownerId, trainerId)).resolves.toBe(false);
+        expect(
+          await prisma.exerciseTrainerAccess.findUniqueOrThrow({
+            where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+          }),
+        ).toEqual(before);
+      }
+    } finally {
+      await prisma.user.update({
+        where: { id: ownerId },
+        data: { status: 'ACTIVE', role: 'ATHLETE' },
+      });
+    }
+  });
+
+  it('fails closed without waiting on a concurrent owner suspension', async () => {
+    const repository = app.get(ExerciseTrainerAccessRepository);
+    expect((await repository.grant(sharedId, ownerId, trainerId)).status).toBe('GRANTED');
+    try {
+      await prisma.$transaction(
+        async (tx) => {
+          await tx.user.update({ where: { id: ownerId }, data: { status: 'SUSPENDED' } });
+          await expect(repository.grant(sharedId, ownerId, trainerId)).resolves.toEqual({
+            status: 'NOT_FOUND',
+          });
+          await expect(repository.revoke(sharedId, ownerId, trainerId)).resolves.toBe(false);
+          expect(
+            await tx.exerciseTrainerAccess.findUniqueOrThrow({
+              where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+            }),
+          ).toMatchObject({ revokedAt: null });
+        },
+        { timeout: 10_000 },
+      );
+      await expect(repository.list(sharedId, ownerId)).resolves.toBeNull();
+    } finally {
+      await prisma.user.update({ where: { id: ownerId }, data: { status: 'ACTIVE' } });
+    }
+  });
+
+  it('denies new grants to suspended or revoked trainers without preventing cleanup', async () => {
+    const repository = app.get(ExerciseTrainerAccessRepository);
+    expect((await repository.grant(sharedId, ownerId, trainerId)).status).toBe('GRANTED');
+    const before = await prisma.exerciseTrainerAccess.findUniqueOrThrow({
+      where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+    });
+    try {
+      await prisma.user.update({ where: { id: trainerId }, data: { status: 'SUSPENDED' } });
+      await expect(repository.grant(sharedId, ownerId, trainerId)).resolves.toEqual({
+        status: 'NO_ACTIVE_RELATIONSHIP',
+      });
+      await prisma.user.update({ where: { id: trainerId }, data: { status: 'ACTIVE' } });
+      await prisma.trainerProfile.create({
+        data: { userId: trainerId, isActive: true, approvedAt: new Date(), approvedById: ownerId },
+      });
+      await prisma.$transaction(
+        async (tx) => {
+          await tx.trainerProfile.update({
+            where: { userId: trainerId },
+            data: { isActive: false, revokedAt: new Date(), revokedById: ownerId },
+          });
+          await expect(repository.grant(sharedId, ownerId, trainerId)).resolves.toEqual({
+            status: 'NO_ACTIVE_RELATIONSHIP',
+          });
+        },
+        { timeout: 10_000 },
+      );
+      await expect(repository.grant(sharedId, ownerId, trainerId)).resolves.toEqual({
+        status: 'NO_ACTIVE_RELATIONSHIP',
+      });
+      expect(
+        await prisma.exerciseTrainerAccess.findUniqueOrThrow({
+          where: { exerciseId_trainerId: { exerciseId: sharedId, trainerId } },
+        }),
+      ).toEqual(before);
+      // The owner can still inspect and revoke an existing dormant grant.
+      expect(await repository.list(sharedId, ownerId)).toHaveLength(1);
+      await expect(repository.revoke(sharedId, ownerId, trainerId)).resolves.toBe(true);
+      expect(await repository.list(sharedId, ownerId)).toEqual([]);
+    } finally {
+      await prisma.trainerProfile.deleteMany({ where: { userId: trainerId } });
+      await prisma.user.update({ where: { id: trainerId }, data: { status: 'ACTIVE' } });
     }
   });
 

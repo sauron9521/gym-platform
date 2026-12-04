@@ -352,7 +352,7 @@ export class TrainingProgramAssignmentRepository {
       `;
 
       const participants = await tx.user.findMany({
-        where: { id: { in: participantIds }, deletedAt: null },
+        where: { id: { in: participantIds }, deletedAt: null, status: 'ACTIVE' },
         select: {
           id: true,
           role: true,
@@ -442,7 +442,7 @@ export class TrainingProgramAssignmentRepository {
       const users = await tx.$queryRaw<Array<{ id: string }>>`
         SELECT "id"
         FROM "users"
-        WHERE "id" = ${input.trainerId} AND "deleted_at" IS NULL
+        WHERE "id" = ${input.trainerId} AND "deleted_at" IS NULL AND "status" = 'ACTIVE'
         FOR UPDATE
       `;
       if (users.length !== 1) return null;
@@ -487,7 +487,7 @@ export class TrainingProgramAssignmentRepository {
   ): Promise<AssignmentCompletionResult<TrainingProgramAssignmentPayload>> {
     return this.prisma.$transaction(async (tx) => {
       // Lock the assignment and the actual athlete account together.
-      // An admin promotion/deletion cannot race completion after this check.
+      // Suspension, admin promotion and deletion serialize with this write.
       const assignments = await tx.$queryRaw<Array<{ id: string }>>`
         SELECT assignment."id"
         FROM "training_program_assignments" AS assignment
@@ -496,6 +496,7 @@ export class TrainingProgramAssignmentRepository {
           AND assignment."athlete_id" = ${input.athleteId}
           AND assignment."status" = 'ACTIVE'
           AND athlete."deleted_at" IS NULL
+          AND athlete."status" = 'ACTIVE'
           AND athlete."role" <> 'ADMIN'
         FOR UPDATE OF assignment, athlete
       `;

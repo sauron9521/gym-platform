@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#infra/database/index';
 import { Prisma } from '#prisma/client';
+import { ownedWorkoutReadWhere } from '../policies/workout-access.policy.js';
 import {
   workoutExportSelect,
   workoutIdempotencySelect,
@@ -89,16 +90,17 @@ export class WorkoutQueriesRepository {
 
   async findCompletedExport(id: string, athleteId: string) {
     return this.prisma.workout.findFirst({
-      where: { id, athleteId, status: 'COMPLETED' },
+      where: { id, ...ownedWorkoutReadWhere(athleteId), status: 'COMPLETED' },
       select: workoutExportSelect,
     });
   }
 
   // Find only the stored fingerprint and id; never expose them in HTTP DTOs.
   async findByIdempotencyKey(athleteId: string, key: string) {
-    return this.prisma.workout.findUnique({
+    return this.prisma.workout.findFirst({
       where: {
-        athleteId_idempotencyKey: { athleteId, idempotencyKey: key },
+        ...ownedWorkoutReadWhere(athleteId),
+        idempotencyKey: key,
       },
       select: workoutIdempotencySelect,
     });

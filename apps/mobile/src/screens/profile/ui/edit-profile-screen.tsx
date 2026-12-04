@@ -4,12 +4,9 @@ import { useRouter } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import {
-  editProfileSchema,
-  type EditProfileValues,
-} from '@/features/profile/lib/edit-profile-schema';
-import { useEditProfile } from '@/features/profile/model/edit-profile-mutation';
-import { useAccountQuery } from '@/features/profile/model/account-query';
+import { editProfileSchema, type EditProfileValues } from '@/features/profile/schema';
+import { useEditProfile } from '@/features/profile/edit';
+import { useAccountQuery } from '@/features/profile';
 import { createThemedStyles } from '@/shared/config/theme-provider';
 
 const fields = [

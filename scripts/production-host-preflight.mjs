@@ -7,6 +7,7 @@ import { isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { validateIdentity } from './production-digest-guard.mjs';
+import { validateApiForwardDigests } from './api-digest-identity.mjs';
 import { REQUIRED_CHECKS } from './production-readiness.mjs';
 import { PHASES } from './staging-upgrade-rollback.mjs';
 
@@ -37,10 +38,9 @@ export function validateReleaseReport(report, env, now = new Date()) {
   assert.match(String(report?.ciRunId ?? ''), RUN_ID);
   assert.deepEqual(report?.verifiedChecks, REQUIRED_CHECKS);
   assert.deepEqual(report?.verifiedStagingPhases, PHASES);
-  assert.equal(
-    report?.previous?.runtime?.startsWith('ghcr.io/sauron9521/gym-platform@sha256:'),
-    true,
-  );
+  // Historical readiness receipts do not retain the previous publisher SHA.
+  // Validate exact image and source identities without inventing that field.
+  validateApiForwardDigests(report.previous, report);
 
   const age = now.getTime() - Date.parse(report?.verifiedAt ?? '');
   assert.ok(

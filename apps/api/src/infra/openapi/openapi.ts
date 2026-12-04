@@ -30,7 +30,7 @@ export function createOpenApiDocument(app: INestApplication) {
     )
     .build();
 
-  return SwaggerModule.createDocument(app, config, {
+  const document = SwaggerModule.createDocument(app, config, {
     operationIdFactory: (controller, method) => `${controller}_${method}`,
     standardSchemaConverter: (schema, { schemaType }) => {
       if (!schema || typeof schema !== 'object' || !('_zod' in schema)) {
@@ -49,6 +49,62 @@ export function createOpenApiDocument(app: INestApplication) {
       return { schema: jsonSchema };
     },
   });
+
+  // The stable operation decorator supplies one explicit ID for the shared
+  // handler. Keep that ID on the legacy path and distinguish the v1 entry.
+  for (const [path, legacyId] of [
+    ['/exercises', 'ExercisesController_findMany'],
+    ['/exercises/{id}', 'ExercisesController_findOne'],
+    ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
+    ['/exercises/equipment', 'ExercisesController_listEquipment'],
+    ['/body-measurements', 'BodyMeasurementsController_findMany'],
+    ['/training-programs', 'TrainingProgramsController_findMany'],
+    ['/training-programs/{programId}', 'TrainingProgramsController_findOne'],
+    ['/training-programs/{programId}/versions', 'TrainingProgramVersionsController_findVersions'],
+    [
+      '/training-programs/{programId}/published-versions',
+      'TrainingProgramVersionsController_findPublishedVersions',
+    ],
+    [
+      '/training-programs/{programId}/versions/{versionId}',
+      'TrainingProgramVersionsController_findVersion',
+    ],
+    ['/training-programs/assignments', 'TrainingProgramAssignmentsController_findManyAssignments'],
+    [
+      '/training-programs/assignments/{assignmentId}',
+      'TrainingProgramAssignmentsController_findOneAssignment',
+    ],
+    ['/workouts', 'WorkoutsController_findMany'],
+    ['/trainer-athletes', 'TrainerAthletesController_findMany'],
+    ['/trainer-athletes/{id}', 'TrainerAthletesController_findOne'],
+    ['/trainer-dashboard/overview', 'TrainerDashboardController_overview'],
+    [
+      '/trainer-dashboard/clients/{relationId}/progress',
+      'TrainerDashboardController_clientProgress',
+    ],
+    ['/notifications', 'NotificationInboxController_list'],
+    ['/notifications/unread-count', 'NotificationInboxController_unreadCount'],
+    ['/notifications/{id}', 'NotificationInboxController_detail'],
+    ['/admin/notifications', 'AdminNotificationInboxController_list'],
+    ['/admin/notifications/unread-count', 'AdminNotificationInboxController_unreadCount'],
+    ['/admin/notifications/{id}', 'AdminNotificationInboxController_detail'],
+    ['/workouts/{id}', 'WorkoutsController_findOne'],
+    ['/workouts/{id}/export', 'WorkoutsController_exportCompleted'],
+    ['/body-measurements/statistics', 'BodyMeasurementsController_statistics'],
+    ['/body-measurements/{id}', 'BodyMeasurementsController_findOne'],
+    ['/workout-analytics/summary', 'WorkoutAnalyticsController_summary'],
+    ['/workout-analytics/personal-records', 'WorkoutAnalyticsController_personalRecords'],
+    [
+      '/workout-analytics/exercises/{exerciseId}/previous-sets',
+      'WorkoutAnalyticsController_previousSets',
+    ],
+    ['/workout-analytics/exercises/{exerciseId}', 'WorkoutAnalyticsController_exercise'],
+  ]) {
+    const operation = document.paths[`/v1${path}`]?.get;
+    if (operation) operation.operationId = `${legacyId}_v1`;
+  }
+
+  return document;
 }
 
 export function enableOpenApi(app: INestApplication): void {

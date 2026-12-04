@@ -1,8 +1,8 @@
 import { queryOptions, useQueries, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
-import { useAppSettings } from '@/features/app-settings/model/app-settings-context';
-import { useAuth } from '@/features/auth/model/auth-context';
-import { hasAthleteAccess } from '@/features/auth/model/account-capabilities';
+import { useAppSettings } from '@/features/app-settings';
+import { useAuth } from '@/features/auth';
+import { hasAthleteAccess } from '@/features/auth/capabilities';
 import { accountQueryKeys } from '@/shared/api/query-client';
 import { MobileSessionExpiredError, mobileReadError } from '@/shared/api/api-error-policy';
 import type { createMobileApi } from '@/shared/api/client';
@@ -41,11 +41,16 @@ export function previousSetsOptions(scope: Scope, exerciseId: string) {
       assertCurrent();
       const api = scope.getScopedApi(current);
       if (!api) throw new Error('Previous sets API unavailable');
-      const result = await api.GET('/workout-analytics/exercises/{exerciseId}/previous-sets', {
-        params: { path: { exerciseId } },
-        signal,
-      });
+      const options = { params: { path: { exerciseId } }, signal };
+      let result = await api.GET(
+        '/v1/workout-analytics/exercises/{exerciseId}/previous-sets',
+        options,
+      );
       assertCurrent();
+      if (result.response.status === 404) {
+        result = await api.GET('/workout-analytics/exercises/{exerciseId}/previous-sets', options);
+        assertCurrent();
+      }
       if (result.response.status === 401) {
         await scope.signOut();
         throw new MobileSessionExpiredError();

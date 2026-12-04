@@ -1,14 +1,14 @@
 import { createGymApiClient } from '@ovranto/api-client';
 
-import { getTrainerApiOrigin } from './upstream.mjs';
+import { getTrainerApiOrigin, readConfiguredApiOrigin } from './upstream.mjs';
 
 /** Trusted, uncached server-side API transport for Trainer read models. */
 export function createTrainerServerApiClient(
   cookieHeader: string,
-  configuredOrigin: string | undefined = process.env.GYM_API_INTERNAL_URL,
+  configuredOrigin?: string,
   send: typeof fetch = fetch,
 ) {
-  const origin = getTrainerApiOrigin(configuredOrigin);
+  const origin = getTrainerApiOrigin(configuredOrigin ?? readConfiguredApiOrigin());
   return createGymApiClient({
     baseUrl: origin,
     credentials: 'omit',
@@ -29,4 +29,17 @@ export function createTrainerServerApiClient(
       );
     },
   });
+}
+
+/** Older Nest APIs identify unsupported routes separately from missing resources. */
+export function isMissingTrainerReadRoute(
+  result: { response: Response; error?: unknown },
+  path: string,
+): boolean {
+  const { error } = result;
+  if (result.response.status !== 404 || typeof error !== 'object' || error === null) return false;
+  if (!('message' in error) || typeof error.message !== 'string') return false;
+
+  const missingRoute = 'Cannot GET ' + path;
+  return error.message === missingRoute || error.message.startsWith(missingRoute + '?');
 }

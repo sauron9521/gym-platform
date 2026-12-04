@@ -28,7 +28,7 @@ describe('UsersService', () => {
     const updated = { autoRestTimer: false, restDurationSeconds: null };
     repository.findMyWorkoutPreferences.mockResolvedValue(initial);
     repository.updateMyWorkoutPreferences.mockResolvedValue(updated);
-    await expect(service.findMyWorkoutPreferences('user-1')).resolves.toEqual(initial);
+    await expect(service.getMyWorkoutPreferences('user-1')).resolves.toEqual(initial);
     await expect(
       service.updateMyWorkoutPreferences('user-1', { autoRestTimer: false }),
     ).resolves.toEqual(updated);
@@ -51,9 +51,7 @@ describe('UsersService', () => {
 
   it('rejects missing active accounts on workout preference reads', async () => {
     repository.findMyWorkoutPreferences.mockResolvedValue(null);
-    await expect(service.findMyWorkoutPreferences('gone')).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
+    await expect(service.getMyWorkoutPreferences('gone')).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('derives grants from current DB state, and removes trainer access after revocation', async () => {
@@ -61,12 +59,12 @@ describe('UsersService', () => {
       .mockResolvedValueOnce({ role: 'ATHLETE', trainerProfile: { isActive: true } })
       .mockResolvedValueOnce({ role: 'ATHLETE', trainerProfile: { isActive: false } });
 
-    await expect(service.findMyCapabilities('user-1')).resolves.toEqual({
+    await expect(service.getAccountCapabilities('user-1')).resolves.toEqual({
       athlete: true,
       trainer: true,
       admin: false,
     });
-    await expect(service.findMyCapabilities('user-1')).resolves.toEqual({
+    await expect(service.getAccountCapabilities('user-1')).resolves.toEqual({
       athlete: true,
       trainer: false,
       admin: false,
@@ -78,7 +76,7 @@ describe('UsersService', () => {
 
   it('fails closed for an inactive or deleted account', async () => {
     repository.findCapabilitySnapshot.mockResolvedValue(null);
-    await expect(service.findMyCapabilities('gone')).rejects.toThrow(NotFoundException);
+    await expect(service.getAccountCapabilities('gone')).rejects.toThrow(NotFoundException);
   });
 
   it('checks live trainer capability without granting it to a revoked profile', async () => {
@@ -135,22 +133,22 @@ describe('UsersService', () => {
       .mockResolvedValueOnce({ role: 'ADMIN', trainerProfile: null })
       .mockResolvedValueOnce(null);
 
-    await expect(service.findMyCapabilitiesForWrite(tx, 'actor')).resolves.toEqual({
+    await expect(service.getAccountCapabilitiesForWrite(tx, 'actor')).resolves.toEqual({
       athlete: true,
       trainer: true,
       admin: false,
     });
-    await expect(service.findMyCapabilitiesForWrite(tx, 'actor')).resolves.toEqual({
+    await expect(service.getAccountCapabilitiesForWrite(tx, 'actor')).resolves.toEqual({
       athlete: true,
       trainer: false,
       admin: false,
     });
-    await expect(service.findMyCapabilitiesForWrite(tx, 'actor')).resolves.toEqual({
+    await expect(service.getAccountCapabilitiesForWrite(tx, 'actor')).resolves.toEqual({
       athlete: false,
       trainer: false,
       admin: true,
     });
-    await expect(service.findMyCapabilitiesForWrite(tx, 'actor')).rejects.toThrow(
+    await expect(service.getAccountCapabilitiesForWrite(tx, 'actor')).rejects.toThrow(
       NotFoundException,
     );
     expect(repository.findCapabilitySnapshotForWrite).toHaveBeenCalledTimes(4);
@@ -164,7 +162,7 @@ describe('UsersService', () => {
       profile: null,
     });
 
-    await expect(service.findMe('user-1')).resolves.toMatchObject({
+    await expect(service.getMyAccount('user-1')).resolves.toMatchObject({
       id: 'user-1',
       profile: null,
     });
@@ -193,11 +191,11 @@ describe('UsersService', () => {
       profile: {
         name: 'Athlete',
         birthday: new Date('1998-03-04T00:00:00.000Z'),
-        height: 193,
-        weight: { toString: () => '81.25' },
+        heightCm: 193,
+        weightKg: { toString: () => '81.25' },
       },
     });
-    await expect(service.findMe('user-1')).resolves.toMatchObject({
+    await expect(service.getMyAccount('user-1')).resolves.toMatchObject({
       profile: {
         birthday: '1998-03-04',
         height: 193,
@@ -208,7 +206,7 @@ describe('UsersService', () => {
 
   it('returns 404 when the current user does not exist', async () => {
     repository.findMe.mockResolvedValue(null);
-    await expect(service.findMe('missing')).rejects.toThrow(NotFoundException);
+    await expect(service.getMyAccount('missing')).rejects.toThrow(NotFoundException);
   });
 
   it('sends partial updates as date-safe Prisma values', async () => {
@@ -217,8 +215,8 @@ describe('UsersService', () => {
       profile: {
         birthday: new Date('1998-03-04T00:00:00.000Z'),
         name: 'Athlete',
-        height: null,
-        weight: { toString: () => '21.50' },
+        heightCm: null,
+        weightKg: { toString: () => '21.50' },
       },
     });
 
@@ -236,8 +234,8 @@ describe('UsersService', () => {
       avatarUrl: undefined,
       timezone: undefined,
       birthday: new Date('1998-03-04T00:00:00.000Z'),
-      height: undefined,
-      weight: 21.5,
+      heightCm: undefined,
+      weightKg: 21.5,
     });
     expect(result.profile?.birthday).toBe('1998-03-04');
     expect(result.profile?.weight).toBe(21.5);
@@ -249,8 +247,8 @@ describe('UsersService', () => {
       profile: {
         name: null,
         birthday: null,
-        height: null,
-        weight: null,
+        heightCm: null,
+        weightKg: null,
       },
     });
 
@@ -267,8 +265,8 @@ describe('UsersService', () => {
       avatarUrl: undefined,
       timezone: undefined,
       birthday: null,
-      height: undefined,
-      weight: undefined,
+      heightCm: undefined,
+      weightKg: undefined,
     });
   });
   it('mirrors displayName into the legacy name field', async () => {
@@ -283,7 +281,7 @@ describe('UsersService', () => {
           avatarUrl: 'https://cdn.example.com/avatar.jpg',
           timezone: 'Europe/Kyiv',
           birthday: null,
-          weight: null,
+          weightKg: null,
         },
       },
       previousKey: null,
@@ -323,7 +321,7 @@ describe('UsersService', () => {
         displayName: 'Legacy',
         timezone: 'Europe/Kyiv',
         birthday: null,
-        weight: null,
+        weightKg: null,
       },
     });
 
@@ -342,7 +340,7 @@ describe('UsersService', () => {
     repository.replaceAvatar.mockResolvedValue({
       user: {
         id: 'user-1',
-        profile: { avatarUrl: 'https://example.com/new.png', weight: null, birthday: null },
+        profile: { avatarUrl: 'https://example.com/new.png', weightKg: null, birthday: null },
       },
       previousKey: '12345678-1234-4123-8123-123456789abc.png',
     });

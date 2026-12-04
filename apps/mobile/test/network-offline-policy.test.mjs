@@ -23,7 +23,7 @@ test('native online manager pauses reads while mutations never replay after reco
   const profile = read('../src/features/profile/model/edit-profile-mutation.ts');
   const packageJson = JSON.parse(read('../package.json'));
 
-  assert.equal(packageJson.dependencies['expo-network'], '~58.0.5');
+  assert.equal(packageJson.dependencies['expo-network'], '~58.0.6');
   assert.equal(packageJson.dependencies['expo-haptics'], '~58.0.8');
   assert.match(provider, /Network\.addNetworkStateListener/);
   assert.match(provider, /onlineManager\.setOnline/);

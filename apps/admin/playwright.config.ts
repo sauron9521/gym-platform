@@ -46,7 +46,11 @@ export default defineConfig({
       url: adminOrigin + '/sign-in',
       reuseExistingServer: false,
       timeout: 180_000,
-      env: { GYM_API_INTERNAL_URL: apiOrigin, NEXT_TELEMETRY_DISABLED: '1' },
+      env: {
+        OVRANTO_API_INTERNAL_URL: apiOrigin,
+        GYM_API_INTERNAL_URL: apiOrigin,
+        NEXT_TELEMETRY_DISABLED: '1',
+      },
     },
   ],
 });

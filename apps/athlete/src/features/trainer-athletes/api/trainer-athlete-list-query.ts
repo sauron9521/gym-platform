@@ -1,3 +1,4 @@
+import { readCompatibleApiRoute } from '@ovranto/api-client';
 import { queryOptions } from '@tanstack/react-query';
 
 import { webApi } from '@shared/api/client';
@@ -31,16 +32,21 @@ export function trainerAthleteListQueryOptions(
     queryKey: trainerAthleteQueryKeys.list(actorId, actorRole, filter, page),
     queryFn: async ({ signal }) => {
       try {
-        const { response, data } = await webApi.GET('/trainer-athletes', {
+        const { response, data } = await readCompatibleApiRoute(
+          '/v1/trainer-athletes',
           signal,
-          params: {
-            query: {
-              page,
-              limit: PAGE_SIZE,
-              ...(filter === 'ALL' ? {} : { status: filter }),
-            },
-          },
-        });
+          (versioned) =>
+            webApi.GET(versioned ? '/v1/trainer-athletes' : '/trainer-athletes', {
+              signal,
+              params: {
+                query: {
+                  page,
+                  limit: PAGE_SIZE,
+                  ...(filter === 'ALL' ? {} : { status: filter }),
+                },
+              },
+            }),
+        );
 
         if (response.status !== 200 || !data) {
           throw new TrainerAthleteListRequestError(response.status);

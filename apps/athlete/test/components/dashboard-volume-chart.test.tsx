@@ -5,11 +5,13 @@ import type { ReactElement } from 'react';
 
 import { getMessages, type Locale } from '@ovranto/i18n';
 
-const { useQueryMock, authFailure } = vi.hoisted(() => ({
+const { useQueryMock, authFailure, getMock } = vi.hoisted(() => ({
   useQueryMock: vi.fn(),
   authFailure: vi.fn(),
+  getMock: vi.fn(),
 }));
 
+vi.mock('@shared/api/client', () => ({ webApi: { GET: getMock } }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: useQueryMock }));
 vi.mock('@shared/api/use-auth-failure', () => ({
   useAuthFailure: () => authFailure,
@@ -46,6 +48,7 @@ function renderWithLocale(element: ReactElement, locale: Locale = 'uk') {
 beforeEach(() => {
   useQueryMock.mockReset();
   authFailure.mockReset();
+  getMock.mockReset();
 });
 afterEach(cleanup);
 
@@ -141,4 +144,22 @@ test('401 invalidates session and hides cached chart completely', () => {
   const { container } = renderWithLocale(<DashboardVolumeChart />, 'en');
   expect(container.textContent).toBe('');
   expect(authFailure).toHaveBeenCalledWith(error);
+});
+
+test('the chart preserves its range when only the legacy summary URI is available', async () => {
+  getMock.mockResolvedValueOnce({ response: { status: 404 } }).mockResolvedValueOnce({
+    response: { status: 200 },
+    data: volume,
+  });
+  useQueryMock.mockReturnValue(success());
+  renderWithLocale(<DashboardVolumeChart />);
+  fireEvent.click(screen.getByRole('button', { name: '7 днів' }));
+  const { signal } = new AbortController();
+
+  await expect(useQueryMock.mock.lastCall?.[0].queryFn({ signal })).resolves.toEqual(volume);
+  const options = { params: { query: { range: '7d' } }, signal };
+  expect(getMock.mock.calls).toEqual([
+    ['/v1/workout-analytics/summary', options],
+    ['/workout-analytics/summary', options],
+  ]);
 });

@@ -503,9 +503,9 @@ test('Turbo runtime preserves the environment and propagates task failures', () 
         join(app, 'probe.cjs'),
         [
           "const fs = require('node:fs');",
-          "if (process.env.GYM_TURBO_TEST_ENV !== 'runtime-probe') process.exit(9);",
-          "fs.writeFileSync('result.txt', process.env.GYM_TURBO_TEST_ENV);",
-          "if (process.env.GYM_TURBO_TEST_FAIL === 'yes' && " +
+          "if (process.env.OVRANTO_TURBO_TEST_ENV !== 'runtime-probe') process.exit(9);",
+          "fs.writeFileSync('result.txt', process.env.OVRANTO_TURBO_TEST_ENV);",
+          "if (process.env.OVRANTO_TURBO_TEST_FAIL === 'yes' && " +
             JSON.stringify(name) +
             " === 'first') process.exit(7);",
         ].join('\n'),
@@ -530,8 +530,8 @@ test('Turbo runtime preserves the environment and propagates task failures', () 
           env: {
             ...process.env,
             TURBO_TELEMETRY_DISABLED: '1',
-            GYM_TURBO_TEST_ENV: 'runtime-probe',
-            GYM_TURBO_TEST_FAIL: fail,
+            OVRANTO_TURBO_TEST_ENV: 'runtime-probe',
+            OVRANTO_TURBO_TEST_FAIL: fail,
           },
           timeout: 15000,
         },

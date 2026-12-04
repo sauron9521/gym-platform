@@ -7,7 +7,6 @@ import {
 
 import { Prisma } from '#prisma/client';
 
-import { ExercisesService } from '#core/exercises/public-api';
 import type { AccountCapabilitiesReader } from '#core/accounts/public-api';
 import { WorkoutCreationUniqueConflict } from '../application/workout-creation.js';
 import { WorkoutCompletionStateChanged } from '../application/workout-completion.js';
@@ -22,7 +21,6 @@ import type {
   CreateWorkoutInput,
   WorkoutActor,
 } from '../types/workout.types.js';
-import { TrainerAthletesService } from '#core/trainer-athlete-relationships/public-api';
 
 describe('WorkoutsService', () => {
   let service: WorkoutsService;
@@ -56,8 +54,8 @@ describe('WorkoutsService', () => {
   };
   const staleAdmin: WorkoutActor = { id: 'admin-1', role: 'ATHLETE' };
   const usersService = {
-    findMyCapabilities: vi.fn(),
-    findMyCapabilitiesForWrite: vi.fn(),
+    getAccountCapabilities: vi.fn(),
+    getAccountCapabilitiesForWrite: vi.fn(),
   };
 
   const availableExercise = {
@@ -138,12 +136,12 @@ describe('WorkoutsService', () => {
     exercisesService.findAvailableForWorkout.mockResolvedValue([availableExercise]);
 
     trainerAthletesService.getExerciseAccessContext.mockResolvedValue(exerciseAccess);
-    usersService.findMyCapabilities.mockImplementation(async (id: string) => ({
+    usersService.getAccountCapabilities.mockImplementation(async (id: string) => ({
       athlete: id !== staleAdmin.id,
       trainer: id === trainer.id,
       admin: id === staleAdmin.id,
     }));
-    usersService.findMyCapabilitiesForWrite.mockImplementation(
+    usersService.getAccountCapabilitiesForWrite.mockImplementation(
       async (_tx: unknown, id: string) => ({
         athlete: id !== staleAdmin.id,
         trainer: id === trainer.id,
@@ -153,8 +151,8 @@ describe('WorkoutsService', () => {
 
     service = new WorkoutsService(
       repository as unknown as WorkoutsRepository,
-      exercisesService as unknown as ExercisesService,
-      trainerAthletesService as unknown as TrainerAthletesService,
+      exercisesService,
+      trainerAthletesService,
       usersService satisfies AccountCapabilitiesReader,
     );
   });
@@ -164,9 +162,12 @@ describe('WorkoutsService', () => {
 
     await service.findMany(trainer, { page: 1, limit: 20 });
 
-    expect(usersService.findMyCapabilities).toHaveBeenCalledWith(trainer.id);
+    expect(usersService.getAccountCapabilities).toHaveBeenCalledWith(trainer.id);
     expect(repository.findMany).toHaveBeenCalledWith({
-      where: { athleteId: trainer.id },
+      where: {
+        athleteId: trainer.id,
+        athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+      },
       skip: 0,
       take: 20,
     });
@@ -181,7 +182,7 @@ describe('WorkoutsService', () => {
   });
 
   it('fails closed if the persisted account is deleted or unavailable', async () => {
-    usersService.findMyCapabilities.mockRejectedValue(new NotFoundException('User not found'));
+    usersService.getAccountCapabilities.mockRejectedValue(new NotFoundException('User not found'));
     await expect(service.findMany(athlete, { page: 1, limit: 20 })).rejects.toThrow(
       NotFoundException,
     );
@@ -322,14 +323,14 @@ describe('WorkoutsService', () => {
       await service.create(athlete, createInput);
       const authorize = repository.create.mock.calls[0]?.[3];
 
-      usersService.findMyCapabilitiesForWrite.mockResolvedValue({
+      usersService.getAccountCapabilitiesForWrite.mockResolvedValue({
         athlete: false,
         trainer: false,
         admin: true,
       });
 
       await expect(authorize({ id: 'tx' })).rejects.toThrow(ForbiddenException);
-      expect(usersService.findMyCapabilitiesForWrite).toHaveBeenCalledWith(
+      expect(usersService.getAccountCapabilitiesForWrite).toHaveBeenCalledWith(
         { id: 'tx' },
         athlete.id,
       );
@@ -340,7 +341,7 @@ describe('WorkoutsService', () => {
       await service.create(trainer, createInput);
       const authorize = repository.create.mock.calls[0]?.[3];
 
-      usersService.findMyCapabilitiesForWrite.mockResolvedValue({
+      usersService.getAccountCapabilitiesForWrite.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -416,6 +417,7 @@ describe('WorkoutsService', () => {
       expect(repository.findMany).toHaveBeenCalledWith({
         where: {
           athleteId: athlete.id,
+          athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
         },
         skip: 0,
         take: 10,
@@ -437,7 +439,10 @@ describe('WorkoutsService', () => {
 
       expect(result).toEqual(response);
       expect(repository.findManySummary).toHaveBeenCalledWith({
-        where: { athleteId: athlete.id },
+        where: {
+          athleteId: athlete.id,
+          athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+        },
         skip: 0,
         take: 10,
       });
@@ -464,6 +469,7 @@ describe('WorkoutsService', () => {
       expect(repository.findMany).toHaveBeenCalledWith({
         where: {
           athleteId: athlete.id,
+          athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
           status: 'PLANNED',
           scheduledAt: {
             gte: scheduledFrom,
@@ -494,6 +500,7 @@ describe('WorkoutsService', () => {
       expect(repository.findManySummary).toHaveBeenCalledWith({
         where: {
           athleteId: athlete.id,
+          athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
           status: 'PLANNED',
           scheduledAt: { gte: from },
         },
@@ -519,7 +526,11 @@ describe('WorkoutsService', () => {
       });
 
       expect(repository.findManySummary).toHaveBeenCalledWith({
-        where: { athleteId: athlete.id, status: 'COMPLETED' },
+        where: {
+          athleteId: athlete.id,
+          athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+          status: 'COMPLETED',
+        },
         skip: 0,
         take: 3,
         orderBy: [{ completedAt: { sort: 'desc', nulls: 'last' } }, { id: 'desc' }],
@@ -596,6 +607,7 @@ describe('WorkoutsService', () => {
 
       expect(repository.findById).toHaveBeenCalledWith('workout-1', {
         athleteId: athlete.id,
+        athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
       });
     });
 
@@ -709,13 +721,13 @@ describe('WorkoutsService', () => {
       repository.findById.mockResolvedValue(plannedWorkout);
       await service.update('workout-1', athlete, { title: 'Denied' });
       const authorize = repository.update.mock.calls[0]?.[2];
-      usersService.findMyCapabilitiesForWrite.mockResolvedValue({
+      usersService.getAccountCapabilitiesForWrite.mockResolvedValue({
         athlete: false,
         trainer: false,
         admin: true,
       });
       await expect(authorize({ id: 'tx' })).rejects.toThrow(ForbiddenException);
-      expect(usersService.findMyCapabilitiesForWrite).toHaveBeenCalledWith(
+      expect(usersService.getAccountCapabilitiesForWrite).toHaveBeenCalledWith(
         { id: 'tx' },
         athlete.id,
       );
@@ -725,7 +737,7 @@ describe('WorkoutsService', () => {
       repository.findById.mockResolvedValue({ ...plannedWorkout, athleteId: trainer.id });
       await service.update('workout-1', trainer, { title: 'Own workout' });
       const authorize = repository.update.mock.calls[0]?.[2];
-      usersService.findMyCapabilitiesForWrite.mockResolvedValue({
+      usersService.getAccountCapabilitiesForWrite.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -971,13 +983,13 @@ describe('WorkoutsService', () => {
       repository.updateSet.mockResolvedValue({ id: 'set-1', status: 'COMPLETED' });
       await service.updateSet('workout-1', 'set-1', athlete, { status: 'COMPLETED' });
       const context = repository.updateSet.mock.calls[0]?.[2];
-      usersService.findMyCapabilitiesForWrite.mockResolvedValue({
+      usersService.getAccountCapabilitiesForWrite.mockResolvedValue({
         athlete: false,
         trainer: false,
         admin: true,
       });
       await expect(context.authorize({ id: 'tx' })).rejects.toThrow(ForbiddenException);
-      expect(usersService.findMyCapabilitiesForWrite).toHaveBeenCalledWith(
+      expect(usersService.getAccountCapabilitiesForWrite).toHaveBeenCalledWith(
         { id: 'tx' },
         athlete.id,
       );
@@ -992,7 +1004,7 @@ describe('WorkoutsService', () => {
       repository.updateSet.mockResolvedValue({ id: 'set-1', status: 'COMPLETED' });
       await service.updateSet('workout-1', 'set-1', trainer, { status: 'COMPLETED' });
       const context = repository.updateSet.mock.calls[0]?.[2];
-      usersService.findMyCapabilitiesForWrite.mockResolvedValue({
+      usersService.getAccountCapabilitiesForWrite.mockResolvedValue({
         athlete: true,
         trainer: false,
         admin: false,
@@ -1166,7 +1178,7 @@ describe('WorkoutsService', () => {
       repository.findById.mockResolvedValue(plannedWorkout);
       await service.cancel('workout-1', athlete);
       const authorize = repository.update.mock.calls[0]?.[2];
-      usersService.findMyCapabilitiesForWrite.mockResolvedValue({
+      usersService.getAccountCapabilitiesForWrite.mockResolvedValue({
         athlete: false,
         trainer: false,
         admin: true,
@@ -1237,6 +1249,7 @@ describe('WorkoutsService', () => {
       expect(repository.findByIdempotencyKey).toHaveBeenCalledWith(athlete.id, idempotencyKey);
       expect(repository.findById).toHaveBeenCalledWith(plannedWorkout.id, {
         athleteId: athlete.id,
+        athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
       });
       expect(repository.create).not.toHaveBeenCalled();
       expect(exercisesService.findAvailableForWorkout).not.toHaveBeenCalled();
@@ -1300,6 +1313,7 @@ describe('WorkoutsService', () => {
       expect(repository.findByIdempotencyKey).toHaveBeenCalledTimes(2);
       expect(repository.findById).toHaveBeenCalledWith(plannedWorkout.id, {
         athleteId: athlete.id,
+        athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
       });
     });
 
@@ -1489,6 +1503,7 @@ describe('WorkoutsService', () => {
       );
       expect(repository.findById).toHaveBeenCalledWith('another-athlete-workout', {
         athleteId: athlete.id,
+        athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
       });
       expect(repository.update).not.toHaveBeenCalled();
     });

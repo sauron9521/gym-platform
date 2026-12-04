@@ -1,6 +1,6 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
-  "globalEnv": ["GYM_API_INTERNAL_URL"],
+  "globalEnv": ["OVRANTO_API_INTERNAL_URL", "GYM_API_INTERNAL_URL"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
@@ -16,12 +16,31 @@
         "LANDING_SITE_URL",
         "LANDING_ALLOW_INDEXING",
         "NEXT_PUBLIC_UMAMI_WEBSITE_ID",
-        "NEXT_PUBLIC_UMAMI_SCRIPT_URL"
+        "NEXT_PUBLIC_UMAMI_SCRIPT_URL",
+        "OVRANTO_ATHLETE_STANDALONE",
+        "GYM_WEB_STANDALONE",
+        "OVRANTO_WEBSITE_STANDALONE",
+        "GYM_LANDING_STANDALONE",
+        "OVRANTO_TRAINER_STANDALONE",
+        "GYM_TRAINER_STANDALONE",
+        "OVRANTO_ADMIN_STANDALONE",
+        "GYM_ADMIN_STANDALONE",
+        "LANDING_ENABLE_I18N_ROUTES"
       ]
     },
     "lint": {},
     "typecheck": {
-      "dependsOn": ["^typecheck"]
+      "dependsOn": ["^typecheck"],
+      "env": [
+        "OVRANTO_ATHLETE_STANDALONE",
+        "GYM_WEB_STANDALONE",
+        "OVRANTO_WEBSITE_STANDALONE",
+        "GYM_LANDING_STANDALONE",
+        "OVRANTO_TRAINER_STANDALONE",
+        "GYM_TRAINER_STANDALONE",
+        "OVRANTO_ADMIN_STANDALONE",
+        "GYM_ADMIN_STANDALONE"
+      ]
     },
     "test": {
       "cache": false

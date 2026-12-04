@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { useAuth } from '@/features/auth/model/auth-context';
+import { useAuth } from '@/features/auth';
 import { useLocaleSelection } from '@/shared/i18n/locale-provider';
 
 /** Apply saved account preference only after verified session restoration or sign-in. */

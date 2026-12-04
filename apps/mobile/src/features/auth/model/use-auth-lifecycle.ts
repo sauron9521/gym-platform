@@ -9,7 +9,7 @@ import {
   type AccountCapabilities,
 } from './account-capabilities';
 import type { MobileTokenSession } from './mobile-token-session';
-import type { Account } from './auth-context';
+import type { Account } from './account';
 import type { PrivateDataLifecycle } from './private-data-lifecycle';
 
 type LifecycleOptions = {

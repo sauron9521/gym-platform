@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { verifyServerSession } from '@shared/api/server-session';
-import { WorkoutCalendar } from '@features/workouts/ui/workout-calendar';
+import { WorkoutCalendar } from '@features/workouts/calendar';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('web.workoutCalendar');

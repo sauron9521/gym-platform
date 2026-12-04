@@ -1,5 +1,5 @@
 import { siteDescription } from '@shared/lib/seo';
-import { HomeScreen } from '@widgets/home/ui/home-screen';
+import { HomeScreen } from '@widgets/home';
 
 import type { Metadata } from 'next';
 

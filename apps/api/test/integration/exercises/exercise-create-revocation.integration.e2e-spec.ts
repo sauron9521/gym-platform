@@ -121,7 +121,7 @@ describe('Exercise creation revocation race (PostgreSQL)', () => {
     try {
       await held;
       // READ COMMITTED still exposes the approved state until moderation commits.
-      expect((await users.findMyCapabilities(userId)).trainer).toBe(true);
+      expect((await users.getAccountCapabilities(userId)).trainer).toBe(true);
 
       const pending = exercises.create(actor, input).then(
         () => 'UNEXPECTED_WRITE',

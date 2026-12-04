@@ -116,3 +116,31 @@ void relationTarget;
 void programTarget;
 void unsafeTarget;
 void programType;
+
+// Both supported URI forms must return mutually assignable response types.
+type LegacyMuscleGroups =
+  operations['ExercisesController_listMuscleGroups']['responses'][200]['content']['application/json'];
+type VersionedMuscleGroups =
+  operations['ExercisesController_listMuscleGroups_v1']['responses'][200]['content']['application/json'];
+
+export type ExerciseTaxonomyCompatibility = [
+  Assert<LegacyMuscleGroups extends VersionedMuscleGroups ? true : false>,
+  Assert<VersionedMuscleGroups extends LegacyMuscleGroups ? true : false>,
+];
+
+void browser.GET('/v1/exercises/muscle-groups');
+void browser.GET('/exercises/muscle-groups');
+void native.GET('/v1/exercises/muscle-groups');
+void native.GET('/exercises/muscle-groups');
+// @ts-expect-error - v2 is outside the supported contract
+void native.GET('/v2/exercises/muscle-groups');
+
+// Body measurement history, statistics and detail support both read URI forms.
+void browser.GET('/v1/body-measurements', { params: { query: { page: 1 } } });
+void native.GET('/v1/body-measurements/statistics', { params: { query: { metric: 'weightKg' } } });
+void native.GET('/v1/body-measurements/{id}', { params: { path: { id: 'measurement-id' } } });
+void browser.GET('/body-measurements');
+void native.GET('/body-measurements/statistics');
+void native.GET('/body-measurements/{id}', { params: { path: { id: 'measurement-id' } } });
+// @ts-expect-error - versioned body measurement writes are not published
+void native.POST('/v1/body-measurements', { body: { weightKg: 80 } });

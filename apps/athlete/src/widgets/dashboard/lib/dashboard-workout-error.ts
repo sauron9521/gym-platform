@@ -1,4 +1,4 @@
-import { WorkoutListRequestError } from '@features/workouts/api/workouts-list-query';
+import { WorkoutListRequestError } from '@features/workouts/client';
 
 /** Map HTTP failure categories to translated Dashboard copy, never API text. */
 export function getDashboardWorkoutErrorKey(error: unknown) {

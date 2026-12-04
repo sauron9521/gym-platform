@@ -1,7 +1,10 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { rollingDaysStart } from '@ovranto/datetime';
 
-import { UsersService } from '#core/accounts/public-api';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
+} from '#core/accounts/public-api';
 import { TrainerDashboardRepository } from '../repositories/trainer-dashboard.repository.js';
 
 import type { TrainerAthleteActor } from '../types/trainer-athlete.types.js';
@@ -12,12 +15,13 @@ const PROGRESS_WINDOW_DAYS = 30;
 @Injectable()
 export class TrainerDashboardService {
   constructor(
-    private readonly users: UsersService,
+    @Inject(ACCOUNT_CAPABILITIES_READER)
+    private readonly accountCapabilities: Pick<AccountCapabilitiesReader, 'getAccountCapabilities'>,
     private readonly dashboard: TrainerDashboardRepository,
   ) {}
 
   async overview(actor: TrainerAthleteActor, now: Date = new Date()) {
-    const grants = await this.users.findMyCapabilities(actor.id);
+    const grants = await this.accountCapabilities.getAccountCapabilities(actor.id);
     if (!grants.trainer || grants.admin) {
       throw new ForbiddenException('Current trainer approval is required');
     }
@@ -34,7 +38,7 @@ export class TrainerDashboardService {
 
   /** Athlete-level progress belongs only to a live, owner-scoped collaboration. */
   async clientProgress(actor: TrainerAthleteActor, relationId: string, now: Date = new Date()) {
-    const grants = await this.users.findMyCapabilities(actor.id);
+    const grants = await this.accountCapabilities.getAccountCapabilities(actor.id);
     if (!grants.trainer || grants.admin) {
       throw new ForbiddenException('Current trainer approval is required');
     }

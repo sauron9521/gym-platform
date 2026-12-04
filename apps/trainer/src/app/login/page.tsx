@@ -4,7 +4,7 @@ import { getLocale } from 'next-intl/server';
 
 import type { Locale } from '@ovranto/i18n';
 
-import { TrainerSignInForm } from '@/features/auth/ui/trainer-sign-in-form';
+import { TrainerSignInForm } from '@/features/auth';
 import { getTrainerCopy } from '@/shared/i18n/copy';
 
 export const metadata: Metadata = {

@@ -91,7 +91,7 @@ model Notification {
   recipient User @relation(fields: [recipientId], references: [id], onDelete: Cascade)
   deliveries NotificationDelivery[]
   trainerRelationshipId String? @map("trainer_relationship_id")
-  trainerRelationship TrainerAthlete? @relation(fields: [trainerRelationshipId], references: [id], onDelete: Cascade)
+  trainerRelationship TrainerAthleteRelationship? @relation(fields: [trainerRelationshipId], references: [id], onDelete: Cascade)
 
   programAssignmentId String? @map("program_assignment_id")
   programAssignment TrainingProgramAssignment? @relation(fields: [programAssignmentId], references: [id], onDelete: Cascade)

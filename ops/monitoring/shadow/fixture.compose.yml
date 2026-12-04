@@ -23,7 +23,7 @@ services:
       gym_shadow_fixture: resource-v1
       gym_shadow_private: FAKE_PRIVATE_FIXTURE_LABEL
     environment:
-      GYM_SHADOW_PRIVATE: FAKE_PRIVATE_FIXTURE_ENV
+      OVRANTO_SHADOW_PRIVATE: FAKE_PRIVATE_FIXTURE_ENV
   decoy:
     <<: *fixture
     container_name: gym-resource-shadow-decoy
@@ -32,4 +32,4 @@ services:
       gym_shadow_fixture: resource-v1
       gym_shadow_private: FAKE_PRIVATE_DECOY_LABEL
     environment:
-      GYM_SHADOW_PRIVATE: FAKE_PRIVATE_DECOY_ENV
+      OVRANTO_SHADOW_PRIVATE: FAKE_PRIVATE_DECOY_ENV

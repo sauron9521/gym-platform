@@ -24,9 +24,14 @@ function personalRecordsQueryOptions() {
     queryKey: ['workout-analytics', 'personal-records'] as const,
     queryFn: async ({ signal }: { signal: AbortSignal }) => {
       try {
-        const { data, response } = await webApi.GET('/workout-analytics/personal-records', {
+        const options = {
           signal,
-        });
+        };
+        let result = await webApi.GET('/v1/workout-analytics/personal-records', options);
+        if (result.response.status === 404 && !signal.aborted) {
+          result = await webApi.GET('/workout-analytics/personal-records', options);
+        }
+        const { data, response } = result;
         if (response.status !== 200 || !data)
           throw new PersonalRecordsRequestError(response.status);
         return data;

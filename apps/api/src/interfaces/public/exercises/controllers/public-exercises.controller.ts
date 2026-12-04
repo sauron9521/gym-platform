@@ -1,6 +1,6 @@
 import { StableHttpOperation } from '#common/http/stable-http-operation.decorator';
 import { RATE_LIMIT_POLICIES } from '#common/rate-limit/rate-limit.policies';
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query, Version, VERSION_NEUTRAL } from '@nestjs/common';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import { ApiTags, ApiOkResponse } from '@nestjs/swagger';
 import {
@@ -32,6 +32,7 @@ export class PublicExercisesController {
   ) {}
 
   @StableHttpOperation('ExercisesController', 'findMany', 'Exercises', RATE_LIMIT_POLICIES.read)
+  @Version([VERSION_NEUTRAL, '1'])
   @Get()
   @ApiOkResponse({ schema: exerciseListResponseSchema })
   @Authenticate({ optional: true })
@@ -54,6 +55,7 @@ export class PublicExercisesController {
     'Exercises',
     RATE_LIMIT_POLICIES.read,
   )
+  @Version([VERSION_NEUTRAL, '1'])
   @Get('muscle-groups')
   @ApiOkResponse({ schema: exerciseTaxonomyListResponseSchema })
   @Authenticate({ optional: true })
@@ -67,6 +69,7 @@ export class PublicExercisesController {
     'Exercises',
     RATE_LIMIT_POLICIES.read,
   )
+  @Version([VERSION_NEUTRAL, '1'])
   @Get('equipment')
   @ApiOkResponse({ schema: exerciseTaxonomyListResponseSchema })
   @Authenticate({ optional: true })
@@ -75,6 +78,7 @@ export class PublicExercisesController {
   }
 
   @StableHttpOperation('ExercisesController', 'findOne', 'Exercises', RATE_LIMIT_POLICIES.read)
+  @Version([VERSION_NEUTRAL, '1'])
   @Get(':id')
   @ApiOkResponse({ schema: exerciseResponseSchema })
   @Authenticate({ optional: true })

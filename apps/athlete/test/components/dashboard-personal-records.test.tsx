@@ -102,7 +102,7 @@ test('queries only authenticated personal-records endpoint with a cancellation s
   const signal = new AbortController().signal;
   const result = await useQueryMock.mock.lastCall?.[0].queryFn({ signal });
   expect(result.exerciseCount).toBe(2);
-  expect(getMock).toHaveBeenCalledWith('/workout-analytics/personal-records', { signal });
+  expect(getMock).toHaveBeenCalledWith('/v1/workout-analytics/personal-records', { signal });
 });
 
 test('English personal records describe actual lifetime-best exercise count', () => {
@@ -127,4 +127,21 @@ test('English 429 shows translated error and accessible retry without a logout',
   fireEvent.click(screen.getByRole('button', { name: 'Retry loading personal records' }));
   expect(refetch).toHaveBeenCalledOnce();
   expect(authFailure).not.toHaveBeenCalled();
+});
+
+test('personal records use the legacy URI when v1 returns 404', async () => {
+  const records = { exerciseCount: 2, asOf: '2026-11-18T12:00:00.000Z' };
+  getMock.mockResolvedValueOnce({ response: { status: 404 } }).mockResolvedValueOnce({
+    response: { status: 200 },
+    data: records,
+  });
+  useQueryMock.mockReturnValue(success(2));
+  renderWithLocale(<DashboardPersonalRecords />);
+  const { signal } = new AbortController();
+
+  await expect(useQueryMock.mock.lastCall?.[0].queryFn({ signal })).resolves.toEqual(records);
+  expect(getMock.mock.calls).toEqual([
+    ['/v1/workout-analytics/personal-records', { signal }],
+    ['/workout-analytics/personal-records', { signal }],
+  ]);
 });

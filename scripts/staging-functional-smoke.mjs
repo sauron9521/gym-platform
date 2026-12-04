@@ -8,6 +8,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateStagingRequest } from './staging-smoke.mjs';
+import { identifyApiDigest } from './api-digest-identity.mjs';
+import { validateUpgradeRequest } from './staging-upgrade-rollback.mjs';
 
 const ORIGIN = 'http://127.0.0.1:31848';
 const STATE = 'staging/functional-state.json';
@@ -271,8 +273,20 @@ async function verifySyntheticAccount(request, final) {
 
 async function main() {
   try {
-    const id = validateStagingRequest(process.env);
-    const mode = process.argv[2];
+    const [mode, context] = process.argv.slice(2);
+    let artifactRepository;
+    if (context !== undefined) {
+      assert.ok(context === 'upgrade-previous' || context === 'upgrade-target');
+      const phase = context === 'upgrade-previous' ? 'previous' : 'target';
+      assert.ok(mode === 'verify-data' || (phase === 'previous' && mode === 'exercise'));
+      const release = validateUpgradeRequest(process.env)[phase];
+      assert.equal(process.env.DEPLOY_RUNTIME_IMAGE, release.runtime);
+      assert.equal(process.env.DEPLOY_MIGRATE_IMAGE, release.migrate);
+      assert.equal(process.env.SOURCE_SHA, release.sourceSha);
+      assert.equal(process.env.PUBLISH_SHA, release.publishSha);
+      artifactRepository = identifyApiDigest(release.runtime, 'runtime').repository;
+    }
+    const id = validateStagingRequest(process.env, artifactRepository);
     if (mode === 'exercise') {
       await createSyntheticAccount();
       process.stdout.write('Synthetic functional API contracts passed\n');

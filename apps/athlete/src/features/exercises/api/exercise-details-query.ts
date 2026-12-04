@@ -17,10 +17,22 @@ export function exerciseDetailsQueryOptions(id: string) {
     queryKey: exerciseQueryKeys.detail(id),
     queryFn: async ({ signal }) => {
       try {
-        const { data, response } = await webApi.GET('/exercises/{id}', {
-          signal,
-          params: { path: { id } },
-        });
+        const options = { signal, params: { path: { id } } };
+        let result = await webApi.GET('/v1/exercises/{id}', options);
+        // Older Nest deployments report the missing URI. A resource-level 404 is final.
+        const error: unknown = result.error;
+        if (
+          result.response.status === 404 &&
+          !signal.aborted &&
+          typeof error === 'object' &&
+          error !== null &&
+          'message' in error &&
+          error.message === `Cannot GET /v1/exercises/${encodeURIComponent(id)}`
+        ) {
+          result = await webApi.GET('/exercises/{id}', options);
+        }
+
+        const { data, response } = result;
 
         if (response.status !== 200 || !data || data.isArchived) {
           throw new ExerciseDetailsRequestError(data?.isArchived ? 404 : response.status);

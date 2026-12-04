@@ -20,27 +20,30 @@ test('English Dashboard status KPI and lifetime record cards show verified API d
     COMPLETED: 47,
   };
 
-  await page.route('**/backend/workouts*', (route) => {
-    const status = new URL(route.request().url()).searchParams.get('status');
-    if (!status || !(status in totals)) return route.continue();
+  await page.route(
+    (url) => ['/backend/workouts', '/backend/v1/workouts'].includes(url.pathname),
+    (route) => {
+      const status = new URL(route.request().url()).searchParams.get('status');
+      if (!status || !(status in totals)) return route.continue();
 
-    const workout = {
-      id: '00000000-0000-4000-8000-000000000456',
-      title: 'Workout from the API',
-      status,
-      startedAt: '2026-11-18T09:00:00.000Z',
-      scheduledAt: '2035-04-02T09:00:00.000Z',
-      exerciseCount: 2,
-    };
-    return route.fulfill({
-      status: 200,
-      json: {
-        data: [workout],
-        meta: { page: 1, limit: 10, total: totals[status], totalPages: 1 },
-      },
-    });
-  });
-  await page.route('**/backend/workout-analytics/personal-records*', (route) =>
+      const workout = {
+        id: '00000000-0000-4000-8000-000000000456',
+        title: 'Workout from the API',
+        status,
+        startedAt: '2026-11-18T09:00:00.000Z',
+        scheduledAt: '2035-04-02T09:00:00.000Z',
+        exerciseCount: 2,
+      };
+      return route.fulfill({
+        status: 200,
+        json: {
+          data: [workout],
+          meta: { page: 1, limit: 10, total: totals[status], totalPages: 1 },
+        },
+      });
+    },
+  );
+  await page.route('**/backend/v1/workout-analytics/personal-records*', (route) =>
     route.fulfill({
       status: 200,
       json: { exerciseCount: 3, asOf: '2026-11-19T09:00:00.000Z' },
@@ -63,7 +66,7 @@ test('English Dashboard status KPI and lifetime record cards show verified API d
 
 test('English personal-records rate limit gives a localized, labelled retry', async ({ page }) => {
   let requests = 0;
-  await page.route('**/backend/workout-analytics/personal-records*', (route) => {
+  await page.route('**/backend/v1/workout-analytics/personal-records*', (route) => {
     requests += 1;
     return route.fulfill({ status: 429, json: {} });
   });

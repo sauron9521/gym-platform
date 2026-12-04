@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
-import { ProfileEditor } from '@features/profile/ui/profile-editor';
+import { ProfileEditor } from '@features/profile';
 import { verifyServerSession } from '@shared/api/server-session';
 
 export async function generateMetadata(): Promise<Metadata> {

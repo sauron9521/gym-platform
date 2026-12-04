@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 
-import { useAuth } from '@/features/auth/model/auth-context';
+import { useAuth } from '@/features/auth';
 import {
   isSessionExpired,
   mobileReadError,
@@ -24,10 +24,14 @@ export function useWorkoutsQuery(status?: WorkoutFilter) {
       const api = getApi();
       if (!api) throw new Error('Не налаштовано адресу API.');
 
-      const response = await api.GET('/workouts', {
-        params: { query: { page: pageParam, limit: 20, view: 'summary', status } },
+      const options = {
+        params: { query: { page: pageParam, limit: 20, view: 'summary' as const, status } },
         signal,
-      });
+      };
+      let response = await api.GET('/v1/workouts', options);
+      if (response.response.status === 404 && !signal.aborted) {
+        response = await api.GET('/workouts', options);
+      }
 
       if (isSessionExpired(response.response.status)) {
         await signOut();

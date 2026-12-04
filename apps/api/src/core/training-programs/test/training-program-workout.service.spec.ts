@@ -41,7 +41,7 @@ describe('TrainingProgramWorkoutService', () => {
 
     await expect(service.createWorkout(actor, ...ids, input)).resolves.toBe(created);
     expect(access.assertEditableDraft).toHaveBeenCalledExactlyOnceWith(actor, ...ids);
-    expect(repository.createWorkout).toHaveBeenCalledExactlyOnceWith(...ids, input);
+    expect(repository.createWorkout).toHaveBeenCalledExactlyOnceWith(...ids, actor.id, input);
   });
 
   it('permits unbounded duration when durationWeeks is null', async () => {
@@ -90,9 +90,14 @@ describe('TrainingProgramWorkoutService', () => {
       service.updateWorkout(actor, ...ids, 'workout-1', { weekNumber: 5 }),
     ).rejects.toBeInstanceOf(BadRequestException);
     await service.updateWorkout(actor, ...ids, 'workout-1', { title: 'Updated' });
-    expect(repository.updateWorkout).toHaveBeenCalledExactlyOnceWith(...ids, 'workout-1', {
-      title: 'Updated',
-    });
+    expect(repository.updateWorkout).toHaveBeenCalledExactlyOnceWith(
+      ...ids,
+      actor.id,
+      'workout-1',
+      {
+        title: 'Updated',
+      },
+    );
   });
 
   it('allows editing a week when duration is unlimited', async () => {
@@ -134,15 +139,18 @@ describe('TrainingProgramWorkoutService', () => {
     const result = { id: 'version-1', workouts: [] };
     repository.deleteWorkout.mockResolvedValue(result);
     await expect(service.deleteWorkout(actor, ...ids, 'workout-1')).resolves.toBe(result);
-    expect(repository.deleteWorkout).toHaveBeenCalledExactlyOnceWith(...ids, 'workout-1');
+    expect(repository.deleteWorkout).toHaveBeenCalledExactlyOnceWith(...ids, actor.id, 'workout-1');
   });
 
-  it('maps a concurrent draft deletion to conflict', async () => {
-    repository.deleteWorkout.mockRejectedValue(prismaError('P2025'));
-    await expect(service.deleteWorkout(actor, ...ids, 'workout-1')).rejects.toBeInstanceOf(
-      ConflictException,
-    );
-  });
+  it.each(['P2025', 'P2017'] as const)(
+    'maps a concurrent draft deletion %s to conflict',
+    async (code) => {
+      repository.deleteWorkout.mockRejectedValue(prismaError(code));
+      await expect(service.deleteWorkout(actor, ...ids, 'workout-1')).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+    },
+  );
 
   it('does not suppress unexpected deletion errors', async () => {
     const error = new Error('database unavailable');

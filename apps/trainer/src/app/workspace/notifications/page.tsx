@@ -2,7 +2,7 @@ import { headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { verifyTrainerAccess } from '@/shared/api/server-capability';
-import { TrainerInboxScreen } from '@/features/notifications/ui/inbox-screen';
+import { TrainerInboxScreen } from '@/features/notifications';
 
 export const dynamic = 'force-dynamic';
 export default async function NotificationsPage() {

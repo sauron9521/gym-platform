@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ReminderLifecycle } from '@/features/notifications/model/reminder-lifecycle';
-import { combinePrivateDataLifecycles } from '@/features/auth/model/private-data-lifecycle';
+import { combinePrivateDataLifecycles } from '@/features/auth/lifecycle';
 import type { InboxScope } from '@/features/notifications/services/inbox-api';
 import type {
   NativeReminderPort,

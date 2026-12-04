@@ -5,7 +5,7 @@ import { defaultDatabaseDirectory, openDatabaseAsync, type SQLiteDatabase } from
 import { z } from 'zod';
 
 import { parseOwnedWorkoutDraft } from '../lib/offline-workout-draft';
-import type { OfflineDraftStorage } from './offline-draft-repository';
+import type { EncryptedOfflineDraftStorage } from './encrypted-draft-storage-contract';
 
 const DATABASE = 'ovranto-offline-draft-v1.db';
 const MARKER = 'gym-platform.offline-draft-owner.v1';
@@ -28,13 +28,6 @@ const markerSchema = z.discriminatedUnion('state', [
 ]);
 type Marker = z.infer<typeof markerSchema>;
 type KeyMarker = Extract<Marker, { key: string }>;
-
-export interface EncryptedOfflineDraftStorage extends OfflineDraftStorage {
-  /** Call only after fresh athlete authorization; finish old-account cleanup first. */
-  prepareVerifiedOwner(ownerId: string): Promise<void>;
-  /** Cold-start/logout cleanup even when no repository owner is in memory. */
-  purgePersistedOwner(): Promise<void>;
-}
 
 function fail(): never {
   throw new Error('encrypted-draft-storage-unavailable');

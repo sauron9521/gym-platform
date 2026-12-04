@@ -5,6 +5,17 @@ import { workoutIdempotency } from '../utils/workout-idempotency.js';
 describe('workoutIdempotency', () => {
   const key = 'a382ec23-2681-4d5f-9697-c71e21636ed6';
 
+  it('retains existing persisted fingerprints across naming changes', () => {
+    expect(workoutIdempotency(key, 'manual', { title: 'Workout' })).toEqual({
+      key,
+      fingerprint: '8eb6f907712532b4ce7de4af8b4a94024c066d8bffc0b492a25d6a047d7f6090',
+    });
+    expect(workoutIdempotency(key, 'from-program', { title: 'Workout' })).toEqual({
+      key,
+      fingerprint: '5bbc910e85dd7e251d3c1d26fa27231d9f2e74b474cbc74c5ba5fe9804dd4547',
+    });
+  });
+
   it('is optional for existing clients', () => {
     expect(workoutIdempotency(undefined, 'manual', { title: 'Workout' })).toBeUndefined();
   });

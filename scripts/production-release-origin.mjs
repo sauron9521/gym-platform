@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 import { validatePrivateFile, validateReleaseReport } from './production-host-preflight.mjs';
 
-const REPO = 'sauron9521/gym-platform';
+import { assertRepository, legacyRepository as REPO } from './repository-identity.mjs';
 const WORKFLOW = '.github/workflows/production-readiness.yml';
 const RUN_ID = /^[1-9][0-9]{0,15}$/;
 const SHA = /^[a-f0-9]{40}$/;
@@ -28,7 +28,7 @@ export function validateRunId(value) {
 export function verifyOriginMetadata(run, listing, report, requestedRunId, now = new Date()) {
   const id = validateRunId(String(requestedRunId));
   assert.equal(run?.id, id, 'Wrong release review run');
-  assert.equal(run?.repository?.full_name, REPO, 'Untrusted source repository');
+  assertRepository(run?.repository, REPO);
   assert.equal(run?.path, WORKFLOW, 'Untrusted workflow');
   assert.equal(run?.event, 'workflow_dispatch', 'Release review was not manually invoked');
   assert.equal(run?.head_branch, 'main', 'Review must originate from protected main');

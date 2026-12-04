@@ -1,7 +1,11 @@
-import type { Prisma, TrainerAthleteStatus } from '#prisma/client';
+import type { Prisma, TrainerAthleteRelationshipStatus } from '#prisma/client';
 import { trainerEventTypes, type TrainerEventType } from './outbox-event.policy.js';
+import {
+  ordinaryNotificationParticipantWhere,
+  ordinaryNotificationTrainerWhere,
+} from './ordinary-notification-eligibility.policy.js';
 
-const statuses: Record<TrainerEventType, TrainerAthleteStatus> = {
+const statuses: Record<TrainerEventType, TrainerAthleteRelationshipStatus> = {
   'trainer.invitation.created': 'PENDING',
   'trainer.invitation.accepted': 'ACTIVE',
   'trainer.invitation.declined': 'DECLINED',
@@ -9,28 +13,15 @@ const statuses: Record<TrainerEventType, TrainerAthleteStatus> = {
   'trainer.relationship.terminated': 'TERMINATED',
 };
 
-const participant: Prisma.UserWhereInput = {
-  status: 'ACTIVE',
-  deletedAt: null,
-  role: { not: 'ADMIN' },
-};
-const trainer: Prisma.UserWhereInput = {
-  ...participant,
-  OR: [
-    { trainerProfile: { is: { isActive: true } } },
-    { role: 'TRAINER', trainerProfile: { is: null } },
-  ],
-};
-
 // One predicate for dispatch and all Inbox reads/writes. Historical notices
 // have no target; the projection may expose only an active owner-trainer target.
 export function trainerNotificationSourceWhere(
   type: TrainerEventType,
   recipientId: string,
-): Prisma.TrainerAthleteWhereInput {
+): Prisma.TrainerAthleteRelationshipWhereInput {
   const status = statuses[type];
   const open = status === 'PENDING' || status === 'ACTIVE';
-  const routing: Prisma.TrainerAthleteWhereInput =
+  const routing: Prisma.TrainerAthleteRelationshipWhereInput =
     type === 'trainer.invitation.accepted' || type === 'trainer.invitation.declined'
       ? { initiatedById: recipientId }
       : type === 'trainer.relationship.terminated'
@@ -44,13 +35,13 @@ export function trainerNotificationSourceWhere(
         OR: [
           {
             trainerId: recipientId,
-            trainer: { is: trainer },
-            ...(open ? { athlete: { is: participant } } : {}),
+            trainer: { is: ordinaryNotificationTrainerWhere() },
+            ...(open ? { athlete: { is: ordinaryNotificationParticipantWhere() } } : {}),
           },
           {
             athleteId: recipientId,
-            athlete: { is: participant },
-            ...(open ? { trainer: { is: trainer } } : {}),
+            athlete: { is: ordinaryNotificationParticipantWhere() },
+            ...(open ? { trainer: { is: ordinaryNotificationTrainerWhere() } } : {}),
           },
         ],
       },

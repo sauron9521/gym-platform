@@ -2,10 +2,17 @@ import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
-import { getApiUpstreamOrigin } from './src/shared/api/upstream.mjs';
+import { getApiUpstreamOrigin, readConfiguredApiOrigin } from './src/shared/api/upstream.mjs';
+
+// Transitional build-only alias; keep exact 'true' semantics for existing callers.
+const standalone = process.env.OVRANTO_ATHLETE_STANDALONE;
+const legacyStandalone = process.env.GYM_WEB_STANDALONE;
+if (standalone !== undefined && legacyStandalone !== undefined && standalone !== legacyStandalone) {
+  throw new Error('OVRANTO_ATHLETE_STANDALONE and GYM_WEB_STANDALONE disagree');
+}
 
 const nextConfig: NextConfig = {
-  ...(process.env.GYM_WEB_STANDALONE === 'true'
+  ...((standalone ?? legacyStandalone) === 'true'
     ? {
         output: 'standalone',
         outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),
@@ -18,7 +25,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/backend/:path*',
-        destination: getApiUpstreamOrigin(process.env.GYM_API_INTERNAL_URL) + '/:path*',
+        destination: getApiUpstreamOrigin(readConfiguredApiOrigin()) + '/:path*',
       },
     ];
   },

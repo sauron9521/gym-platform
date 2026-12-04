@@ -35,7 +35,7 @@ const manifest = buildManifest(
 );
 const successful = {
   id: Number(runId),
-  repository: { full_name: repo },
+  repository: { id: 1455816474, full_name: repo },
   head_sha: sha,
   head_branch: 'main',
   event: 'workflow_dispatch',
@@ -55,7 +55,9 @@ test('promotion requires exact successful manual release run on main', () => {
     { conclusion: 'cancelled' },
     { event: 'pull_request' },
     { path: '.github/workflows/ci.yml' },
-    { repository: { full_name: 'another/project' } },
+    { repository: { id: 1455816474, full_name: 'another/project' } },
+    { repository: { id: 1, full_name: repo } },
+    { repository: { full_name: repo } },
   ]) {
     assert.throws(() => validateReleaseRun({ ...successful, ...change }, opts));
   }

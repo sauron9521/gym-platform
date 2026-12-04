@@ -270,7 +270,7 @@ test('workout list loads from the same-origin API and filters by status', async 
 
 test('workouts query redirects on 401 without rendering private results', async ({ page }) => {
   await signIn(page);
-  await page.route('**/backend/workouts*', (route) =>
+  await page.route('**/backend/v1/workouts*', (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/workouts');
@@ -282,7 +282,7 @@ test('exercise catalog query redirects after a 401 without showing private resul
   page,
 }) => {
   await signIn(page);
-  await page.route('**/backend/exercises*', (route) =>
+  await page.route('**/backend/v1/exercises*', (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/exercises');
@@ -295,7 +295,7 @@ test('exercise detail query redirects on 401 without rendering private content',
 }) => {
   await signIn(page);
   const id = '00000000-0000-4000-8000-000000000001';
-  await page.route('**/backend/exercises/' + id, (route) =>
+  await page.route('**/backend/v1/exercises/' + id, (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/exercises/' + id);
@@ -305,7 +305,7 @@ test('exercise detail query redirects on 401 without rendering private content',
 
 test('exercise taxonomy query redirects on 401 when creating an exercise', async ({ page }) => {
   await signIn(page);
-  await page.route('**/backend/exercises/muscle-groups', (route) =>
+  await page.route('**/backend/v1/exercises/muscle-groups', (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/exercises/new');
@@ -316,7 +316,7 @@ test('athlete assignment query redirects on 401 without exposing private summari
   page,
 }) => {
   await signIn(page);
-  await page.route('**/backend/training-programs/assignments*', (route) =>
+  await page.route('**/backend/v1/training-programs/assignments*', (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/athlete/programs');
@@ -364,7 +364,7 @@ test('trainer programs query redirects on 401 without showing cached program con
   page,
 }) => {
   await signIn(page, 'trainer@example.test');
-  await page.route('**/backend/training-programs*', (route) =>
+  await page.route('**/backend/v1/training-programs*', (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/trainer/programs');
@@ -377,7 +377,7 @@ test('trainer program details query redirects on 401 without exposing private co
 }) => {
   await signIn(page, 'trainer@example.test');
   const programId = '00000000-0000-4000-8000-000000000001';
-  await page.route('**/backend/training-programs/' + programId, (route) =>
+  await page.route('**/backend/v1/training-programs/' + programId, (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/trainer/programs/' + programId);
@@ -388,9 +388,20 @@ test('trainer program details query redirects on 401 without exposing private co
 test('relationship filters use isolated cached lists without API throttling', async ({ page }) => {
   await signIn(page, 'trainer@example.test');
   const requested: string[] = [];
-  await page.route('**/backend/trainer-athletes*', (route) => {
+  const pendingReads: URL[] = [];
+  await page.route(/\/backend\/(?:v1\/)?trainer-athletes(?:\?|$)/, (route) => {
     const url = new URL(route.request().url());
-    requested.push(url.searchParams.get('status') ?? 'ALL');
+    const status = url.searchParams.get('status') ?? 'ALL';
+    if (status === 'PENDING') {
+      pendingReads.push(url);
+      if (url.pathname.startsWith('/backend/v1/')) {
+        return route.fulfill({
+          status: 404,
+          json: { message: 'Cannot GET /v1/trainer-athletes' + url.search },
+        });
+      }
+    }
+    requested.push(status);
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -408,6 +419,11 @@ test('relationship filters use isolated cached lists without API throttling', as
   const filter = page.locator('#trainer-athletes-status');
   await filter.selectOption('PENDING');
   await expect.poll(() => requested.at(-1)).toBe('PENDING');
+  expect(pendingReads.map((url) => url.pathname)).toEqual([
+    '/backend/v1/trainer-athletes',
+    '/backend/trainer-athletes',
+  ]);
+  expect(pendingReads[1]!.search).toBe(pendingReads[0]!.search);
   await filter.selectOption('ACTIVE');
   await expect.poll(() => requested.at(-1)).toBe('ACTIVE');
   await filter.selectOption('ALL');
@@ -417,7 +433,7 @@ test('relationship filters use isolated cached lists without API throttling', as
 test('invitation mutation keeps the form open after a 409 conflict', async ({ page }) => {
   await signIn(page, 'trainer@example.test');
   let invitations = 0;
-  await page.route('**/backend/trainer-athletes*', (route) => {
+  await page.route(/\/backend\/(?:v1\/)?trainer-athletes(?:\?|$)/, (route) => {
     if (route.request().method() === 'POST') {
       invitations += 1;
       return route.fulfill({ status: 409, contentType: 'application/json', body: '{}' });
@@ -445,7 +461,7 @@ test('invitation mutation keeps the form open after a 409 conflict', async ({ pa
 
 test('invitation mutation on 401 clears private UI and redirects to login', async ({ page }) => {
   await signIn(page, 'trainer@example.test');
-  await page.route('**/backend/trainer-athletes*', (route) => {
+  await page.route(/\/backend\/(?:v1\/)?trainer-athletes(?:\?|$)/, (route) => {
     if (route.request().method() === 'POST') {
       return route.fulfill({ status: 401, contentType: 'application/json', body: '{}' });
     }
@@ -471,7 +487,7 @@ test('trainer relationships query redirects on 401 without showing private conta
   page,
 }) => {
   await signIn(page, 'trainer@example.test');
-  await page.route('**/backend/trainer-athletes*', (route) =>
+  await page.route('**/backend/v1/trainer-athletes*', (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/trainer/athletes');
@@ -499,7 +515,7 @@ test('workout details query handles 401 without revealing private workout data',
 }) => {
   await signIn(page);
   const id = '00000000-0000-4000-8000-000000000001';
-  await page.route('**/backend/workouts/' + id, (route) =>
+  await page.route('**/backend/v1/workouts/' + id, (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/workouts/' + id);
@@ -515,7 +531,7 @@ test('workout details retry is explicit and preserves 403 privacy errors', async
   // the server error stable until the user explicitly asks to retry.
   let responseStatus = 503;
   let requests = 0;
-  await page.route('**/backend/workouts/' + id, (route) => {
+  await page.route('**/backend/v1/workouts/' + id, (route) => {
     requests += 1;
     return route.fulfill({
       status: responseStatus,
@@ -552,7 +568,7 @@ test('Sonner notifies successful workout edit and start without duplicating form
     exercises: [],
   };
 
-  await page.route('**/backend/workouts/' + id, (route) => {
+  await page.route(new RegExp('/backend/(v1/)?workouts/' + id + '$'), (route) => {
     if (route.request().method() === 'PATCH') {
       return route.fulfill({
         status: 200,
@@ -597,7 +613,7 @@ test('workout edit mutation preserves unsaved values after a 409 conflict', asyn
   await signIn(page);
   const id = '00000000-0000-4000-8000-000000000101';
   let attempts = 0;
-  await page.route('**/backend/workouts/' + id, (route) => {
+  await page.route(new RegExp('/backend/(v1/)?workouts/' + id + '$'), (route) => {
     if (route.request().method() === 'PATCH') {
       attempts += 1;
       return route.fulfill({ status: 409, contentType: 'application/json', body: '{}' });
@@ -638,7 +654,7 @@ test('workout exercise picker redirects on 401 without exposing private options'
   page,
 }) => {
   await signIn(page);
-  await page.route('**/backend/exercises*', (route) =>
+  await page.route('**/backend/v1/exercises*', (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/workouts/new');

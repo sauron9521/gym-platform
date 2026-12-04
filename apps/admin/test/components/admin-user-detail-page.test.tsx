@@ -8,7 +8,7 @@ const { headersMock, cookiesMock, sessionMock, detailMock, locale } = vi.hoisted
   detailMock: vi.fn(),
   locale: { value: 'uk' as 'uk' | 'en' },
 }));
-vi.mock('@/features/notifications/ui/admin-inbox-bell', () => ({
+vi.mock('@/features/notifications/bell', () => ({
   AdminNotificationBell: () => null,
 }));
 vi.mock('next/headers', () => ({ headers: headersMock, cookies: cookiesMock }));

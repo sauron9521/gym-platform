@@ -41,7 +41,7 @@ const report = () => ({
 });
 const run = () => ({
   id: runId,
-  repository: { full_name: 'sauron9521/gym-platform' },
+  repository: { id: 1455816474, full_name: 'sauron9521/gym-platform' },
   path: '.github/workflows/production-readiness.yml',
   event: 'workflow_dispatch',
   head_branch: 'main',
@@ -85,6 +85,12 @@ test('reject wrong repository, workflow, event, branch, conclusion or attempt', 
   const changes = [
     (r) => {
       r.repository.full_name = 'attacker/repository';
+    },
+    (r) => {
+      r.repository.id = 1;
+    },
+    (r) => {
+      delete r.repository.id;
     },
     (r) => {
       r.path = '.github/workflows/fake.yml';

@@ -1,5 +1,6 @@
 import type { Prisma } from '#prisma/client';
 import { reviewEventTypes, type ReviewEventType } from './outbox-event.policy.js';
+import { ordinaryNotificationParticipantWhere } from './ordinary-notification-eligibility.policy.js';
 
 export function reviewSourceWhere(
   type: ReviewEventType,
@@ -7,7 +8,7 @@ export function reviewSourceWhere(
 ): Prisma.TrainerApplicationWhereInput {
   return {
     userId: recipientId,
-    applicant: { is: { status: 'ACTIVE', deletedAt: null, role: { not: 'ADMIN' } } },
+    applicant: { is: ordinaryNotificationParticipantWhere() },
     ...(type === 'trainer.application.revoked'
       ? { status: 'REVOKED', revokedAt: { not: null }, revokedById: { not: null } }
       : {

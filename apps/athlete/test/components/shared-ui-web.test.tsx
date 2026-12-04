@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
   Input,
+  LocaleSelect,
 } from '@ovranto/ui-web';
 import { cn as sharedCn } from '@ovranto/ui-web/utils';
 import { cn } from '@shared/lib/utils';
@@ -67,6 +68,23 @@ describe('shared UI primitives as real DOM components', () => {
     expect(input?.getAttribute('aria-invalid')).toBe('true');
     expect(input?.hasAttribute('required')).toBe(true);
     expect(input?.getAttribute('data-slot')).toBe('input');
+  });
+
+  test('LocaleSelect preserves native accessibility, controlled value and change events', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <LocaleSelect aria-label="Language" value="uk" onChange={onChange} />,
+    );
+    const select = screen.getByRole('combobox', { name: 'Language' });
+    expect((select as HTMLSelectElement).value).toBe('uk');
+    expect(screen.getByRole('option', { name: 'Українська' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'English' })).toBeTruthy();
+    fireEvent.change(select, { target: { value: 'en' } });
+    expect(onChange).toHaveBeenCalledOnce();
+
+    rerender(<LocaleSelect aria-label="Language" value="en" onChange={onChange} disabled />);
+    expect((select as HTMLSelectElement).value).toBe('en');
+    expect(select.hasAttribute('disabled')).toBe(true);
   });
 
   test('Card slots preserve content order and semantic headings', () => {

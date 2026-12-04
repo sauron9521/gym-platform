@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { useAuth } from '@/features/auth/model/auth-context';
-import { hasAthleteAccess } from '@/features/auth/model/account-capabilities';
-import type { ProgressRange } from '@/features/progress/model/workout-summary-query';
+import { useAuth } from '@/features/auth';
+import { hasAthleteAccess } from '@/features/auth/capabilities';
+import type { ProgressRange } from './workout-summary-query';
 import { accountQueryKeys } from '@/shared/api/query-client';
 
 class SessionExpiredError extends Error {}
@@ -25,10 +25,14 @@ export function useExerciseProgress(exerciseId: string, range: ProgressRange) {
       const api = getApi();
       if (!api) throw new Error('Немає доступу до API.');
 
-      const response = await api.GET('/workout-analytics/exercises/{exerciseId}', {
+      const options = {
         params: { path: { exerciseId }, query: { range } },
         signal,
-      });
+      };
+      let response = await api.GET('/v1/workout-analytics/exercises/{exerciseId}', options);
+      if (response.response.status === 404 && !signal.aborted) {
+        response = await api.GET('/workout-analytics/exercises/{exerciseId}', options);
+      }
 
       if (response.response.status === 401) {
         await signOut();

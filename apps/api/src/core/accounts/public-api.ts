@@ -13,7 +13,11 @@ export type {
 
 // Injected capability reader: use the exported token, not the broad service.
 export { ACCOUNT_CAPABILITIES_READER } from './types/account-capabilities.contract.js';
-export type { AccountCapabilitiesReader } from './types/account-capabilities.contract.js';
+export type {
+  AccountCapabilitiesReader,
+  AccountCapabilityChecks,
+  TrainerCapabilityWriteCheck,
+} from './types/account-capabilities.contract.js';
 
 // Authentication-only provider and credential projection types; no repository or select exports.
 export { UsersAuthFacade } from './services/users-auth.facade.js';
@@ -39,3 +43,11 @@ export type { UpdateMyWorkoutPreferencesDto } from './dto/update-my-workout-pref
 
 // Public avatar read contract; validation and storage remain private.
 export { AvatarPublicReadFacade } from './avatar/avatar-public-read.facade.js';
+
+// R4c: narrow persisted staff membership contract; no session or permission grant.
+export { ADMIN_MEMBERSHIP_READER } from './types/admin-membership-reader.contract.js';
+export type {
+  AdminMembershipReader,
+  AdminMembershipPermissionComparison,
+  AdminMembershipSessionAuthority,
+} from './types/admin-membership-reader.contract.js';

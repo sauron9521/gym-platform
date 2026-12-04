@@ -125,7 +125,7 @@ describe('Trainer-athlete exercise copies (HTTP + PostgreSQL)', () => {
   }) {
     const [relationship, programAssignment, exerciseAssignment, trainerAccess, copies] =
       await Promise.all([
-        prisma.trainerAthlete.findUniqueOrThrow({ where: { id: relationshipId } }),
+        prisma.trainerAthleteRelationship.findUniqueOrThrow({ where: { id: relationshipId } }),
         prisma.trainingProgramAssignment.findUniqueOrThrow({ where: { id: assignmentId } }),
         prisma.exerciseAthleteAssignment.findUniqueOrThrow({
           where: { exerciseId_athleteId: { exerciseId: assignedExerciseId, athleteId } },
@@ -298,7 +298,7 @@ describe('Trainer-athlete exercise copies (HTTP + PostgreSQL)', () => {
         await prisma.trainingProgram.delete({ where: { id: programId } });
       }
 
-      await prisma.trainerAthlete.deleteMany({
+      await prisma.trainerAthleteRelationship.deleteMany({
         where: {
           OR: [{ trainerId }, { athleteId }],
         },
@@ -721,14 +721,15 @@ describe('Trainer-athlete exercise copies (HTTP + PostgreSQL)', () => {
             terminate('Second termination'),
           ]);
 
-          // Hold the row until both requests have passed preflight and reached the write.
+          // Hold the row until both requests reach the transaction's explicit relationship lock.
           await vi.waitFor(
             async () => {
               const [result] = await prisma.$queryRaw<Array<{ waiting: number }>>`
                 SELECT COUNT(*)::integer AS waiting
                 FROM pg_stat_activity AS activity
                 WHERE activity.datname = current_database()
-                  AND activity.query LIKE 'UPDATE %"trainer_athletes"%'
+                  AND activity.query LIKE '%FROM "trainer_athletes"%'
+                  AND activity.query LIKE '%FOR UPDATE%'
                   AND cardinality(pg_blocking_pids(activity.pid)) > 0
                 HAVING bool_or(${holder.pid} = ANY(pg_blocking_pids(activity.pid)))
               `;

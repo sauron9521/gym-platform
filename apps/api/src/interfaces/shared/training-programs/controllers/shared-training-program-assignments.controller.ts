@@ -1,6 +1,6 @@
 import { StableHttpOperation } from '#common/http/stable-http-operation.decorator';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query, Version, VERSION_NEUTRAL } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
 import {
@@ -29,6 +29,7 @@ export class SharedTrainingProgramAssignmentsController {
     'findManyAssignments',
     'Training Programs',
   )
+  @Version([VERSION_NEUTRAL, '1'])
   @Get('assignments')
   @ApiOkResponse({ schema: trainingAssignmentListResponseSchema })
   findManyAssignments(
@@ -44,6 +45,7 @@ export class SharedTrainingProgramAssignmentsController {
     'findOneAssignment',
     'Training Programs',
   )
+  @Version([VERSION_NEUTRAL, '1'])
   @Get('assignments/:assignmentId')
   @ApiOkResponse({ schema: trainingAssignmentPublicDetailsResponseSchema })
   findOneAssignment(

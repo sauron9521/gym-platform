@@ -35,7 +35,7 @@ describe('Trainer dashboard KPI read boundary', () => {
     expect(seen).toBeDefined();
     expect(new URL(seen!.url)).toMatchObject({
       origin: apiOrigin,
-      pathname: '/trainer-dashboard/overview',
+      pathname: '/v1/trainer-dashboard/overview',
     });
     expect(seen!.headers.get('cookie')).toBe(cookie);
     expect(seen!.headers.get('authorization')).toBeNull();

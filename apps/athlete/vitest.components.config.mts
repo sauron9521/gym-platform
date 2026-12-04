@@ -1,5 +1,4 @@
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { reactDomTestAliases } from '../../tooling/vitest/react-dom.mjs';
 
@@ -9,10 +8,7 @@ const rendererPath = createRequire(import.meta.url).resolve('@testing-library/re
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-      ...reactDomTestAliases(rendererPath),
-    },
+    alias: reactDomTestAliases(rendererPath),
   },
   esbuild: { jsx: 'automatic' },
   test: {
@@ -20,7 +16,7 @@ export default defineConfig({
     server: { deps: { inline: true } },
     include: ['test/components/**/*.test.tsx', 'test/components/**/*.test.ts'],
     clearMocks: true,
-    env: { GYM_VITEST_DOM_RENDERER: rendererPath },
+    env: { OVRANTO_VITEST_DOM_RENDERER: rendererPath },
     setupFiles: ['../../tooling/vitest/react-dom.setup.mjs'],
   },
 });

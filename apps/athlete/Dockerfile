@@ -9,7 +9,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --parents apps/*/package.json packages/*/package.json tooling/*/package.json ./
 RUN pnpm --filter @ovranto/athlete... install --frozen-lockfile
 COPY . .
-ENV GYM_WEB_STANDALONE=true GYM_API_INTERNAL_URL=http://api:3000
+ENV OVRANTO_ATHLETE_STANDALONE=true OVRANTO_API_INTERNAL_URL=http://api:3000 GYM_API_INTERNAL_URL=http://api:3000
 RUN pnpm --filter @ovranto/athlete build \
     && test -f apps/athlete/.next/standalone/apps/athlete/server.js \
     && mkdir -p apps/athlete/public
@@ -17,7 +17,7 @@ RUN pnpm --filter @ovranto/athlete build \
 FROM ${NODE_BASE_IMAGE} AS runtime
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 \
-    GYM_API_INTERNAL_URL=http://api:3000
+    OVRANTO_API_INTERNAL_URL=http://api:3000 GYM_API_INTERNAL_URL=http://api:3000
 COPY --from=build --chown=node:node /workspace/apps/athlete/.next/standalone/ ./
 COPY --from=build --chown=node:node /workspace/apps/athlete/.next/static/ ./apps/athlete/.next/static/
 COPY --from=build --chown=node:node /workspace/apps/athlete/public/ ./apps/athlete/public/
@@ -27,4 +27,4 @@ STOPSIGNAL SIGTERM
 HEALTHCHECK --interval=15s --timeout=5s --start-period=25s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/login',{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.status===200?0:1),()=>process.exit(1))"
 # Rewrites are compiled at build time; SSR must use exactly the same origin.
-CMD ["node", "-e", "if(process.env.GYM_API_INTERNAL_URL!=='http://api:3000'){console.error('Invalid fixed API origin');process.exit(1)};import('./apps/athlete/server.js')"]
+CMD ["node", "-e", "if(process.env.OVRANTO_API_INTERNAL_URL!=='http://api:3000'||process.env.GYM_API_INTERNAL_URL!=='http://api:3000'){console.error('Invalid fixed API origin');process.exit(1)};import('./apps/athlete/server.js')"]

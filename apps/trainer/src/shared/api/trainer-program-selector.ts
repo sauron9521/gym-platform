@@ -1,4 +1,4 @@
-import { createTrainerServerApiClient } from './trainer-server-api';
+import { createTrainerServerApiClient, isMissingTrainerReadRoute } from './trainer-server-api';
 
 const PROGRAM_PAGE_SIZE = 8;
 const MAX_PAGE = 10_000;
@@ -66,15 +66,18 @@ async function loadPublishedVersionSelection(
   versionId: QueryValue,
   beforeVersion: number | undefined,
 ): Promise<VersionSelection | { kind: 'unauthenticated' } | { kind: 'forbidden' }> {
-  const { response, data: page } = await api.GET(
-    '/training-programs/{programId}/published-versions',
-    {
-      params: {
-        path: { programId: program.id },
-        query: { limit: VERSION_PAGE_SIZE, beforeVersion },
-      },
+  const options = {
+    params: {
+      path: { programId: program.id },
+      query: { limit: VERSION_PAGE_SIZE, beforeVersion },
     },
-  );
+  };
+  let result = await api.GET('/v1/training-programs/{programId}/published-versions', options);
+  const path = `/v1/training-programs/${encodeURIComponent(program.id)}/published-versions`;
+  if (isMissingTrainerReadRoute(result, path)) {
+    result = await api.GET('/training-programs/{programId}/published-versions', options);
+  }
+  const { response, data: page } = result;
   if (response.status === 401) return { kind: 'unauthenticated' };
   if (response.status === 403) return { kind: 'forbidden' };
   if (response.status === 404) return { kind: 'not_found' };
@@ -137,7 +140,7 @@ async function loadPublishedVersionSelection(
 export async function loadTrainerProgramSelector(
   cookieHeader: string,
   { page, programId, versionId, beforeVersion }: ProgramSelectorQuery,
-  configuredOrigin: string | undefined = process.env.GYM_API_INTERNAL_URL,
+  configuredOrigin?: string,
   send: typeof fetch = fetch,
 ): Promise<TrainerProgramSelectorResult> {
   if (!cookieHeader) return { kind: 'unauthenticated' };
@@ -155,9 +158,13 @@ export async function loadTrainerProgramSelector(
 
   try {
     const api = createTrainerServerApiClient(cookieHeader, configuredOrigin, send);
-    const response = await api.GET('/training-programs', {
-      params: { query: { page, limit: PROGRAM_PAGE_SIZE, status: 'PUBLISHED' } },
-    });
+    const options = {
+      params: { query: { page, limit: PROGRAM_PAGE_SIZE, status: 'PUBLISHED' as const } },
+    };
+    let response = await api.GET('/v1/training-programs', options);
+    if (isMissingTrainerReadRoute(response, '/v1/training-programs')) {
+      response = await api.GET('/training-programs', options);
+    }
     if (response.response.status === 401) return { kind: 'unauthenticated' };
     if (response.response.status === 403) return { kind: 'forbidden' };
     if (response.response.status !== 200 || !response.data) return { kind: 'unavailable' };

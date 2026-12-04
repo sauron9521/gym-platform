@@ -9,9 +9,18 @@ import {
   Patch,
   Post,
   Query,
+  Version,
+  VERSION_NEUTRAL,
 } from '@nestjs/common';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
-import { ApiBearerAuth, ApiCookieAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCookieAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 
 import {
   BodyMeasurementsService,
@@ -27,6 +36,11 @@ import {
   type UpdateBodyMeasurementDto,
 } from '#core/body-measurements/public-api';
 
+import {
+  bodyMeasurementResponseSchema,
+  bodyMeasurementListResponseSchema,
+} from '#infra/openapi/response-contracts';
+
 type UserActor = { id: string };
 
 @Authenticate()
@@ -41,6 +55,10 @@ export class BodyMeasurementsController {
   ) {}
 
   @Post()
+  @ApiCreatedResponse({
+    description: 'Created body measurement; metrics are numbers or null.',
+    schema: bodyMeasurementResponseSchema,
+  })
   create(
     @CurrentUser() actor: UserActor,
     @Body({ schema: createBodyMeasurementSchema }) input: CreateBodyMeasurementDto,
@@ -48,7 +66,13 @@ export class BodyMeasurementsController {
     return this.service.create(actor.id, input);
   }
 
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'BodyMeasurementsController_findMany', summary: undefined })
   @Get()
+  @ApiOkResponse({
+    description: 'Paginated body measurement history.',
+    schema: bodyMeasurementListResponseSchema,
+  })
   findMany(
     @CurrentUser() actor: UserActor,
     @Query({ schema: queryBodyMeasurementsSchema }) query: QueryBodyMeasurementsDto,
@@ -57,6 +81,8 @@ export class BodyMeasurementsController {
   }
 
   /** Must appear before the dynamic :id route. */
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'BodyMeasurementsController_statistics', summary: undefined })
   @Get('statistics')
   @ApiOkResponse({
     description:
@@ -125,7 +151,10 @@ export class BodyMeasurementsController {
     return this.statisticsService.getStatistics(actor.id, query);
   }
 
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'BodyMeasurementsController_findOne', summary: undefined })
   @Get(':id')
+  @ApiOkResponse({ description: 'Body measurement.', schema: bodyMeasurementResponseSchema })
   findOne(
     @CurrentUser() actor: UserActor,
     @Param('id', { schema: bodyMeasurementIdSchema }) id: string,
@@ -134,6 +163,10 @@ export class BodyMeasurementsController {
   }
 
   @Patch(':id')
+  @ApiOkResponse({
+    description: 'Updated body measurement.',
+    schema: bodyMeasurementResponseSchema,
+  })
   update(
     @CurrentUser() actor: UserActor,
     @Param('id', { schema: bodyMeasurementIdSchema }) id: string,

@@ -6,11 +6,26 @@ import type { TrainingProgramActor } from '../types/training-program.types.js';
 describe('TrainingProgramAccessService', () => {
   const programs = { findProgramById: vi.fn() };
   const versions = { findVersionForEditing: vi.fn() };
-  const users = { hasTrainerCapability: vi.fn(), findMyCapabilities: vi.fn() };
+  const users = { hasTrainerCapability: vi.fn(), getAccountCapabilities: vi.fn() };
 
   const trainer: TrainingProgramActor = { id: 'trainer-1', role: 'TRAINER' };
   const athlete: TrainingProgramActor = { id: 'athlete-1', role: 'ATHLETE' };
   const otherTrainer: TrainingProgramActor = { id: 'trainer-2', role: 'TRAINER' };
+
+  const ownerWhere = (trainerId: string) => ({
+    trainerId,
+    trainer: {
+      is: {
+        deletedAt: null,
+        status: 'ACTIVE',
+        role: { not: 'ADMIN' },
+        OR: [
+          { trainerProfile: { is: { isActive: true } } },
+          { role: 'TRAINER', trainerProfile: { is: null } },
+        ],
+      },
+    },
+  });
 
   const draft = () => ({
     id: 'version-1',
@@ -30,13 +45,9 @@ describe('TrainingProgramAccessService', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    service = new TrainingProgramAccessService(
-      programs as never,
-      versions as never,
-      users as never,
-    );
+    service = new TrainingProgramAccessService(programs as never, versions as never, users);
     users.hasTrainerCapability.mockImplementation(async (id: string) => id.startsWith('trainer-'));
-    users.findMyCapabilities.mockResolvedValue({ athlete: true, trainer: false, admin: false });
+    users.getAccountCapabilities.mockResolvedValue({ athlete: true, trainer: false, admin: false });
     programs.findProgramById.mockResolvedValue({
       id: 'program-1',
       trainerId: trainer.id,
@@ -50,18 +61,18 @@ describe('TrainingProgramAccessService', () => {
     await expect(
       service.assertAssignmentParticipant({ id: athlete.id, role: 'ADMIN' }),
     ).resolves.toBeUndefined();
-    expect(users.findMyCapabilities).toHaveBeenCalledWith(athlete.id);
+    expect(users.getAccountCapabilities).toHaveBeenCalledWith(athlete.id);
   });
 
   it('rejects a promoted or deleted participant despite an outdated session role', async () => {
-    users.findMyCapabilities.mockResolvedValue({
+    users.getAccountCapabilities.mockResolvedValue({
       athlete: false,
       trainer: false,
       admin: true,
     });
     await expect(service.assertAssignmentParticipant(trainer)).rejects.toThrow(ForbiddenException);
 
-    users.findMyCapabilities.mockRejectedValue(new NotFoundException('User not found'));
+    users.getAccountCapabilities.mockRejectedValue(new NotFoundException('User not found'));
     await expect(service.assertAssignmentParticipant(athlete)).rejects.toThrow(NotFoundException);
   });
 
@@ -77,9 +88,10 @@ describe('TrainingProgramAccessService', () => {
     await expect(service.assertTrainer(athlete)).resolves.toBeUndefined();
     const result = await service.assertEditableDraft(athlete, 'program-1', 'version-1');
     expect(result).toEqual(draft());
-    expect(programs.findProgramById).toHaveBeenCalledExactlyOnceWith('program-1', {
-      trainerId: athlete.id,
-    });
+    expect(programs.findProgramById).toHaveBeenCalledExactlyOnceWith(
+      'program-1',
+      ownerWhere(athlete.id),
+    );
   });
 
   it('denies an inactive or deleted trainer before a program lookup', async () => {
@@ -118,9 +130,10 @@ describe('TrainingProgramAccessService', () => {
     await expect(
       service.assertEditableDraft(otherTrainer, 'program-1', 'version-1'),
     ).rejects.toBeInstanceOf(NotFoundException);
-    expect(programs.findProgramById).toHaveBeenCalledExactlyOnceWith('program-1', {
-      trainerId: otherTrainer.id,
-    });
+    expect(programs.findProgramById).toHaveBeenCalledExactlyOnceWith(
+      'program-1',
+      ownerWhere(otherTrainer.id),
+    );
     expect(versions.findVersionForEditing).not.toHaveBeenCalled();
   });
 
@@ -151,6 +164,7 @@ describe('TrainingProgramAccessService', () => {
 
     expect(versions.findVersionForEditing).toHaveBeenCalledExactlyOnceWith('version-1', {
       programId: 'program-1',
+      program: ownerWhere(trainer.id),
     });
     expect(result).toEqual(draft());
   });
@@ -185,6 +199,7 @@ describe('TrainingProgramAccessService', () => {
     expect(result).toEqual(draft().workouts[0]);
     expect(versions.findVersionForEditing).toHaveBeenCalledExactlyOnceWith('version-1', {
       programId: 'program-1',
+      program: ownerWhere(trainer.id),
     });
   });
 

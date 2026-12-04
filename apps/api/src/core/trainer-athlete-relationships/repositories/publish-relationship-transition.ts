@@ -1,4 +1,4 @@
-import type { Prisma, TrainerAthleteStatus } from '#prisma/client';
+import type { Prisma, TrainerAthleteRelationshipStatus } from '#prisma/client';
 import { publishOutboxEvent, type OutboxEventInput } from '#core/notifications/public-api';
 
 type Transition = {
@@ -6,7 +6,7 @@ type Transition = {
   trainerId: string;
   athleteId: string;
   initiatedById: string;
-  status: TrainerAthleteStatus;
+  status: TrainerAthleteRelationshipStatus;
   createdAt: Date;
   respondedAt: Date | null;
   endedAt: Date | null;

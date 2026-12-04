@@ -7,6 +7,7 @@ import { AdminSessionCookieProvider } from '#common/auth/admin-session-cookie.pr
 import { ADMIN_SESSION_PURPOSE } from '#common/auth/admin-session-purpose.guard';
 import { UsersAuthFacade } from '#core/accounts/public-api';
 import { readAdminMfaAssurance } from '../stores/admin-mfa-session-scope.js';
+import { AdminMembershipShadowService } from '../services/admin-membership-shadow.service.js';
 import { AdminCookieAuthService } from '../services/admin-cookie-auth.service.js';
 
 /**
@@ -20,6 +21,7 @@ export class AdminSessionAuth extends AdminSessionCookieProvider {
     private readonly cookies: AdminCookieAuthService,
     private readonly reflector: Reflector,
     registry: AuthenticationRegistry,
+    private readonly membershipShadow: AdminMembershipShadowService,
   ) {
     super();
     registry.registerProvider(this, { order: 2 });
@@ -55,6 +57,7 @@ export class AdminSessionAuth extends AdminSessionCookieProvider {
       await this.cookies.sessions.discard(record.id);
       return null;
     }
+    await this.membershipShadow.observe('session', user.id);
     // Preserve the legacy authentication/authorization split: the route
     // guard returns 403 for a demoted password-only principal. A scoped MFA
     // session additionally requires the current Admin role at this boundary.

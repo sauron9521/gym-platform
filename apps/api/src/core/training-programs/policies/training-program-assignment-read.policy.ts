@@ -1,14 +1,9 @@
 import type { Prisma } from '#prisma/client';
 
-const activeParticipant = { deletedAt: null, role: { not: 'ADMIN' as const } };
-
-const activeTrainer = {
-  ...activeParticipant,
-  OR: [
-    { trainerProfile: { is: { isActive: true } } },
-    { role: 'TRAINER' as const, trainerProfile: { is: null } },
-  ],
-};
+import {
+  activeParticipantWhere,
+  activeTrainerWhere,
+} from './training-program-owner-read.policy.js';
 
 /**
  * Participant-scoped, restricted reads include an eligible user's own athlete
@@ -20,9 +15,9 @@ export function assignmentParticipantWhere(
 ): Prisma.TrainingProgramAssignmentWhereInput {
   return {
     OR: [
-      { athleteId: actorId, athlete: { is: activeParticipant } },
+      { athleteId: actorId, athlete: { is: activeParticipantWhere() } },
       {
-        version: { program: { trainerId: actorId, trainer: { is: activeParticipant } } },
+        version: { program: { trainerId: actorId, trainer: { is: activeParticipantWhere() } } },
         trainerAthlete: { is: { trainerId: actorId } },
       },
     ],
@@ -39,9 +34,9 @@ export function assignmentFullReadWhere(
 ): Prisma.TrainingProgramAssignmentWhereInput {
   return {
     OR: [
-      { athleteId: actorId, athlete: { is: activeParticipant } },
+      { athleteId: actorId, athlete: { is: activeParticipantWhere() } },
       {
-        version: { program: { trainerId: actorId, trainer: { is: activeTrainer } } },
+        version: { program: { trainerId: actorId, trainer: { is: activeTrainerWhere() } } },
         trainerAthlete: { is: { trainerId: actorId, status: 'ACTIVE' } },
       },
     ],

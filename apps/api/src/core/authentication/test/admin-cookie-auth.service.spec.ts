@@ -175,7 +175,7 @@ describe('separate Admin cookie realm', () => {
     const { service, request, response, events } = setup();
     vi.spyOn(service.sessions, 'tokenFrom').mockReturnValue('raw-admin-token');
     vi.spyOn(service.sessions, 'validate').mockResolvedValue(record);
-    const discard = vi.spyOn(service.sessions, 'discard').mockResolvedValue(undefined);
+    const discard = vi.spyOn(service.sessions, 'discard').mockResolvedValue(true);
     await expect(service.signOut(request, response as never)).resolves.toBe(true);
     expect(discard).toHaveBeenCalledWith(
       createHash('sha256').update('raw-admin-token').digest('base64url'),
@@ -187,5 +187,37 @@ describe('separate Admin cookie realm', () => {
     expect(events.emit).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'sign-out', sessionId: record.id }),
     );
+  });
+  it('clears only the Admin cookie but reports no sign-out when deletion loses a race', async () => {
+    const { service, request, response, events, mfaSessions } = setup();
+    vi.spyOn(service.sessions, 'tokenFrom').mockReturnValue('raw-admin-token');
+    vi.spyOn(service.sessions, 'validate').mockResolvedValue({ ...record, mfa: undefined });
+    const discard = vi.spyOn(service.sessions, 'discard').mockResolvedValue(false);
+    const id = createHash('sha256').update('raw-admin-token').digest('base64url');
+    await expect(service.signOut(request, response as never)).resolves.toBe(false);
+    expect(mfaSessions.discard).toHaveBeenCalledExactlyOnceWith(id);
+    expect(discard).toHaveBeenCalledExactlyOnceWith(id);
+    expect(response.append).toHaveBeenCalledExactlyOnceWith(
+      'Set-Cookie',
+      service.sessions.clearCookie(),
+    );
+    expect(service.sessions.clearCookie()).toContain('__Host-admin-sid=');
+    expect(service.sessions.clearCookie()).toContain('Max-Age=0');
+    expect(service.sessions.clearCookie()).not.toContain('__Host-sid=');
+    expect(events.emit).not.toHaveBeenCalled();
+  });
+
+  it('never discards a non-Admin record even when presented in the Admin cookie', async () => {
+    const { service, request, response, events } = setup();
+    vi.spyOn(service.sessions, 'tokenFrom').mockReturnValue('ordinary-token');
+    vi.spyOn(service.sessions, 'validate').mockResolvedValue({ ...record, metadata: undefined });
+    const discard = vi.spyOn(service.sessions, 'discard');
+    await expect(service.signOut(request, response as never)).resolves.toBe(false);
+    expect(discard).not.toHaveBeenCalled();
+    expect(response.append).toHaveBeenCalledExactlyOnceWith(
+      'Set-Cookie',
+      service.sessions.clearCookie(),
+    );
+    expect(events.emit).not.toHaveBeenCalled();
   });
 });

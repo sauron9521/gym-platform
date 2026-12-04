@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'vitest';
-import { rehearseRollback, runRollbackRehearsal } from './staging-integrated-rollback.mjs';
+import {
+  rehearseRollback,
+  runRollbackRehearsal,
+  validateRollbackRequest,
+} from './staging-integrated-rollback.mjs';
 import { components } from './full-stack-release.mjs';
 
 const env = {
@@ -233,6 +237,50 @@ test('manual hosted workflow and explicit confirmation gate verification', async
     assert.equal(called, false);
   }
 });
+test('cross-era rollback binds the renamed workflow, stable ID and explicit confirmation', async () => {
+  const canonical = {
+    ...env,
+    GITHUB_REPOSITORY: 'sauron9521/ovranto',
+    GITHUB_REPOSITORY_ID: '1455816474',
+    GITHUB_WORKFLOW_REF: env.GITHUB_WORKFLOW_REF.replace('gym-platform', 'ovranto'),
+    CONFIRM_ROLLBACK_REHEARSAL: 'REHEARSE_CROSS_ERA_FULL_STACK_ROLLBACK',
+  };
+  const request = validateRollbackRequest(canonical);
+  assert.equal(request.previous.artifactRepository, env.GITHUB_REPOSITORY);
+  assert.equal(request.target.artifactRepository, canonical.GITHUB_REPOSITORY);
+  for (const invalid of [
+    { GITHUB_REPOSITORY_ID: '1' },
+    { GITHUB_WORKFLOW_REF: env.GITHUB_WORKFLOW_REF },
+    { CONFIRM_ROLLBACK_REHEARSAL: env.CONFIRM_ROLLBACK_REHEARSAL },
+    { TARGET_PUBLISH_RUN_ID: env.PREVIOUS_PUBLISH_RUN_ID },
+  ]) {
+    assert.throws(() => validateRollbackRequest({ ...canonical, ...invalid }));
+  }
+  const target = refs(7);
+  for (const component of components) {
+    target[component] = target[component].replace('gym-platform', 'ovranto');
+  }
+  let rehearsed = false;
+  await runRollbackRehearsal(
+    canonical,
+    async () => ({ previous: { images: refs(1) }, target: { images: target } }),
+    async (images, use, targetRepository) => {
+      assert.deepEqual(images, refs(1));
+      assert.equal(targetRepository, canonical.GITHUB_REPOSITORY);
+      await use({
+        renderAlternate: (images) => {
+          assert.deepEqual(images, target);
+          return {};
+        },
+      });
+    },
+    async () => {
+      rehearsed = true;
+    },
+  );
+  assert.equal(rehearsed, true);
+});
+
 test('both verified models are obtained before runtime execution', async () => {
   const f = fixture();
   const events = [];
@@ -304,7 +352,7 @@ test('alternate state/config drift is rejected before service startup', async ()
   await assert.rejects(f.run());
   assert.deepEqual(f.events, []);
 });
-test('workflow manual, hosted and read-only', () => {
+test('workflow manual, hosted, read-only rehearsal and separate evidence signer', () => {
   const wf = readFileSync(
     new URL('../.github/workflows/staging-integrated-rollback.yml', import.meta.url),
     'utf8',
@@ -313,5 +361,13 @@ test('workflow manual, hosted and read-only', () => {
   assert.match(wf, /default: NO_ROLLBACK_REHEARSAL/);
   assert.match(wf, /runs-on: ubuntu-latest/);
   assert.match(wf, /attestations: read/);
-  assert.doesNotMatch(wf, /packages: write|id-token: write|self-hosted|docker push/);
+  const [rehearsal, signer] = wf.split('  attest-evidence:');
+  assert.doesNotMatch(
+    rehearsal,
+    /packages: write|id-token: write|attestations: write|self-hosted|docker push/,
+  );
+  assert.match(signer, /needs: staging/);
+  assert.match(signer, /id-token: write/);
+  assert.match(signer, /attestations: write/);
+  assert.doesNotMatch(signer, /packages: write|self-hosted|docker push/);
 });

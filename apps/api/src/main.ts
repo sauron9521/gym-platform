@@ -7,12 +7,14 @@ import type { AppConfigService } from '#common/config/app-config.types';
 import { getCorsOrigins, getCsrfTrustedOrigins } from '#common/config/http.config';
 import { getTrustedProxies } from '#common/config/proxy.config';
 import { getLogLevels } from '#common/config/logger.config';
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { enableOpenApi } from '#infra/openapi/openapi';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: new ConsoleLogger({ json: process.env.NODE_ENV === 'production' }),
   });
+  enableUriVersioning(app);
   const config = app.get<AppConfigService>(ConfigService);
   const trustedProxies = getTrustedProxies(config.get('TRUSTED_PROXY_CIDRS'));
   if (trustedProxies.length > 0) {

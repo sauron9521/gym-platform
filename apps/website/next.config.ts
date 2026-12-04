@@ -8,8 +8,15 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
 ];
 
+// Transitional build-only alias; keep exact 'true' semantics for existing callers.
+const standalone = process.env.OVRANTO_WEBSITE_STANDALONE;
+const legacyStandalone = process.env.GYM_LANDING_STANDALONE;
+if (standalone !== undefined && legacyStandalone !== undefined && standalone !== legacyStandalone) {
+  throw new Error('OVRANTO_WEBSITE_STANDALONE and GYM_LANDING_STANDALONE disagree');
+}
+
 const nextConfig: NextConfig = {
-  ...(process.env.GYM_LANDING_STANDALONE === 'true'
+  ...((standalone ?? legacyStandalone) === 'true'
     ? {
         output: 'standalone',
         outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),

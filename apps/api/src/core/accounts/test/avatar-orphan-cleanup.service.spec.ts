@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 
 import { AvatarOrphanCleanupService } from '../avatar/avatar-orphan-cleanup.service.js';
-import { AvatarDiskStorage } from '../avatar/avatar-disk.storage.js';
+import type { AvatarStorage } from '../avatar/avatar-storage.contract.js';
 import { UsersRepository } from '../repositories/users.repository.js';
 
 describe('AvatarOrphanCleanupService', () => {
@@ -10,9 +10,11 @@ describe('AvatarOrphanCleanupService', () => {
   const broken = '12345678-1234-4123-8123-123456789abe.jpg';
 
   const storage = {
+    save: vi.fn(),
+    read: vi.fn(),
     listOldKeys: vi.fn(),
     remove: vi.fn(),
-  };
+  } satisfies AvatarStorage;
   const repository = {
     isCurrentAvatar: vi.fn(),
   };
@@ -20,10 +22,7 @@ describe('AvatarOrphanCleanupService', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    service = new AvatarOrphanCleanupService(
-      repository as unknown as UsersRepository,
-      storage as unknown as AvatarDiskStorage,
-    );
+    service = new AvatarOrphanCleanupService(repository as unknown as UsersRepository, storage);
     storage.listOldKeys.mockResolvedValue([referenced, orphan]);
     storage.remove.mockResolvedValue(undefined);
     repository.isCurrentAvatar.mockImplementation(async (key: string) => key === referenced);

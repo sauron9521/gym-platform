@@ -16,8 +16,8 @@ exist. API is published on host loopback; avatars use a named volume. PostgreSQL
 Redis and SMTP are configured dependencies. Four Next.js applications lack tracked
 Dockerfiles and standalone output configuration. Preserve existing API tooling.
 
-Web, Trainer and Admin use fixed server-only GYM_API_INTERNAL_URL rewrites for
-same-origin /backend requests. Production requires explicit configuration.
+Web, Trainer and Admin use fixed server-only OVRANTO_API_INTERNAL_URL rewrites for
+same-origin /backend requests. Production requires explicit configuration; legacy GYM_API_INTERNAL_URL remains accepted, and both configured origins must agree. The current fixed images and full-stack Compose set both to http://api:3000; keep them for adjacent-artifact compatibility.
 Next rewrites can be compiled into build artifacts; runtime env changes alone
 must not be assumed to change their destination. Landing uses LANDING_SITE_URL,
 locale routing and optional public analytics. Mobile has its own native release

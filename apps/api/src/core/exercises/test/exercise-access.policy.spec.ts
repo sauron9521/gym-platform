@@ -5,11 +5,16 @@ import {
   assertCanManageExercise,
   buildExerciseManagementLookupWhere,
   buildExerciseVisibilityWhere,
+  buildProgramExerciseLibraryWhere,
   getExerciseManagementWhere,
   resolveExerciseSource,
   resolveExerciseVisibility,
 } from '../policies/exercise-access.policy.js';
 import type { ExerciseActor, ExerciseAccessContext } from '../types/exercise.types.js';
+import {
+  ordinaryExerciseOwnerWhere,
+  ordinaryExerciseTrainerWhere,
+} from '../policies/ordinary-exercise-eligibility.policy.js';
 
 const trainer: ExerciseActor = { id: 'trainer-1', role: 'TRAINER' };
 const athlete: ExerciseActor = { id: 'athlete-1', role: 'ATHLETE' };
@@ -25,6 +30,7 @@ const liveTrainerGrant = (trainerId: string) => ({
   trainer: {
     is: {
       deletedAt: null,
+      status: 'ACTIVE',
       role: { not: 'ADMIN' },
       OR: [
         { trainerProfile: { is: { isActive: true } } },
@@ -32,6 +38,25 @@ const liveTrainerGrant = (trainerId: string) => ({
       ],
     },
   },
+});
+
+describe('ordinary exercise query fragments', () => {
+  it('retains the exact legacy eligibility and returns independent nested objects', () => {
+    const owner = ordinaryExerciseOwnerWhere();
+    const trainerWhere = ordinaryExerciseTrainerWhere();
+    expect(owner).toEqual({ deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } });
+    expect(trainerWhere).toEqual({
+      ...owner,
+      OR: [
+        { trainerProfile: { is: { isActive: true } } },
+        { role: 'TRAINER', trainerProfile: { is: null } },
+      ],
+    });
+    expect(ordinaryExerciseOwnerWhere()).not.toBe(owner);
+    expect(ordinaryExerciseOwnerWhere().role).not.toBe(owner.role);
+    expect(ordinaryExerciseTrainerWhere().OR).not.toBe(trainerWhere.OR);
+    expect(ordinaryExerciseTrainerWhere().OR[0]).not.toBe(trainerWhere.OR[0]);
+  });
 });
 
 describe('exercise access policy', () => {
@@ -43,8 +68,16 @@ describe('exercise access policy', () => {
     expect(buildExerciseVisibilityWhere(athlete, access)).toEqual({
       OR: [
         { source: 'GLOBAL' },
-        { source: 'ATHLETE_CUSTOM', createdById: athlete.id },
-        { source: 'TRAINER_CUSTOM', createdById: athlete.id },
+        {
+          source: 'ATHLETE_CUSTOM',
+          createdById: athlete.id,
+          createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+        },
+        {
+          source: 'TRAINER_CUSTOM',
+          createdById: athlete.id,
+          createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+        },
         {
           source: 'ATHLETE_CUSTOM',
           visibility: 'SELECTED_TRAINERS',
@@ -64,7 +97,11 @@ describe('exercise access policy', () => {
           createdBy: {
             is: {
               trainerRelationships: {
-                some: { athleteId: athlete.id, status: 'ACTIVE' },
+                some: {
+                  athleteId: athlete.id,
+                  status: 'ACTIVE',
+                  athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+                },
               },
             },
           },
@@ -82,15 +119,27 @@ describe('exercise access policy', () => {
     expect(where).toEqual({
       OR: [
         { source: 'GLOBAL' },
-        { source: 'ATHLETE_CUSTOM', createdById: athlete.id },
-        { source: 'TRAINER_CUSTOM', createdById: athlete.id },
+        {
+          source: 'ATHLETE_CUSTOM',
+          createdById: athlete.id,
+          createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+        },
+        {
+          source: 'TRAINER_CUSTOM',
+          createdById: athlete.id,
+          createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+        },
         {
           source: 'TRAINER_CUSTOM',
           createdById: { in: ['trainer-1'] },
           createdBy: {
             is: {
               trainerRelationships: {
-                some: { athleteId: athlete.id, status: 'ACTIVE' },
+                some: {
+                  athleteId: athlete.id,
+                  status: 'ACTIVE',
+                  athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+                },
               },
             },
           },
@@ -103,8 +152,16 @@ describe('exercise access policy', () => {
     expect(buildExerciseVisibilityWhere(trainer, access)).toEqual({
       OR: [
         { source: 'GLOBAL' },
-        { source: 'ATHLETE_CUSTOM', createdById: trainer.id },
-        { source: 'TRAINER_CUSTOM', createdById: trainer.id },
+        {
+          source: 'ATHLETE_CUSTOM',
+          createdById: trainer.id,
+          createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+        },
+        {
+          source: 'TRAINER_CUSTOM',
+          createdById: trainer.id,
+          createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+        },
         {
           source: 'ATHLETE_CUSTOM',
           visibility: 'SELECTED_TRAINERS',
@@ -114,6 +171,21 @@ describe('exercise access policy', () => {
             is: {
               athleteRelationships: {
                 some: { trainerId: trainer.id, status: 'ACTIVE' },
+              },
+            },
+          },
+        },
+        {
+          source: 'TRAINER_CUSTOM',
+          createdById: { in: ['trainer-1'] },
+          createdBy: {
+            is: {
+              trainerRelationships: {
+                some: {
+                  athleteId: trainer.id,
+                  status: 'ACTIVE',
+                  athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+                },
               },
             },
           },
@@ -137,7 +209,11 @@ describe('exercise access policy', () => {
             createdBy: {
               is: {
                 trainerRelationships: {
-                  some: { athleteId: athlete.id, status: 'ACTIVE' },
+                  some: {
+                    athleteId: athlete.id,
+                    status: 'ACTIVE',
+                    athlete: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+                  },
                 },
               },
             },
@@ -172,13 +248,46 @@ describe('exercise access policy', () => {
     expect(revoked).toEqual({
       OR: [
         { source: 'GLOBAL' },
-        { source: 'ATHLETE_CUSTOM', createdById: trainer.id },
-        { source: 'TRAINER_CUSTOM', createdById: trainer.id },
-        expect.objectContaining({
+        {
           source: 'ATHLETE_CUSTOM',
+          createdById: trainer.id,
+          createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+        },
+        {
+          source: 'TRAINER_CUSTOM',
+          createdById: trainer.id,
+          createdBy: { is: { deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } } },
+        },
+        expect.objectContaining({
+          source: 'TRAINER_CUSTOM',
           createdById: { in: [] },
-          trainerAccesses: { some: liveTrainerGrant(trainer.id) },
         }),
+      ],
+    });
+  });
+
+  it('produces identical collaboration predicates for the same Athlete and legacy Trainer identity', () => {
+    for (const context of [
+      access,
+      { activeTrainerIds: ['coach'], activeAthleteIds: [] },
+      { activeTrainerIds: [], activeAthleteIds: [] },
+    ]) {
+      expect(buildExerciseVisibilityWhere({ id: athlete.id, role: 'TRAINER' }, context)).toEqual(
+        buildExerciseVisibilityWhere(athlete, context),
+      );
+    }
+  });
+
+  it('restricts private program library reads to current Trainer owners', () => {
+    expect(buildProgramExerciseLibraryWhere(trainer.id)).toEqual({
+      isArchived: false,
+      OR: [
+        { source: 'GLOBAL' },
+        {
+          source: 'TRAINER_CUSTOM',
+          createdById: trainer.id,
+          createdBy: { is: liveTrainerGrant(trainer.id).trainer.is },
+        },
       ],
     });
   });

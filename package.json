@@ -37,6 +37,7 @@
     "architecture:cruise:named": "node scripts/dependency-cruiser-named-imports.mjs",
     "architecture:cruise:relative": "node scripts/dependency-cruiser-relative-imports.mjs",
     "architecture:cruise:boundaries": "node scripts/dependency-cruiser-workspace-imports.mjs",
+    "architecture:cruise:clients": "node scripts/client-boundaries.mjs",
     "docs:lint": "markdownlint-cli2",
     "docs:check": "pnpm docs:lint && pnpm test:tooling scripts/documentation.test.mjs"
   },
@@ -45,15 +46,15 @@
     "eslint": "^9.0.0",
     "eslint-config-next": "16.4.6",
     "husky": "^9.1.7",
-    "knip": "6.48.0",
-    "lint-staged": "^17.6.2",
+    "knip": "6.49.0",
+    "lint-staged": "^17.6.3",
     "markdownlint-cli2": "0.24.2",
     "mdast-util-from-markdown": "2.1.0",
     "prettier": "^3.10.0",
     "turbo": "^2.11.13",
     "typescript": "^6.0.3",
-    "vite": "8.3.8",
-    "vitest": "5.1.1",
+    "vite": "8.4.0",
+    "vitest": "5.1.2",
     "yaml": "2.9.1"
   },
   "packageManager": "pnpm@12.18.0"

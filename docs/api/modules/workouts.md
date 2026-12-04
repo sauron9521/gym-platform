@@ -6,7 +6,7 @@
 `assertWorkoutAthlete` policy for Workout Analytics. This public read
 contract does not make authorization decisions from JWT roles: consumers must
 first obtain the current persisted capabilities from
-`UsersService.findMyCapabilities(actor.id)`. The assertion continues to
+`UsersService.getAccountCapabilities(actor.id)`. The assertion continues to
 deny accounts without Athlete capability and current Admins using the
 existing `ForbiddenException`. Internal Workouts policy paths stay private
 to the module; the feature architecture guard has no cross-feature exceptions.
@@ -14,17 +14,17 @@ to the module; the feature architecture guard has no cross-feature exceptions.
 ## Narrow injected Users capability contract (SA02a / #919)
 
 Workouts consumes `ACCOUNT_CAPABILITIES_READER` and the `AccountCapabilitiesReader`
-type from the Users public API. AccountsModule exports the token using `useExisting`
+type from the Accounts public API. AccountsModule exports the token using `useExisting`
 with UsersService, so no second instance or duplicated policy is introduced.
 Reads remain fresh database reads; write checkpoints pass the original caller-owned
-Prisma transaction to `findMyCapabilitiesForWrite`, preserving User/Profile locks.
+Prisma transaction to `getAccountCapabilitiesForWrite`, preserving User/Profile locks.
 Pure public policy exports are not injected providers. The pair-specific AST guard
 rejects deep imports and named runtime imports of the broad UsersService, and checks
 the token's module import/export. Other consumers retain their existing contracts.
 
 ## Live athlete capability (M05 / #291)
 
-Personal workout read, creation and lifecycle operations authorize the **current database-derived** athlete capability via the injected `AccountCapabilitiesReader.findMyCapabilities`, not the actor's cached `role`. Existing `TRAINER`-role accounts and approved `ATHLETE`-role trainers retain their own athlete workouts; revoked trainer approval removes trainer privileges **without** removing personal athlete history. An account currently promoted to `ADMIN`, or deleted, cannot use athlete workout routes even with a stale non-admin session. Existing `athleteId`-scoped queries still prevent cross-account IDOR. No API shape or Prisma migrations changed.
+Personal workout read, creation and lifecycle operations authorize the **current database-derived** athlete capability via the injected `AccountCapabilitiesReader.getAccountCapabilities`, not the actor's cached `role`. Existing `TRAINER`-role accounts and approved `ATHLETE`-role trainers retain their own athlete workouts; revoked trainer approval removes trainer privileges **without** removing personal athlete history. An account currently promoted to `ADMIN`, or deleted, cannot use athlete workout routes even with a stale non-admin session. Existing `athleteId`-scoped queries still prevent cross-account IDOR. No API shape or Prisma migrations changed.
 
 Cross-product HTTP regression: `apps/api/test/e2e/users/users.e2e-spec.ts`. More complete security browser/mobile coverage follows in #361.
 
@@ -85,7 +85,7 @@ See [training programs](training-programs.md) and [testing guide](../testing.md)
 Planned-workout `PATCH /workouts/:id` and `POST /workouts/:id/cancel`
 now perform a final **current database-derived Athlete capability** check in
 one PostgreSQL transaction with the actual conditional UPDATE. The existing
-`UsersService.findMyCapabilitiesForWrite` holds the User/Profile row locks
+`AccountCapabilitiesReader.getAccountCapabilitiesForWrite` holds the User/Profile row locks
 through commit, so account suspension or promotion to Admin between the
 preflight and the final write must deny rather than mutate a workout using a
 stale actor/session. Existing `athleteId` and lifecycle status predicates,
@@ -122,7 +122,7 @@ remaining lifecycle writes are separate #288 authorization review slices.
 exercise visibility checks, and existing transaction-scoped exercise and
 TrainerAthlete locks. Before the final manual workout INSERT, the same
 transaction now re-evaluates the **current persisted Athlete capability**
-under User/Profile row locks via `UsersService.findMyCapabilitiesForWrite`.
+under User/Profile row locks via `AccountCapabilitiesReader.getAccountCapabilitiesForWrite`.
 Account promotion or suspension and workout creation therefore serialize
 rather than authorizing a stale Athlete session. No bypass is available via
 the repository's manual-create method: a transaction authorization callback

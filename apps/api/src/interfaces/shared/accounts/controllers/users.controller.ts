@@ -37,7 +37,53 @@ import {
   type UpdateMyWorkoutPreferencesDto,
 } from '#core/accounts/public-api';
 
+import {
+  avatarUploadResponseSchema,
+  avatarDeleteResponseSchema,
+} from '#infra/openapi/response-contracts';
+
 type UserActor = { id: string };
+
+const accountResponse = {
+  description: 'Authenticated account and nullable profile. Never includes credentials.',
+  schema: {
+    type: 'object',
+    required: [
+      'id',
+      'email',
+      'emailVerified',
+      'role',
+      'preferredLocale',
+      'createdAt',
+      'updatedAt',
+      'profile',
+    ],
+    properties: {
+      id: { type: 'string', format: 'uuid' },
+      email: { type: 'string', format: 'email' },
+      emailVerified: { type: 'boolean' },
+      role: { type: 'string', enum: ['ATHLETE', 'TRAINER', 'ADMIN'] },
+      preferredLocale: { type: 'string', enum: ['uk', 'en'], nullable: true },
+      createdAt: { type: 'string', format: 'date-time' },
+      updatedAt: { type: 'string', format: 'date-time' },
+      profile: {
+        type: 'object',
+        nullable: true,
+        properties: {
+          name: { type: 'string', nullable: true },
+          firstName: { type: 'string', nullable: true },
+          lastName: { type: 'string', nullable: true },
+          displayName: { type: 'string', nullable: true },
+          avatarUrl: { type: 'string', nullable: true },
+          timezone: { type: 'string' },
+          birthday: { type: 'string', format: 'date', nullable: true },
+          height: { type: 'integer', nullable: true },
+          weight: { type: 'number', nullable: true },
+        },
+      },
+    },
+  },
+};
 
 const workoutPreferencesResponse = {
   description: 'Stored account workout preferences; null means uninitialized.',
@@ -83,58 +129,20 @@ export class UsersController {
     },
   })
   myCapabilities(@CurrentUser() user: UserActor) {
-    return this.usersService.findMyCapabilities(user.id);
+    return this.usersService.getAccountCapabilities(user.id);
   }
 
   @Get('me')
   // Server route guards and browser profile reads share this endpoint. Normal
   // navigation must not exhaust the stricter default mutation budget.
   @RateLimit('read')
-  @ApiOkResponse({
-    description: 'Authenticated account and nullable profile. Never includes credentials.',
-    schema: {
-      type: 'object',
-      required: [
-        'id',
-        'email',
-        'emailVerified',
-        'role',
-        'preferredLocale',
-        'createdAt',
-        'updatedAt',
-        'profile',
-      ],
-      properties: {
-        id: { type: 'string', format: 'uuid' },
-        email: { type: 'string', format: 'email' },
-        emailVerified: { type: 'boolean' },
-        role: { type: 'string', enum: ['ATHLETE', 'TRAINER', 'ADMIN'] },
-        preferredLocale: { type: 'string', enum: ['uk', 'en'], nullable: true },
-        createdAt: { type: 'string', format: 'date-time' },
-        updatedAt: { type: 'string', format: 'date-time' },
-        profile: {
-          type: 'object',
-          nullable: true,
-          properties: {
-            name: { type: 'string', nullable: true },
-            firstName: { type: 'string', nullable: true },
-            lastName: { type: 'string', nullable: true },
-            displayName: { type: 'string', nullable: true },
-            avatarUrl: { type: 'string', nullable: true },
-            timezone: { type: 'string' },
-            birthday: { type: 'string', format: 'date', nullable: true },
-            height: { type: 'integer', nullable: true },
-            weight: { type: 'number', nullable: true },
-          },
-        },
-      },
-    },
-  })
+  @ApiOkResponse(accountResponse)
   me(@CurrentUser() user: UserActor) {
-    return this.usersService.findMe(user.id);
+    return this.usersService.getMyAccount(user.id);
   }
 
   @Patch('me')
+  @ApiOkResponse(accountResponse)
   updateMe(
     @CurrentUser() user: UserActor,
     @Body({ schema: updateMyProfileSchema })
@@ -144,46 +152,7 @@ export class UsersController {
   }
   /** Locale preference is account-scoped, not a mutable personal profile attribute. */
   @Patch('me/preferences')
-  @ApiOkResponse({
-    description: 'Authenticated account and nullable profile. Never includes credentials.',
-    schema: {
-      type: 'object',
-      required: [
-        'id',
-        'email',
-        'emailVerified',
-        'role',
-        'preferredLocale',
-        'createdAt',
-        'updatedAt',
-        'profile',
-      ],
-      properties: {
-        id: { type: 'string', format: 'uuid' },
-        email: { type: 'string', format: 'email' },
-        emailVerified: { type: 'boolean' },
-        role: { type: 'string', enum: ['ATHLETE', 'TRAINER', 'ADMIN'] },
-        preferredLocale: { type: 'string', enum: ['uk', 'en'], nullable: true },
-        createdAt: { type: 'string', format: 'date-time' },
-        updatedAt: { type: 'string', format: 'date-time' },
-        profile: {
-          type: 'object',
-          nullable: true,
-          properties: {
-            name: { type: 'string', nullable: true },
-            firstName: { type: 'string', nullable: true },
-            lastName: { type: 'string', nullable: true },
-            displayName: { type: 'string', nullable: true },
-            avatarUrl: { type: 'string', nullable: true },
-            timezone: { type: 'string' },
-            birthday: { type: 'string', format: 'date', nullable: true },
-            height: { type: 'integer', nullable: true },
-            weight: { type: 'number', nullable: true },
-          },
-        },
-      },
-    },
-  })
+  @ApiOkResponse(accountResponse)
   updatePreferences(
     @CurrentUser() user: UserActor,
     @Body({ schema: updateMyPreferencesSchema }) body: UpdateMyPreferencesDto,
@@ -196,7 +165,7 @@ export class UsersController {
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse(workoutPreferencesResponse)
   myWorkoutPreferences(@CurrentUser() user: UserActor) {
-    return this.usersService.findMyWorkoutPreferences(user.id);
+    return this.usersService.getMyWorkoutPreferences(user.id);
   }
 
   @Patch('me/preferences/workouts')
@@ -223,6 +192,10 @@ export class UsersController {
 
   /** Multipart field: file. Returns the versioned, API-relative avatar URL. */
   @Post('me/avatar')
+  @ApiOkResponse({
+    description: 'Stored API-relative avatar URL.',
+    schema: avatarUploadResponseSchema,
+  })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
@@ -248,6 +221,10 @@ export class UsersController {
   }
 
   @Delete('me/avatar')
+  @ApiOkResponse({
+    description: 'Avatar removed; avatarUrl is null.',
+    schema: avatarDeleteResponseSchema,
+  })
   @HttpCode(HttpStatus.OK)
   @RateLimit('avatar')
   deleteAvatar(@CurrentUser() user: UserActor) {

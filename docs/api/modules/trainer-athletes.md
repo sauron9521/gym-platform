@@ -45,7 +45,7 @@ public response projection and HTTP error behavior are unchanged.
 
 ## Live capability checks for relationship reads (M05 / #291)
 
-Both `GET /trainer-athletes` and `GET /trainer-athletes/:id` now load **current persisted** user capabilities via `UsersService.findMyCapabilities`, not the role captured by an older session. Deleted and current-admin accounts cannot read relationship details even if a prior session identifies them as an athlete or trainer.
+Both `GET /trainer-athletes` and `GET /trainer-athletes/:id` now load **current persisted** user capabilities via `UsersService.getAccountCapabilities`, not the role captured by an older session. Deleted and current-admin accounts cannot read relationship details even if a prior session identifies them as an athlete or trainer.
 
 - The relationship's **own athlete** retains full contact/history access while their account remains an eligible participant.
 - A trainer may read full contact details only if TrainerProfile approval (or compatible legacy trainer permission) is still active **and** that particular relationship is `ACTIVE` or `PENDING`.
@@ -66,7 +66,7 @@ Remaining follow-ups: mixed-role training-program assignments and #361 cross-pro
 
 ## Create invitations with live capabilities (M05 / E1 #291)
 
-`POST /trainer-athletes` resolves the authenticated initiator and target using fresh, persisted `UsersService.findMyCapabilities` reads. It does **not** use `User.role` or the session role for trainer authorization.
+`POST /trainer-athletes` resolves the authenticated initiator and target using fresh, persisted `UsersService.getAccountCapabilities` reads. It does **not** use `User.role` or the session role for trainer authorization.
 
 - An approved trainer whose legacy role remains `ATHLETE` can invite an athlete; an ordinary athlete can invite an approved `ATHLETE`-role trainer.
 - A revoked or inactive TrainerProfile does not grant trainer capability, even if the session still says `TRAINER`. Existing legacy `TRAINER` users without any profile remain compatible during migration.
@@ -79,7 +79,7 @@ The list/detail authorization, relationship transition permission migrations and
 
 ## Live capability for exercise sharing (E1 #291)
 
-`getExerciseAccessContext` reads the **current persisted** `athlete` and `trainer` capabilities via `UsersService.findMyCapabilities`, instead of trusting the legacy session `role`:
+`getExerciseAccessContext` reads the **current persisted** `athlete` and `trainer` capabilities via `UsersService.getAccountCapabilities`, instead of trusting the legacy session `role`:
 
 - Approved trainers with a legacy `ATHLETE` role can have both athlete-side and trainer-side relationship access. The exercise visibility predicate also recognizes explicitly shared athlete exercises for these accounts; it still requires an active relationship and an unrevoked trainer-access grant in the SQL query.
 - Explicitly revoked trainer capability no longer exposes athlete exercise access through old trainer relationships, even if the session still says `TRAINER`.

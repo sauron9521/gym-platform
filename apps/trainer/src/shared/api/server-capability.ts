@@ -1,4 +1,4 @@
-import { getTrainerApiOrigin } from './upstream.mjs';
+import { getTrainerApiOrigin, readConfiguredApiOrigin } from './upstream.mjs';
 
 export type TrainerAccess =
   | { kind: 'allowed' }
@@ -29,13 +29,13 @@ function isCapabilities(value: unknown): value is AccountCapabilities {
  */
 export async function verifyTrainerAccess(
   cookieHeader: string,
-  configuredOrigin: string | undefined = process.env.GYM_API_INTERNAL_URL,
+  configuredOrigin?: string,
   send: typeof fetch = fetch,
 ): Promise<TrainerAccess> {
   if (!cookieHeader) return { kind: 'unauthenticated' };
 
   try {
-    const upstream = getTrainerApiOrigin(configuredOrigin);
+    const upstream = getTrainerApiOrigin(configuredOrigin ?? readConfiguredApiOrigin());
     const response = await send(upstream + '/users/me/capabilities', {
       headers: { cookie: cookieHeader, accept: 'application/json' },
       cache: 'no-store',

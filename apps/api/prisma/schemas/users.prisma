@@ -30,6 +30,10 @@ model User {
   notifications Notification[]
   profile                    Profile?
   trainerProfile             TrainerProfile?
+  adminMembership AdminMembership? @relation("AdminMembershipOwner")
+  adminMembershipBootstrapReceipt AdminMembershipBootstrapReceipt?
+  grantedAdminMemberships AdminMembership[] @relation("AdminMembershipGrantor")
+  revokedAdminMemberships AdminMembership[] @relation("AdminMembershipRevoker")
   trainerApplications        TrainerApplication[] @relation("TrainerApplicationApplicant")
   reviewedTrainerApplications TrainerApplication[] @relation("TrainerApplicationReviewer")
   revokedTrainerApplications TrainerApplication[] @relation("TrainerApplicationRevoker")
@@ -56,10 +60,10 @@ model User {
   createdWorkouts Workout[] @relation("WorkoutCreator")
 
   // Trainer - Athlete relationships
-  trainerRelationships             TrainerAthlete[] @relation("TrainerAthleteTrainer")
-  athleteRelationships             TrainerAthlete[] @relation("TrainerAthleteAthlete")
-  initiatedTrainerAthleteRequests  TrainerAthlete[] @relation("TrainerAthleteInitiator")
-  endedTrainerAthleteRelationships TrainerAthlete[] @relation("TrainerAthleteEndedBy")
+  trainerRelationships             TrainerAthleteRelationship[] @relation("TrainerAthleteTrainer")
+  athleteRelationships             TrainerAthleteRelationship[] @relation("TrainerAthleteAthlete")
+  initiatedTrainerAthleteRequests  TrainerAthleteRelationship[] @relation("TrainerAthleteInitiator")
+  endedTrainerAthleteRelationships TrainerAthleteRelationship[] @relation("TrainerAthleteEndedBy")
 
   // Training Programs
   createdTrainingPrograms TrainingProgram[] @relation("TrainingProgramTrainer")

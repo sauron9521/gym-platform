@@ -1,27 +1,28 @@
 // Pure, advisory failure classification. Never executes a rollback or migration.
 // All observations and evidence must be independently verified by a future caller.
 import { isDeepStrictEqual } from 'node:util';
-import { components } from './full-stack-release.mjs';
+import { validateForwardDigestPair } from './full-stack-digest-identity.mjs';
+import { legacyRepository } from './repository-identity.mjs';
 
 const stages = ['preflight', 'dependencies', 'migration', 'api', 'frontend', 'post-cutover'];
 const hash = /^[a-f0-9]{64}$/;
 const sha = /^[a-f0-9]{40}$/;
-const repository = 'ghcr.io/sauron9521/gym-platform-full-stack-';
-
-function validRelease(release) {
-  if (!release || typeof release.sourceSha !== 'string' || !sha.test(release.sourceSha))
+// Caller-provided current repository identity is advisory context only.
+function validReleasePair(previous, target, currentRepository) {
+  if (
+    typeof previous?.sourceSha !== 'string' ||
+    !sha.test(previous.sourceSha) ||
+    typeof target?.sourceSha !== 'string' ||
+    !sha.test(target.sourceSha) ||
+    previous.sourceSha === target.sourceSha
+  )
     return false;
-  const images = release.images;
-  if (!images || !isDeepStrictEqual(Object.keys(images).sort(), [...components].sort()))
+  try {
+    validateForwardDigestPair(previous.images, target.images, currentRepository);
+    return true;
+  } catch {
     return false;
-  return (
-    components.every(
-      (c) =>
-        typeof images[c] === 'string' &&
-        images[c].startsWith(repository + c + '@sha256:') &&
-        hash.test(images[c].slice((repository + c + '@sha256:').length)),
-    ) && new Set(components.map((c) => images[c].split('@')[1])).size === components.length
-  );
+  }
 }
 
 function result(action, reason) {
@@ -52,10 +53,11 @@ export function classifyDeploymentFailure(input) {
 
   const { previous, target, compatibility } = input;
   if (
-    !validRelease(previous) ||
-    !validRelease(target) ||
-    previous.sourceSha === target.sourceSha ||
-    components.some((c) => previous.images[c] === target.images[c])
+    !validReleasePair(
+      previous,
+      target,
+      input.currentRepository === undefined ? legacyRepository : input.currentRepository,
+    )
   )
     return result('freeze', 'invalid-release-pair');
 
@@ -69,6 +71,8 @@ export function classifyDeploymentFailure(input) {
     !hash.test(input.databaseFingerprint) ||
     !compatibility ||
     compatibility.result !== 'passed' ||
+    (input.currentRepository !== undefined &&
+      compatibility.currentRepository !== input.currentRepository) ||
     !isDeepStrictEqual(compatibility.previous, previous) ||
     !isDeepStrictEqual(compatibility.target, target) ||
     compatibility.databaseFingerprint !== input.databaseFingerprint ||

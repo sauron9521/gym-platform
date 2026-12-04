@@ -3,7 +3,10 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'vitest';
-import { inspectApiResolverShadow } from './dependency-cruiser-api-shadow.mjs';
+import {
+  compareApiAstCoverage,
+  inspectApiResolverShadow,
+} from './dependency-cruiser-api-shadow.mjs';
 
 test('API resolver shadow distinguishes aliases, relative imports and exact test edges without suppressing other violations', () => {
   const root = mkdtempSync(join(tmpdir(), 'gym-api-shadow-'));
@@ -256,6 +259,127 @@ test('SA03f retains generated entrypoints and forbidden installed dist/build edg
     // The harmless edge stays visible via pair parity; neither external nor
     // generated implementation dependencies are followed.
     assert.equal(report.originalSpecifierPairs.missing.length, 0);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('AAR15.5a independently inventories literal AST pairs even when both graphs omit them', () => {
+  const root = mkdtempSync(join(tmpdir(), 'ovranto-ast-shadow-'));
+  try {
+    const source = 'apps/api/src/core/workouts/reader.ts';
+    const isolated = 'apps/api/src/core/workouts/isolated.ts';
+    const generated = 'apps/api/src/infra/database/generated/prisma/client.ts';
+    const files = {
+      [source]: [
+        "import type { T } from '#core/accounts/public-api';",
+        "export type U = import('#core/accounts/public-api').T;",
+        "export { value } from './local.js';",
+        "const loader = () => import('./dynamic.js');",
+        'const computed = () => require(name);',
+        "// import './fake.js';",
+      ].join('\n'),
+      [isolated]: 'export const value = 1;',
+      [generated]: "import 'ignored-generated';",
+      'apps/api/src/global.d.ts': "import type { T } from 'ignored-declaration';",
+    };
+    for (const [path, content] of Object.entries(files)) {
+      const target = join(root, path);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, content);
+    }
+    const graph = (dependencies) => ({
+      modules: [{ source, dependencies }],
+      summary: { violations: [] },
+    });
+    const baseline = graph([{ module: './local.js' }]);
+    const candidate = graph([
+      { module: './local.js' },
+      { module: '#core/accounts/public-api', couldNotResolve: true },
+    ]);
+    const report = compareApiAstCoverage(root, baseline, candidate);
+    assert.equal(report.sourceFiles, 2);
+    assert.equal(report.literalPairs, 3);
+    assert.deepEqual(report.computed, [{ source, kind: 'require-unresolved', line: 5 }]);
+    assert.deepEqual(report.baseline.missingSources, [isolated]);
+    assert.deepEqual(report.candidate.missingSources, [isolated]);
+    assert.deepEqual(report.baseline.missingPairs, [
+      { source, module: '#core/accounts/public-api' },
+      { source, module: './dynamic.js' },
+    ]);
+    assert.deepEqual(report.candidate.missingPairs, [{ source, module: './dynamic.js' }]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('AAR15.5c classifies only resolved same-source Node protocol representations', () => {
+  const root = mkdtempSync(join(tmpdir(), 'ovranto-node-protocol-shadow-'));
+  try {
+    const source = 'apps/api/src/core/workouts/reader.ts';
+    const other = 'apps/api/src/core/workouts/other.ts';
+    mkdirSync(dirname(join(root, source)), { recursive: true });
+    writeFileSync(
+      join(root, source),
+      [
+        "import 'node:crypto';",
+        "import 'node:test';",
+        "import 'node:fs/promises';",
+        "import 'node:path';",
+        "import 'node:os';",
+        "import 'node:util';",
+        "import 'node:not-a-real-builtin';",
+        "import 'node:events';",
+        "import 'node:net';",
+        "import 'crypto';",
+      ].join('\n'),
+    );
+    writeFileSync(join(root, other), "import 'node:util';");
+    const builtin = (module) => ({
+      module,
+      protocol: 'node:',
+      coreModule: true,
+      couldNotResolve: false,
+    });
+    const graph = {
+      modules: [
+        {
+          source,
+          dependencies: [
+            builtin('crypto'),
+            builtin('test'),
+            builtin('fs/promises'),
+            { ...builtin('path'), protocol: undefined },
+            { ...builtin('os'), coreModule: false },
+            builtin('not-a-real-builtin'),
+            { ...builtin('events'), couldNotResolve: true },
+            { ...builtin('net'), couldNotResolve: undefined },
+          ],
+        },
+        { source: other, dependencies: [builtin('util')] },
+      ],
+      summary: { violations: [] },
+    };
+    const report = compareApiAstCoverage(root, graph, graph);
+    const pairs = (modules) => modules.map((module) => ({ source, module }));
+    assert.deepEqual(report.baseline, report.candidate);
+    assert.deepEqual(report.candidate.nodeProtocolMatches, [
+      { source: other, module: 'node:util' },
+      ...pairs(['node:crypto', 'node:fs/promises', 'node:test']),
+    ]);
+    assert.deepEqual(
+      report.candidate.unexplainedMissingPairs,
+      pairs([
+        'node:events',
+        'node:net',
+        'node:not-a-real-builtin',
+        'node:os',
+        'node:path',
+        'node:util',
+      ]),
+    );
+    assert.equal(report.candidate.missingPairs.length, 10);
+    assert.deepEqual(report.candidate.missingSources, []);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

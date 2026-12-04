@@ -204,7 +204,7 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
     );
     module(
       'accounts',
-      '@Module({ exports: [UsersService, UsersAuthFacade] }) export class AccountsModule {}',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER, UsersAuthFacade] }) export class AccountsModule {}',
     );
     source(
       'authentication',
@@ -214,7 +214,7 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
     source(
       'trainer-athlete-relationships',
       'services/relationship.service.ts',
-      "import { UsersService } from '#core/accounts/services/users.service';",
+      "import { ACCOUNT_CAPABILITIES_READER } from '#core/accounts/public-api';",
     );
     assert.deepEqual(check(), []);
 
@@ -247,7 +247,7 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
     source(
       'trainer-athlete-relationships',
       'services/relationship.service.ts',
-      "import { UsersService } from '#core/accounts/services/users.service';",
+      "import { ACCOUNT_CAPABILITIES_READER } from '#core/accounts/public-api';",
     );
     assert.deepEqual(check(), []);
   });
@@ -255,29 +255,33 @@ test('UsersRepository is private to Users, including Trainer–Athletes and Auth
 
 test('Users public-api is stable but direct cross-feature capability policy imports are private', () => {
   fixture(({ module, source, check }) => {
+    const consumers = [
+      ['trainer-athlete-relationships', 'repositories/trainer-athletes.repository.ts'],
+      ['training-programs', 'repositories/training-program-assignment.repository.ts'],
+    ];
     module('accounts');
-    for (const consumer of ['trainer-athlete-relationships', 'training-programs']) {
+    for (const [consumer, repository] of consumers) {
       module(consumer, "import { AccountsModule } from '#core/accounts/accounts.module';");
       source(
         consumer,
-        'repositories/example.repository.ts',
+        repository,
         "import { deriveAccountCapabilities } from '#core/accounts/public-api';",
       );
     }
 
     assert.deepEqual(check(), []);
 
-    for (const consumer of ['trainer-athlete-relationships', 'training-programs']) {
+    for (const [consumer, repository] of consumers) {
       source(
         consumer,
-        'repositories/example.repository.ts',
+        repository,
         "import { deriveAccountCapabilities } from '#core/accounts/policies/account-capabilities.policy';",
       );
       const diagnostics = check().join('\n');
       assert.match(diagnostics, /private cross-feature import/);
       source(
         consumer,
-        'repositories/example.repository.ts',
+        repository,
         "import { deriveAccountCapabilities } from '#core/accounts/public-api';",
       );
     }
@@ -1056,6 +1060,17 @@ test('SA02a Workouts-to-Accounts accepts the narrow token and type, rejects deep
       "import { UsersService as BroadService } from '#core/accounts/public-api';",
     );
     assert.match(check().join(' '), /must inject ACCOUNT_CAPABILITIES_READER/);
+    for (const forbidden of [
+      "import * as accounts from '#core/accounts/public-api';",
+      "import broad, { ACCOUNT_CAPABILITIES_READER } from '#core/accounts/public-api';",
+      "import { AdminUsersReadService } from '#core/accounts/public-api';",
+      "import { deriveAccountCapabilities } from '#core/accounts/public-api';",
+      "const accounts = import('#core/accounts/public-api');",
+      "export * from '#core/accounts/public-api';",
+    ]) {
+      source('workouts', file, forbidden);
+      assert.match(check().join(' '), /Workouts-to-Accounts must import only/);
+    }
   });
 });
 
@@ -1111,6 +1126,30 @@ test('SA02b Authentication-to-Accounts accepts canonical facade and type contrac
       "import { UsersService as BroadService } from '#core/accounts/public-api';",
     );
     assert.match(check().join(' '), /must use UsersAuthFacade/);
+    for (const forbidden of [
+      "import * as accounts from '#core/accounts/public-api';",
+      "import broad, { UsersAuthFacade } from '#core/accounts/public-api';",
+      "import { AdminUsersReadService } from '#core/accounts/public-api';",
+      "import { UsersAuthFacade, deriveAccountCapabilities } from '#core/accounts/public-api';",
+      "const accounts = import('#core/accounts/public-api');",
+      "const accounts = require('#core/accounts/public-api');",
+      "export * from '#core/accounts/public-api';",
+    ]) {
+      source('authentication', file, forbidden);
+      assert.match(check().join(' '), /must use UsersAuthFacade as a named value/);
+    }
+    source(
+      'authentication',
+      file,
+      "const target = '#core/accounts/public-api';\nconst accounts = require(target);",
+    );
+    assert.match(check().join(' '), /computed require cannot be checked statically/);
+    source(
+      'authentication',
+      file,
+      "import { UsersAuthFacade as Facade, type UserResponse } from '#core/accounts/public-api';",
+    );
+    assert.deepEqual(check(), []);
   });
 });
 
@@ -1227,5 +1266,471 @@ test('SA03a preserves existing shared imports but rejects broader imports in the
     assert.deepEqual(check(), []);
     source('notifications', file, "import { z, ZodError } from 'zod';");
     assert.match(check().join(' '), /clean architecture domain import/);
+  });
+});
+
+test('NM08.4 preserves the exact trainer notification domain type-only allowance', () => {
+  fixture(({ module, source, check }) => {
+    module('notifications');
+    const file = 'domain/trainer-notification.policy.ts';
+    const allowed =
+      "import type { Prisma, TrainerAthleteRelationshipStatus } from '#prisma/client';";
+    source('notifications', file, allowed);
+    assert.deepEqual(check(), []);
+    for (const statement of [
+      allowed + '\n' + allowed,
+      "import type { Prisma, TrainerAthleteStatus } from '#prisma/client';",
+      "import type { Prisma, TrainerAthleteRelationshipStatus, Role } from '#prisma/client';",
+      "import { Prisma, TrainerAthleteRelationshipStatus } from '#prisma/client';",
+    ]) {
+      source('notifications', file, statement);
+      assert.match(check().join(' '), /clean architecture domain import/);
+    }
+    source('notifications', file, allowed);
+    source('notifications', 'domain/new.ts', allowed);
+    assert.match(check().join(' '), /clean architecture domain import/);
+  });
+});
+
+test('AAR15.2 Analytics accepts the capability token and rejects broad Accounts runtime imports', () => {
+  fixture(({ module, source, check }) => {
+    module(
+      'accounts',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER, UsersService] }) export class AccountsModule {}',
+    );
+    module('workout-analytics', "import { AccountsModule } from '#core/accounts/accounts.module';");
+    const file = 'services/workout-analytics.service.ts';
+    for (const allowed of [
+      "import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '#core/accounts/public-api';",
+      "import type { AccountCapabilitiesReader } from '#core/accounts/public-api';",
+    ]) {
+      source('workout-analytics', file, allowed);
+      assert.deepEqual(check(), []);
+    }
+    for (const forbidden of [
+      "import { UsersService as Broad } from '#core/accounts/public-api';",
+      "import * as accounts from '#core/accounts/public-api';",
+      "import broad, { ACCOUNT_CAPABILITIES_READER } from '#core/accounts/public-api';",
+      "const accounts = import('#core/accounts/public-api');",
+      "export * from '#core/accounts/public-api';",
+    ]) {
+      source('workout-analytics', file, forbidden);
+      assert.match(check().join(' '), /WorkoutAnalytics-to-Accounts must import only/);
+    }
+    for (const forbidden of [
+      "import { UsersService } from '#core/accounts/services/users.service';",
+      "import type { AccountCapabilitiesReader } from '#core/accounts/types/account-capabilities.contract';",
+    ]) {
+      source('workout-analytics', file, forbidden);
+      assert.match(check().join(' '), /WorkoutAnalytics-to-Accounts must use public-api/);
+    }
+  });
+});
+
+test('AAR15.2 Analytics token requires AccountsModule import and export', () => {
+  fixture(({ module, source, check }) => {
+    module('accounts');
+    module('workout-analytics');
+    source(
+      'workout-analytics',
+      'services/workout-analytics.service.ts',
+      "import { ACCOUNT_CAPABILITIES_READER } from '#core/accounts/public-api';",
+    );
+    assert.match(check().join(' '), /requires AccountsModule in workout-analytics.module.ts/);
+    assert.match(check().join(' '), /must be exported by accounts.module.ts/);
+    module(
+      'accounts',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER] }) export class AccountsModule {}',
+    );
+    module('workout-analytics', "import { AccountsModule } from '#core/accounts/accounts.module';");
+    assert.deepEqual(check(), []);
+  });
+});
+
+test('AAR15.2b Exercises accepts the capability token and rejects broad Accounts runtime imports', () => {
+  fixture(({ module, source, check }) => {
+    module(
+      'accounts',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER, UsersService] }) export class AccountsModule {}',
+    );
+    module('exercises', "import { AccountsModule } from '#core/accounts/accounts.module';");
+    const file = 'services/exercises.service.ts';
+    for (const allowed of [
+      "import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilityChecks } from '#core/accounts/public-api';",
+      "import type { AccountCapabilityChecks } from '#core/accounts/public-api';",
+    ]) {
+      source('exercises', file, allowed);
+      assert.deepEqual(check(), []);
+    }
+    for (const forbidden of [
+      "import { UsersService as Broad } from '#core/accounts/public-api';",
+      "import * as accounts from '#core/accounts/public-api';",
+      "import broad, { ACCOUNT_CAPABILITIES_READER } from '#core/accounts/public-api';",
+      "const accounts = import('#core/accounts/public-api');",
+      "export * from '#core/accounts/public-api';",
+    ]) {
+      source('exercises', file, forbidden);
+      assert.match(check().join(' '), /Exercises-to-Accounts must import only/);
+    }
+    for (const forbidden of [
+      "import { UsersService } from '#core/accounts/services/users.service';",
+      "import type { AccountCapabilityChecks } from '#core/accounts/types/account-capabilities.contract';",
+    ]) {
+      source('exercises', file, forbidden);
+      assert.match(check().join(' '), /Exercises-to-Accounts must use public-api/);
+    }
+  });
+});
+
+test('AAR15.2b Exercises token requires AccountsModule import and export', () => {
+  fixture(({ module, source, check }) => {
+    module('accounts');
+    module('exercises');
+    source(
+      'exercises',
+      'services/exercises.service.ts',
+      "import { ACCOUNT_CAPABILITIES_READER } from '#core/accounts/public-api';",
+    );
+    assert.match(check().join(' '), /requires AccountsModule in exercises.module.ts/);
+    assert.match(check().join(' '), /must be exported by accounts.module.ts/);
+    module(
+      'accounts',
+      '@Module({ exports: [ACCOUNT_CAPABILITIES_READER] }) export class AccountsModule {}',
+    );
+    module('exercises', "import { AccountsModule } from '#core/accounts/accounts.module';");
+    assert.deepEqual(check(), []);
+  });
+});
+
+test.each([
+  [
+    'trainer-athlete-relationships',
+    'services/trainer-athletes.service.ts',
+    'repositories/trainer-athletes.repository.ts',
+  ],
+  [
+    'training-programs',
+    'services/training-program-access.service.ts',
+    'repositories/training-program-assignment.repository.ts',
+  ],
+])(
+  '%s allows the pure Accounts policy only in its locking repository',
+  (feature, service, repository) => {
+    fixture(({ module, source, check }) => {
+      const policy = "import { deriveAccountCapabilities } from '#core/accounts/public-api';";
+      module(
+        'accounts',
+        '@Module({ exports: [ACCOUNT_CAPABILITIES_READER] }) export class AccountsModule {}',
+      );
+      module(feature, "import { AccountsModule } from '#core/accounts/accounts.module';");
+      source(feature, repository, policy);
+      source(
+        feature,
+        service,
+        "import { ACCOUNT_CAPABILITIES_READER, type AccountCapabilitiesReader } from '#core/accounts/public-api';",
+      );
+      assert.deepEqual(check(), []);
+      source(feature, service, policy);
+      assert.match(check().join(' '), /-to-Accounts must import only/);
+      source(feature, service, "import { UsersService } from '#core/accounts/public-api';");
+      assert.match(check().join(' '), /must inject ACCOUNT_CAPABILITIES_READER/);
+      source(
+        feature,
+        service,
+        "import { UsersService } from '#core/accounts/services/users.service';",
+      );
+      assert.match(check().join(' '), /-to-Accounts must use public-api/);
+    });
+  },
+);
+
+test('AAR15.3b Workouts uses the narrow Exercise reader and keeps the locked-write primitives scoped', () => {
+  fixture(({ module, source, check }) => {
+    const file = 'services/workouts.service.ts';
+    const token =
+      "import { WORKOUT_EXERCISE_READER, type WorkoutExerciseReader } from '#core/exercises/public-api';";
+    module('exercises');
+    module('workouts');
+    source('workouts', file, token);
+    assert.match(check().join(' '), /requires ExercisesModule/);
+    assert.match(check().join(' '), /must be exported by exercises.module.ts/);
+    module(
+      'exercises',
+      '@Module({ exports: [WORKOUT_EXERCISE_READER, ExercisesService] }) export class ExercisesModule {}',
+    );
+    module('workouts', "import { ExercisesModule } from '#core/exercises/exercises.module';");
+    assert.deepEqual(check(), []);
+    for (const forbidden of [
+      "import { ExercisesService } from '#core/exercises/public-api';",
+      "import * as exercises from '#core/exercises/public-api';",
+      "import broad, { WORKOUT_EXERCISE_READER } from '#core/exercises/public-api';",
+      "const exercises = import('#core/exercises/public-api');",
+      "export * from '#core/exercises/public-api';",
+      "import { buildExerciseVisibilityWhere } from '#core/exercises/public-api';",
+    ]) {
+      source('workouts', file, forbidden);
+      assert.match(check().join(' '), /Workouts-to-Exercises must use the narrow named contract/);
+    }
+    source(
+      'workouts',
+      file,
+      "import { ExercisesService } from '#core/exercises/services/exercises.service';",
+    );
+    assert.match(check().join(' '), /Workouts-to-Exercises must use public-api/);
+    source('workouts', file, token);
+    source(
+      'workouts',
+      'repositories/workout-creation.repository.ts',
+      "import { buildExerciseVisibilityWhere, workoutExerciseReferenceSelect } from '#core/exercises/public-api';",
+    );
+    assert.deepEqual(check(), []);
+    source(
+      'workouts',
+      'repositories/workout-creation.repository.ts',
+      "import { ExercisesService } from '#core/exercises/public-api';",
+    );
+    assert.match(check().join(' '), /Workouts-to-Exercises must use the narrow named contract/);
+  });
+});
+
+test('AAR15.3c Workouts uses only the relationship access reader with its owning module', () => {
+  fixture(({ module, source, check }) => {
+    const feature = 'trainer-athlete-relationships';
+    const file = 'services/workouts.service.ts';
+    const api = '#core/trainer-athlete-relationships/public-api';
+    const token =
+      "import { EXERCISE_ACCESS_READER, type ExerciseAccessReader } from '" + api + "';";
+    module(feature);
+    module('workouts');
+    source('workouts', file, token);
+    assert.match(check().join(' '), /requires TrainerAthleteRelationshipsModule/);
+    assert.match(check().join(' '), /must be exported by the owning module/);
+    module(
+      feature,
+      '@Module({ exports: [EXERCISE_ACCESS_READER, TrainerAthletesService] }) export class TrainerAthleteRelationshipsModule {}',
+    );
+    module(
+      'workouts',
+      "import { TrainerAthleteRelationshipsModule } from '#core/trainer-athlete-relationships/trainer-athlete-relationships.module';",
+    );
+    assert.deepEqual(check(), []);
+    for (const clause of [
+      '{ TrainerAthletesService }',
+      '{ TrainerDashboardService }',
+      '* as relationships',
+      'broad, { EXERCISE_ACCESS_READER }',
+    ]) {
+      source('workouts', file, 'import ' + clause + " from '" + api + "';");
+      assert.match(check().join(' '), /Workouts-to-Relationships must use EXERCISE_ACCESS_READER/);
+    }
+    for (const statement of [
+      "const reader = import('" + api + "');",
+      "export * from '" + api + "';",
+    ]) {
+      source('workouts', file, statement);
+      assert.match(check().join(' '), /Workouts-to-Relationships must use EXERCISE_ACCESS_READER/);
+    }
+    source(
+      'workouts',
+      file,
+      "import { TrainerAthletesService } from '#core/trainer-athlete-relationships/services/trainer-athletes.service';",
+    );
+    assert.match(check().join(' '), /Workouts-to-Relationships must use public-api/);
+    source('workouts', file, "import type { ExerciseAccessReader } from '" + api + "';");
+    assert.deepEqual(check(), []);
+    source('workouts', file, token);
+    assert.deepEqual(check(), []);
+  });
+});
+
+test.each([
+  'workouts',
+  'workout-analytics',
+  'exercises',
+  'training-programs',
+  'trainer-athlete-relationships',
+])('AAR15.4a rejects computed require in migrated %s outer layers', (feature) => {
+  fixture(({ module, source, check }) => {
+    module(feature);
+    module('accounts');
+    const file = 'services/reader.service.ts';
+    source(
+      feature,
+      file,
+      "const target = '#core/accounts/public-api';\nexport const reader = require(target);",
+    );
+    assert.match(
+      check().join('\n'),
+      /reader.service.ts:2: computed require cannot be checked statically/,
+    );
+    source(feature, file, "export const reader = require('#core/accounts/public-api');");
+    assert.match(check().join(' '), /-to-Accounts must import only/);
+    source(feature, file, "export const load = () => require('node:path');");
+    assert.deepEqual(check(), []);
+    source(feature, file, '// require(target)\nexport const example = "require(target)";');
+    assert.deepEqual(check(), []);
+  });
+});
+
+test('AAR15.4c Training Programs uses only the named program exercise reader', () => {
+  fixture(({ module, source, check }) => {
+    const feature = 'training-programs';
+    const file = 'services/training-program-exercise.service.ts';
+    const token =
+      "import { TRAINING_PROGRAM_EXERCISE_READER, type TrainingProgramExerciseReader } from '#core/exercises/public-api';";
+    module('exercises');
+    module(feature);
+    source(feature, file, token);
+    assert.match(check().join(' '), /requires ExercisesModule/);
+    assert.match(check().join(' '), /must be exported by exercises.module.ts/);
+    module(
+      'exercises',
+      '@Module({ exports: [TRAINING_PROGRAM_EXERCISE_READER, ExercisesService] }) export class ExercisesModule {}',
+    );
+    module(feature, "import { ExercisesModule } from '#core/exercises/exercises.module';");
+    assert.deepEqual(check(), []);
+    for (const forbidden of [
+      "import { ExercisesService } from '#core/exercises/public-api';",
+      "import { WORKOUT_EXERCISE_READER } from '#core/exercises/public-api';",
+      "import * as exercises from '#core/exercises/public-api';",
+      "import broad, { TRAINING_PROGRAM_EXERCISE_READER } from '#core/exercises/public-api';",
+      "const exercises = import('#core/exercises/public-api');",
+      "export * from '#core/exercises/public-api';",
+    ]) {
+      source(feature, file, forbidden);
+      assert.match(
+        check().join(' '),
+        /TrainingPrograms-to-Exercises must use the narrow named reader/,
+      );
+    }
+    source(
+      feature,
+      file,
+      "import { ExercisesService } from '#core/exercises/services/exercises.service';",
+    );
+    assert.match(check().join(' '), /TrainingPrograms-to-Exercises must use public-api/);
+    source(feature, file, token);
+    assert.deepEqual(check(), []);
+  });
+});
+
+test('AAR15.4d Training Programs uses only the named relationship reader', () => {
+  fixture(({ module, source, check }) => {
+    const feature = 'training-programs';
+    const owner = 'trainer-athlete-relationships';
+    const file = 'services/training-program-assignment.service.ts';
+    const api = '#core/trainer-athlete-relationships/public-api';
+    const token =
+      "import { PROGRAM_RELATIONSHIP_READER, type ProgramRelationshipReader } from '" + api + "';";
+    module(owner);
+    module(feature);
+    source(feature, file, token);
+    assert.match(check().join(' '), /requires TrainerAthleteRelationshipsModule/);
+    assert.match(check().join(' '), /must be exported by the owning module/);
+    module(
+      owner,
+      '@Module({ exports: [PROGRAM_RELATIONSHIP_READER, TrainerAthletesService] }) export class TrainerAthleteRelationshipsModule {}',
+    );
+    module(
+      feature,
+      "import { TrainerAthleteRelationshipsModule } from '#core/trainer-athlete-relationships/trainer-athlete-relationships.module';",
+    );
+    assert.deepEqual(check(), []);
+    for (const clause of [
+      '{ TrainerAthletesService }',
+      '{ TrainerDashboardService }',
+      '{ EXERCISE_ACCESS_READER }',
+      '* as relationships',
+      'broad, { PROGRAM_RELATIONSHIP_READER }',
+    ]) {
+      source(feature, file, 'import ' + clause + " from '" + api + "';");
+      assert.match(
+        check().join(' '),
+        /TrainingPrograms-to-Relationships must use PROGRAM_RELATIONSHIP_READER/,
+      );
+    }
+    for (const statement of [
+      "const reader = import('" + api + "');",
+      "export * from '" + api + "';",
+    ]) {
+      source(feature, file, statement);
+      assert.match(
+        check().join(' '),
+        /TrainingPrograms-to-Relationships must use PROGRAM_RELATIONSHIP_READER/,
+      );
+    }
+    source(
+      feature,
+      file,
+      "import { TrainerAthletesService } from '#core/trainer-athlete-relationships/services/trainer-athletes.service';",
+    );
+    assert.match(check().join(' '), /TrainingPrograms-to-Relationships must use public-api/);
+    source(feature, file, "import type { ProgramRelationshipReader } from '" + api + "';");
+    assert.deepEqual(check(), []);
+    source(feature, file, token);
+    assert.deepEqual(check(), []);
+  });
+});
+
+test('R4d.1 restricts membership reader dependency to the private Admin Auth shadow service', () => {
+  fixture(({ module, source, check }) => {
+    const file = 'services/admin-membership-shadow.service.ts';
+    module('accounts');
+    module('authentication');
+    source(
+      'authentication',
+      file,
+      "import { ADMIN_MEMBERSHIP_READER, type AdminMembershipReader } from '#core/accounts/public-api';",
+    );
+    assert.match(check().join(' '), /ADMIN_MEMBERSHIP_READER requires AccountsModule/);
+    assert.match(check().join(' '), /ADMIN_MEMBERSHIP_READER must be exported/);
+    module(
+      'accounts',
+      '@Module({ exports: [ADMIN_MEMBERSHIP_READER, UsersAuthFacade] }) export class AccountsModule {}',
+    );
+    module('authentication', "import { AccountsModule } from '#core/accounts/accounts.module';");
+    assert.deepEqual(check(), []);
+    source(
+      'authentication',
+      'services/credentials.service.ts',
+      "import { ADMIN_MEMBERSHIP_READER } from '#core/accounts/public-api';",
+    );
+    assert.match(check().join(' '), /must use UsersAuthFacade as a named value/);
+    source(
+      'authentication',
+      'services/credentials.service.ts',
+      "import { UsersAuthFacade } from '#core/accounts/public-api';",
+    );
+    source(
+      'authentication',
+      file,
+      "import { ADMIN_MEMBERSHIP_READER, UsersAuthFacade } from '#core/accounts/public-api';",
+    );
+    assert.match(check().join(' '), /must use ADMIN_MEMBERSHIP_READER as a named value/);
+  });
+});
+
+test('R4d.2b permits the narrow reader only in the explicit persisted Admin session boundary', () => {
+  fixture(({ module, source, check }) => {
+    module(
+      'accounts',
+      '@Module({ exports: [ADMIN_MEMBERSHIP_READER] }) export class AccountsModule {}',
+    );
+    module('authentication', "import { AccountsModule } from '#core/accounts/accounts.module';");
+    const file = 'services/persisted-admin-session-authority.service.ts';
+    source(
+      'authentication',
+      file,
+      "import { ADMIN_MEMBERSHIP_READER, type AdminMembershipReader } from '#core/accounts/public-api';",
+    );
+    assert.deepEqual(check(), []);
+    source('authentication', file, "import { UsersService } from '#core/accounts/public-api';");
+    assert.match(check().join(' '), /must use ADMIN_MEMBERSHIP_READER as a named value/);
+    source(
+      'authentication',
+      file,
+      "import { AdminMembershipRepository } from '#core/accounts/repositories/admin-membership.repository';",
+    );
+    assert.match(check().join(' '), /Authentication-to-Accounts must use public-api/);
   });
 });

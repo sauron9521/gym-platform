@@ -141,7 +141,9 @@ export class AdminCookieAuthService {
     if (await this.mfaSessions.discard(id)) return true;
     const record = await this.sessions.validate(token);
     if (record?.metadata?.purpose !== ADMIN_SESSION_PURPOSE) return false;
-    await this.sessions.discard(id);
+    // A concurrent rotation or revocation may have removed this exact token.
+    // The cookie is already cleared; do not report a sign-out we did not win.
+    if (!(await this.sessions.discard(id))) return false;
     this.events.emit({ type: 'sign-out', userId: record.userId, sessionId: record.id });
     return true;
   }

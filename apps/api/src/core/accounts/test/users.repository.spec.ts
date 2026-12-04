@@ -189,6 +189,38 @@ describe('UsersRepository', () => {
       expect(tx.$queryRaw).toHaveBeenCalledTimes(2);
     });
 
+    it('fails closed for a skipped existing profile instead of granting legacy Trainer capability', async () => {
+      const tx = {
+        $queryRaw: vi
+          .fn()
+          .mockResolvedValueOnce([{ role: 'TRAINER' }])
+          .mockResolvedValueOnce([]),
+        trainerProfile: { findUnique: vi.fn().mockResolvedValue({ id: 'held-profile' }) },
+      };
+      await expect(
+        repository.findCapabilitySnapshotForWrite(tx as never, 'legacy', 'skip-locked'),
+      ).resolves.toBeNull();
+      expect(tx.$queryRaw.mock.calls[0]?.[2].sql).toBe('SKIP LOCKED');
+      expect(tx.$queryRaw.mock.calls[1]?.[2].sql).toBe('SKIP LOCKED');
+      expect(tx.trainerProfile.findUnique).toHaveBeenCalledWith({
+        where: { userId: 'legacy' },
+        select: { id: true },
+      });
+    });
+
+    it('preserves profile-less legacy compatibility in nonblocking mode', async () => {
+      const tx = {
+        $queryRaw: vi
+          .fn()
+          .mockResolvedValueOnce([{ role: 'TRAINER' }])
+          .mockResolvedValueOnce([]),
+        trainerProfile: { findUnique: vi.fn().mockResolvedValue(null) },
+      };
+      await expect(
+        repository.findCapabilitySnapshotForWrite(tx as never, 'legacy', 'skip-locked'),
+      ).resolves.toEqual({ role: 'TRAINER', trainerProfile: null });
+    });
+
     it('fails closed for deleted or suspended users without reading a profile', async () => {
       const tx = { $queryRaw: vi.fn().mockResolvedValue([]) };
       const result = await repository.findCapabilitySnapshotForWrite(tx as never, 'gone');
@@ -569,15 +601,15 @@ describe('UsersRepository', () => {
         avatarUrl: true,
         timezone: true,
         birthday: true,
-        height: true,
-        weight: true,
+        heightCm: true,
+        weightKg: true,
       });
       expect(userWithProfileSelect).not.toHaveProperty('passwordHash');
       expect(userWithProfileSelect.profile.select).not.toHaveProperty('userId');
     });
 
     it('upserts only profile fields on the authenticated user', async () => {
-      const data = { name: 'Athlete', height: 193 };
+      const data = { name: 'Athlete', heightCm: 193 };
       const user = { id: 'user-1', profile: data };
       prisma.user.update.mockResolvedValue(user);
 

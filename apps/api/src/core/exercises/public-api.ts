@@ -11,6 +11,12 @@
 export { buildExerciseVisibilityWhere } from './policies/exercise-access.policy.js';
 export { workoutExerciseReferenceSelect } from './selects/exercise.select.js';
 
+// Narrow injected workout reader; reuse the existing ExercisesService provider.
+export { WORKOUT_EXERCISE_READER } from './types/workout-exercise-reader.contract.js';
+export type { WorkoutExerciseReader } from './types/workout-exercise-reader.contract.js';
+export { TRAINING_PROGRAM_EXERCISE_READER } from './types/training-program-exercise-reader.contract.js';
+export type { TrainingProgramExerciseReader } from './types/training-program-exercise-reader.contract.js';
+
 // Type-only relationship visibility context; no new runtime dependency.
 export type { ExerciseAccessContext, ExerciseActor } from './types/exercise.types.js';
 

@@ -1,4 +1,4 @@
-import { TrainerAthletesScreen } from '@/screens/trainer-athletes/ui/trainer-athletes-screen';
+import { TrainerAthletesScreen } from '@/screens/trainer-athletes';
 
 export default function TrainerAthletesRoute() {
   return <TrainerAthletesScreen />;

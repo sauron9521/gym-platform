@@ -42,6 +42,7 @@ on:
         options:
           - NO_ROLLBACK_REHEARSAL
           - REHEARSE_SIGNED_FULL_STACK_ROLLBACK
+          - REHEARSE_CROSS_ERA_FULL_STACK_ROLLBACK
 permissions:
   contents: read
 jobs:
@@ -82,6 +83,43 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/staging-integrated-rollback.mjs
+      - name: Preserve successful canonical rehearsal evidence
+        if: github.repository == 'sauron9521/ovranto'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-rollback-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: rollback-evidence.json
+          if-no-files-found: error
+          retention-days: 1
       - name: Remove registry credentials
         if: always()
         run: docker logout ghcr.io
+
+  attest-evidence:
+    needs: staging
+    if: github.repository == 'sauron9521/ovranto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Download evidence from this successful run attempt
+        uses: actions/download-artifact@v8
+        with:
+          name: unsigned-rollback-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence
+      - name: Sign successful rollback evidence
+        uses: actions/attest@v4
+        with:
+          subject-path: evidence/rollback-evidence.json
+      - name: Preserve signed evidence for home staging
+        uses: actions/upload-artifact@v7
+        with:
+          name: signed-rollback-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/rollback-evidence.json
+          if-no-files-found: error
+          retention-days: 30

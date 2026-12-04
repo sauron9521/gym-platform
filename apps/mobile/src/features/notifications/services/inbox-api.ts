@@ -5,11 +5,15 @@ import { z } from 'zod';
 
 import type { createMobileApi } from '@/shared/api/client';
 import { accountQueryKeys } from '@/shared/api/query-client';
-import { MobileSessionExpiredError, mobileReadError } from '@/shared/api/api-error-policy';
-import type { AccountCapabilities } from '@/features/auth/model/account-capabilities';
+import {
+  isMissingMobileReadRoute,
+  MobileSessionExpiredError,
+  mobileReadError,
+} from '@/shared/api/api-error-policy';
+import type { AccountCapabilities } from '@/features/auth/capabilities';
 
 export type InboxPage =
-  operations['NotificationInboxController_list']['responses'][200]['content']['application/json'];
+  operations['NotificationInboxController_list_v1']['responses'][200]['content']['application/json'];
 export type InboxItem = InboxPage['data'][number];
 export type InboxFilters = {
   category?: 'TRAINER' | 'PROGRAM' | 'WORKOUT' | 'ACCOUNT';
@@ -68,11 +72,37 @@ async function request<T extends { response: { status: number; ok: boolean } }>(
   if (!result.response.ok) throw mobileReadError(result.response.status, 'Inbox request failed');
   return result;
 }
+async function readVersioned<
+  T extends { response: { status: number; ok: boolean }; error?: unknown },
+>(
+  scope: InboxScope,
+  signal: AbortSignal,
+  path: string,
+  read: (api: ReturnType<typeof createMobileApi>, versioned: boolean) => Promise<T>,
+) {
+  return request(scope, signal, async (api) => {
+    const versioned = await read(api, true);
+    if (isMissingMobileReadRoute(versioned, path)) {
+      assertInboxCurrent(scope, signal);
+      if (!onlineManager.isOnline()) throw new Error('Inbox unavailable offline');
+      return read(api, false);
+    }
+    return versioned;
+  });
+}
+
 const headers = (scope: InboxScope) => ({ 'x-inbox-owner': scope.ownerId });
 
 export async function readUnread(scope: InboxScope, signal: AbortSignal) {
-  const result = await request(scope, signal, (api) =>
-    api.GET('/notifications/unread-count', { headers: headers(scope), signal }),
+  const result = await readVersioned(
+    scope,
+    signal,
+    '/v1/notifications/unread-count',
+    (api, versioned) =>
+      api.GET(versioned ? '/v1/notifications/unread-count' : '/notifications/unread-count', {
+        headers: headers(scope),
+        signal,
+      }),
   );
   const count = z.int().nonnegative().parse(result.data?.count);
   return count;
@@ -84,8 +114,8 @@ export async function readInbox(
   cursor: string | null,
   signal: AbortSignal,
 ) {
-  const result = await request(scope, signal, (api) =>
-    api.GET('/notifications', {
+  const result = await readVersioned(scope, signal, '/v1/notifications', (api, versioned) =>
+    api.GET(versioned ? '/v1/notifications' : '/notifications', {
       headers: headers(scope),
       signal,
       params: { query: { limit: '20', ...filters, ...(cursor ? { cursor } : {}) } },
@@ -138,21 +168,32 @@ export async function resolveProgramTarget(
     scope.capabilities.admin
   )
     return null;
-  const detail = await request(scope, signal, (api) =>
-    api.GET('/notifications/{id}', {
-      headers: headers(scope),
-      signal,
-      params: { path: { id: notificationId } },
-    }),
+  const detail = await readVersioned(
+    scope,
+    signal,
+    `/v1/notifications/${encodeURIComponent(notificationId)}`,
+    (api, versioned) =>
+      api.GET(versioned ? '/v1/notifications/{id}' : '/notifications/{id}', {
+        headers: headers(scope),
+        signal,
+        params: { path: { id: notificationId } },
+      }),
   );
   const item = detail.data;
   if (!item || item.id !== notificationId || !canOpenProgram(item) || !item.target) return null;
   const id = item.target.id;
-  const resource = await request(scope, signal, (api) =>
-    api.GET('/training-programs/assignments/{assignmentId}', {
-      signal,
-      params: { path: { assignmentId: id } },
-    }),
+  const options = { signal, params: { path: { assignmentId: id } } };
+  const resource = await readVersioned(
+    scope,
+    signal,
+    `/v1/training-programs/assignments/${encodeURIComponent(id)}`,
+    (api, versioned) =>
+      api.GET(
+        versioned
+          ? '/v1/training-programs/assignments/{assignmentId}'
+          : '/training-programs/assignments/{assignmentId}',
+        options,
+      ),
   );
   if (resource.data?.id !== id || resource.data.athleteId !== scope.ownerId) return null;
   assertInboxCurrent(scope, signal);

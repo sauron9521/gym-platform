@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DistributedThrottlerStorage } from '#common/rate-limit/distributed-throttler.storage';
 import { emailSchema } from '../dto/auth.schemas.js';
 import { AuthAccountThrottleService } from '../services/auth-account-throttle.service.js';
-import { AuthHttpQuotaFacade } from '../public-api.js';
+import { AuthHttpQuotaFacade } from '../services/auth-http-quota.facade.js';
 import {
   AccountRecoveryRateLimitGuard,
   RECOVERY_ACCOUNT_LIMIT,

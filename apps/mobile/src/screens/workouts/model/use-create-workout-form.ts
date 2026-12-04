@@ -5,9 +5,9 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import {
   mobileMultiWorkoutFormSchema,
   type MobileMultiWorkoutForm,
-} from '@/features/workouts/lib/create-workout-schema';
-import { useCreateMultiMobileWorkout } from '@/features/workouts/model/workout-create';
-import type { OfflineDraftLifecycle } from '@/features/workouts/model/offline-draft-lifecycle';
+} from '@/features/workouts/create-schema';
+import { useCreateMultiMobileWorkout } from '@/features/workouts/create';
+import type { OfflineDraftLifecycle } from '@/features/workouts/draft-lifecycle';
 import { useWorkoutDraftForm } from './use-workout-draft-form';
 
 /** Screen-local form orchestration; mutation owns request idempotency. */

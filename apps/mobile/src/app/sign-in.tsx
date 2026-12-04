@@ -1,4 +1,4 @@
-import { SignInScreen } from '@/screens/sign-in/ui/sign-in-screen';
+import { SignInScreen } from '@/screens/sign-in';
 
 export default function SignInRoute() {
   return <SignInScreen />;

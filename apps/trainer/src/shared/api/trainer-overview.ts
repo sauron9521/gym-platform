@@ -1,5 +1,5 @@
 import { parseInstant, rollingDaysStart } from '@ovranto/datetime';
-import { createTrainerServerApiClient } from './trainer-server-api';
+import { createTrainerServerApiClient, isMissingTrainerReadRoute } from './trainer-server-api';
 
 export type TrainerOverviewResult =
   | {
@@ -19,14 +19,17 @@ function isValidCount(value: unknown): value is number {
 /** Current trainer-only aggregates; never derive counts from paginated client rows. */
 export async function loadTrainerOverview(
   cookieHeader: string,
-  configuredOrigin: string | undefined = process.env.GYM_API_INTERNAL_URL,
+  configuredOrigin?: string,
   send: typeof fetch = fetch,
 ): Promise<TrainerOverviewResult> {
   if (!cookieHeader) return { kind: 'unauthenticated' };
 
   try {
     const api = createTrainerServerApiClient(cookieHeader, configuredOrigin, send);
-    const response = await api.GET('/trainer-dashboard/overview');
+    let response = await api.GET('/v1/trainer-dashboard/overview');
+    if (isMissingTrainerReadRoute(response, '/v1/trainer-dashboard/overview')) {
+      response = await api.GET('/trainer-dashboard/overview');
+    }
 
     if (response.response.status === 401) return { kind: 'unauthenticated' };
     if (response.response.status === 403) return { kind: 'forbidden' };

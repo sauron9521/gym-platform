@@ -9,7 +9,9 @@ test('trainer-only list uses account-scoped active read, safe errors and restric
   const layout = read('../src/app/_layout.tsx');
   const profile = read('../src/screens/profile/ui/profile-screen.tsx');
 
-  expect(model).toContain("api.GET('/trainer-athletes'");
+  expect(model).toContain("api.GET('/v1/trainer-athletes', options)");
+  expect(model).toContain("isMissingMobileReadRoute(response, '/v1/trainer-athletes')");
+  expect(model).toContain("api.GET('/trainer-athletes', options)");
   expect(model).toContain('enabled: hasTrainerAccess(capabilities)');
   expect(model).toContain("status: 'ACTIVE'");
   expect(model).toContain('shouldRetryMobileRead');

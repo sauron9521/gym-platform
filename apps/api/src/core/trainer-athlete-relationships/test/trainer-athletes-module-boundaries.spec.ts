@@ -11,6 +11,8 @@ import { TrainerAthleteExerciseCopyService } from '../services/trainer-athlete-e
 import { TrainerAthletesService } from '../services/trainer-athletes.service.js';
 import { TrainerDashboardService } from '../services/trainer-dashboard.service.js';
 import type { TrainerAthleteActor } from '../types/trainer-athlete.types.js';
+import { EXERCISE_ACCESS_READER } from '../types/exercise-access-reader.contract.js';
+import { PROGRAM_RELATIONSHIP_READER } from '../types/program-relationship-reader.contract.js';
 import { trainerAthleteIdSchema } from '../dto/trainer-athlete.schemas.js';
 import { createTrainerAthleteSchema } from '../dto/create-trainer-athlete.dto.js';
 import { queryTrainerAthletesSchema } from '../dto/query-trainer-athletes.dto.js';
@@ -21,7 +23,7 @@ import {
 } from '../trainer-dashboard.responses.js';
 
 describe('TrainerAthleteRelationshipsModule public boundary', () => {
-  it('exports only the two application services and preserves private transactional providers', () => {
+  it('exports the services and narrow readers while preserving private providers', () => {
     expect(Reflect.getMetadata(MODULE_METADATA.IMPORTS, TrainerAthleteRelationshipsModule)).toEqual(
       [AccountsModule],
     );
@@ -30,18 +32,27 @@ describe('TrainerAthleteRelationshipsModule public boundary', () => {
     ).toEqual([
       TrainerAthletesRepository,
       TrainerAthletesService,
+      { provide: EXERCISE_ACCESS_READER, useExisting: TrainerAthletesService },
+      { provide: PROGRAM_RELATIONSHIP_READER, useExisting: TrainerAthletesService },
       TrainerAthleteTerminationService,
       TrainerAthleteExerciseCopyService,
       TrainerDashboardRepository,
       TrainerDashboardService,
     ]);
     expect(Reflect.getMetadata(MODULE_METADATA.EXPORTS, TrainerAthleteRelationshipsModule)).toEqual(
-      [TrainerAthletesService, TrainerDashboardService],
+      [
+        TrainerAthletesService,
+        TrainerDashboardService,
+        EXERCISE_ACCESS_READER,
+        PROGRAM_RELATIONSHIP_READER,
+      ],
     );
   });
 
   it('exports exactly the existing service and schema identities', () => {
     const expected = {
+      EXERCISE_ACCESS_READER,
+      PROGRAM_RELATIONSHIP_READER,
       TrainerAthletesService,
       TrainerDashboardService,
       trainerAthleteIdSchema,
@@ -55,6 +66,12 @@ describe('TrainerAthleteRelationshipsModule public boundary', () => {
     for (const key of Object.keys(expected) as (keyof typeof expected)[]) {
       expect(publicApi[key]).toBe(expected[key]);
     }
+    type Reader = publicApi.ExerciseAccessReader;
+    expectTypeOf<keyof Reader>().toEqualTypeOf<'getExerciseAccessContext'>();
+    expectTypeOf<TrainerAthletesService>().toExtend<Reader>();
+    type ProgramReader = publicApi.ProgramRelationshipReader;
+    expectTypeOf<keyof ProgramReader>().toEqualTypeOf<'findOne'>();
+    expectTypeOf<TrainerAthletesService>().toExtend<ProgramReader>();
     expectTypeOf<publicApi.TrainerAthleteActor>().toEqualTypeOf<TrainerAthleteActor>();
     expectTypeOf<
       Awaited<ReturnType<TrainerAthletesService['getExerciseAccessContext']>>

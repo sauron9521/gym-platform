@@ -48,6 +48,7 @@ export class TrainingProgramSetService {
         versionId,
         workoutId,
         programExerciseId,
+        actor.id,
         {
           setNumber,
           setType: input.setType ?? 'WORKING',
@@ -105,6 +106,7 @@ export class TrainingProgramSetService {
         versionId,
         workoutId,
         programExerciseId,
+        actor.id,
         setId,
         input,
       );
@@ -143,6 +145,7 @@ export class TrainingProgramSetService {
         versionId,
         workoutId,
         programExerciseId,
+        actor.id,
         setId,
       );
     } catch (error) {
@@ -186,6 +189,7 @@ export class TrainingProgramSetService {
         versionId,
         workoutId,
         programExerciseId,
+        actor.id,
         setIds,
       );
     } catch (error) {

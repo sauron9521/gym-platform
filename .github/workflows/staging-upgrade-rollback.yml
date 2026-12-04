@@ -108,7 +108,10 @@ jobs:
       - name: Verify four OCI SLSA and SPDX attestations with individual publisher identities
         run: |
           set -euo pipefail
+          bundle="$(mktemp --suffix=.jsonl)"
+          trap 'rm -f "$bundle"' EXIT
           for phase in previous target; do
+            signer_repo="$(node scripts/staging-upgrade-rollback.mjs publisher-repository "$phase")"
             if [ "$phase" = previous ]; then
               publisher="$PREVIOUS_PUBLISH_SHA"
               runtime="$PREVIOUS_RUNTIME_IMAGE"
@@ -119,10 +122,13 @@ jobs:
               migrate="$TARGET_MIGRATE_IMAGE"
             fi
             for ref in "$runtime" "$migrate"; do
+              gh api --paginate "repos/$GITHUB_REPOSITORY/attestations/${ref##*@}" \
+                --jq '.attestations[].bundle | @json' > "$bundle"
+              test -s "$bundle"
               for predicate in https://slsa.dev/provenance/v1 https://spdx.dev/Document/v2.3; do
                 gh attestation verify "oci://$ref" \
-                  --repo "$GITHUB_REPOSITORY" \
-                  --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/publish-ghcr.yml" \
+                  --bundle "$bundle" --repo "$signer_repo" \
+                  --signer-workflow "$signer_repo/.github/workflows/publish-ghcr.yml" \
                   --source-ref refs/heads/main \
                   --source-digest "$publisher" \
                   --predicate-type "$predicate" >/dev/null
@@ -194,7 +200,7 @@ jobs:
           CONFIRM_STAGING: RUN_EPHEMERAL_STAGING
         run: |
           set -euo pipefail
-          node scripts/staging-functional-smoke.mjs exercise
+          node scripts/staging-functional-smoke.mjs exercise upgrade-previous
           node scripts/staging-upgrade-rollback.mjs mark previous-authenticated
 
       - name: Verify private test-only PostgreSQL backup before forward migration
@@ -230,7 +236,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/staging-upgrade-rollback.mjs probe previous
-          node scripts/staging-functional-smoke.mjs verify-data
+          node scripts/staging-functional-smoke.mjs verify-data upgrade-previous
           node scripts/staging-upgrade-rollback.mjs mark previous-compatible-with-target-schema
 
       - name: Switch to newly signed runtime and verify test account and health
@@ -243,7 +249,7 @@ jobs:
         run: |
           set -euo pipefail
           bash scripts/staging-upgrade-run.sh switch-target
-          node scripts/staging-functional-smoke.mjs verify-data
+          node scripts/staging-functional-smoke.mjs verify-data upgrade-target
           node scripts/staging-upgrade-rollback.mjs mark target-authenticated
 
       # Deliberately NEVER execute previous migrations or database restore here.
@@ -257,7 +263,7 @@ jobs:
         run: |
           set -euo pipefail
           bash scripts/staging-upgrade-run.sh rollback-previous
-          node scripts/staging-functional-smoke.mjs verify-data
+          node scripts/staging-functional-smoke.mjs verify-data upgrade-previous
           node scripts/staging-upgrade-rollback.mjs mark previous-restored-without-schema-rollback
 
       - name: Record success only after all seven ordered compatibility gates

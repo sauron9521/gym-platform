@@ -56,8 +56,10 @@ describe('Trainer individual client progress boundary', () => {
       ...progress,
     });
     expect(calls).toHaveLength(2);
-    expect(new URL(calls[0]!.url).pathname).toBe('/trainer-dashboard/clients/' + id + '/progress');
-    expect(new URL(calls[1]!.url).pathname).toBe('/trainer-athletes/' + id);
+    expect(new URL(calls[0]!.url).pathname).toBe(
+      '/v1/trainer-dashboard/clients/' + id + '/progress',
+    );
+    expect(new URL(calls[1]!.url).pathname).toBe('/v1/trainer-athletes/' + id);
     for (const r of calls) {
       expect(new URL(r.url).origin).toBe(origin);
       expect(r.headers.get('cookie')).toBe(cookie);
@@ -67,6 +69,25 @@ describe('Trainer individual client progress boundary', () => {
       expect(r.redirect).toBe('error');
       expect(r.signal).toBeInstanceOf(AbortSignal);
     }
+  });
+
+  it('uses legacy routes on older servers and authorizes progress before reading identity', async () => {
+    const paths: string[] = [];
+    const load = await loadTrainerClientProgress(cookie, id, origin, async (input) => {
+      const path = new URL(new Request(input).url).pathname;
+      paths.push(path);
+      if (path.startsWith('/v1/')) {
+        return Response.json({ message: 'Cannot GET ' + path }, { status: 404 });
+      }
+      return Response.json(path.endsWith('/progress') ? progress : relation);
+    });
+    expect(load.kind).toBe('ready');
+    expect(paths).toEqual([
+      `/v1/trainer-dashboard/clients/${id}/progress`,
+      `/trainer-dashboard/clients/${id}/progress`,
+      `/v1/trainer-athletes/${id}`,
+      `/trainer-athletes/${id}`,
+    ]);
   });
 
   it('renders actual zero metrics distinctly from unavailable', async () => {

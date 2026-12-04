@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
@@ -121,10 +122,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
     };
   }
 
-  beforeAll(async () => {
-    // Never allow these tests to connect to the development database.
-    useTestDatabase();
-
+  async function createWorkoutApplication(): Promise<INestApplication> {
     const moduleRef = await Test.createTestingModule({
       imports: [await ConfigModule.forRoot({ isGlobal: true }), AppModule],
     })
@@ -132,11 +130,23 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       .useValue({ canActivate: () => true })
       .compile();
 
-    app = moduleRef.createNestApplication();
+    const instance = moduleRef.createNestApplication();
+    enableUriVersioning(instance);
+    instance.useGlobalPipes(new StandardSchemaValidationPipe());
+    try {
+      await instance.init();
+      return instance;
+    } catch (error) {
+      await instance.close();
+      throw error;
+    }
+  }
 
-    app.useGlobalPipes(new StandardSchemaValidationPipe());
+  beforeAll(async () => {
+    // Never allow these tests to connect to the development database.
+    useTestDatabase();
 
-    await app.init();
+    app = await createWorkoutApplication();
 
     prisma = app.get(PrismaService);
     passwordHasher = app.get(PasswordHasher);
@@ -189,7 +199,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       select: { id: true },
     });
 
-    const trainerAthlete = await prisma.trainerAthlete.create({
+    const trainerAthlete = await prisma.trainerAthleteRelationship.create({
       data: {
         trainerId,
         athleteId: ownerId,
@@ -345,7 +355,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
         }
 
         if (trainerAthleteIds.length > 0) {
-          await prisma.trainerAthlete.deleteMany({
+          await prisma.trainerAthleteRelationship.deleteMany({
             where: {
               id: { in: trainerAthleteIds },
             },
@@ -514,7 +524,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       const athleteCookie = await login(athlete.email);
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -591,6 +601,30 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
         });
 
       expect(listResponse.status).toBe(200);
+      const http = request(app!.getHttpServer());
+      for (const [cookie, legacy] of [
+        [trainerCookie, trainerResponse],
+        [athleteCookie, athleteResponse],
+      ] as const) {
+        const versioned = await http
+          .get('/v1' + detailsUrl)
+          .set('Cookie', cookie)
+          .expect(200);
+        expect(versioned.body).toEqual(legacy.body);
+        expect(versioned.headers['cache-control']).toBe('no-store');
+      }
+      const versionedList = await http
+        .get('/v1/training-programs/assignments')
+        .set('Cookie', trainerCookie)
+        .query({ page: 1, limit: 100 })
+        .expect(200);
+      expect(versionedList.body).toEqual(listResponse.body);
+      expect(versionedList.headers['cache-control']).toBe('no-store');
+      await http.get('/v1' + detailsUrl).expect(401);
+      await http
+        .get('/v2' + detailsUrl)
+        .set('Cookie', athleteCookie)
+        .expect(404);
 
       type AssignmentListItem = {
         id: string;
@@ -768,7 +802,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       // Starting a new relationship with the same trainer must NOT restore
       // access to the terminated assignment's historical private fields.
-      const renewed = await prisma.trainerAthlete.create({
+      const renewed = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -812,11 +846,13 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (renewedRelationshipId) {
-        await prisma.trainerAthlete.deleteMany({ where: { id: renewedRelationshipId } });
+        await prisma.trainerAthleteRelationship.deleteMany({
+          where: { id: renewedRelationshipId },
+        });
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -869,7 +905,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
         createdUserIds.push(athlete.id);
 
-        const relationship = await prisma.trainerAthlete.create({
+        const relationship = await prisma.trainerAthleteRelationship.create({
           data: {
             trainerId,
             athleteId: athlete.id,
@@ -937,7 +973,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
         where: { id: { in: createdAssignmentIds } },
       });
 
-      await prisma.trainerAthlete.deleteMany({
+      await prisma.trainerAthleteRelationship.deleteMany({
         where: { id: { in: createdRelationshipIds } },
       });
 
@@ -972,7 +1008,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       athleteId = athlete.id;
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -1045,7 +1081,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       expect(['Cancellation A', 'Cancellation B']).toContain(persisted.endReason);
 
       // Cancelling a program must not terminate collaboration.
-      const persistedRelationship = await prisma.trainerAthlete.findUniqueOrThrow({
+      const persistedRelationship = await prisma.trainerAthleteRelationship.findUniqueOrThrow({
         where: { id: relationship.id },
         select: { status: true },
       });
@@ -1059,7 +1095,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -1097,7 +1133,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       athleteId = athlete.id;
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -1158,7 +1194,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
           },
         }),
 
-        prisma.trainerAthlete.findUniqueOrThrow({
+        prisma.trainerAthleteRelationship.findUniqueOrThrow({
           where: { id: relationship.id },
           select: {
             status: true,
@@ -1198,7 +1234,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -1236,7 +1272,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       athleteId = athlete.id;
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -1304,7 +1340,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
           },
         }),
 
-        prisma.trainerAthlete.findUniqueOrThrow({
+        prisma.trainerAthleteRelationship.findUniqueOrThrow({
           where: { id: relationship.id },
           select: {
             status: true,
@@ -1357,7 +1393,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -1390,7 +1426,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       athleteId = athlete.id;
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -1511,7 +1547,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       // The trainer-athlete relationship itself remains active.
-      const persistedRelationship = await prisma.trainerAthlete.findUniqueOrThrow({
+      const persistedRelationship = await prisma.trainerAthleteRelationship.findUniqueOrThrow({
         where: { id: relationship.id },
         select: { status: true },
       });
@@ -1530,7 +1566,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -1565,7 +1601,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       athleteId = athlete.id;
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -1699,7 +1735,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       expect(retryResponse.status).toBe(404);
 
       // Cancelling the assignment does not terminate collaboration.
-      const persistedRelationship = await prisma.trainerAthlete.findUniqueOrThrow({
+      const persistedRelationship = await prisma.trainerAthleteRelationship.findUniqueOrThrow({
         where: { id: relationship.id },
         select: { status: true },
       });
@@ -1717,7 +1753,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -1752,7 +1788,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       athleteId = athlete.id;
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -1811,7 +1847,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       expect([201, 404]).toContain(createResponse.status);
 
       const [persistedRelationship, persistedAssignment, workouts] = await Promise.all([
-        prisma.trainerAthlete.findUniqueOrThrow({
+        prisma.trainerAthleteRelationship.findUniqueOrThrow({
           where: { id: relationship.id },
           select: {
             status: true,
@@ -1906,7 +1942,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -2011,7 +2047,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       });
 
       // 3. Create an active trainer-athlete relationship.
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -2069,7 +2105,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
           select: { status: true },
         }),
 
-        prisma.trainerAthlete.findUniqueOrThrow({
+        prisma.trainerAthleteRelationship.findUniqueOrThrow({
           where: { id: relationship.id },
           select: { status: true },
         }),
@@ -2196,7 +2232,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -2323,7 +2359,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
         },
       });
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -2528,7 +2564,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       }
 
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -2591,7 +2627,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       athleteId = athlete.id;
 
-      const relationship = await prisma.trainerAthlete.create({
+      const relationship = await prisma.trainerAthleteRelationship.create({
         data: {
           trainerId,
           athleteId: athlete.id,
@@ -2665,7 +2701,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       expect.soft(JSON.stringify(historicalItem)).not.toContain(athlete.email);
     } finally {
       if (relationshipId) {
-        await prisma.trainerAthlete.deleteMany({
+        await prisma.trainerAthleteRelationship.deleteMany({
           where: { id: relationshipId },
         });
       }
@@ -3162,62 +3198,75 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       secondSetId = response.body.exercises[0].sets[1].id;
     });
 
-    it('replays manual creation with the same key and returns only one workout', async () => {
-      const key = randomUUID();
-      const payload = workoutPayload();
+    describe('manual creation across API instances', () => {
+      let peer: INestApplication;
 
-      const [first, second] = await Promise.all([
-        request(app!.getHttpServer())
-          .post('/workouts')
-          .set('Cookie', ownerCookie)
-          .set('Idempotency-Key', key)
-          .send(payload),
-        request(app!.getHttpServer())
-          .post('/workouts')
-          .set('Cookie', ownerCookie)
-          .set('Idempotency-Key', key)
-          .send(payload),
-      ]);
+      beforeAll(async () => {
+        peer = await createWorkoutApplication();
+        expect(peer.get(PrismaService)).not.toBe(prisma);
+      }, 30_000);
 
-      expect([first.status, second.status]).toEqual([201, 201]);
-      expect(second.body.id).toBe(first.body.id);
-
-      const persisted = await prisma.workout.findMany({
-        where: { athleteId: ownerId, idempotencyKey: key },
-        select: { id: true, exercises: { select: { id: true } } },
+      afterAll(async () => {
+        await peer?.close();
       });
-      expect(persisted).toHaveLength(1);
-      expect(persisted[0]!.exercises).toHaveLength(1);
-      expect(first.body).not.toHaveProperty('idempotencyKey');
-      expect(first.body).not.toHaveProperty('idempotencyFingerprint');
-    });
 
-    it('serializes competing payloads for the same manual creation key', async () => {
-      const key = randomUUID();
-      const titles = ['Race Winner A', 'Race Winner B'];
+      it('replays manual creation with the same key and returns only one workout', async () => {
+        const key = randomUUID();
+        const payload = workoutPayload();
 
-      const [first, second] = await Promise.all(
-        titles.map((title) =>
+        const [first, second] = await Promise.all([
           request(app!.getHttpServer())
             .post('/workouts')
             .set('Cookie', ownerCookie)
             .set('Idempotency-Key', key)
-            .send(workoutPayload(title)),
-        ),
-      );
+            .send(payload),
+          request(peer.getHttpServer())
+            .post('/workouts')
+            .set('Cookie', ownerCookie)
+            .set('Idempotency-Key', key)
+            .send(payload),
+        ]);
 
-      expect([first.status, second.status].sort((a, b) => a - b)).toEqual([201, 409]);
-      const winner = first.status === 201 ? first : second;
-      expect(titles).toContain(winner.body.title);
+        expect([first.status, second.status]).toEqual([201, 201]);
+        expect(second.body.id).toBe(first.body.id);
 
-      const persisted = await prisma.workout.findMany({
-        where: { athleteId: ownerId, idempotencyKey: key },
-        select: { id: true, title: true },
+        const persisted = await prisma.workout.findMany({
+          where: { athleteId: ownerId, idempotencyKey: key },
+          select: { id: true, exercises: { select: { id: true } } },
+        });
+        expect(persisted).toHaveLength(1);
+        expect(persisted[0]!.exercises).toHaveLength(1);
+        expect(first.body).not.toHaveProperty('idempotencyKey');
+        expect(first.body).not.toHaveProperty('idempotencyFingerprint');
       });
-      expect(persisted).toEqual([{ id: winner.body.id, title: winner.body.title }]);
 
-      const conflict = first.status === 409 ? first : second;
-      expect(conflict.body.id).toBeUndefined();
+      it('serializes competing payloads for the same manual creation key', async () => {
+        const key = randomUUID();
+        const titles = ['Race Winner A', 'Race Winner B'];
+
+        const [first, second] = await Promise.all(
+          [app!, peer].map((instance, index) =>
+            request(instance.getHttpServer())
+              .post('/workouts')
+              .set('Cookie', ownerCookie)
+              .set('Idempotency-Key', key)
+              .send(workoutPayload(titles[index]!)),
+          ),
+        );
+
+        expect([first.status, second.status].sort((a, b) => a - b)).toEqual([201, 409]);
+        const winner = first.status === 201 ? first : second;
+        expect(titles).toContain(winner.body.title);
+
+        const persisted = await prisma.workout.findMany({
+          where: { athleteId: ownerId, idempotencyKey: key },
+          select: { id: true, title: true },
+        });
+        expect(persisted).toEqual([{ id: winner.body.id, title: winner.body.title }]);
+
+        const conflict = first.status === 409 ? first : second;
+        expect(conflict.body.id).toBeUndefined();
+      });
     });
 
     it('replays the original workout with its current state after an edit', async () => {
@@ -3612,6 +3661,46 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       expect(english.body.text).toContain('1. 7 reps · 0 kg · 32 s · 12.34 m · 8.5 RPE · 0 RIR');
       await exportAsOwner().query({ locale: 'invalid' }).expect(400);
       await http.get(path).set('Cookie', otherAthleteCookie).expect(404);
+
+      const issued = await http
+        .post('/auth/token')
+        .send({ email: ownerEmail, password })
+        .expect(200);
+      const authorization = 'Bearer ' + String(issued.body.accessToken);
+      for (const readPath of [
+        path + '?locale=en',
+        '/workouts/' + id,
+        '/workouts?status=COMPLETED&view=summary&page=1&limit=10',
+      ]) {
+        const legacy = await http.get(readPath).set('Cookie', ownerCookie).expect(200);
+        await http.get('/v1' + readPath).expect(401);
+        const versioned = await http
+          .get('/v1' + readPath)
+          .set('Authorization', authorization)
+          .expect(200);
+        expect(versioned.body).toEqual(legacy.body);
+        expect(versioned.headers['cache-control']).toBe(legacy.headers['cache-control']);
+      }
+      for (const readPath of [path, '/workouts/' + id]) {
+        const foreign = await http.get(readPath).set('Cookie', otherAthleteCookie).expect(404);
+        const versioned = await http
+          .get('/v1' + readPath)
+          .set('Cookie', otherAthleteCookie)
+          .expect(404);
+        expect(versioned.body).toMatchObject({
+          code: foreign.body.code,
+          message: foreign.body.message,
+        });
+      }
+      await http
+        .get('/v2' + path)
+        .set('Cookie', ownerCookie)
+        .expect(404);
+      await http
+        .post('/v1/workouts')
+        .set('Cookie', ownerCookie)
+        .send(workoutPayload(title))
+        .expect(404);
     });
   });
 

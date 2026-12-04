@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput } from 'react-native
 import { createThemedStyles, useMobileTheme } from '@/shared/config/theme-provider';
 import { useCreateWorkoutForm } from '../model/use-create-workout-form';
 import { useWorkoutFormStyles } from './create-workout-form-styles';
-import type { OfflineDraftLifecycle } from '@/features/workouts/model/offline-draft-lifecycle';
+import type { OfflineDraftLifecycle } from '@/features/workouts/draft-lifecycle';
 import { WorkoutDraftPanel } from './workout-draft-panel';
 import { WorkoutExerciseFields } from './workout-exercise-fields';
 

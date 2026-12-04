@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
@@ -82,6 +83,7 @@ describe('Exercises (HTTP + PostgreSQL)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
+    enableUriVersioning(app);
 
     app.useGlobalPipes(new StandardSchemaValidationPipe());
 
@@ -266,6 +268,19 @@ describe('Exercises (HTTP + PostgreSQL)', () => {
         const ids = response.body.map((item: { id: string }) => item.id);
         expect(new Set(ids).size).toBe(ids.length);
       }
+    });
+
+    it('serves the same taxonomy on the v1 path and rejects an unsupported major', async () => {
+      const server = app!.getHttpServer();
+      const legacy = await request(server).get('/exercises/muscle-groups').expect(200);
+      await request(server).get('/v1/exercises/muscle-groups').expect(200, legacy.body);
+      await request(server)
+        .get('/v1/exercises/muscle-groups')
+        .set('Cookie', ownerCookie)
+        .expect(200, legacy.body);
+      await request(server).get('/v2/exercises/muscle-groups').expect(404);
+      await request(server).get('/health/live').expect(200);
+      await request(server).get('/v1/health/live').expect(404);
     });
 
     it('returns the same public taxonomy for signed-in athletes', async () => {

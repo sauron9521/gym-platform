@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const image = process.argv[2] ?? 'gym-platform-trainer:pilot';
+const image = process.argv[2] ?? 'ovranto-trainer:pilot';
 const docker = (...args) => execFileSync('docker', args, { encoding: 'utf8' }).trim();
 const network = 'gym-trainer-smoke-' + randomUUID();
 const ids = [];
@@ -35,9 +35,9 @@ http.createServer((req,res)=>{
   }
   if(session==='revoked')return send(403,{denied:true});
   if(session!=='trainer')return send(403,{denied:true});
-  if(path==='/trainer-athletes')return send(200,{data:[{id:'00000000-0000-4000-8000-000000000001',status:'ACTIVE',trainerId:'fixture-trainer',athlete:{email:'private-athlete@example.test'}}],meta:{total:1,totalPages:1,take:8,skip:0}});
-  if(path==='/trainer-dashboard/overview')return send(200,{asOf:'2026-11-27T12:00:00.000Z',windowStart:'2026-10-28T12:00:00.000Z',activeClients:1,activeProgramAssignments:0,completedProgramWorkouts30d:0});
-  if(path==='/training-programs')return send(200,{data:[{id:'fixture-program',status:'DRAFT',versions:[{title:'Private Fixture Program'}]}],meta:{total:1,totalPages:1,take:5,skip:0}});
+  if(path==='/v1/trainer-athletes')return send(200,{data:[{id:'00000000-0000-4000-8000-000000000001',status:'ACTIVE',trainerId:'fixture-trainer',athlete:{email:'private-athlete@example.test'}}],meta:{total:1,totalPages:1,take:8,skip:0}});
+  if(path==='/v1/trainer-dashboard/overview')return send(200,{asOf:'2026-11-27T12:00:00.000Z',windowStart:'2026-10-28T12:00:00.000Z',activeClients:1,activeProgramAssignments:0,completedProgramWorkouts30d:0});
+  if(path==='/v1/training-programs')return send(200,{data:[{id:'fixture-program',status:'DRAFT',versions:[{title:'Private Fixture Program'}]}],meta:{total:1,totalPages:1,take:5,skip:0}});
   send(404,{denied:true});
 }).listen(3000,'0.0.0.0');
 `;
@@ -146,12 +146,20 @@ try {
       /private-athlete@example.test|Private Fixture Program|id="workspace-title"/,
     );
   }
-  const bad = docker('run', '-d', '-e', 'GYM_API_INTERNAL_URL=http://wrong:3000', image);
-  ids.push(bad);
-  assert.equal(docker('wait', bad), '1');
-  const logs = spawnSync('docker', ['logs', bad], { encoding: 'utf8' });
-  assert.equal(logs.status, 0);
-  assert.match(logs.stdout + logs.stderr, /Invalid fixed API origin/);
+  for (const env of [
+    ['GYM_API_INTERNAL_URL=http://wrong:3000'],
+    ['OVRANTO_API_INTERNAL_URL=http://wrong:3000'],
+    ['OVRANTO_API_INTERNAL_URL=http://wrong:3000', 'GYM_API_INTERNAL_URL=http://wrong:3000'],
+    ['OVRANTO_API_INTERNAL_URL='],
+    ['GYM_API_INTERNAL_URL='],
+  ]) {
+    const bad = docker('run', '-d', ...env.flatMap((value) => ['-e', value]), image);
+    ids.push(bad);
+    assert.equal(docker('wait', bad), '1');
+    const logs = spawnSync('docker', ['logs', bad], { encoding: 'utf8' });
+    assert.equal(logs.status, 0);
+    assert.match(logs.stdout + logs.stderr, /Invalid fixed API origin/);
+  }
   console.log(
     'Trainer Web container smoke passed: rewrite, cookies, capability and revocation gates, noindex, assets, fixed upstream.',
   );

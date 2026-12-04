@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useIntl } from 'react-intl';
 import { createThemedStyles } from '@/shared/config/theme-provider';
 import { workoutSetProgress } from '@ovranto/domain';
-import type { WorkoutDetails } from '@/features/workouts/model/workout-details-query';
+import type { WorkoutDetails } from '@/features/workouts/details';
 
 type Props = PropsWithChildren<{
   exercise: WorkoutDetails['exercises'][number];

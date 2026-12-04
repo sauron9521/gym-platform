@@ -34,7 +34,7 @@ TRAINER_APP_URL=http://localhost:3004
 CORS_ORIGINS=http://localhost:3000,http://localhost:3003,http://localhost:3004
 ```
 
-Use each app's `.env.example` as a reference for its ignored local configuration. Web, Trainer and Admin use a server-only `GYM_API_INTERNAL_URL` pointing to the trusted API origin; never expose it through `NEXT_PUBLIC_*`. Follow the [Admin guide](../../apps/admin/README.md) for existing authorized operator accounts and the [Mobile guide](../../apps/mobile/README.md) for emulator/physical-device networking and Expo Web origins. Keep Landing indexing disabled for local development.
+Use each app's `.env.example` as a reference for its ignored local configuration. Web, Trainer and Admin use a server-only `OVRANTO_API_INTERNAL_URL` pointing to the trusted API origin; never expose it through `NEXT_PUBLIC_*`. The legacy `GYM_API_INTERNAL_URL` is supported during transition. Both nonblank values must be valid and agree; fixed Docker images and the pilot Compose supply both as http://api:3000 for rollback compatibility. Follow the [Admin guide](../../apps/admin/README.md) for existing authorized operator accounts and the [Mobile guide](../../apps/mobile/README.md) for emulator/physical-device networking and Expo Web origins. Keep Landing indexing disabled for local development.
 
 Run the shared setup commands in either shell. Before migrating or seeding, confirm the actual `DATABASE_URL` points to the intended local development database, not test, shared staging or production. For legacy pre-reset databases, stop and follow the [migration history policy](../../docs/database-baseline-reset.md).
 
@@ -117,3 +117,9 @@ before cleanup. No production authorization. See the
 See [Caddy edge pilot](../proxy/README.md) for the fixed host routes,
 offline TLS smoke and separate production environment template. No public
 proxy is started by Compose or CI.
+
+## Home-hosted staging candidate
+
+See the [home-hosted staging architecture](home-hosted-staging.md) for
+the proposed isolated persistent deployment and tunnel acceptance sequence.
+The existing disposable runners and production gates remain unchanged.

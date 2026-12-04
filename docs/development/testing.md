@@ -41,6 +41,10 @@ pnpm test
   **once** in the tooling job instead of repeating in multiple API jobs.
   Specialized API jobs still validate shell syntax, infrastructure contracts,
   Docker images, Prometheus rules, migration baselines and database E2E.
+- The required tooling job has a bounded 30-minute budget for its sequential
+  infrastructure, package-bootstrap, backup/recovery and architecture checks.
+  A failed or cancelled job still blocks the protected Quality gate. The
+  larger budget does not retry or ignore a failed security check.
 - Windows pre-push tests also run on Windows, intentionally: platform-specific
   argument handling deserves its own regression check.
 - Turborepo filters restrict workspaces for affected PRs. API unit coverage,

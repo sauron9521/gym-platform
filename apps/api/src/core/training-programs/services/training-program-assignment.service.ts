@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -9,7 +10,10 @@ import {
 import { AssignmentCancellationStateChanged } from '../application/assignment-cancellation.js';
 import { AssignmentCreationError } from '../application/assignment-creation.js';
 
-import { TrainerAthletesService } from '#core/trainer-athlete-relationships/public-api';
+import {
+  PROGRAM_RELATIONSHIP_READER,
+  type ProgramRelationshipReader,
+} from '#core/trainer-athlete-relationships/public-api';
 
 import {
   assignmentFullReadWhere,
@@ -35,7 +39,8 @@ export class TrainingProgramAssignmentService {
     private readonly crudService: TrainingProgramCrudService,
     private readonly versionService: TrainingProgramVersionService,
     private readonly accessService: TrainingProgramAccessService,
-    private readonly trainerAthletesService: TrainerAthletesService,
+    @Inject(PROGRAM_RELATIONSHIP_READER)
+    private readonly relationshipReader: ProgramRelationshipReader,
   ) {}
 
   async assignVersionToAthlete(
@@ -58,7 +63,7 @@ export class TrainingProgramAssignmentService {
       throw new ConflictException('Only published versions can be assigned.');
     }
 
-    const relationship = await this.trainerAthletesService.findOne(input.trainerAthleteId, actor);
+    const relationship = await this.relationshipReader.findOne(input.trainerAthleteId, actor);
 
     if (relationship.trainerId !== actor.id) {
       throw new ForbiddenException('You can only assign programs to your own athletes.');
@@ -114,7 +119,7 @@ export class TrainingProgramAssignmentService {
         throw new BadRequestException('Filtered trainer assignment lists require summary view.');
       }
       await this.accessService.assertTrainer(actor);
-      const relationship = await this.trainerAthletesService.findOne(query.trainerAthleteId, actor);
+      const relationship = await this.relationshipReader.findOne(query.trainerAthleteId, actor);
       if (relationship.trainerId !== actor.id || relationship.status !== 'ACTIVE') {
         // Foreign, missing, pending and ended relations are indistinguishable.
         throw new NotFoundException('Active trainer client not found.');

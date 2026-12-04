@@ -16,6 +16,8 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { AuthNoStoreInterceptor } from '#core/authentication/public-api';
+import { ApiOkResponse } from '@nestjs/swagger';
+import { sessionListResponseSchema } from '#infra/openapi/response-contracts';
 import { StableHttpOperation } from '#common/http/stable-http-operation.decorator';
 
 @UseInterceptors(AuthNoStoreInterceptor)
@@ -28,6 +30,10 @@ export class SessionsController {
 
   @StableHttpOperation('SessionsController', 'list', 'Sessions')
   @Get('sessions')
+  @ApiOkResponse({
+    description: 'Safe session list, excluding credential and private metadata.',
+    schema: sessionListResponseSchema,
+  })
   async list(
     @CurrentUser('id') userId: string,
     @CurrentSession() current: SessionRecord | undefined,

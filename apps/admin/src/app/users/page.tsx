@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { cookies, headers } from 'next/headers';
 import { getLocale, getTranslations } from 'next-intl/server';
 
-import { UsersTable, type DirectoryCopy } from '@/features/users/ui/users-table';
+import { UsersTable, type DirectoryCopy } from '@/features/users';
 import { readAdminSession } from '@/shared/api/admin-session';
 import {
   parseDirectoryFilters,
@@ -12,7 +12,7 @@ import {
   type DirectoryResult,
 } from '@/shared/api/admin-directory';
 import { parseThemePreference, THEME_COOKIE_NAME } from '@/shared/lib/theme-preference';
-import { AdminNotificationBell } from '@/features/notifications/ui/admin-inbox-bell';
+import { AdminNotificationBell } from '@/features/notifications/bell';
 import { LocaleSwitcher } from '@/shared/ui/locale-switcher';
 import { ThemeSwitcher } from '@/shared/ui/theme-switcher';
 

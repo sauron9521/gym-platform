@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { strengthVolumeHeights } from '@/features/progress/lib/chart';
-import { exercisePersonalBests } from '@/features/progress/lib/personal-bests';
-import { useExerciseProgress } from '@/features/progress/model/exercise-progress-query';
-import type { ProgressRange } from '@/features/progress/model/workout-summary-query';
+import { strengthVolumeHeights } from '@/features/progress/chart';
+import { exercisePersonalBests } from '@/features/progress/personal-bests';
+import { useExerciseProgress } from '@/features/progress/exercise';
+import type { ProgressRange } from '@/features/progress';
 import { createThemedStyles } from '@/shared/config/theme-provider';
 
 const periods: ProgressRange[] = ['7d', '30d', '90d'];

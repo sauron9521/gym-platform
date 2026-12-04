@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'vitest';
+import { reportRehearsalStartupFailure } from './full-stack-rehearsal.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const full = read('infra/docker/compose.full-stack.yaml');
@@ -12,6 +13,7 @@ test('full-stack pilot is a separate project and preserves API-only release cont
   assert.match(full, /^name: gym-platform-full-stack-pilot$/m);
   assert.match(full, /ADMIN_APP_URL: \$\{ADMIN_APP_URL:\?/);
   assert.match(full, /TRAINER_APP_URL: \$\{TRAINER_APP_URL:\?/);
+  assert.match(full, /OVRANTO_API_INTERNAL_URL: http:\/\/api:3000/);
   assert.match(full, /GYM_API_INTERNAL_URL: http:\/\/api:3000/);
   assert.match(full, /condition: service_healthy/);
   for (const app of ['website', 'athlete', 'trainer', 'admin']) {
@@ -43,4 +45,42 @@ test('rehearsal isolates database, credentials, networking and one-shot migratio
     workflow,
     /if: needs\.changes\.outputs\.full == 'true'\n\s+run: node scripts\/full-stack-rehearsal\.mjs/,
   );
+});
+
+test('startup diagnostics are restricted to service states and bounded, redacted database logs', () => {
+  const commands = [];
+  const messages = [];
+  reportRehearsalStartupFailure({
+    read: (...command) => {
+      commands.push(command);
+      return command[0] === 'logs' ? 'x'.repeat(20_000) + ' password=secret' : 'postgres exited';
+    },
+    report: (message) => messages.push(message),
+    redact: ['secret'],
+  });
+  assert.deepEqual(commands, [
+    ['ps', '--all', '--format', '{{.Service}} {{.State}} {{.Health}} {{.ExitCode}}'],
+    ['logs', '--no-color', '--tail', '80', 'postgres'],
+  ]);
+  assert.match(messages[0], /postgres exited/);
+  assert.match(messages[1], /password=\[redacted\]/);
+  assert.doesNotMatch(messages.join('\n'), /secret/);
+  assert.ok(messages[1].length < 16_100);
+  const validation = runner.indexOf('validated = true');
+  const diagnostics = runner.indexOf('reportRehearsalStartupFailure({', validation);
+  assert.ok(validation >= 0 && diagnostics > validation);
+});
+
+test('unavailable startup diagnostics do not throw or disclose subprocess errors', () => {
+  const messages = [];
+  reportRehearsalStartupFailure({
+    read: () => {
+      throw new Error('private command details');
+    },
+    report: (message) => messages.push(message),
+  });
+  assert.deepEqual(messages, [
+    'Rehearsal service states: unavailable',
+    'Rehearsal PostgreSQL logs: unavailable',
+  ]);
 });

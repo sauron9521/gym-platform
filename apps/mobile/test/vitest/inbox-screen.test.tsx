@@ -8,7 +8,7 @@ import { accountQueryKeys, createMobileQueryClient } from '@/shared/api/query-cl
 import { InboxScreen } from '@/features/notifications/ui/inbox-screen';
 import { InboxBell } from '@/features/notifications/ui/inbox-bell';
 import { inboxKeys, useInboxCount } from '@/features/notifications/model/inbox-query';
-import { useAuth } from '@/features/auth/model/auth-context';
+import { useAuth } from '@/features/auth';
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   signOut: vi.fn(),
 }));
-vi.mock('@/features/auth/model/auth-context', () => ({ useAuth: vi.fn() }));
+vi.mock('@/features/auth', () => ({ useAuth: vi.fn() }));
 const router = { push: mocks.push };
 vi.mock('expo-router', () => ({
   useRouter: () => router,
@@ -95,14 +95,17 @@ beforeEach(() => {
         params?: { query?: { category?: string; unread?: string; cursor?: string } };
       },
     ) => {
-      if (path.startsWith('/notifications') && options.headers?.['x-inbox-owner'] !== activeOwner)
+      if (
+        path.startsWith('/v1/notifications') &&
+        options.headers?.['x-inbox-owner'] !== activeOwner
+      )
         return fail(409);
-      if (path === '/notifications/unread-count')
+      if (path === '/v1/notifications/unread-count')
         return ok({ count: rows.filter((row) => !row.readAt).length });
-      if (path === '/notifications/{id}') return ok(program);
-      if (path === '/training-programs/assignments/{assignmentId}')
+      if (path === '/v1/notifications/{id}') return ok(program);
+      if (path === '/v1/training-programs/assignments/{assignmentId}')
         return ok({ id: assignmentId, athleteId: activeOwner });
-      if (path === '/notifications') {
+      if (path === '/v1/notifications') {
         const q = options.params?.query;
         const filtered = rows.filter(
           (row) => (!q?.category || row.category === q.category) && (!q?.unread || !row.readAt),
@@ -182,7 +185,7 @@ describe('Mobile Inbox UI with real TanStack Query', () => {
     mocks.push.mockClear();
     const base = mocks.get.getMockImplementation()!;
     mocks.get.mockImplementation(async (path: string, options: unknown) =>
-      path === '/training-programs/assignments/{assignmentId}' ? fail(403) : base(path, options),
+      path === '/v1/training-programs/assignments/{assignmentId}' ? fail(403) : base(path, options),
     );
     await waitFor(() =>
       expect(
@@ -219,7 +222,7 @@ describe('Mobile Inbox UI with real TanStack Query', () => {
     await waitFor(() => expect(view.getByText('A training program was assigned')).toBeTruthy());
     const base = mocks.get.getMockImplementation()!;
     mocks.get.mockImplementation(async (path: string, options: unknown) =>
-      path === '/notifications' ? fail(403) : base(path, options),
+      path === '/v1/notifications' ? fail(403) : base(path, options),
     );
     await act(async () => {
       await client.invalidateQueries({ queryKey: inboxKeys.owner(owner) });

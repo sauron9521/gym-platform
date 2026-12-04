@@ -4,8 +4,8 @@ import { getTranslations } from 'next-intl/server';
 
 import { BrandLogo } from '@ovranto/ui-web';
 
-import { getVerificationToken } from '@features/auth/lib/email-verification-flow';
-import { VerifyEmailForm } from '@features/auth/ui/verify-email-form';
+import { getVerificationToken } from '@features/auth/tokens';
+import { VerifyEmailForm } from '@features/auth/verify-email';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('web.verification');

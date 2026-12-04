@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 
-import { useAuth } from '@/features/auth/model/auth-context';
-import { hasAthleteAccess } from '@/features/auth/model/account-capabilities';
+import { useAuth } from '@/features/auth';
+import { hasAthleteAccess } from '@/features/auth/capabilities';
 import { accountQueryKeys } from '@/shared/api/query-client';
 import { mobileReadError, MobileSessionExpiredError } from '@/shared/api/api-error-policy';
 import type { createMobileApi } from '@/shared/api/client';
@@ -67,13 +67,24 @@ export async function readWorkoutCalendar({
   let expectedTotal: number | undefined;
   for (let page = 1; page <= MAX_PAGES; page++) {
     checkScope();
-    const result = await api.GET('/workouts', {
+    const options = {
       signal,
       params: {
-        query: { page, limit: PAGE_SIZE, view: 'summary', scheduledFrom: from, scheduledTo: to },
+        query: {
+          page,
+          limit: PAGE_SIZE,
+          view: 'summary' as const,
+          scheduledFrom: from,
+          scheduledTo: to,
+        },
       },
-    });
+    };
+    let result = await api.GET('/v1/workouts', options);
     checkScope();
+    if (result.response.status === 404) {
+      result = await api.GET('/workouts', options);
+      checkScope();
+    }
     if (result.response.status === 401) {
       await onExpired();
       throw new MobileSessionExpiredError();

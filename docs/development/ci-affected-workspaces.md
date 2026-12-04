@@ -8,27 +8,27 @@ complete Git history (`actions/checkout` with `fetch-depth: 0`).
 
 The table describes the explicit application/client scopes returned by the selector. Shared package checks and Turbo task dependencies may add work beyond these scopes. Root tooling contracts, formatting and i18n catalog tests run even for documentation-only changes.
 
-| Changed files                                                                      | Selected scopes                           | API E2E / coverage / Docker | Vulnerability audit                              |
-| ---------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------- | ------------------------------------------------ |
-| `apps/api/**`                                                                      | API                                       | Yes                         | On API manifest change                           |
-| `apps/athlete/**`                                                                  | Athlete Web                               | No                          | On Web manifest change                           |
-| `apps/website/**`                                                                  | Landing                                   | No                          | On Landing manifest change                       |
-| `apps/admin/**`                                                                    | Admin                                     | No                          | On Admin manifest change                         |
-| `apps/trainer/**`                                                                  | Trainer                                   | No                          | On Trainer manifest change                       |
-| `apps/mobile/**`                                                                   | Mobile                                    | No                          | On Mobile manifest change                        |
-| `packages/api-client/**`                                                           | Client, Web, Admin, Trainer, Mobile       | No                          | On client manifest change                        |
-| `packages/ui-web/**`                                                               | Web, Admin, Trainer, Landing              | No                          | On UI manifest change                            |
-| `packages/design-tokens/**`                                                        | Web, Admin, Trainer, Landing, Mobile      | No                          | On tokens manifest change                        |
-| `packages/i18n/**`                                                                 | All six apps (API uses mail translations) | Yes                         | On i18n manifest change                          |
-| `tooling/config/**`                                                                | Web, Admin, Trainer, Landing              | No                          | No, unless package manifest changes (full scope) |
-| `apps/api/openapi/**`                                                              | API, Client, Web, Admin, Trainer, Mobile  | Yes                         | No                                               |
-| `.github/dependabot.yml`                                                           | No application scopes                     | No                          | No                                               |
-| Known documentation paths (see below)                                              | No application scopes                     | No                          | No                                               |
-| Root lockfile, root config, CI, non-doc infra, `packages/domain/**`, unknown paths | Full                                      | Yes                         | Yes                                              |
+| Changed files                                                                      | Selected scopes                           | API E2E / coverage / Docker | Vulnerability audit |
+| ---------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------- | ------------------- |
+| `apps/api/**`                                                                      | API                                       | Yes                         | Yes                 |
+| `apps/athlete/**`                                                                  | Athlete Web                               | No                          | Yes                 |
+| `apps/website/**`                                                                  | Landing                                   | No                          | Yes                 |
+| `apps/admin/**`                                                                    | Admin                                     | No                          | Yes                 |
+| `apps/trainer/**`                                                                  | Trainer                                   | No                          | Yes                 |
+| `apps/mobile/**`                                                                   | Mobile                                    | No                          | Yes                 |
+| `packages/api-client/**`                                                           | Client, Web, Admin, Trainer, Mobile       | No                          | Yes                 |
+| `packages/ui-web/**`                                                               | Web, Admin, Trainer, Landing              | No                          | Yes                 |
+| `packages/design-tokens/**`                                                        | Web, Admin, Trainer, Landing, Mobile      | No                          | Yes                 |
+| `packages/i18n/**`                                                                 | All six apps (API uses mail translations) | Yes                         | Yes                 |
+| `tooling/config/**`                                                                | Web, Admin, Trainer, Landing              | No                          | Yes                 |
+| `apps/api/openapi/**`                                                              | API, Client, Web, Admin, Trainer, Mobile  | Yes                         | Yes                 |
+| `.github/dependabot.yml`                                                           | No application scopes                     | No                          | Yes                 |
+| Known documentation paths (see below)                                              | No application scopes                     | No                          | Yes                 |
+| Root lockfile, root config, CI, non-doc infra, `packages/domain/**`, unknown paths | Full                                      | Yes                         | Yes                 |
 
 The explicitly listed monitoring shadow fixtures, evidence scripts and platform test use the required offline Alloy, Compose and Prometheus validation. A PR limited to those files and documentation skips application checks. The same validation runs for full main and manual CI, and for PRs changing the selector, the main CI workflow or the manual shadow workflow. Production monitoring, unknown paths and CI files still select full regression.
 
-Dependabot configuration-only changes run the required repository tooling, including a YAML contract for managed ecosystems, directories and version-update grouping. Manifest and lockfile changes still run the vulnerability audit even when the Dependabot configuration changes in the same PR.
+Dependabot configuration-only changes run the required repository tooling, including a YAML contract for managed ecosystems, directories and version-update grouping. The vulnerability audit also runs on configuration-only PRs, just as on every other PR.
 
 For mixed PRs, selected scopes are unioned. Landing is not an OpenAPI consumer. Empty diffs select full scope; invalid or unavailable base/head commits fail classification, and required result gates fail closed. Renames are compared as deletion and addition, so both old and new paths contribute to scope.
 
@@ -54,8 +54,7 @@ The selector and CI configuration are cross-cutting paths. The Redis upgrade reh
   verifies that both jobs were intentionally skipped, not cancelled or failed.
 - API coverage, Docker, migration, operational, observability, staging and
   readiness jobs run only for API-impacting PRs (and all main pushes).
-- Dependency audits run for package manifests and cross-cutting changes;
-  source-only changes in known shared packages do not require an audit.
+- Dependency audits run on every PR, main push and manual CI dispatch, independently of dependency-change classification. The Quality gate requires a successful fresh audit, including for docs-only changes. A separate scheduled audit checks the default branch daily at 04:17 UTC without app builds.
 
 ## Verify locally
 

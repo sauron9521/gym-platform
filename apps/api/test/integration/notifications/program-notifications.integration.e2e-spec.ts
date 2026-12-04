@@ -71,7 +71,7 @@ describe('Program assignment notification transitions (PostgreSQL)', () => {
     });
     await prisma.outboxEvent.deleteMany({ where: { actorUserId: { in: [trainerId, athleteId] } } });
     await prisma.trainingProgramAssignment.deleteMany({ where: { athleteId } });
-    await prisma.trainerAthlete.deleteMany({ where: { trainerId } });
+    await prisma.trainerAthleteRelationship.deleteMany({ where: { trainerId } });
     await prisma.trainerProfile.deleteMany({ where: { userId: trainerId } });
   }
   afterEach(cleanup);
@@ -89,7 +89,7 @@ describe('Program assignment notification transitions (PostgreSQL)', () => {
   });
 
   async function relation() {
-    const row = await prisma.trainerAthlete.create({
+    const row = await prisma.trainerAthleteRelationship.create({
       data: {
         trainerId,
         athleteId,

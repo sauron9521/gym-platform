@@ -36,7 +36,7 @@ vi.mock('../../src/features/exercises/api/exercise-mutations', () => ({
   useEditExerciseMutation: useEditMutation,
 }));
 
-import { CreateExerciseForm } from '../../src/features/exercises/ui/create-exercise-form';
+import { CreateExerciseForm } from '@features/exercises/create';
 import { EditExerciseForm } from '../../src/features/exercises/ui/edit-exercise-form';
 
 const readyTaxonomy = {

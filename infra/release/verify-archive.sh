@@ -10,7 +10,10 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 1' INT TERM
-repo=fixture/inf08-archive
+# Use the exact trusted spelling for the offline archive-format rehearsal.
+# The random source SHA and temporary local image tags remain synthetic; no GitHub
+# run, attestation, publication, registry write or release approval is involved.
+repo="$(cd "$root" && node --input-type=module -e 'import { legacyRepository } from "./scripts/repository-identity.mjs"; console.log(legacyRepository)')"
 sha="$(od -An -N20 -tx1 /dev/urandom | tr -d ' \n')"
 run=1
 base='node:24-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4'

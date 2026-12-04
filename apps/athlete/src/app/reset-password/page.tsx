@@ -4,8 +4,8 @@ import { getTranslations } from 'next-intl/server';
 
 import { BrandLogo } from '@ovranto/ui-web';
 
-import { getPasswordResetToken } from '@features/auth/lib/password-reset-flow';
-import { ResetPasswordForm } from '@features/auth/ui/reset-password-form';
+import { getPasswordResetToken } from '@features/auth/tokens';
+import { ResetPasswordForm } from '@features/auth/reset-password';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('web.recovery');

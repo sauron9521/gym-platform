@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -8,11 +9,15 @@ import {
 import { Prisma } from '#prisma/client';
 
 import { ExercisesRepository } from '../repositories/exercises.repository.js';
-import { UsersService } from '#core/accounts/public-api';
+import {
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilityChecks,
+} from '#core/accounts/public-api';
 import {
   assertCanManageExercise,
   buildExerciseManagementLookupWhere,
   buildExerciseVisibilityWhere,
+  buildProgramExerciseLibraryWhere,
   getExerciseManagementWhere,
   resolveExerciseSource,
   resolveExerciseVisibility,
@@ -25,19 +30,22 @@ import type {
   ExerciseListQuery,
   UpdateExerciseInput,
 } from '../types/exercise.types.js';
+import type { WorkoutExerciseReader } from '../types/workout-exercise-reader.contract.js';
+import type { TrainingProgramExerciseReader } from '../types/training-program-exercise-reader.contract.js';
 
 @Injectable()
-export class ExercisesService {
+export class ExercisesService implements WorkoutExerciseReader, TrainingProgramExerciseReader {
   constructor(
     private readonly exercisesRepository: ExercisesRepository,
-    private readonly usersService: UsersService,
+    @Inject(ACCOUNT_CAPABILITIES_READER)
+    private readonly accountCapabilities: AccountCapabilityChecks,
   ) {}
 
   // CREATE
   async create(actor: ExerciseActor, input: CreateExerciseInput) {
     const source = resolveExerciseSource(
       actor,
-      await this.usersService.findMyCapabilities(actor.id),
+      await this.accountCapabilities.getAccountCapabilities(actor.id),
       input.creationScope,
     );
 
@@ -78,7 +86,7 @@ export class ExercisesService {
     return this.exercisesRepository.create(data, async (tx) => {
       const currentSource = resolveExerciseSource(
         actor,
-        await this.usersService.findMyCapabilitiesForWrite(tx, actor.id),
+        await this.accountCapabilities.getAccountCapabilitiesForWrite(tx, actor.id),
         input.creationScope,
       );
 
@@ -177,22 +185,14 @@ export class ExercisesService {
     // Program editing already checks current Trainer capability, but keep
     // this library boundary independently fail-closed for direct callers.
     // Approved trainers may still have the legacy ATHLETE role.
-    if (!(await this.usersService.hasTrainerCapability(actor.id))) {
+    if (!(await this.accountCapabilities.hasTrainerCapability(actor.id))) {
       throw new ForbiddenException('Only active trainers can use exercises in training programs');
     }
 
-    const exercise = await this.exercisesRepository.findById(id, {
-      isArchived: false,
-      OR: [
-        {
-          source: 'GLOBAL',
-        },
-        {
-          source: 'TRAINER_CUSTOM',
-          createdById: actor.id,
-        },
-      ],
-    });
+    const exercise = await this.exercisesRepository.findById(
+      id,
+      buildProgramExerciseLibraryWhere(actor.id),
+    );
 
     if (!exercise) {
       throw new NotFoundException('Exercise not found');
@@ -329,7 +329,7 @@ export class ExercisesService {
     tx: Prisma.TransactionClient,
     actor: ExerciseActor,
   ) {
-    const current = await this.usersService.findMyCapabilitiesForWrite(tx, actor.id);
+    const current = await this.accountCapabilities.getAccountCapabilitiesForWrite(tx, actor.id);
     if (actor.role === 'ADMIN' ? !current.admin : !current.athlete || current.admin) {
       throw new ForbiddenException('Exercise management capability changed');
     }

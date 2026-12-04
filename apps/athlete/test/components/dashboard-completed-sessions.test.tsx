@@ -18,7 +18,7 @@ vi.mock('@shared/api/use-auth-failure', () => ({
   useAuthFailure: () => onAuthFailure,
 }));
 
-import { WorkoutListRequestError } from '@features/workouts/api/workouts-list-query';
+import { WorkoutListRequestError } from '@features/workouts/client';
 import { DashboardCompletedSessions } from '@widgets/dashboard/ui/dashboard-completed-sessions';
 
 const completed = [
@@ -106,7 +106,7 @@ test('requests a server-sorted completed page rather than sorting an incomplete 
   };
   const signal = new AbortController().signal;
   await options.queryFn({ signal });
-  expect(apiGetMock).toHaveBeenCalledWith('/workouts', {
+  expect(apiGetMock).toHaveBeenCalledWith('/v1/workouts', {
     signal,
     params: {
       query: {

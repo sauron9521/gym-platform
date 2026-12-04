@@ -9,7 +9,7 @@
 
 ## Unchanged security gates
 
-The following checks remain **blocking** in regular CI where dependencies are affected and in the scheduled dependency audit:
+The following checks remain **blocking** in every regular CI run and in the daily scheduled dependency audit:
 
 ```bash
 pnpm audit --prod --audit-level high

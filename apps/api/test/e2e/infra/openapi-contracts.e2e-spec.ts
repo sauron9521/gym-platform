@@ -1,4 +1,6 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
+import { PasswordHasher } from '@nestjs/authentication';
 
 import { StandardSchemaValidationPipe } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
@@ -44,6 +46,7 @@ type OpenApiDocument = {
         responses?: Record<
           string,
           {
+            description?: string;
             content?: Record<string, { schema?: Schema }>;
           }
         >;
@@ -190,6 +193,7 @@ describe('OpenAPI / HTTP contract regression (PostgreSQL)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
+    enableUriVersioning(app);
     app.useGlobalPipes(new StandardSchemaValidationPipe());
     enableOpenApi(app);
     await app.init();
@@ -225,6 +229,129 @@ describe('OpenAPI / HTTP contract regression (PostgreSQL)', () => {
       await app?.close();
     }
   }, 20_000);
+
+  it('documents every existing non-204 success response with content or an intentional void description', () => {
+    const missing: string[] = [];
+    for (const [path, methods] of Object.entries(document.paths ?? {})) {
+      for (const [method, operation] of Object.entries(methods)) {
+        for (const [status, response] of Object.entries(operation.responses ?? {})) {
+          if (
+            status.startsWith('2') &&
+            status !== '204' &&
+            !Object.values(response.content ?? {}).some((content) => content.schema)
+          ) {
+            missing.push(method + ' ' + path + ' ' + status);
+            expect(response.description).toContain('no response body');
+          }
+        }
+      }
+    }
+    expect(missing.sort()).toEqual([
+      'post /auth/email/verification 202',
+      'post /auth/password-reset/forgot 202',
+    ]);
+    const avatar = document.paths?.['/avatars/{key}']?.get?.responses?.['200']?.content;
+    expect(Object.keys(avatar ?? {}).sort()).toEqual(['image/jpeg', 'image/png', 'image/webp']);
+    for (const media of Object.values(avatar ?? {})) {
+      expect(media.schema).toEqual({ type: 'string', format: 'binary' });
+    }
+    expect(responseSchema(document, '/users/me', 'patch', 200)).toEqual(
+      responseSchema(document, '/users/me', 'get', 200),
+    );
+  });
+
+  it('validates actual health, profile update, session list and measurement CRUD JSON against OpenAPI', async () => {
+    const http = request(app!.getHttpServer());
+    for (const path of ['/health/live', '/health/ready']) {
+      const res = await http.get(path);
+      expect(res.status).toBe(200);
+      assertValidResponse(res.body, responseSchema(document, path, 'get', 200), document);
+    }
+    const password = 'OpenAPI-Contract-Strong-123!';
+    const email = 'openapi-contract-' + randomUUID() + '@example.test';
+    const user = await prisma.user.create({
+      data: { email, passwordHash: await app!.get(PasswordHasher).hash(password), role: 'ATHLETE' },
+      select: { id: true },
+    });
+    try {
+      const login = await http
+        .post('/auth/login')
+        .set('User-Agent', 'OpenAPI contract fixture')
+        .send({ email, password });
+      expect(login.status).toBe(200);
+      const headers = login.headers['set-cookie'];
+      const cookie = (Array.isArray(headers) ? headers : headers ? [headers] : [])
+        .map((value) => value.split(';')[0])
+        .find((value) => value?.startsWith('__Host-sid='));
+      expect(cookie).toBeDefined();
+      const profile = await http
+        .patch('/users/me')
+        .set('Cookie', cookie!)
+        .send({ height: 193, weight: 81.25, birthday: '1998-01-01' });
+      expect(profile.status).toBe(200);
+      assertValidResponse(
+        profile.body,
+        responseSchema(document, '/users/me', 'patch', 200),
+        document,
+      );
+      expect(profile.body.profile).toMatchObject({
+        height: 193,
+        weight: 81.25,
+        birthday: '1998-01-01',
+      });
+      expect(profile.body).not.toHaveProperty('passwordHash');
+      expect(profile.body.profile).not.toHaveProperty('avatarKey');
+      const sessions = await http.get('/auth/sessions').set('Cookie', cookie!);
+      expect(sessions.status).toBe(200);
+      expect(sessions.body).toHaveLength(1);
+      assertValidResponse(
+        sessions.body,
+        responseSchema(document, '/auth/sessions', 'get', 200),
+        document,
+      );
+      expect(sessions.body[0].current).toBe(true);
+      const created = await http
+        .post('/body-measurements')
+        .set('Cookie', cookie!)
+        .send({ weightKg: 81.25 });
+      expect(created.status).toBe(201);
+      assertValidResponse(
+        created.body,
+        responseSchema(document, '/body-measurements', 'post', 201),
+        document,
+      );
+      expect(created.body.weightKg).toBe(81.25);
+      expect(created.body.bodyFatPct).toBeNull();
+      const list = await http.get('/body-measurements').set('Cookie', cookie!);
+      expect(list.status).toBe(200);
+      assertValidResponse(
+        list.body,
+        responseSchema(document, '/body-measurements', 'get', 200),
+        document,
+      );
+      expect(list.body.data).toHaveLength(1);
+      const detailPath = '/body-measurements/' + created.body.id;
+      const detail = await http.get(detailPath).set('Cookie', cookie!);
+      expect(detail.status).toBe(200);
+      assertValidResponse(
+        detail.body,
+        responseSchema(document, '/body-measurements/{id}', 'get', 200),
+        document,
+      );
+      const updated = await http.patch(detailPath).set('Cookie', cookie!).send({ waistCm: 82.5 });
+      expect(updated.status).toBe(200);
+      assertValidResponse(
+        updated.body,
+        responseSchema(document, '/body-measurements/{id}', 'patch', 200),
+        document,
+      );
+      expect(updated.body.waistCm).toBe(82.5);
+    } finally {
+      await prisma.bodyMeasurement.deleteMany({ where: { userId: user.id } });
+      await prisma.profile.deleteMany({ where: { userId: user.id } });
+      await prisma.user.delete({ where: { id: user.id } });
+    }
+  }, 30_000);
 
   it('publishes OVRANTO branding without changing the API documentation URLs', async () => {
     const json = await request(app!.getHttpServer()).get('/api/openapi.json');
@@ -416,6 +543,27 @@ describe('OpenAPI / HTTP contract regression (PostgreSQL)', () => {
         statuses: [String(status)],
       });
     }
+  });
+
+  it.each([
+    ['/exercises', 'ExercisesController_findMany'],
+    ['/exercises/{id}', 'ExercisesController_findOne'],
+    ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
+    ['/exercises/equipment', 'ExercisesController_listEquipment'],
+    ['/trainer-athletes', 'TrainerAthletesController_findMany'],
+    ['/trainer-athletes/{id}', 'TrainerAthletesController_findOne'],
+    ['/trainer-dashboard/overview', 'TrainerDashboardController_overview'],
+    [
+      '/trainer-dashboard/clients/{relationId}/progress',
+      'TrainerDashboardController_clientProgress',
+    ],
+  ])('documents both URI forms of %s with distinct operation IDs', (path, id) => {
+    const legacy = document.paths?.[path]?.get;
+    expect(legacy?.operationId).toBe(id);
+    expect(document.paths?.[`/v1${path}`]?.get).toEqual({
+      ...legacy,
+      operationId: `${id}_v1`,
+    });
   });
 
   it('does not publish the removed legacy root route in OpenAPI', () => {

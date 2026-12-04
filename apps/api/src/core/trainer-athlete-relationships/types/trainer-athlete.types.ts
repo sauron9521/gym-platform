@@ -1,4 +1,4 @@
-import type { Prisma, Role, TrainerAthleteStatus } from '#prisma/client';
+import type { Prisma, Role, TrainerAthleteRelationshipStatus } from '#prisma/client';
 
 export type TrainerAthleteActor = {
   id: string;
@@ -12,7 +12,7 @@ export type CreateTrainerAthleteInput = {
 export type TrainerAthleteListQuery = {
   page: number;
   limit: number;
-  status?: TrainerAthleteStatus;
+  status?: TrainerAthleteRelationshipStatus;
   scope?: 'trainer';
 };
 
@@ -21,8 +21,8 @@ export type TerminateTrainerAthleteInput = {
 };
 
 export type FindManyTrainerAthletesParams = {
-  where: Prisma.TrainerAthleteWhereInput;
+  where: Prisma.TrainerAthleteRelationshipWhereInput;
   skip: number;
   take: number;
-  orderBy?: Prisma.TrainerAthleteOrderByWithRelationInput[];
+  orderBy?: Prisma.TrainerAthleteRelationshipOrderByWithRelationInput[];
 };

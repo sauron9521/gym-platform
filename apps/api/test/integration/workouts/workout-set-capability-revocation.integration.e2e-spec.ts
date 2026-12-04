@@ -143,7 +143,7 @@ describe('Workout set write authorization races (PostgreSQL)', () => {
       let pending: Promise<unknown> | undefined;
       try {
         await held;
-        expect((await users.findMyCapabilities(athleteId)).athlete).toBe(true);
+        expect((await users.getAccountCapabilities(athleteId)).athlete).toBe(true);
 
         pending = workouts
           .updateSet(
@@ -219,7 +219,7 @@ describe('Workout set write authorization races (PostgreSQL)', () => {
           workoutId,
           athleteId,
           authorize: async (tx) => {
-            assertWorkoutAthlete(await users.findMyCapabilitiesForWrite(tx, athleteId));
+            assertWorkoutAthlete(await users.getAccountCapabilitiesForWrite(tx, athleteId));
           },
         },
       ),

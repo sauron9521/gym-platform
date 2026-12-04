@@ -4,22 +4,28 @@ The identifier table records the names at inventory time and their approved targ
 
 ## Approved identifiers
 
-| ID    | Inventory name        | Target                                              | Stage     | Status                             |
-| ----- | --------------------- | --------------------------------------------------- | --------- | ---------------------------------- |
-| NR001 | gym-platform          | ovranto (repository/root workspace)                 | NM04/NM10 | Root migrated; repository approved |
-| NR002 | @gym/*                | @ovranto/*                                          | NM04      | Migrated                           |
-| NR003 | apps/web              | apps/athlete                                        | NM03      | Migrated                           |
-| NR004 | apps/landing          | apps/website                                        | NM03      | Migrated                           |
-| NR005 | core/auth             | core/authentication                                 | NM05.1    | Migrated                           |
-| NR006 | core/users            | core/accounts                                       | NM05.2    | Migrated                           |
-| NR007 | core/trainer-athletes | core/trainer-athlete-relationships                  | NM05.3    | Migrated                           |
-| NR008 | Gym API               | OVRANTO API                                         | NM02      | Approved                           |
-| NR009 | GYM_API_INTERNAL_URL  | OVRANTO_API_INTERNAL_URL                            | NM09      | Approved target                    |
-| NR010 | apps/api/src/api      | apps/api/src/interfaces                             | NM05.0    | Migrated                           |
-| NR011 | #src/*                | `#core/*`, `#interfaces/*`, `#common/*`, `#infra/*` | NM05/NM06 | Accepted on reviewed main          |
-| NR012 | @/*                   | FSD layer aliases                                   | NM03/NM07 | Approved target                    |
+| ID    | Inventory name        | Target                                              | Stage     | Status                                               |
+| ----- | --------------------- | --------------------------------------------------- | --------- | ---------------------------------------------------- |
+| NR001 | gym-platform          | ovranto (repository/root workspace)                 | NM04/NM10 | Migrated; scoped acceptance; residual risks retained |
+| NR002 | @gym/*                | @ovranto/*                                          | NM04      | Migrated                                             |
+| NR003 | apps/web              | apps/athlete                                        | NM03      | Migrated                                             |
+| NR004 | apps/landing          | apps/website                                        | NM03      | Migrated                                             |
+| NR005 | core/auth             | core/authentication                                 | NM05.1    | Migrated                                             |
+| NR006 | core/users            | core/accounts                                       | NM05.2    | Migrated                                             |
+| NR007 | core/trainer-athletes | core/trainer-athlete-relationships                  | NM05.3    | Migrated                                             |
+| NR008 | Gym API               | OVRANTO API                                         | NM02      | Migrated                                             |
+| NR009 | GYM_API_INTERNAL_URL  | OVRANTO_API_INTERNAL_URL                            | NM09      | Dual-name compatibility; retirement pending          |
+| NR010 | apps/api/src/api      | apps/api/src/interfaces                             | NM05.0    | Migrated                                             |
+| NR011 | #src/*                | `#core/*`, `#interfaces/*`, `#common/*`, `#infra/*` | NM05/NM06 | Accepted on reviewed main                            |
+| NR012 | @/*                   | FSD layer aliases                                   | NM03/NM07 | Athlete/Website retired in #1142; others active      |
 
 NR005–NR007 and NR010 are reconciled in the [NM05 backend acceptance record](nm05-backend-acceptance.md). NR011 is accepted on main f073833f after NM06.7. See the [NM06.8 acceptance record](nm06-backend-acceptance.md) for verified evidence and remaining risk-based internal naming work.
+
+NM08: the [initial REST/OpenAPI/Prisma naming audit](nm08-contract-database-naming-audit.md) and [scoped final acceptance](nm08-final-acceptance.md) reconcile eleven dispositions against reviewed main 0bf335a6. NM08.2–NM08.4 are merged; logical Profile heightCm/weightKg and TrainerAthleteRelationship/TrainerAthleteRelationshipStatus are implemented, all physical identifiers and existing wire contracts preserved. Final scoped acceptance merged in #1147. API03, LF02 and NM11 remain separate.
+
+NM09: [infrastructure naming audit and compatibility sequence](nm09-infrastructure-naming-audit.md) records R1–R15 and IN01–IN20; NR009 dual-name resolution and source producers are implemented in [NM09.2–NM09.3](nm09-api-origin-compatibility.md), merged in #1149; retirement requires adjacent-artifact and operator compatibility evidence. [NM09.4–NM09.5](nm09-build-tooling-image-names.md) updates standalone flags, internal fixture keys and mutable image tags, merged in #1150; legacy build aliases remain readable. [NM09.6 operational continuity](nm09-operational-continuity.md) and [NM09.7 scoped acceptance](nm09-final-acceptance.md) reconcile IN01–IN20 and R1–R15, merged in #1151. Existing Compose project, volume, release artifact, metric, systemd and persisted resource identities remain protected; no active infrastructure cutover authorized.
+
+NM10: [repository rename readiness](nm10-repository-rename-readiness.md) records exact repository ID, ruleset and trust-boundary findings RR01–RR12. [NM10.2a](nm10-repository-identity.md) pins the immutable numeric repository ID, exact names and artifact namespace; legacy release execution remains gated. [NM10.2b](nm10-full-stack-artifact-era.md) separates current repository metadata from original signer and full-stack digest identity; candidate pair binding does not authorize cross-era activation. [NM10.2c](nm10-full-stack-digest-recovery.md) shares exact digest-set and forward-pair checks across render-only Compose and advisory recovery, preserving legacy-only executable gates. [NM10.2d.1](nm10-api-digest-identity.md) shares API-only digest identity and strengthens historical host receipt checks without enabling canonical execution. [NM10.2d.2](nm10-api-signed-artifact-era.md) shares the attestation verifier and adds isolated API v1 signed-manifest/OCI verification without a live canonical execution path. [NM10.2e](nm10-project-identity.md) resolves current repository metadata by stable ID and matches Project links and Issue items by Node ID; no live Project mutation. [NM10.4–NM10.5f cutover evidence](nm10-cutover-inventory.md) records the separately approved rename, canonical API-only and full-stack publication, and successful isolated cross-era runtime rollback. NR001 repository rename is executed; [NM10.6 scoped reconciliation](nm10-cutover-inventory.md) records verified workstation evidence, owner-deferred second copy and remaining integration limitations. Production and active resource changes require independent owner GO.
 
 ## Business glossary
 
@@ -50,20 +56,24 @@ NR005–NR007 and NR010 are reconciled in the [NM05 backend acceptance record](n
 
 Prefer Trainer over Coach, Athlete over Client in the coaching context, distinguish Workout from Training Program, Authentication from Authorization, body weight from exercise weight; preserve technical API Client and session terminology. Future vocabulary candidates subscriptions, billing, entitlements, integrations, feature-flags, data-exports, client-releases, ai-coaching do not approve module creation.
 
+The [NM12 final scoped acceptance](nm12-final-acceptance.md) reconciles the current registry and NA01–NA15; owner merge and independent live gates remain required.
+
 ## Exceptions and deferred decisions
 
-| Identifier                                                                       | Category      | Treatment                                                   |
-| -------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------- |
-| /auth, /users, /trainer-athletes and all existing REST routes                    | Compatibility | Retain wire contracts                                       |
-| User, Profile                                                                    | Permanent     | Distinct domain terms                                       |
-| TrainerAthlete, TrainerAthleteStatus, trainer_athletes                           | Compatibility | Logical rename candidate only; physical names preserved     |
-| DATABASE_URL, NODE_ENV, framework variables                                      | Framework     | Preserve tool contracts                                     |
-| page.tsx, layout.tsx, _layout.tsx                                                | Framework     | Preserve routing conventions                                |
-| Gym Platform historical records and pinned evidence                              | Historical    | Preserve accurate history                                   |
-| Applied Prisma migrations                                                        | Historical    | Never rewrite                                               |
-| @/_                                                                              | Temporary     | Remove only after resolution audit and migration acceptance |
-| #mail/*                                                                          | Candidate     | Review ownership before adding                              |
-| Mobile slug/scheme, bundle/application IDs, DNS, database/Redis/volumes, secrets | External      | Separate GO and migration assessment                        |
+| Identifier                                                                                            | Category      | Treatment                                                   |
+| ----------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------- |
+| /auth, /users, /trainer-athletes and all existing REST routes                                         | Compatibility | Retain wire contracts                                       |
+| User, Profile                                                                                         | Permanent     | Distinct domain terms                                       |
+| TrainerAthlete (Outbox kind), TrainerAthleteStatus (physical enum), trainer_athletes (physical table) | Compatibility | Logical model/enum renamed; persisted names retained        |
+| DATABASE_URL, NODE_ENV, framework variables                                                           | Framework     | Preserve tool contracts                                     |
+| page.tsx, layout.tsx, _layout.tsx                                                                     | Framework     | Preserve routing conventions                                |
+| Gym Platform historical records and pinned evidence                                                   | Historical    | Preserve accurate history                                   |
+| Applied Prisma migrations                                                                             | Historical    | Never rewrite                                               |
+| @/_                                                                                                   | Temporary     | Remove only after resolution audit and migration acceptance |
+| #mail/*                                                                                               | Candidate     | Review ownership before adding                              |
+| Mobile slug/scheme, bundle/application IDs, DNS, database/Redis/volumes, secrets                      | External      | Separate GO and migration assessment                        |
+
+NR012: the [NM07 client acceptance](nm07-client-acceptance.md) records the baseline. The [Athlete and Website retirement review](nr012-web-alias-retirement.md) removes their unused TypeScript/Vitest catch-all mappings and extends the required graph gate to reject retired original specifiers. Trainer, Admin and Mobile retain active root aliases until their own bounded migration; global NR012 remains partial.
 
 Temporary exceptions require a review condition and linked owning issue; do not treat a temporary alias as permanent permission to bypass a boundary.
 

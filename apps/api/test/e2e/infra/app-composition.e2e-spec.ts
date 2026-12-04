@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { readFileSync } from 'node:fs';
 import { MODULE_METADATA } from '@nestjs/common/constants';
 import type { INestApplication } from '@nestjs/common';
@@ -167,6 +168,7 @@ describe('Production AppModule composition (HTTP + PostgreSQL)', () => {
     // No test-only feature imports: they could hide a missing production edge.
     const fixture = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = fixture.createNestApplication();
+    enableUriVersioning(app);
     await app.init();
   }, 30_000);
 

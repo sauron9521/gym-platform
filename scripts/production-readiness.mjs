@@ -7,10 +7,13 @@ import { lstat, readFile, mkdir, writeFile } from 'node:fs/promises';
 import { isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PHASES } from './staging-upgrade-rollback.mjs';
+import { validateApiForwardPair, validateApiHostCandidate } from './api-digest-identity.mjs';
 
-const REPO = 'sauron9521/gym-platform';
-const RUNTIME = /^ghcr\.io\/sauron9521\/gym-platform@sha256:[a-f0-9]{64}$/;
-const MIGRATE = /^ghcr\.io\/sauron9521\/gym-platform-migrate@sha256:[a-f0-9]{64}$/;
+import {
+  assertRepository,
+  matchesRepository,
+  legacyRepository as REPO,
+} from './repository-identity.mjs';
 const SHA = /^[a-f0-9]{40}$/;
 const ID = /^[1-9][0-9]{0,15}$/;
 const EVIDENCE_ID = /^[A-Za-z0-9][A-Za-z0-9._:/-]{7,127}$/;
@@ -38,7 +41,7 @@ const HOST_REQUIRED = [
 
 function requireRun(value, id, name, path) {
   assert.equal(value?.id, Number(id), 'Wrong ' + name + ' run identity');
-  assert.equal(value?.repository?.full_name, REPO, 'Wrong repository');
+  assertRepository(value?.repository, REPO);
   assert.equal(value?.path, path, 'Untrusted workflow');
   assert.equal(value?.event, 'workflow_dispatch', 'Not manually dispatched');
   assert.equal(value?.head_branch, 'main', 'Not from main');
@@ -47,13 +50,6 @@ function requireRun(value, id, name, path) {
   assert.match(value?.head_sha ?? '', SHA);
   assert.match(value?.created_at ?? '', /^\d{4}-\d{2}-\d{2}T/);
   assert.ok(Number.isFinite(Date.parse(value.created_at)), 'Invalid run timestamp');
-}
-
-function requirePair(pair) {
-  assert.match(pair?.runtime ?? '', RUNTIME);
-  assert.match(pair?.migrate ?? '', MIGRATE);
-  assert.match(pair?.sourceSha ?? '', SHA);
-  assert.match(pair?.publishSha ?? '', SHA);
 }
 
 export function validateReadOnlyRequest(env) {
@@ -79,7 +75,7 @@ export function selectSuccessfulSourceCI(runs, sourceSha, publisher) {
   assert.equal(publisher?.status, 'completed');
   const candidates = runs.workflow_runs.filter(
     (run) =>
-      run?.repository?.full_name === REPO &&
+      matchesRepository(run?.repository, REPO) &&
       run?.path === '.github/workflows/ci.yml' &&
       run?.event === 'push' &&
       run?.head_branch === 'main' &&
@@ -97,7 +93,7 @@ export function selectSuccessfulSourceCI(runs, sourceSha, publisher) {
 }
 
 export function verifySourceCI(ciRun, ciJobs, sourceSha, publisher) {
-  assert.equal(ciRun?.repository?.full_name, REPO, 'Wrong CI repository');
+  assertRepository(ciRun?.repository, REPO);
   assert.equal(ciRun?.path, '.github/workflows/ci.yml', 'Wrong CI workflow');
   assert.equal(ciRun?.event, 'push', 'CI must run from a main push');
   assert.equal(ciRun?.head_branch, 'main', 'Wrong CI branch');
@@ -131,11 +127,7 @@ export function verifyReleaseEvidence(input) {
   assert.equal(stagingReceipt?.kind, 'disposable-two-signed-release-upgrade-rollback');
   assert.equal(stagingReceipt?.result, 'passed', 'Staging result failed');
   assert.equal(stagingReceipt?.runId, stagingRunId);
-  requirePair(stagingReceipt?.previous);
-  requirePair(stagingReceipt?.target);
-  assert.notEqual(stagingReceipt.previous.runtime, stagingReceipt.target.runtime);
-  assert.notEqual(stagingReceipt.previous.migrate, stagingReceipt.target.migrate);
-  assert.notEqual(stagingReceipt.previous.sourceSha, stagingReceipt.target.sourceSha);
+  validateApiForwardPair(stagingReceipt?.previous, stagingReceipt?.target);
   assert.deepEqual(
     stagingReceipt.checks,
     PHASES.map((stage) => ({ stage, result: 'passed' })),
@@ -231,24 +223,20 @@ export function evaluateOperatorApproval(releaseReport, approval, env, now = new
   ) {
     fail('Trusted release-evidence report missing or invalid');
   }
+  try {
+    validateApiHostCandidate(env);
+  } catch {
+    fail('Requested production digest or current image identity is invalid');
+  }
   if (
-    !RUNTIME.test(env?.DEPLOY_RUNTIME_IMAGE ?? '') ||
-    !MIGRATE.test(env?.DEPLOY_MIGRATE_IMAGE ?? '') ||
-    !SHA.test(env?.SOURCE_SHA ?? '') ||
-    !SHA.test(env?.PUBLISH_SHA ?? '') ||
-    !RUNTIME.test(releaseReport?.runtime ?? '') ||
-    !MIGRATE.test(releaseReport?.migrate ?? '') ||
-    env.DEPLOY_RUNTIME_IMAGE !== releaseReport.runtime ||
-    env.DEPLOY_MIGRATE_IMAGE !== releaseReport.migrate ||
-    env.SOURCE_SHA !== releaseReport.sourceSha ||
-    env.PUBLISH_SHA !== releaseReport.publisherSha
+    env?.DEPLOY_RUNTIME_IMAGE !== releaseReport?.runtime ||
+    env?.DEPLOY_MIGRATE_IMAGE !== releaseReport?.migrate ||
+    env?.SOURCE_SHA !== releaseReport?.sourceSha ||
+    env?.PUBLISH_SHA !== releaseReport?.publisherSha
   ) {
     fail('Requested production digest and source do not match verified release');
   }
   const expectedCurrent = env?.EXPECTED_CURRENT_IMAGE;
-  if (!(expectedCurrent === 'none' || RUNTIME.test(expectedCurrent ?? ''))) {
-    fail('Expected current image is missing or untrusted');
-  }
   if (approval?.schemaVersion !== 1 || approval?.kind !== 'private-production-change-approval') {
     fail('Private operator approval is absent');
   }

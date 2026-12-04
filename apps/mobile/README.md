@@ -396,14 +396,16 @@ network-failure behavior still need physical-device testing.
 ## Exercise library (search and pagination)
 
 An authenticated user can open the **Каталог вправ** from the home screen.
-The protected `/exercises` route uses typed GET /exercises with 20-item
+The protected `/exercises` route uses typed `GET /v1/exercises` with 20-item
 pagination, 300 ms debounced name search and independent muscle-group and
 equipment slug filters. TanStack infinite-query keys include the signed-in
 account and active filters, so old search results do not appear under another
-user's session. Duplicate results across pages are hidden by exercise ID.
+user's session. A `404` from the versioned list route falls back to
+`GET /exercises` while the query is active. Duplicate results across pages are hidden by exercise ID.
 
-GET /exercises/muscle-groups and GET /exercises/equipment populate filter
-choices, with per-resource error/retry states. A 401 response on any catalog
+`GET /v1/exercises/muscle-groups` and `GET /v1/exercises/equipment` populate filter
+choices, with per-resource error/retry states. If a versioned route returns
+`404`, its active query tries the corresponding unversioned route. A 401 response on any catalog
 request clears the session; other transient read errors can be retried. Failed
 next-page loads require manual retry to avoid repeated requests from FlatList
 scroll events. Pull-to-refresh is supported. No editing or creation is exposed
@@ -427,7 +429,7 @@ security settings are intentionally not editable here.
 ## Workout progress dashboard (athlete only)
 
 The protected `/progress` route reads the generated typed
-GET /workout-analytics/summary endpoint and displays completed training
+`GET /v1/workout-analytics/summary` endpoint and displays completed training
 statistics for 7, 30 or 90 days. Each period has a separate account-scoped
 TanStack Query cache. The API is athlete-only, so non-athlete users cannot
 open this route or launch analytics requests. HTTP 401 clears the verified
@@ -437,7 +439,15 @@ The dashboard shows workout count, active days, completed sets, total strength
 volume and a lightweight daily volume chart. Zero-volume days have zero-height
 bars and an all-zero range displays an explicit empty-volume message. Offline
 or server errors offer a manual retry; no other chart library is required.
-The exercise picker opens `/progress/exercises/[id]` for read-only per-exercise statistics and chart/personal-best highlights over the selected period. Device smoke verification remains a separate requirement.
+The exercise picker opens `/progress/exercises/[id]` for read-only per-exercise statistics and chart/personal-best highlights over the selected period. The summary, exercise history and previous-set hints try the
+unversioned URI only when an active v1 request returns `404`. Device smoke verification remains a separate requirement.
+
+Workout list, calendar and local reminder snapshot reads prefer `GET /v1/workouts`.
+Only an active/current `404` allows a retry via the original URI with identical
+query parameters. Calendar and reminder scope checks remain in place before and
+after the fallback. Workout details prefer `GET /v1/workouts/{id}` and use the
+same session-scoped client and canonical read proof for either URI. All
+mutations retain their existing URIs.
 
 ## Native network awareness and safe offline behavior
 
