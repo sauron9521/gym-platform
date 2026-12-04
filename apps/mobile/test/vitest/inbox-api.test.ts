@@ -79,11 +79,11 @@ describe('Mobile Inbox authenticated API', () => {
     await writeRead(h.scope, notificationId);
     await writeRead(h.scope);
     const headers = { 'x-inbox-owner': owner };
-    expect(h.get).toHaveBeenNthCalledWith(1, '/notifications/unread-count', {
+    expect(h.get).toHaveBeenNthCalledWith(1, '/v1/notifications/unread-count', {
       headers,
       signal: h.signal,
     });
-    expect(h.get).toHaveBeenNthCalledWith(2, '/notifications', {
+    expect(h.get).toHaveBeenNthCalledWith(2, '/v1/notifications', {
       headers,
       signal: h.signal,
       params: { query: { category: 'PROGRAM', unread: 'true', limit: '20', cursor: 'cursor' } },
@@ -95,6 +95,41 @@ describe('Mobile Inbox authenticated API', () => {
     expect(h.post).toHaveBeenCalledExactlyOnceWith('/notifications/read-all', { headers });
     expect(h.client.getQueryDefaults(accountQueryKeys.me(owner)).gcTime).toBe(Infinity);
   });
+  it('retries an explicitly missing inbox list URI with the same cursor and owner', async () => {
+    const h = harness();
+    const page = { data: [], nextCursor: null };
+    h.get
+      .mockResolvedValueOnce({
+        ...fail(404),
+        error: { message: 'Cannot GET /v1/notifications?limit=20&cursor=next' },
+      })
+      .mockResolvedValueOnce(ok(page));
+    await expect(readInbox(h.scope, { category: 'PROGRAM' }, 'next', h.signal)).resolves.toEqual(
+      page,
+    );
+    const options = {
+      headers: { 'x-inbox-owner': owner },
+      params: { query: { limit: '20', category: 'PROGRAM', cursor: 'next' } },
+      signal: h.signal,
+    };
+    expect(h.get.mock.calls).toEqual([
+      ['/v1/notifications', options],
+      ['/notifications', options],
+    ]);
+  });
+
+  it('does not retry a missing versioned unread URI after session replacement', async () => {
+    const h = harness();
+    h.get.mockImplementationOnce(async () => {
+      h.client.clear();
+      h.client.setQueryData(accountQueryKeys.me(owner), { id: owner });
+      return { ...fail(404), error: { message: 'Cannot GET /v1/notifications/unread-count' } };
+    });
+
+    await expect(readUnread(h.scope, h.signal)).rejects.toMatchObject({ name: 'AbortError' });
+    expect(h.get).toHaveBeenCalledOnce();
+  });
+
   it('blocks old scopes even when same owner signs in again, and never queues offline writes', async () => {
     const h = harness();
     onlineManager.setOnline(false);
@@ -144,7 +179,7 @@ describe('Mobile Inbox authenticated API', () => {
       .mockResolvedValueOnce(ok({ id: assignmentId, athleteId: owner }));
     expect(await h.coordinator.open({ notificationId })).toBe('opened');
     expect(h.get.mock.calls.map(([path]) => path)).toEqual([
-      '/notifications/{id}',
+      '/v1/notifications/{id}',
       '/v1/training-programs/assignments/{assignmentId}',
     ]);
     expect(h.navigate).toHaveBeenCalledExactlyOnceWith({

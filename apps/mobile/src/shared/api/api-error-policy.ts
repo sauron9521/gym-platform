@@ -65,6 +65,7 @@ export function isMissingMobileReadRoute(
     typeof error === 'object' &&
     error !== null &&
     'message' in error &&
-    error.message === 'Cannot GET ' + path
+    typeof error.message === 'string' &&
+    (error.message === 'Cannot GET ' + path || error.message.startsWith('Cannot GET ' + path + '?'))
   );
 }
