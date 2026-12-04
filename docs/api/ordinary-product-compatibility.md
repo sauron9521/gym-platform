@@ -112,3 +112,12 @@ E2E were in progress ([CI](https://github.com/sauron9521/ovranto/actions/runs/47
 Do not close #288, mark R4e complete or claim Beta readiness based on this
 inventory. No new epic, duplicate issue, migration, grant or production
 change.
+
+## R4e.2 — mapping and DTO decision proposal
+
+See [R4e.2 mapping proposal](ordinary-identity-mapping.md) for the recommended
+future normalization of reviewed legacy ADMIN identities, preservation of
+ordinary DTO semantics and the newly identified confirmed-factor ordinary
+credential dependency. Owner approval and real account dispositions are
+still required; no runtime or migration change. Existing password-only
+MFA fences must remain intact.
