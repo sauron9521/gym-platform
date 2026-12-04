@@ -160,3 +160,20 @@ No checks have been removed. Parallel rehearsal jobs add runner setup
 overhead; compare actual elapsed and runner-seconds with the performance
 report before widening the allowlist. This increment does not establish a
 measured performance improvement.
+
+## Docker build reuse (CIO06, first increment)
+
+The API Docker job builds runtime and migration images with exact checkout
+revision and target labels. Full-scope CI invokes the disposable full-stack
+rehearsal with `--reuse-ci-api`: both local images must exist, match the
+checkout SHA and have distinct immutable image IDs. They are retagged by ID
+into the random rehearsal project; only the four frontend images are built
+by Compose. Missing or mismatched images fail closed. Cleanup removes only
+the rehearsal tags and disposable resources, not the source CI tags.
+
+Local default/load rehearsals and signed release verification remain
+unchanged. The four separate frontend Docker smoke jobs remain independent
+and required. This avoids two repeated API build invocations without
+transferring images across runners or weakening release evidence. Layer-cache
+hits may already make repeated builds inexpensive; compare job and step
+timings before consolidating additional builds.

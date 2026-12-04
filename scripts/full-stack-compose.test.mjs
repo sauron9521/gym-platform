@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'vitest';
-import { reportRehearsalStartupFailure } from './full-stack-rehearsal.mjs';
+import {
+  reportRehearsalStartupFailure,
+  resolveCiApiImages,
+  runFullStackRehearsal,
+} from './full-stack-rehearsal.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const full = read('infra/docker/compose.full-stack.yaml');
@@ -83,4 +87,72 @@ test('unavailable startup diagnostics do not throw or disclose subprocess errors
     'Rehearsal service states: unavailable',
     'Rehearsal PostgreSQL logs: unavailable',
   ]);
+});
+
+test('CI reuses only exact-checkout runtime and migration image identities', () => {
+  const sourceSha = 'a'.repeat(40);
+  const env = { GITHUB_ACTIONS: 'true', GITHUB_SHA: sourceSha };
+  const tags = [];
+  const inspect = (tag) => {
+    tags.push(tag);
+    const target = tag === 'ovranto-api:runtime-ci' ? 'runtime' : 'migrate';
+    return {
+      Id: 'sha256:' + (target === 'runtime' ? '1' : '2').repeat(64),
+      Config: {
+        Labels: { 'org.opencontainers.image.revision': sourceSha, 'org.ovranto.ci.target': target },
+      },
+    };
+  };
+  assert.deepEqual(resolveCiApiImages({ env, sourceSha, inspect }), {
+    api: 'sha256:' + '1'.repeat(64),
+    migrate: 'sha256:' + '2'.repeat(64),
+  });
+  assert.deepEqual(tags, ['ovranto-api:runtime-ci', 'ovranto-api:migrate-ci']);
+  for (const invalid of [
+    { env: { ...env, GITHUB_ACTIONS: 'false' } },
+    { env: { ...env, GITHUB_SHA: 'b'.repeat(40) } },
+    { sourceSha: 'main' },
+    { inspect: () => ({ Id: 'latest' }) },
+    {
+      inspect: (tag) => {
+        const image = inspect(tag);
+        image.Config.Labels['org.opencontainers.image.revision'] = 'b'.repeat(40);
+        return image;
+      },
+    },
+    {
+      inspect: (tag) => {
+        const image = inspect(tag);
+        image.Config.Labels['org.ovranto.ci.target'] = 'wrong';
+        return image;
+      },
+    },
+    { inspect: (tag) => ({ ...inspect(tag), Id: 'sha256:' + '1'.repeat(64) }) },
+  ]) {
+    assert.throws(() => resolveCiApiImages({ env, sourceSha, inspect, ...invalid }));
+  }
+  assert.match(
+    workflow,
+    /--target runtime --label "org.opencontainers.image.revision=\$GITHUB_SHA" --label org.ovranto.ci.target=runtime/,
+  );
+  assert.match(
+    workflow,
+    /--target migrate --label "org.opencontainers.image.revision=\$GITHUB_SHA" --label org.ovranto.ci.target=migrate/,
+  );
+  assert.match(workflow, /run: node scripts\/full-stack-rehearsal\.mjs --reuse-ci-api/);
+  assert.match(
+    runner,
+    /imageServices.filter\(\(service\) => !Object.hasOwn\(ciImages, service\)\)/,
+  );
+});
+
+test('CI reuse cannot bypass signed-release or load-rehearsal boundaries', async () => {
+  await assert.rejects(
+    runFullStackRehearsal({ reuseCiApi: true, signedImages: {} }),
+    /cannot be combined/,
+  );
+  await assert.rejects(
+    runFullStackRehearsal({ reuseCiApi: true, loadProfile: true }),
+    /cannot be combined/,
+  );
 });
