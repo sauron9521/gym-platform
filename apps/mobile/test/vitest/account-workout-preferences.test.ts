@@ -170,9 +170,49 @@ describe('account workout preference transport', () => {
     expect(
       queryClient.getQueryData(accountQueryKeys.workoutPreferences('athlete-b')),
     ).toBeUndefined();
-    expect(api.GET).toHaveBeenCalledOnce();
+    expect(api.GET).toHaveBeenCalledExactlyOnceWith('/v1/users/me/preferences/workouts', {
+      signal: expect.any(AbortSignal),
+    });
     expect(api.POST).not.toHaveBeenCalled();
     expect(api.PATCH).not.toHaveBeenCalled();
+    queryClient.clear();
+  });
+
+  it('uses the legacy GET after an explicit missing-route response and keeps the request signal', async () => {
+    const { api, scope } = transport();
+    const queryClient = new QueryClient();
+    api.GET.mockResolvedValueOnce({
+      response: { status: 404 },
+      error: { message: 'Cannot GET /v1/users/me/preferences/workouts' },
+    });
+    await expect(queryClient.fetchQuery(workoutPreferencesQueryOptions(scope))).resolves.toEqual(
+      saved,
+    );
+    const options = { signal: expect.any(AbortSignal) };
+    expect(api.GET.mock.calls).toEqual([
+      ['/v1/users/me/preferences/workouts', options],
+      ['/users/me/preferences/workouts', options],
+    ]);
+    expect(api.GET.mock.calls[1]?.[1]).toEqual(api.GET.mock.calls[0]?.[1]);
+    queryClient.clear();
+  });
+
+  it('does not fall back if the account changes while the first GET is pending', async () => {
+    const { api, scope, expire } = transport();
+    const queryClient = new QueryClient();
+    api.GET.mockImplementationOnce(async () => {
+      expire();
+      return {
+        response: { status: 404 },
+        error: { message: 'Cannot GET /v1/users/me/preferences/workouts' },
+      };
+    });
+    await expect(
+      queryClient.fetchQuery(workoutPreferencesQueryOptions(scope)),
+    ).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    expect(api.GET).toHaveBeenCalledOnce();
     queryClient.clear();
   });
 

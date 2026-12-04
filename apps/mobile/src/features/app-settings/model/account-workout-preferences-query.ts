@@ -2,6 +2,7 @@ import { onlineManager, queryOptions } from '@tanstack/react-query';
 
 import type { createMobileApi } from '@/shared/api/client';
 import {
+  isMissingMobileReadRoute,
   isSessionExpired,
   MobileSessionExpiredError,
   mobileReadError,
@@ -13,7 +14,8 @@ import {
   type WorkoutPreferencePatch,
 } from './account-workout-preferences';
 
-const path = '/users/me/preferences/workouts' as const;
+const path = '/users/me/preferences/workouts';
+const readPath = '/v1/users/me/preferences/workouts';
 const initializePath = '/users/me/preferences/workouts/initialize' as const;
 
 type Scope = {
@@ -51,7 +53,12 @@ export function workoutPreferencesQueryOptions(scope: Scope) {
   return queryOptions({
     queryKey: accountQueryKeys.workoutPreferences(scope.accountId),
     queryFn: async ({ signal }) => {
-      const response = await scopedApi(scope, signal).GET(path, { signal });
+      const api = scopedApi(scope, signal);
+      let response = await api.GET(readPath, { signal });
+      if (isMissingMobileReadRoute(response, readPath)) {
+        assertCurrent(scope, signal);
+        response = await api.GET(path, { signal });
+      }
       return confirmed(scope, response.response.status, response.data, signal);
     },
     retry: shouldRetryMobileRead,

@@ -1,12 +1,14 @@
-import type { paths } from '@ovranto/api-client';
+import { readCompatibleApiRoute, type paths } from '@ovranto/api-client';
 import { onlineManager, queryOptions } from '@tanstack/react-query';
 import { z } from 'zod';
 import { webApi } from '@shared/api/client';
 
-const path = '/users/me/notification-settings' as const;
-type Resource = paths[typeof path];
-export type NotificationSettings = Resource['get']['responses'][200]['content']['application/json'];
-export type SettingsPatch = Resource['patch']['requestBody']['content']['application/json'];
+const path = '/users/me/notification-settings';
+const readPath = '/v1/users/me/notification-settings';
+export type NotificationSettings =
+  paths[typeof readPath]['get']['responses'][200]['content']['application/json'];
+export type SettingsPatch =
+  paths[typeof path]['patch']['requestBody']['content']['application/json'];
 export class SettingsError extends Error {
   constructor(readonly status?: number) {
     super('Notification settings request failed');
@@ -57,11 +59,10 @@ function parse(data: unknown): NotificationSettings {
 const headers = (owner: string) => ({ 'x-notification-owner': owner });
 export const notificationSettingsKey = (owner: string) => ['notification-settings', owner] as const;
 export async function readNotificationSettings(owner: string, signal: AbortSignal) {
-  const { response, data } = await webApi.GET(path, {
-    headers: headers(owner),
-    signal,
-    cache: 'no-store',
-  });
+  const options = { headers: headers(owner), signal, cache: 'no-store' } as const;
+  const { response, data } = await readCompatibleApiRoute(readPath, signal, (versioned) =>
+    webApi.GET(versioned ? readPath : path, options),
+  );
   if (response.status !== 200) throw new SettingsError(response.status);
   return parse(data);
 }

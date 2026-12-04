@@ -194,7 +194,7 @@ describe('fresh prepared reminder evidence', () => {
       reminders: [{ workoutId: id(1), dueAt: '2026-11-27T13:00:00.000Z' }],
     });
     expect(h.get.mock.calls.map(([path]) => path)).toEqual([
-      '/users/me/notification-settings',
+      '/v1/users/me/notification-settings',
       '/v1/workouts',
     ]);
     expect(h.get.mock.calls[0]?.[1]).toMatchObject({ headers: { 'x-notification-owner': owner } });

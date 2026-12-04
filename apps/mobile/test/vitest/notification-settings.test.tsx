@@ -110,7 +110,7 @@ beforeEach(() => {
   });
   mocks.get.mockImplementation(
     async (url: string, options: { headers: Record<string, string> }) => {
-      if (url !== path) throw new Error('Unexpected GET');
+      if (url !== '/v1' + path) throw new Error('Unexpected GET');
       if (options.headers['x-notification-owner'] !== activeOwner) return fail(409);
       return ok(stored.get(activeOwner));
     },
@@ -157,10 +157,32 @@ describe('Mobile notification settings', () => {
     expect(toggle(view).props.value).toBe(false);
     expect(view.getByTestId('notification-lead-60').props.accessibilityState.checked).toBe(true);
     expect(mocks.patch).not.toHaveBeenCalled();
-    expect(mocks.get).toHaveBeenCalledWith(path, {
+    expect(mocks.get).toHaveBeenCalledWith('/v1' + path, {
       headers: { 'x-notification-owner': owner },
       signal: expect.any(AbortSignal),
     });
+  });
+
+  it('loads legacy settings only when the versioned route is missing', async () => {
+    const versioned = '/v1' + path;
+    mocks.get
+      .mockResolvedValueOnce({
+        ...fail(404),
+        error: { message: 'Cannot GET ' + versioned },
+      })
+      .mockResolvedValueOnce(ok(defaults));
+
+    const view = await render(tree());
+    await ready(view);
+    const options = {
+      headers: { 'x-notification-owner': owner },
+      signal: expect.any(AbortSignal),
+    };
+    expect(mocks.get.mock.calls).toEqual([
+      [versioned, options],
+      [path, options],
+    ]);
+    expect(mocks.patch).not.toHaveBeenCalled();
   });
 
   it('labels internal QA only in the gated build, without a permission prompt', async () => {
