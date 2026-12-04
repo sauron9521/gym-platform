@@ -1,4 +1,4 @@
-import { createTrainerServerApiClient } from './trainer-server-api';
+import { createTrainerServerApiClient, isMissingTrainerReadRoute } from './trainer-server-api';
 
 const PREVIEW_LIMIT = 5;
 type ProgramStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
@@ -24,9 +24,13 @@ export async function loadTrainerRecentPrograms(
 
   try {
     const api = createTrainerServerApiClient(cookieHeader, configuredOrigin, send);
-    const response = await api.GET('/training-programs', {
+    const options = {
       params: { query: { page: 1, limit: PREVIEW_LIMIT } },
-    });
+    };
+    let response = await api.GET('/v1/training-programs', options);
+    if (isMissingTrainerReadRoute(response, '/v1/training-programs')) {
+      response = await api.GET('/training-programs', options);
+    }
     if (response.response.status === 401) return { kind: 'unauthenticated' };
     if (response.response.status === 403) return { kind: 'forbidden' };
     if (response.response.status !== 200 || !response.data) return { kind: 'unavailable' };
