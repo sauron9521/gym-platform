@@ -14,7 +14,8 @@ import { PublicExercisesController } from '#interfaces/public/exercises/controll
 let app: INestApplication;
 const muscleGroups = [{ id: 'chest-id', slug: 'chest', name: 'Chest' }];
 const listMuscleGroups = vi.fn().mockResolvedValue(muscleGroups);
-const listEquipment = vi.fn().mockResolvedValue([]);
+const equipment = [{ id: 'barbell-id', slug: 'barbell', name: 'Barbell' }];
+const listEquipment = vi.fn().mockResolvedValue(equipment);
 
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
@@ -36,21 +37,24 @@ afterAll(async () => {
   await app?.close();
 });
 
-it('shares one read budget between the legacy and v1 muscle group routes', async () => {
+it('shares each taxonomy read budget between the legacy and v1 routes', async () => {
   const server = app.getHttpServer();
-  const legacy = '/exercises/muscle-groups';
-  const versioned = '/v1/exercises/muscle-groups';
   const { limit } = RATE_LIMIT_POLICIES.read;
 
-  for (let index = 0; index < limit; index++) {
-    const path = index % 2 === 0 ? legacy : versioned;
-    await request(server).get(path).expect(200, muscleGroups);
+  for (const [legacy, payload, handler] of [
+    ['/exercises/muscle-groups', muscleGroups, listMuscleGroups],
+    ['/exercises/equipment', equipment, listEquipment],
+  ] as const) {
+    const versioned = `/v1${legacy}`;
+    for (let index = 0; index < limit; index++) {
+      const path = index % 2 === 0 ? legacy : versioned;
+      await request(server).get(path).expect(200, payload);
+    }
+
+    await request(server).get(legacy).expect(429);
+    await request(server).get(versioned).expect(429);
+    expect(handler).toHaveBeenCalledTimes(limit);
   }
 
-  await request(server).get(legacy).expect(429);
-  await request(server).get(versioned).expect(429);
-  expect(listMuscleGroups).toHaveBeenCalledTimes(limit);
-
-  await request(server).get('/exercises/equipment').expect(200, []);
-  expect(listEquipment).toHaveBeenCalledOnce();
+  await request(server).get('/v2/exercises/equipment').expect(404);
 }, 20_000);
