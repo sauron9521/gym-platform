@@ -2,6 +2,11 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Prisma } from '#prisma/client';
 import type { AppConfigService } from '#common/config/app-config.types';
+import {
+  hasPersistedAdminPermissions,
+  parseAdminPermissionRequirement,
+  type AdminPermission,
+} from '#common/rbac/admin-permissions';
 import { parseOperatorSuperAdminIds } from '#common/rbac/operator-superadmin-allowlist';
 import { compareAdminPermissionModels } from '../policies/admin-membership-shadow.policy.js';
 import { AdminMembershipRepository } from '../repositories/admin-membership.repository.js';
@@ -24,6 +29,26 @@ export class AdminMembershipReaderService implements AdminMembershipReader {
     lockMode?: 'skip-locked',
   ) {
     return this.repository.findCurrentRoleForWrite(tx, userId, lockMode);
+  }
+
+  async hasCurrentPermissions(userId: string, required: readonly AdminPermission[]) {
+    const permissions = parseAdminPermissionRequirement(required);
+    if (!permissions) return false;
+    return hasPersistedAdminPermissions(await this.readCurrentStaffRole(userId), permissions);
+  }
+
+  async hasCurrentPermissionsForWrite(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    required: readonly AdminPermission[],
+    lockMode?: 'skip-locked',
+  ) {
+    const permissions = parseAdminPermissionRequirement(required);
+    if (!permissions) return false;
+    return hasPersistedAdminPermissions(
+      await this.readCurrentStaffRoleForWrite(tx, userId, lockMode),
+      permissions,
+    );
   }
 
   async compareLegacyPermissions(userId: string) {

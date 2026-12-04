@@ -609,3 +609,12 @@ boundaries. Bounded concurrent admission and redacted count-only logs;
 no union, no new permission authority or MFA/session behavior change.
 See [R4 transition](admin-capability-transition.md). Actual staging
 observations and the coordinated authority migration remain pending.
+
+## R4d.2a — persisted permission primitives
+
+Canonical explicit staff permission map, reused by diagnostic comparison
+and current/transaction-scoped Accounts permission checks. Deny on unknown
+or malformed requirements and missing, inactive, revoked or contested
+membership; no legacy fallback in persisted checks. Existing endpoint
+authority remains legacy until the coordinated session, MFA, guard,
+resource and operational gates. See [R4 transition](admin-capability-transition.md).
