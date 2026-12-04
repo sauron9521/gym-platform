@@ -396,11 +396,12 @@ network-failure behavior still need physical-device testing.
 ## Exercise library (search and pagination)
 
 An authenticated user can open the **Каталог вправ** from the home screen.
-The protected `/exercises` route uses typed GET /exercises with 20-item
+The protected `/exercises` route uses typed `GET /v1/exercises` with 20-item
 pagination, 300 ms debounced name search and independent muscle-group and
 equipment slug filters. TanStack infinite-query keys include the signed-in
 account and active filters, so old search results do not appear under another
-user's session. Duplicate results across pages are hidden by exercise ID.
+user's session. A `404` from the versioned list route falls back to
+`GET /exercises` while the query is active. Duplicate results across pages are hidden by exercise ID.
 
 `GET /v1/exercises/muscle-groups` and `GET /v1/exercises/equipment` populate filter
 choices, with per-resource error/retry states. If a versioned route returns

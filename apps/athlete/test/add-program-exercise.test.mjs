@@ -98,10 +98,10 @@ test('workout day renders persisted exercises and uses typed draft-only POST', a
   assert.match(form, /if \(unauthenticated\) return null/);
   assert.match(form, /exercise.source === 'GLOBAL' \|\| exercise.source === 'TRAINER_CUSTOM'/);
   assert.match(form, /isProgramExerciseSelectable\(selected, existingExerciseIds\)/);
-  assert.match(query, /GET\('\/exercises'/);
+  assert.match(query, /GET\('\/v1\/exercises'/);
   assert.match(query, /queryKey: exerciseQueryKeys.list\(normalized\)/);
   assert.match(query, /signal,/);
-  assert.doesNotMatch(form, /webApi\s*\.GET\('\/exercises'/);
+  assert.doesNotMatch(form, /webApi\s*\.GET\('\/v1\/exercises'/);
   assert.match(form, /useAddProgramExerciseMutation\(programId, versionId, workoutId\)/);
   assert.match(form, /mutation.mutateAsync\(buildAddProgramExercisePayload\(values\)\)/);
   assert.match(form, /mutation.isPending/);

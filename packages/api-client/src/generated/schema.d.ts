@@ -900,6 +900,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/exercises': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['ExercisesController_findMany_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/exercises/muscle-groups': {
     parameters: {
       query?: never;
@@ -5081,6 +5097,80 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  ExercisesController_findMany_v1: {
+    parameters: {
+      query?: {
+        page?: number;
+        limit?: number;
+        search?: string;
+        muscleGroup?: string;
+        equipment?: string;
+        exerciseType?: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              /** Format: uuid */
+              id: string;
+              slug: string | null;
+              name: string;
+              description: string | null;
+              instructions: string | null;
+              /** @enum {string} */
+              source: 'GLOBAL' | 'ATHLETE_CUSTOM' | 'TRAINER_CUSTOM';
+              /** @enum {string|null} */
+              visibility: 'PRIVATE' | 'SELECTED_TRAINERS' | null;
+              /** @enum {string} */
+              exerciseType: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+              /** Format: uuid */
+              createdById: string | null;
+              isArchived: boolean;
+              /** Format: uuid */
+              copiedFromExerciseId: string | null;
+              muscleGroups: {
+                /** @enum {string} */
+                role: 'PRIMARY' | 'SECONDARY';
+                muscleGroup: {
+                  /** Format: uuid */
+                  id: string;
+                  name: string;
+                  slug: string;
+                };
+              }[];
+              equipment: {
+                equipment: {
+                  /** Format: uuid */
+                  id: string;
+                  name: string;
+                  slug: string;
+                };
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            meta: {
+              total: number;
+              skip: number;
+              take: number;
+              totalPages: number;
+            };
+          };
+        };
       };
     };
   };

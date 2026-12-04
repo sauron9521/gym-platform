@@ -76,7 +76,7 @@ export function useExercisesQuery(filters: ExerciseFilters) {
     queryFn: async ({ pageParam, signal }) => {
       const api = getApi();
       if (!api) throw new Error('Немає доступу до API.');
-      const response = await api.GET('/exercises', {
+      const options = {
         params: {
           query: {
             page: pageParam,
@@ -87,7 +87,12 @@ export function useExercisesQuery(filters: ExerciseFilters) {
           },
         },
         signal,
-      });
+      };
+      let result = await api.GET('/v1/exercises', options);
+      if (result.response.status === 404 && !signal.aborted) {
+        result = await api.GET('/exercises', options);
+      }
+      const response = result;
       if (response.response.status === 401) {
         await signOut();
         throw new SessionExpiredError('Сесію завершено.');

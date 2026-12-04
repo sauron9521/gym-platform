@@ -1,10 +1,16 @@
 import { renderHook } from '@testing-library/react-native';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useExerciseFilters } from '@/features/exercises/model/exercises-query';
+import { useExerciseFilters, useExercisesQuery } from '@/features/exercises/model/exercises-query';
 
-const { get, signOut, useQuery } = vi.hoisted(() => ({
+const { get, signOut, useQuery, useInfiniteQuery } = vi.hoisted(() => ({
   get: vi.fn(),
+  useInfiniteQuery:
+    vi.fn<
+      (options: {
+        queryFn: (context: { signal: AbortSignal; pageParam: number }) => Promise<unknown>;
+      }) => void
+    >(),
   signOut: vi.fn(),
   useQuery:
     vi.fn<
@@ -18,6 +24,7 @@ const { get, signOut, useQuery } = vi.hoisted(() => ({
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@tanstack/react-query')>()),
   useQuery,
+  useInfiniteQuery,
 }));
 vi.mock('@/features/auth', () => ({
   useAuth: () => ({ account: { id: 'athlete' }, getApi: () => ({ GET: get }), signOut }),
@@ -35,6 +42,7 @@ beforeEach(() => {
   get.mockReset();
   signOut.mockReset();
   useQuery.mockClear();
+  useInfiniteQuery.mockClear();
 });
 
 describe.each([
@@ -105,4 +113,32 @@ describe.each([
     await expect(readTaxonomy(resource, controller.signal)).rejects.toThrow(error);
     expect(get.mock.calls).toEqual([[versionedPath, { signal: controller.signal }]]);
   });
+});
+
+it('retries the legacy catalog on a v1 404 with the same filters and page', async () => {
+  const { unmount } = await renderHook(() =>
+    useExercisesQuery({ search: 'bench', muscleGroup: 'chest', equipment: 'barbell' }),
+  );
+  await unmount();
+  const options = useInfiniteQuery.mock.calls[0]?.[0];
+  if (!options) throw new Error('Expected the exercise catalog query.');
+
+  const page = { data: [], meta: { page: 2, limit: 20, total: 21, totalPages: 2 } };
+  get.mockResolvedValueOnce({ response: { status: 404 } }).mockResolvedValueOnce({
+    response: { status: 200 },
+    data: page,
+  });
+  const { signal } = new AbortController();
+
+  await expect(options.queryFn({ signal, pageParam: 2 })).resolves.toEqual(page);
+  const request = {
+    signal,
+    params: {
+      query: { page: 2, limit: 20, search: 'bench', muscleGroup: 'chest', equipment: 'barbell' },
+    },
+  };
+  expect(get.mock.calls).toEqual([
+    ['/v1/exercises', request],
+    ['/exercises', request],
+  ]);
 });

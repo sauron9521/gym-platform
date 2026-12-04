@@ -92,7 +92,7 @@ test('catalog uses TanStack Query with filters, pagination, retries and private-
   assert.match(catalog, /queryClient\.clear\(\)/);
   assert.match(catalog, /href=\{/);
 
-  assert.match(api, /webApi\.GET\('\/exercises'/);
+  assert.match(api, /webApi\.GET\('\/v1\/exercises'/);
   assert.match(api, /queryOptions\(/);
   assert.match(api, /signal,/);
   assert.match(api, /!exercise\.isArchived/);

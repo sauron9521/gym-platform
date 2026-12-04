@@ -130,9 +130,22 @@ test('real API: athlete creates and edits a private exercise with persisted taxo
   });
 
   // Query cache must reflect a successful edit, and filtering must use the real API.
+  const versionedList = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      url.pathname === '/backend/v1/exercises' && url.searchParams.get('search') === updatedName
+    );
+  });
   await page.goto('/exercises');
   await page.getByLabel('Пошук за назвою').fill(updatedName);
   await expect(page.getByRole('article').filter({ hasText: updatedName })).toBeVisible();
+  const listResponse = await versionedList;
+  expect(listResponse.status()).toBe(200);
+  const legacyList = await page.request.get(
+    '/backend/exercises' + new URL(listResponse.url()).search,
+  );
+  expect(legacyList.status()).toBe(200);
+  expect(await listResponse.json()).toEqual(await legacyList.json());
   await page.getByLabel('Пошук за назвою').fill('no-such-exercise-' + randomUUID());
   await expect(page.getByRole('article').filter({ hasText: updatedName })).toHaveCount(0);
   await expect(page.getByText('Вправ не знайдено')).toBeVisible();
