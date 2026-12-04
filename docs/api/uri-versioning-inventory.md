@@ -46,3 +46,16 @@ alongside the pilot. Keep generated contract and consumer migration in
 reviewed steps before widening the route set. Removing legacy paths
 requires the separate API03 deprecation decision and supported-client
 evidence tracked under [#1000](https://github.com/sauron9521/ovranto/issues/1000).
+
+## Muscle group pilot
+
+[API #1311](https://github.com/sauron9521/ovranto/pull/1311) serves the legacy
+and `/v1/exercises/muscle-groups` routes through one handler. The
+[Athlete Web #1312](https://github.com/sauron9521/ovranto/pull/1312) and
+[Mobile #1313](https://github.com/sauron9521/ovranto/pull/1313) clients prefer
+`/v1` and use the legacy route after a `404` while the query is still active.
+
+The HTTP throttling test uses the real exercise controller and Nest throttler
+with an in-memory store. It checks that requests to both routes consume the
+same per-client budget and that the equipment route has a separate budget.
+Staging and native-device rollout evidence remain pending.
