@@ -21,12 +21,12 @@ import { accountQueryKeys } from '@/shared/api/query-client';
 import { reconcileWorkoutOnFocus } from './workout-reconciliation';
 
 export type WorkoutDetails =
-  paths['/workouts/{id}']['get']['responses'][200]['content']['application/json'];
+  paths['/v1/workouts/{id}']['get']['responses'][200]['content']['application/json'];
 
 export type WorkoutTransition = 'start' | 'complete';
 
 export function useWorkoutDetailsQuery(workoutId: string) {
-  const { account, getApi, signOut } = useAuth();
+  const { account, getScopedApi, signOut } = useAuth();
   const queryClient = useQueryClient();
 
   useFocusEffect(
@@ -41,12 +41,29 @@ export function useWorkoutDetailsQuery(workoutId: string) {
     queryKey: accountQueryKeys.workoutDetail(account?.id ?? 'signed-out', workoutId),
     enabled: Boolean(account && workoutId),
     queryFn: async ({ signal }) => {
-      const api = getApi();
+      const markerKey = accountQueryKeys.me(account?.id ?? 'signed-out');
+      const marker = queryClient.getQueryCache().find({ queryKey: markerKey, exact: true });
+      const current = () =>
+        !signal.aborted &&
+        Boolean(account && marker && queryClient.getQueryData(markerKey)) &&
+        queryClient.getQueryCache().find({ queryKey: markerKey, exact: true }) === marker;
+      const assertCurrent = () => {
+        if (!current()) {
+          const error = new Error('Workout detail session changed');
+          error.name = 'AbortError';
+          throw error;
+        }
+      };
+      assertCurrent();
+      const api = getScopedApi(current);
       if (!api) throw new Error('Не налаштовано адресу API.');
-      const response = await api.GET('/workouts/{id}', {
-        params: { path: { id: workoutId } },
-        signal,
-      });
+      const options = { params: { path: { id: workoutId } }, signal };
+      let response = await api.GET('/v1/workouts/{id}', options);
+      assertCurrent();
+      if (response.response.status === 404) {
+        response = await api.GET('/workouts/{id}', options);
+        assertCurrent();
+      }
       if (isSessionExpired(response.response.status)) {
         await signOut();
         throw new MobileSessionExpiredError('Сесію завершено.');
@@ -56,11 +73,7 @@ export function useWorkoutDetailsQuery(workoutId: string) {
       }
       // Increment only for a successful canonical GET. A PATCH cache update
       // must never satisfy the proof required after an ambiguous write.
-      if (
-        !signal.aborted &&
-        account?.id &&
-        queryClient.getQueryData(accountQueryKeys.me(account.id))
-      ) {
+      if (current() && account?.id) {
         queryClient.setQueryData<number>(
           accountQueryKeys.workoutDetailRead(account.id, workoutId),
           (previous) => (previous ?? 0) + 1,

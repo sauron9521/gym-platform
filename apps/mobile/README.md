@@ -445,8 +445,9 @@ unversioned URI only when an active v1 request returns `404`. Device smoke verif
 Workout list, calendar and local reminder snapshot reads prefer `GET /v1/workouts`.
 Only an active/current `404` allows a retry via the original URI with identical
 query parameters. Calendar and reminder scope checks remain in place before and
-after the fallback. Workout detail reads and all mutations retain their existing
-URIs in this slice.
+after the fallback. Workout details prefer `GET /v1/workouts/{id}` and use the
+same session-scoped client and canonical read proof for either URI. All
+mutations retain their existing URIs.
 
 ## Native network awareness and safe offline behavior
 

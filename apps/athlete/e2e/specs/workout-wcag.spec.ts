@@ -17,7 +17,7 @@ async function signIn(page: Page, email = 'wcag@example.test') {
 async function openActiveWorkout(page: Page) {
   await signIn(page);
 
-  await page.route('**/backend/workouts/' + workoutId, (route) =>
+  await page.route('**/backend/v1/workouts/' + workoutId, (route) =>
     route.fulfill({
       status: 200,
       json: {
