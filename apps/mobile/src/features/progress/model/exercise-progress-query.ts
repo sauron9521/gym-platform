@@ -25,10 +25,14 @@ export function useExerciseProgress(exerciseId: string, range: ProgressRange) {
       const api = getApi();
       if (!api) throw new Error('Немає доступу до API.');
 
-      const response = await api.GET('/workout-analytics/exercises/{exerciseId}', {
+      const options = {
         params: { path: { exerciseId }, query: { range } },
         signal,
-      });
+      };
+      let response = await api.GET('/v1/workout-analytics/exercises/{exerciseId}', options);
+      if (response.response.status === 404 && !signal.aborted) {
+        response = await api.GET('/workout-analytics/exercises/{exerciseId}', options);
+      }
 
       if (response.response.status === 401) {
         await signOut();

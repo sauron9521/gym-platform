@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { WorkoutDetails } from '../model/workout-details-query';
 
 export type PreviousSets =
-  paths['/workout-analytics/exercises/{exerciseId}/previous-sets']['get']['responses'][200]['content']['application/json'];
+  paths['/v1/workout-analytics/exercises/{exerciseId}/previous-sets']['get']['responses'][200]['content']['application/json'];
 export type PreviousSetHint = PreviousSets['sets'][number];
 type WorkoutSet = WorkoutDetails['exercises'][number]['sets'][number];
 
