@@ -25,7 +25,9 @@ function issue(state: 'pending' | 'verified') {
     lastActiveAt: now,
     expiresAt: new Date(now.getTime() + 60_000),
     metadata:
-      state === 'pending' ? persistedAdminPendingMetadata(epoch) : persistedAdminTotpMetadata(epoch),
+      state === 'pending'
+        ? persistedAdminPendingMetadata(epoch)
+        : persistedAdminTotpMetadata(epoch),
   };
   return { token: raw, session };
 }
@@ -68,7 +70,9 @@ describe('persisted Admin browser boundary', () => {
       { method: 'POST', headers: { origin: 'https://app.example.test' } },
       { method: 'POST', headers: { origin, referer: 'https://foreign.example.test/' } },
     ]) {
-      await expect(service.begin('owner', 'password', request, response as never)).rejects.toThrow();
+      await expect(
+        service.begin('owner', 'password', request, response as never),
+      ).rejects.toThrow();
       await expect(service.complete('123456', request, response as never)).rejects.toThrow();
     }
     expect(challenges.begin).not.toHaveBeenCalled();
@@ -111,6 +115,22 @@ describe('persisted Admin browser boundary', () => {
     expect(response.append).not.toHaveBeenCalled();
   });
 
+  it('rejects a malformed verified epoch and a reused token before setting a cookie', async () => {
+    const { service, challenges, response, request } = setup();
+    const rotated = issue('verified');
+    challenges.complete.mockResolvedValueOnce({
+      ...rotated,
+      session: {
+        ...rotated.session,
+        metadata: { ...rotated.session.metadata, adminMembershipEpoch: 'bad' },
+      },
+    });
+    await expect(service.complete('123456', request, response as never)).rejects.toThrow();
+    challenges.complete.mockResolvedValueOnce({ ...rotated, token });
+    await expect(service.complete('123456', request, response as never)).rejects.toThrow();
+    expect(response.append).not.toHaveBeenCalled();
+  });
+
   it('does not call proof for malformed codes or missing dedicated cookies', async () => {
     const { service, challenges, response, request } = setup();
     expect(await service.complete('invalid', request, response as never)).toBeNull();
@@ -127,6 +147,11 @@ describe('persisted Admin browser boundary', () => {
       { ...issued.session, id: 'different' },
       { ...issued.session, metadata: { purpose: 'admin', adminMfaFlow: 'challenge-v1' } },
       { ...issued.session, expiresAt: new Date(0) },
+      { ...issued.session, userId: '' },
+      { ...issued.session, metadata: { ...issued.session.metadata, adminMembershipEpoch: 'bad' } },
+      { ...issued.session, createdAt: new Date(Date.now() + 60_000) },
+      { ...issued.session, lastActiveAt: new Date(Date.now() + 60_000) },
+      { ...issued.session, createdAt: new Date(Number.NaN) },
     ]) {
       challenges.begin.mockResolvedValueOnce({ ...issued, session });
       await expect(

@@ -9,7 +9,10 @@ import {
 } from '#common/auth/admin-session-lifetime.policy';
 import { isAllowedAdminOrigin } from '#common/auth/admin-origin.guard';
 import type { AppConfigService } from '#common/config/app-config.types';
-import { PERSISTED_ADMIN_MFA_FLOW } from '../policies/persisted-admin-session.policy.js';
+import {
+  persistedAdminPendingMetadata,
+  PERSISTED_ADMIN_MFA_FLOW,
+} from '../policies/persisted-admin-session.policy.js';
 import type { PersistedAdminMfaChallengeService } from './persisted-admin-mfa-challenge.service.js';
 
 const cookieName = '__Host-admin-sid';
@@ -19,7 +22,9 @@ type CookieResponse = Pick<Response, 'append'>;
 type IssuedProof = { token: string; session: SessionRecord };
 
 function isCanonicalToken(token: string): boolean {
-  return tokenPattern.test(token) && Buffer.from(token, 'base64url').toString('base64url') === token;
+  return (
+    tokenPattern.test(token) && Buffer.from(token, 'base64url').toString('base64url') === token
+  );
 }
 
 /** Read one exact dedicated cookie, rejecting duplicate or malformed values. */
@@ -43,6 +48,8 @@ function proofCookie(proof: IssuedProof, state: 'pending' | 'verified'): string 
   const { token, session } = proof;
   const now = Date.now();
   const metadata = session.metadata;
+  const created = session.createdAt.getTime();
+  const touched = session.lastActiveAt.getTime();
   if (
     !isCanonicalToken(token) ||
     session.id !== createHash('sha256').update(token).digest('base64url') ||
@@ -50,12 +57,19 @@ function proofCookie(proof: IssuedProof, state: 'pending' | 'verified'): string 
     metadata?.purpose !== 'admin' ||
     metadata.adminMfaFlow !== PERSISTED_ADMIN_MFA_FLOW ||
     typeof metadata.adminMembershipEpoch !== 'string' ||
+    !session.userId ||
+    !Number.isFinite(created) ||
+    !Number.isFinite(touched) ||
+    created > touched ||
+    touched > now ||
     metadata.adminRecoveryFence !== undefined ||
     metadata.adminMfaMethod !== (state === 'verified' ? 'totp' : undefined) ||
     isAdminSessionExpired(session, now)
   ) {
     throw new Error('Invalid persisted Admin cookie issuance');
   }
+  // Reuse the persisted policy's canonical epoch validation for both proof states.
+  persistedAdminPendingMetadata(metadata.adminMembershipEpoch);
   const ttl = state === 'pending' ? ADMIN_MFA_PENDING_TTL_MS : ADMIN_SESSION_ABSOLUTE_TTL_MS;
   const deadline = Math.min(session.expiresAt.getTime(), session.createdAt.getTime() + ttl);
   const seconds = Math.floor((deadline - now) / 1000);
