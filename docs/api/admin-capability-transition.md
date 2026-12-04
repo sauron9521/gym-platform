@@ -460,3 +460,25 @@ No live issuance, rotation, recovery, HTTP integration or authority switch
 is introduced. Unit regressions cover the deadline boundary, stale epochs,
 wrong owners/sessions, revoked authority, malformed provenance and fences.
 Real password/TOTP and transaction acceptance remain open.
+
+## R4d.2c.2b — transaction-bound challenge persistence
+
+The internal challenge persistence adapter writes canonical membership-v2
+pending records with a capped five-minute lifetime. After successful TOTP
+proof, a caller-owned transaction can lock and consume the exact pending
+row and insert a distinct verified record with the same original creation
+time and capped Admin absolute lifetime. Current membership authority must
+be supplied under the established owner -> membership locks; the adapter
+locks the exact pending session and checks the eligibility policy again.
+Inherited metadata is discarded. Missing, expired, fenced, stale or
+malformed pending rows cannot rotate. Failed consumption or insertion
+must abort the whole transaction, including proof accounting.
+
+This is a private persistence primitive only. It does not generate tokens,
+verify passwords or TOTP, register a global SessionStore, change existing
+issuance or expose an HTTP endpoint. The next proof orchestration slice
+must bind the adapter to verified credentials, current factor/keyring,
+throttling, fresh TOTP replay protection and transaction rollback. It must
+return the canonical capped record for cookie lifetime. Unit tests cover
+persistence boundaries; real PostgreSQL contention and proof/rotation
+acceptance remain open. No membership activation or authority cutover.
