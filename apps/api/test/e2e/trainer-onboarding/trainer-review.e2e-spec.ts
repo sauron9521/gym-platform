@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 
 import { PasswordHasher } from '@nestjs/authentication';
@@ -70,6 +71,7 @@ describe('Operator trainer review (HTTP + PostgreSQL)', () => {
       .useValue({ canActivate: () => true })
       .compile();
     app = moduleRef.createNestApplication();
+    enableUriVersioning(app);
     app.useGlobalPipes(new StandardSchemaValidationPipe());
     await app.init();
     prisma = app.get(PrismaService);
@@ -178,12 +180,15 @@ describe('Operator trainer review (HTTP + PostgreSQL)', () => {
     const queue = await request(app.getHttpServer())
       .get('/admin/trainer-applications')
       .set('Authorization', authorization);
+    const versionedQueue = await request(app.getHttpServer())
+      .get('/v1/admin/trainer-applications')
+      .set('Authorization', authorization);
     const approval = await request(app.getHttpServer())
       .post(url(pendingId, 'approve'))
       .set('Authorization', authorization)
       .send({ reason: 'Verified qualifications and paperwork' });
 
-    for (const response of [queue, approval]) {
+    for (const response of [queue, versionedQueue, approval]) {
       expect(response.status).toBe(401);
       expect(response.headers['cache-control']).toContain('no-store');
     }
@@ -224,6 +229,31 @@ describe('Operator trainer review (HTTP + PostgreSQL)', () => {
       expect.arrayContaining([expect.objectContaining({ id: pendingId, status: 'PENDING' })]),
     );
     expect(response.headers['cache-control']).toContain('no-store');
+  });
+
+  it('serves the pending queue on v1 with the same operator and Origin requirements', async () => {
+    const http = request(app.getHttpServer());
+    const path = '/admin/trainer-applications';
+    const cookie = asUser('operator');
+    const legacy = await http.get(path).set('Cookie', cookie).expect(200);
+    const versioned = await http
+      .get(`/v1${path}`)
+      .set('Cookie', cookie)
+      .expect('Cache-Control', 'no-store')
+      .expect(200);
+    expect(versioned.body).toEqual(legacy.body);
+    await http.get(`/v1${path}`).expect(401);
+    await http.get(`/v1${path}`).set('Cookie', asUser('plain-admin')).expect(403);
+    await http
+      .get(`/v1${path}`)
+      .set('Cookie', cookie)
+      .set('Origin', 'https://untrusted-admin-origin.invalid')
+      .expect(403);
+    await http.get(`/v2${path}`).set('Cookie', cookie).expect(404);
+    await http
+      .post(`/v1${url(pendingId, 'approve')}`)
+      .set('Cookie', cookie)
+      .expect(404);
   });
 
   it('rejects unexpected fields, missing reason and invalid IDs', async () => {
