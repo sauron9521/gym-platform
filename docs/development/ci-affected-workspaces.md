@@ -6,25 +6,25 @@ complete Git history (`actions/checkout` with `fetch-depth: 0`).
 
 ## Pull request routing
 
-The table describes the explicit application/client scopes returned by the selector. Shared package checks and Turbo task dependencies may add work beyond these scopes. Root tooling contracts, formatting and i18n catalog tests run even for documentation-only changes.
+The table describes the explicit application/client scopes returned by the selector. Shared package checks and Turbo task dependencies may add work beyond these scopes. Root tooling contracts, formatting and i18n catalog tests run even for documentation-only changes. Reviewed isolated fixture paths are the narrow exception to the full infrastructure fallback, described below.
 
-| Changed files                                                                      | Selected scopes                           | API E2E / coverage / Docker | Vulnerability audit |
-| ---------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------- | ------------------- |
-| `apps/api/**`                                                                      | API                                       | Yes                         | Yes                 |
-| `apps/athlete/**`                                                                  | Athlete Web                               | No                          | Yes                 |
-| `apps/website/**`                                                                  | Landing                                   | No                          | Yes                 |
-| `apps/admin/**`                                                                    | Admin                                     | No                          | Yes                 |
-| `apps/trainer/**`                                                                  | Trainer                                   | No                          | Yes                 |
-| `apps/mobile/**`                                                                   | Mobile                                    | No                          | Yes                 |
-| `packages/api-client/**`                                                           | Client, Web, Admin, Trainer, Mobile       | No                          | Yes                 |
-| `packages/ui-web/**`                                                               | Web, Admin, Trainer, Landing              | No                          | Yes                 |
-| `packages/design-tokens/**`                                                        | Web, Admin, Trainer, Landing, Mobile      | No                          | Yes                 |
-| `packages/i18n/**`                                                                 | All six apps (API uses mail translations) | Yes                         | Yes                 |
-| `tooling/config/**`                                                                | Web, Admin, Trainer, Landing              | No                          | Yes                 |
-| `apps/api/openapi/**`                                                              | API, Client, Web, Admin, Trainer, Mobile  | Yes                         | Yes                 |
-| `.github/dependabot.yml`                                                           | No application scopes                     | No                          | Yes                 |
-| Known documentation paths (see below)                                              | No application scopes                     | No                          | Yes                 |
-| Root lockfile, root config, CI, non-doc infra, `packages/domain/**`, unknown paths | Full                                      | Yes                         | Yes                 |
+| Changed files                                                                                             | Selected scopes                           | API E2E / coverage / Docker | Vulnerability audit |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------- | ------------------- |
+| `apps/api/**`                                                                                             | API                                       | Yes                         | Yes                 |
+| `apps/athlete/**`                                                                                         | Athlete Web                               | No                          | Yes                 |
+| `apps/website/**`                                                                                         | Landing                                   | No                          | Yes                 |
+| `apps/admin/**`                                                                                           | Admin                                     | No                          | Yes                 |
+| `apps/trainer/**`                                                                                         | Trainer                                   | No                          | Yes                 |
+| `apps/mobile/**`                                                                                          | Mobile                                    | No                          | Yes                 |
+| `packages/api-client/**`                                                                                  | Client, Web, Admin, Trainer, Mobile       | No                          | Yes                 |
+| `packages/ui-web/**`                                                                                      | Web, Admin, Trainer, Landing              | No                          | Yes                 |
+| `packages/design-tokens/**`                                                                               | Web, Admin, Trainer, Landing, Mobile      | No                          | Yes                 |
+| `packages/i18n/**`                                                                                        | All six apps (API uses mail translations) | Yes                         | Yes                 |
+| `tooling/config/**`                                                                                       | Web, Admin, Trainer, Landing              | No                          | Yes                 |
+| `apps/api/openapi/**`                                                                                     | API, Client, Web, Admin, Trainer, Mobile  | Yes                         | Yes                 |
+| `.github/dependabot.yml`                                                                                  | No application scopes                     | No                          | Yes                 |
+| Known documentation paths (see below)                                                                     | No application scopes                     | No                          | Yes                 |
+| Root lockfile, root config, CI, non-doc infra except listed fixtures, `packages/domain/**`, unknown paths | Full                                      | Yes                         | Yes                 |
 
 The explicitly listed monitoring shadow fixtures, evidence scripts and platform test use the required offline Alloy, Compose and Prometheus validation. A PR limited to those files and documentation skips application checks. The same validation runs for full main and manual CI, and for PRs changing the selector, the main CI workflow or the manual shadow workflow. Production monitoring, unknown paths and CI files still select full regression.
 
@@ -124,3 +124,32 @@ SHA. Missing, incomplete, mismatched or non-green evidence blocks the operation.
 The workflow IDs are repository-specific. Historical artifact verification
 retains its previous CI evidence contract; this change does not retroactively
 rewrite signed evidence. Required branch check names and full main CI are unchanged.
+
+## Scoped infrastructure contracts (CIO02–CIO04, first increment)
+
+The root Tooling contracts job retains Vitest, documentation and architecture
+checks. The former full-scope rehearsal steps now run in three independent
+required-result jobs:
+
+- Infrastructure contracts: OpenTofu, Ansible, SSH, bootstrap and systemd.
+- Staging contracts: isolated environment, digest, stateful services, SMTPS,
+  integrated and home Compose models and data continuity.
+- Recovery contracts: PostgreSQL PITR, pgBackRest, Redis, Restic,
+  Alertmanager and six-image archive integrity.
+
+All three run on every main push, manual dispatch and cross-cutting PR.
+On other PRs, only the reviewed exact paths in `isolatedFixtureScopes` in
+`scripts/ci-select.mjs` select a dedicated rehearsal group. Scope selection
+is additive for mixed changes. New/unrecognized paths, actual infrastructure
+configuration, shared fixture helpers, CI and lockfiles still select full
+regression. The Windows pre-push check has an explicit output: full scope
+requires it, while a narrowly scoped disposable fixture does not. Mobile
+Windows Metro routing remains unchanged.
+
+The Quality gate requires successful results from all selected groups and
+explicit skips for non-selected groups. The three protected check names,
+full main regression, database isolation and release evidence are unchanged.
+No checks have been removed. Parallel rehearsal jobs add runner setup
+overhead; compare actual elapsed and runner-seconds with the performance
+report before widening the allowlist. This increment does not establish a
+measured performance improvement.

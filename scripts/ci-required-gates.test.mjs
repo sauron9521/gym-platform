@@ -66,7 +66,13 @@ test('required Quality gate fails closed for API errors and checks expected skip
     CHANGE_DETECTION_RESULT: 'success',
     QUALITY_WORKSPACES_RESULT: 'success',
     TOOLING_CONTRACTS_RESULT: 'success',
-    FULL_SCOPE: 'false',
+    WINDOWS_REQUIRED: 'false',
+    INFRA_CONTRACTS_REQUIRED: 'false',
+    INFRA_CONTRACTS_RESULT: 'skipped',
+    STAGING_CONTRACTS_REQUIRED: 'false',
+    STAGING_CONTRACTS_RESULT: 'skipped',
+    RECOVERY_CONTRACTS_REQUIRED: 'false',
+    RECOVERY_CONTRACTS_RESULT: 'skipped',
     MONITORING_SHADOW_REQUIRED: 'false',
     MONITORING_SHADOW_RESULT: 'skipped',
     WINDOWS_RESULT: 'skipped',
@@ -98,6 +104,24 @@ test('required Quality gate fails closed for API errors and checks expected skip
   };
 
   assert.equal(exitStatus(), 0, 'ordinary API changes must allow the expected Admin skip');
+  for (const [job, prefix] of [
+    ['infra-contracts', 'INFRA_CONTRACTS'],
+    ['staging-contracts', 'STAGING_CONTRACTS'],
+    ['recovery-contracts', 'RECOVERY_CONTRACTS'],
+    ['prepush-windows', 'WINDOWS'],
+  ]) {
+    assert.ok(quality.includes('      - ' + job + '\n'));
+    assert.ok(quality.includes(prefix + '_RESULT: ' + '$' + '{{ needs.' + job + '.result }}'));
+    const required = prefix + '_REQUIRED';
+    const result = prefix + '_RESULT';
+    assert.equal(exitStatus({ [required]: 'true', [result]: 'success' }), 0);
+    assert.notEqual(exitStatus({ [required]: '', [result]: 'skipped' }), 0);
+    assert.notEqual(exitStatus({ [required]: 'false', [result]: 'success' }), 0);
+    for (const invalid of ['failure', 'cancelled', 'skipped', '']) {
+      assert.notEqual(exitStatus({ [required]: 'true', [result]: invalid }), 0);
+    }
+  }
+
   for (const invalid of ['failure', 'cancelled', 'skipped', '']) {
     assert.notEqual(exitStatus({ SECURITY_RESULT: invalid }), 0, 'Security gate: ' + invalid);
   }
