@@ -40,7 +40,7 @@ test('persistent caches are selected only for self-hosted Linux jobs; hosted and
   }
   const steps = readWorkflow('ci.yml').jobs['quality-workspaces'].steps;
   assert.match(
-    steps.find((s) => s.uses === 'actions/cache@v6').if,
+    steps.find((s) => s.uses === 'actions/cache/restore@v6').if,
     /runner.environment == 'github-hosted'/,
   );
   for (const mode of ['restore-build', 'save-build']) {
