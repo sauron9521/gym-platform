@@ -121,3 +121,24 @@ ordinary DTO semantics and the newly identified confirmed-factor ordinary
 credential dependency. Owner approval and real account dispositions are
 still required; no runtime or migration change. Existing password-only
 MFA fences must remain intact.
+
+## R4e.3a — existing ordinary capability contract parity
+
+Reuse the existing ACCOUNT_CAPABILITIES_READER rather than introduce
+a parallel capability engine or a new public DTO. The documented
+contract remains the current legacy-compatible ordinary projection,
+not staff authority or authentication. PostgreSQL regressions cover
+all nine legacy role/profile combinations with absent, active,
+demoted and revoked membership, plus pending inventory for legacy
+ADMIN. Read and transaction-scoped write projections agree, including
+the nonblocking variant when uncontended. Ineligible identities deny;
+a contested TrainerProfile cannot be mistaken for a missing profile
+and accidentally trigger the legacy TRAINER fallback. Staff membership
+does not change these current projections.
+
+This is pre-cutover regression evidence only, not an implementation
+of the proposed normalization or a new ordinary credential lifecycle.
+No role mapping, privilege change, schema or endpoint change. Actual
+mapping requires explicit disposition; R4d.2c.2 and the confirmed-factor
+ordinary authentication dependency remain open. Resource and client
+migration require the coordinated security gates.

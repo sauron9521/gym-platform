@@ -1,7 +1,13 @@
 import type { Prisma } from '#prisma/client';
 import type { AccountCapabilities } from '../policies/account-capabilities.policy.js';
 
-/** Injected account capability reads; write checks must reuse the caller's transaction. */
+/**
+ * Current ordinary/legacy capability projection, not session authentication
+ * or persisted staff permission authority. The admin boolean is the legacy
+ * exclusive role marker; membership changes must not alter this projection.
+ * Read and locked write checks use the same policy. Write checks must reuse
+ * the caller's transaction; missing/ineligible/contested snapshots deny.
+ */
 export interface AccountCapabilitiesReader {
   getAccountCapabilities(userId: string): Promise<AccountCapabilities>;
   getAccountCapabilitiesForWrite(
