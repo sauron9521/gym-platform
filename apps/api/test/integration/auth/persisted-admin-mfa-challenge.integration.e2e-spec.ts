@@ -15,7 +15,6 @@ import { AdminMfaEnrollmentService } from '../../../src/core/authentication/serv
 import { AuthAccountThrottleService } from '../../../src/core/authentication/services/auth-account-throttle.service.js';
 import { PersistedAdminMfaChallengeService } from '../../../src/core/authentication/services/persisted-admin-mfa-challenge.service.js';
 import { PersistedAdminSessionAuthorityService } from '../../../src/core/authentication/services/persisted-admin-session-authority.service.js';
-import { PersistedAdminChallengeSessionStore } from '../../../src/core/authentication/stores/persisted-admin-challenge-session.store.js';
 import { PrismaMfaStore } from '../../../src/core/authentication/stores/prisma-mfa.store.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
@@ -207,14 +206,15 @@ describe('Persisted Admin MFA challenge (internal PostgreSQL)', () => {
     const pending = (await service.begin(owner.userId, password))!;
     const where = { userId: owner.userId };
     const before = await prisma.mfaAuthenticator.findUniqueOrThrow({ where });
-    const rotate = PersistedAdminChallengeSessionStore.prototype.rotateAfterTotp;
-    const failure = vi
-      .spyOn(PersistedAdminChallengeSessionStore.prototype, 'rotateAfterTotp')
-      .mockImplementationOnce(async function (this: PersistedAdminChallengeSessionStore, id, next) {
-        const rotated = await rotate.call(this, id, next);
-        if (!rotated) throw new Error('Expected test rotation');
+    const factors = app.get(PrismaMfaStore);
+    const withLockedOwner = factors.withLockedOwner.bind(factors);
+    const failure = vi.spyOn(factors, 'withLockedOwner').mockImplementationOnce((userId, work) =>
+      withLockedOwner(userId, async (tx, store) => {
+        const result = await work(tx, store);
+        if (!result) throw new Error('Expected test rotation');
         throw new Error('Test late transaction failure');
-      });
+      }),
+    );
     const code = codeAt(owner.secret);
     try {
       await expect(service.complete(pending.token, code)).rejects.toThrow(

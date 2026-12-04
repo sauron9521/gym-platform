@@ -515,8 +515,9 @@ independent RFC 6238 reference generator for TOTP. Tests cover pending
 issuance, verified rotation, exact persisted session authority, rejection by
 both live cookie realms, concurrent replay across distinct pending tokens,
 membership revocation/regrant, and transaction rollback after the real
-replacement insert. The rollback fault is injected after the persistence
-operation, not in the password or TOTP verifier.
+replacement insert. The rollback fault is injected inside the real transaction after the
+session replacement and success audit, before commit. Password and TOTP
+verification are not mocked.
 
 This PR adds test coverage only; results require the PostgreSQL CI run.
 No live provider registration, production execution, cookie cutover or
