@@ -1,3 +1,4 @@
+import { renderHook } from '@testing-library/react-native';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { useExerciseFilters } from '@/features/exercises/model/exercises-query';
@@ -22,8 +23,9 @@ const legacyPath = '/exercises/muscle-groups';
 const muscleGroups = [{ id: 'chest-id', name: 'Chest', slug: 'chest' }];
 const success = { response: { status: 200 }, data: muscleGroups };
 
-function readMuscleGroups(signal: AbortSignal) {
-  useExerciseFilters();
+async function readMuscleGroups(signal: AbortSignal) {
+  const { unmount } = await renderHook(useExerciseFilters);
+  await unmount();
   const options = useQuery.mock.calls[0]?.[0];
   if (!options) throw new Error('Expected a muscle group query.');
   return options.queryFn({ signal });
