@@ -445,3 +445,18 @@ for the reviewed baseline, direct legacy dependencies across domain and
 client boundaries, pending DTO/mapping decision and proposed acceptance
 sequence. This is independent of the incomplete R4d.2c.2 issuance work;
 no current permission, route, schema or client behavior changes.
+
+## R4d.2c.2a — pending challenge eligibility before proof
+
+The membership-v2 pending proof policy now requires the exact cookie-derived
+session and owner, current console-eligible membership and matching epoch,
+pending-only provenance, a finite and ordered lifetime, and a creation time
+strictly after the account credential fence. The five-minute pending deadline
+is shared with the legacy challenge writer; touches cannot extend it. This
+policy checks eligibility for attempting proof, never grants Admin access.
+The caller must still verify the current confirmed factor and fresh TOTP
+under owner -> membership -> session locks, and atomically rotate after proof.
+No live issuance, rotation, recovery, HTTP integration or authority switch
+is introduced. Unit regressions cover the deadline boundary, stale epochs,
+wrong owners/sessions, revoked authority, malformed provenance and fences.
+Real password/TOTP and transaction acceptance remain open.

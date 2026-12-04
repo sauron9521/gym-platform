@@ -1,7 +1,9 @@
 import type { SessionRecord } from '@nestjs/authentication';
+import type { AdminMembershipSessionAuthority } from '#core/accounts/public-api';
 import { describe, expect, it } from 'vitest';
 import {
   isPersistedAdminPendingRecord,
+  permitsPersistedAdminPendingChallenge,
   permitsPersistedAdminSession,
   persistedAdminPendingMetadata,
   persistedAdminTotpMetadata,
@@ -90,6 +92,123 @@ describe('membership-v2 pending provenance contract', () => {
       isPersistedAdminPendingRecord(
         { mfa: 'pending', metadata: persistedAdminPendingMetadata(epoch) },
         '',
+      ),
+    ).toBe(false);
+  });
+});
+
+describe('membership-v2 pending proof eligibility', () => {
+  const now = Date.parse('2026-12-04T05:00:00Z');
+  const principal = { userId: 'owner', sessionId: 'exact-session' };
+  const authority: AdminMembershipSessionAuthority = {
+    staffRole: 'SUPER_ADMIN',
+    sessionEpoch: epoch,
+    authInvalidatedAt: null,
+  };
+  const pending: SessionRecord = {
+    id: principal.sessionId,
+    userId: principal.userId,
+    createdAt: new Date(now - 1000),
+    lastActiveAt: new Date(now - 500),
+    expiresAt: new Date(now + 1000),
+    mfa: 'pending',
+    metadata: persistedAdminPendingMetadata(epoch),
+  };
+
+  it('requires exact principal and current console-eligible membership', () => {
+    expect(permitsPersistedAdminPendingChallenge(pending, principal, authority, now)).toBe(true);
+    expect(
+      permitsPersistedAdminPendingChallenge(
+        pending,
+        principal,
+        { ...authority, staffRole: 'ADMIN' },
+        now,
+      ),
+    ).toBe(true);
+    expect(permitsPersistedAdminPendingChallenge(pending, principal, null, now)).toBe(false);
+    expect(
+      permitsPersistedAdminPendingChallenge(
+        pending,
+        principal,
+        { ...authority, staffRole: 'MODERATOR' },
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      permitsPersistedAdminPendingChallenge(
+        pending,
+        { ...principal, sessionId: 'other-session' },
+        authority,
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      permitsPersistedAdminPendingChallenge(
+        pending,
+        { ...principal, userId: 'other-owner' },
+        authority,
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      permitsPersistedAdminPendingChallenge(
+        pending,
+        principal,
+        { ...authority, sessionEpoch: otherEpoch },
+        now,
+      ),
+    ).toBe(false);
+  });
+
+  it('rejects expired, fenced, future and malformed timestamps', () => {
+    for (const patch of [
+      { createdAt: new Date(now - 5 * 60 * 1000) },
+      { expiresAt: new Date(now) },
+      { lastActiveAt: new Date(now + 1) },
+      { lastActiveAt: new Date(now - 1001) },
+      { createdAt: new Date(NaN) },
+      { expiresAt: new Date(NaN) },
+    ]) {
+      expect(
+        permitsPersistedAdminPendingChallenge({ ...pending, ...patch }, principal, authority, now),
+      ).toBe(false);
+    }
+    expect(
+      permitsPersistedAdminPendingChallenge(
+        pending,
+        principal,
+        { ...authority, authInvalidatedAt: pending.createdAt },
+        now,
+      ),
+    ).toBe(false);
+    expect(permitsPersistedAdminPendingChallenge(pending, principal, authority, NaN)).toBe(false);
+  });
+
+  it('does not extend the pending deadline through touches or accept verified provenance', () => {
+    const nearDeadline = {
+      ...pending,
+      createdAt: new Date(now - 5 * 60 * 1000 + 1),
+    };
+    expect(permitsPersistedAdminPendingChallenge(nearDeadline, principal, authority, now)).toBe(
+      true,
+    );
+    expect(permitsPersistedAdminPendingChallenge(nearDeadline, principal, authority, now + 1)).toBe(
+      false,
+    );
+    expect(
+      permitsPersistedAdminPendingChallenge(
+        { ...pending, mfa: 'verified', metadata: persistedAdminTotpMetadata(epoch) },
+        principal,
+        authority,
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      permitsPersistedAdminPendingChallenge(
+        { ...pending, metadata: { ...pending.metadata, adminMfaFlow: 'challenge-v1' } },
+        principal,
+        authority,
+        now,
       ),
     ).toBe(false);
   });

@@ -3,6 +3,8 @@ import { ADMIN_SESSION_PURPOSE } from './admin-session-purpose.guard.js';
 
 /** Admin cookies expire after one work shift, even when actively used. */
 export const ADMIN_SESSION_ABSOLUTE_TTL_MS = 8 * 60 * 60 * 1000;
+/** Pending Admin MFA proof must finish within five minutes of issuance. */
+export const ADMIN_MFA_PENDING_TTL_MS = 5 * 60 * 1000;
 /** Admin sessions time out after 15 minutes without recorded activity. */
 export const ADMIN_SESSION_IDLE_TTL_MS = 15 * 60 * 1000;
 

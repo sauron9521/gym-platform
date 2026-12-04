@@ -1,6 +1,9 @@
 import type { SessionRecord } from '@nestjs/authentication';
 import { ADMIN_SESSION_PURPOSE } from '#common/auth/admin-session-purpose.guard';
-import { isAdminSessionExpired } from '#common/auth/admin-session-lifetime.policy';
+import {
+  ADMIN_MFA_PENDING_TTL_MS,
+  isAdminSessionExpired,
+} from '#common/auth/admin-session-lifetime.policy';
 import { hasPersistedAdminPermissions } from '#common/rbac/admin-permissions';
 import type { AdminMembershipSessionAuthority } from '#core/accounts/public-api';
 
@@ -45,6 +48,45 @@ export function isPersistedAdminPendingRecord(
     metadata.adminMembershipEpoch === expectedEpoch &&
     metadata.adminMfaMethod === undefined &&
     metadata.adminRecoveryFence === undefined
+  );
+}
+
+/** Eligibility for attempting TOTP proof only, never a verified Admin grant.
+ * The caller must resolve the exact Admin cookie, hold current owner/membership
+ * and session locks, check the confirmed factor, and verify fresh TOTP.
+ */
+export function permitsPersistedAdminPendingChallenge(
+  session: SessionRecord,
+  principal: { userId: string; sessionId: string },
+  authority: AdminMembershipSessionAuthority | null,
+  now: number,
+): boolean {
+  if (
+    !authority ||
+    !principal.userId ||
+    !principal.sessionId ||
+    session.userId !== principal.userId ||
+    session.id !== principal.sessionId ||
+    !isPersistedAdminPendingRecord(session, authority.sessionEpoch) ||
+    !hasPersistedAdminPermissions(authority.staffRole, ['admin.console.read'])
+  ) {
+    return false;
+  }
+
+  const created = session.createdAt.getTime();
+  const touched = session.lastActiveAt.getTime();
+  const expires = session.expiresAt.getTime();
+  const fence = authority.authInvalidatedAt;
+  return (
+    Number.isFinite(now) &&
+    Number.isFinite(created) &&
+    Number.isFinite(touched) &&
+    Number.isFinite(expires) &&
+    created <= touched &&
+    touched <= now &&
+    now < created + ADMIN_MFA_PENDING_TTL_MS &&
+    (fence === null || (fence instanceof Date && created > fence.getTime())) &&
+    !isAdminSessionExpired(session, now)
   );
 }
 
