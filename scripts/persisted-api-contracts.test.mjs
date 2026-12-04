@@ -128,6 +128,7 @@ test('external routes, operation IDs, authentication realms and retry headers st
 test('API03 exercise catalog routes preserve their legacy contracts and have distinct v1 operation IDs', () => {
   for (const [path, id] of [
     ['/exercises', 'ExercisesController_findMany'],
+    ['/exercises/{id}', 'ExercisesController_findOne'],
     ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
     ['/exercises/equipment', 'ExercisesController_listEquipment'],
   ]) {

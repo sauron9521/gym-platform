@@ -79,6 +79,15 @@ test('real API: athlete creates and edits a private exercise with persisted taxo
   }
 
   const created = await readExercise(page, id);
+  const versionedDetail = await page.request.get('/backend/v1/exercises/' + id);
+  expect(versionedDetail.status()).toBe(200);
+  expect(await versionedDetail.json()).toEqual(created);
+
+  const unsupportedPath = '/v2/exercises/' + id;
+  const unsupported = await page.request.get('/backend' + unsupportedPath);
+  expect(unsupported.status()).toBe(404);
+  expect(await unsupported.json()).toMatchObject({ message: 'Cannot GET ' + unsupportedPath });
+
   expect(created).toMatchObject({
     id,
     name,
@@ -188,8 +197,13 @@ test('real API: another athlete and a guest cannot read or mutate private exerci
     const otherId = await signInNewAthlete(otherPage);
     expect(otherId).not.toBe(ownerId);
 
-    const hidden = await otherPage.request.get('/backend/exercises/' + id);
+    const hidden = await otherPage.request.get('/backend/v1/exercises/' + id);
+    const missing = await otherPage.request.get('/backend/v1/exercises/' + randomUUID());
     expect(hidden.status()).toBe(404);
+    expect(missing.status()).toBe(404);
+    const { code, message } = await hidden.json();
+    expect(await missing.json()).toMatchObject({ code, message });
+    expect(message).toBe('Exercise not found');
     const list = await otherPage.request.get(
       '/backend/exercises?search=' + encodeURIComponent(name),
     );

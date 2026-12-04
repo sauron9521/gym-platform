@@ -8510,6 +8510,167 @@
         "tags": ["Exercises"]
       }
     },
+    "/v1/exercises/{id}": {
+      "get": {
+        "operationId": "ExercisesController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "slug": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "instructions": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": ["GLOBAL", "ATHLETE_CUSTOM", "TRAINER_CUSTOM"]
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": ["PRIVATE", "SELECTED_TRAINERS"],
+                      "nullable": true
+                    },
+                    "exerciseType": {
+                      "type": "string",
+                      "enum": ["STRENGTH", "CARDIO", "MOBILITY", "PLYOMETRIC", "OTHER"]
+                    },
+                    "createdById": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "isArchived": {
+                      "type": "boolean"
+                    },
+                    "copiedFromExerciseId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "muscleGroups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "role": {
+                            "type": "string",
+                            "enum": ["PRIMARY", "SECONDARY"]
+                          },
+                          "muscleGroup": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "slug": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name", "slug"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": ["role", "muscleGroup"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "equipment": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "equipment": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "slug": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name", "slug"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": ["equipment"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "slug",
+                    "name",
+                    "description",
+                    "instructions",
+                    "source",
+                    "visibility",
+                    "exerciseType",
+                    "createdById",
+                    "isArchived",
+                    "copiedFromExerciseId",
+                    "muscleGroups",
+                    "equipment",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Exercises"]
+      }
+    },
     "/body-measurements": {
       "post": {
         "operationId": "BodyMeasurementsController_create",

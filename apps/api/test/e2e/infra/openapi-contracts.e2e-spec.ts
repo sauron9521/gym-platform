@@ -547,6 +547,7 @@ describe('OpenAPI / HTTP contract regression (PostgreSQL)', () => {
 
   it.each([
     ['/exercises', 'ExercisesController_findMany'],
+    ['/exercises/{id}', 'ExercisesController_findOne'],
     ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
     ['/exercises/equipment', 'ExercisesController_listEquipment'],
   ])('documents both URI forms of %s with distinct operation IDs', (path, id) => {

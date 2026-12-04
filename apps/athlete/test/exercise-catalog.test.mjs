@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 
 import { getMessages } from '@ovranto/i18n';
 
@@ -13,6 +13,61 @@ import {
   getExerciseSourceLabel,
   getExerciseTypeLabel,
 } from '../src/features/exercises/lib/exercise-catalog.ts';
+
+import { exerciseDetailsQueryOptions } from '../src/features/exercises/api/exercise-details-query.ts';
+
+const { get } = vi.hoisted(() => ({ get: vi.fn() }));
+vi.mock('../src/shared/api/client.ts', () => ({ webApi: { GET: get } }));
+
+const exerciseId = '00000000-0000-4000-8000-000000000001';
+const versionedDetail = '/v1/exercises/{id}';
+const legacyDetail = '/exercises/{id}';
+const missingRoute = { message: 'Cannot GET /v1/exercises/' + exerciseId };
+
+test('exercise details fall back only when the old API reports the versioned route missing', async () => {
+  const { signal } = new AbortController();
+  const exercise = { id: exerciseId, isArchived: false };
+  get
+    .mockReset()
+    .mockResolvedValueOnce({ response: { status: 404 }, error: missingRoute })
+    .mockResolvedValueOnce({ response: { status: 200 }, data: exercise });
+
+  assert.deepEqual(await exerciseDetailsQueryOptions(exerciseId).queryFn({ signal }), exercise);
+  const options = { signal, params: { path: { id: exerciseId } } };
+  assert.deepEqual(get.mock.calls, [
+    [versionedDetail, options],
+    [legacyDetail, options],
+  ]);
+});
+
+test.each([
+  { status: 404, error: { message: 'Exercise not found' } },
+  { status: 404, error: 'Not Found' },
+  { status: 401, error: { message: 'Unauthorized' } },
+  { status: 429, error: { message: 'Too Many Requests' } },
+])('exercise details preserve HTTP $status without a legacy request', async ({ status, error }) => {
+  const { signal } = new AbortController();
+  get.mockReset().mockResolvedValueOnce({ response: { status }, error });
+
+  await assert.rejects(exerciseDetailsQueryOptions(exerciseId).queryFn({ signal }), { status });
+  assert.deepEqual(get.mock.calls, [
+    [versionedDetail, { signal, params: { path: { id: exerciseId } } }],
+  ]);
+});
+
+test('exercise details do not fall back after cancellation', async () => {
+  const controller = new AbortController();
+  get.mockReset().mockImplementationOnce(async () => {
+    controller.abort();
+    return { response: { status: 404 }, error: missingRoute };
+  });
+
+  await assert.rejects(
+    exerciseDetailsQueryOptions(exerciseId).queryFn({ signal: controller.signal }),
+    { status: 404 },
+  );
+  assert.equal(get.mock.calls.length, 1);
+});
 
 test('exercise filters cover all supported API exercise types', () => {
   assert.deepEqual(
@@ -130,7 +185,7 @@ test('exercise details use an ID-scoped query, reject inaccessible records and u
   assert.match(details, /state.exercise.equipment/);
   assert.match(details, /href="\/workouts\/new"/);
 
-  assert.match(api, /GET\('\/exercises\/\{id\}'/);
+  assert.match(api, /GET\('\/v1\/exercises\/\{id\}'/);
   assert.match(api, /signal/);
   assert.match(api, /response.status !== 200/);
   assert.match(api, /data.isArchived/);

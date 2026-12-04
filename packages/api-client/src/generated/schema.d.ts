@@ -980,6 +980,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/exercises/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['ExercisesController_findOne_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/body-measurements': {
     parameters: {
       query?: never;
@@ -5266,6 +5282,67 @@ export interface operations {
             name: string;
             slug: string;
           }[];
+        };
+      };
+    };
+  };
+  ExercisesController_findOne_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string | null;
+            name: string;
+            description: string | null;
+            instructions: string | null;
+            /** @enum {string} */
+            source: 'GLOBAL' | 'ATHLETE_CUSTOM' | 'TRAINER_CUSTOM';
+            /** @enum {string|null} */
+            visibility: 'PRIVATE' | 'SELECTED_TRAINERS' | null;
+            /** @enum {string} */
+            exerciseType: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+            /** Format: uuid */
+            createdById: string | null;
+            isArchived: boolean;
+            /** Format: uuid */
+            copiedFromExerciseId: string | null;
+            muscleGroups: {
+              /** @enum {string} */
+              role: 'PRIMARY' | 'SECONDARY';
+              muscleGroup: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+              };
+            }[];
+            equipment: {
+              equipment: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+              };
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
         };
       };
     };

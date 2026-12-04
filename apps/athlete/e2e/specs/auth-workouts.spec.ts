@@ -295,7 +295,7 @@ test('exercise detail query redirects on 401 without rendering private content',
 }) => {
   await signIn(page);
   const id = '00000000-0000-4000-8000-000000000001';
-  await page.route('**/backend/exercises/' + id, (route) =>
+  await page.route('**/backend/v1/exercises/' + id, (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/exercises/' + id);
