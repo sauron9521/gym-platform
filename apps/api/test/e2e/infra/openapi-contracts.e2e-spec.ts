@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 import { PasswordHasher } from '@nestjs/authentication';
 
@@ -192,6 +193,7 @@ describe('OpenAPI / HTTP contract regression (PostgreSQL)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
+    enableUriVersioning(app);
     app.useGlobalPipes(new StandardSchemaValidationPipe());
     enableOpenApi(app);
     await app.init();
@@ -541,6 +543,15 @@ describe('OpenAPI / HTTP contract regression (PostgreSQL)', () => {
         statuses: [String(status)],
       });
     }
+  });
+
+  it('documents both muscle group paths with distinct operation IDs', () => {
+    const legacy = document.paths?.['/exercises/muscle-groups']?.get;
+    expect(legacy?.operationId).toBe('ExercisesController_listMuscleGroups');
+    expect(document.paths?.['/v1/exercises/muscle-groups']?.get).toEqual({
+      ...legacy,
+      operationId: 'ExercisesController_listMuscleGroups_v1',
+    });
   });
 
   it('does not publish the removed legacy root route in OpenAPI', () => {
