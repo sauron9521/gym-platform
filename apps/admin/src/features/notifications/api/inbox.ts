@@ -1,4 +1,8 @@
-import { createBrowserSessionClient, type operations } from '@ovranto/api-client';
+import {
+  createBrowserSessionClient,
+  readCompatibleApiRoute,
+  type operations,
+} from '@ovranto/api-client';
 
 const api = createBrowserSessionClient({
   baseUrl: '/backend',
@@ -6,7 +10,7 @@ const api = createBrowserSessionClient({
   cache: 'no-store',
 });
 export type InboxPage =
-  operations['AdminNotificationInboxController_list']['responses'][200]['content']['application/json'];
+  operations['AdminNotificationInboxController_list_v1']['responses'][200]['content']['application/json'];
 export type InboxItem = InboxPage['data'][number];
 const event = 'admin.trainer.review.required';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -70,10 +74,18 @@ export function parsePage(value: unknown): InboxPage {
   return { data, nextCursor: value.nextCursor };
 }
 export async function unreadCount(owner: string, signal: AbortSignal) {
-  const { response, data } = await api.GET('/admin/notifications/unread-count', {
-    headers: headers(owner),
+  const { response, data } = await readCompatibleApiRoute(
+    '/v1/admin/notifications/unread-count',
     signal,
-  });
+    (versioned) =>
+      api.GET(
+        versioned ? '/v1/admin/notifications/unread-count' : '/admin/notifications/unread-count',
+        {
+          headers: headers(owner),
+          signal,
+        },
+      ),
+  );
   check(response, 200);
   if (
     !record(data) ||
@@ -92,17 +104,22 @@ export async function readInbox(
   unread: boolean,
   signal: AbortSignal,
 ) {
-  const { response, data } = await api.GET('/admin/notifications', {
-    headers: headers(owner),
+  const { response, data } = await readCompatibleApiRoute(
+    '/v1/admin/notifications',
     signal,
-    params: {
-      query: {
-        limit: '20',
-        ...(cursor ? { cursor } : {}),
-        ...(unread ? { unread: 'true' as const } : {}),
-      },
-    },
-  });
+    (versioned) =>
+      api.GET(versioned ? '/v1/admin/notifications' : '/admin/notifications', {
+        headers: headers(owner),
+        signal,
+        params: {
+          query: {
+            limit: '20',
+            ...(cursor ? { cursor } : {}),
+            ...(unread ? { unread: 'true' as const } : {}),
+          },
+        },
+      }),
+  );
   check(response, 200);
   signal.throwIfAborted();
   return parsePage(data);

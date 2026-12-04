@@ -26,7 +26,7 @@ test('Athlete inbox: localized count, cursor, read status, filtering and safe na
     },
   ];
   let listRequests = 0;
-  await page.route('**/backend/notifications**', async (route) => {
+  await page.route(/\/backend\/(?:v1\/)?notifications(?:[/?]|$)/, async (route) => {
     const url = new URL(route.request().url());
     const method = route.request().method();
     if (url.pathname.endsWith('/unread-count'))

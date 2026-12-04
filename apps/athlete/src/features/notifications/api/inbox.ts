@@ -1,8 +1,8 @@
-import type { operations } from '@ovranto/api-client';
+import { readCompatibleApiRoute, type operations } from '@ovranto/api-client';
 import { webApi } from '@shared/api/client';
 
 export type InboxPage =
-  operations['NotificationInboxController_list']['responses'][200]['content']['application/json'];
+  operations['NotificationInboxController_list_v1']['responses'][200]['content']['application/json'];
 export type InboxItem = InboxPage['data'][number];
 export type InboxFilters = {
   category?: 'TRAINER' | 'PROGRAM' | 'WORKOUT' | 'ACCOUNT';
@@ -27,11 +27,16 @@ const ownerHeader = (owner: string) => ({ 'x-inbox-owner': owner });
 
 export function fetchUnread(owner: string, signal: AbortSignal) {
   return requestInbox(async () => {
-    const { response, data } = await webApi.GET('/notifications/unread-count', {
+    const { response, data } = await readCompatibleApiRoute(
+      '/v1/notifications/unread-count',
       signal,
-      cache: 'no-store',
-      headers: ownerHeader(owner),
-    });
+      (versioned) =>
+        webApi.GET(versioned ? '/v1/notifications/unread-count' : '/notifications/unread-count', {
+          signal,
+          cache: 'no-store',
+          headers: ownerHeader(owner),
+        }),
+    );
     if (!response.ok || !data) throw new InboxRequestError(response.status);
     return data.count;
   }, signal);
@@ -44,12 +49,17 @@ export function fetchInbox(
   signal: AbortSignal,
 ) {
   return requestInbox(async () => {
-    const { response, data } = await webApi.GET('/notifications', {
+    const { response, data } = await readCompatibleApiRoute(
+      '/v1/notifications',
       signal,
-      cache: 'no-store',
-      headers: ownerHeader(owner),
-      params: { query: { limit: '20', ...filters, ...(cursor ? { cursor } : {}) } },
-    });
+      (versioned) =>
+        webApi.GET(versioned ? '/v1/notifications' : '/notifications', {
+          signal,
+          cache: 'no-store',
+          headers: ownerHeader(owner),
+          params: { query: { limit: '20', ...filters, ...(cursor ? { cursor } : {}) } },
+        }),
+    );
     if (!response.ok || !data) throw new InboxRequestError(response.status);
     return data;
   }, signal);
