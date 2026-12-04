@@ -1,0 +1,48 @@
+# API03 URI versioning inventory
+
+VC01 baseline reviewed at [`f213c5f`](https://github.com/sauron9521/ovranto/commit/f213c5fd50f7d2d0defd681f5636373925bfe52d).
+The approved [API03 strategy](../product-strategy/api-design-contract-management-strategy-v1.md#api03--versioning--backward-compatibility)
+calls for a versioned product API and version-neutral operational routes.
+The [ABI08 baseline](../architecture/adr-010-abi08-final-acceptance.md)
+is in main. The inventory below defines the compatibility checks for the
+first URI-versioned route proposal.
+
+## Route inventory
+
+Counts come from the checked-in canonical OpenAPI artifact. Paths are
+counted once and operations are counted by HTTP method.
+
+| OpenAPI path families                                                                                   |  Paths | Operations | API03 classification                                          |
+| ------------------------------------------------------------------------------------------------------- | -----: | ---------: | ------------------------------------------------------------- |
+| `/auth`, `/users`, `/admin`, `/trainer-applications`                                                    |     38 |         44 | Product and account routes, including isolated Admin sessions |
+| `/notifications`, `/trainer-athletes`, `/trainer-dashboard`                                             |     13 |         14 | Product routes                                                |
+| `/exercises`, `/training-programs`, `/workouts`, `/workout-analytics`, `/body-measurements`, `/avatars` |     42 |         57 | Product routes                                                |
+| `/health/live`, `/health/ready`                                                                         |      2 |          2 | Version-neutral operational probes                            |
+| **Total**                                                                                               | **95** |    **117** | **115 product operations and two health probes**              |
+
+The Swagger UI at `/api/docs` and JSON at `/api/openapi.json` are
+conditional tooling routes outside these counts. OpenAPI
+`info.version: 1.0.0` describes the document. Current product
+paths are unversioned. Route families describe URL structure and can
+contain several HTTP audiences.
+
+## Consumers and compatibility checks
+
+| Surface                        | Current dependency                                                                                                                            | Evidence needed for rollout                                                                                                                                                                                       |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Athlete, Trainer and Admin Web | Next.js forwards `/backend/:path*` upstream. Browser callers include typed clients and direct request paths.                                  | Exercise both URI forms through Web. Verify session cookies, CSRF enforcement, sign-in/sign-out, and Admin isolation. Include server-side callers that contact the upstream API directly.                         |
+| Mobile                         | The client uses `EXPO_PUBLIC_API_URL` and the shared bearer client. Installed builds can keep calling existing paths after an API deployment. | Verify token issuance, refresh and revocation with an unchanged client and with the migrated client. Include an in-flight workout and resumed reconciliation.                                                     |
+| OpenAPI and shared API client  | Nest Swagger emits the canonical contract and its operation IDs. Generated types expose the unversioned path keys.                            | Prove deterministic generation and stable IDs for existing entries. If both URI forms are represented, require a distinct operation ID for each documented operation and verify generated consumer compatibility. |
+| Health, metrics and tooling    | Deployment probes use version-neutral health endpoints. The staging edge restricts metrics. Swagger tooling has its own configured routes.    | Keep existing probe URLs and responses, metrics restrictions and tooling access. Test both direct and proxied routing.                                                                                            |
+| Mutations and public links     | Clients carry existing idempotency keys. Email, avatar and other URL producers can embed API-dependent paths.                                 | Inventory URL producers before switching consumers. Where a mutation is served through both forms, confirm consistent authorization and a single logical write for one idempotency key.                           |
+
+## First implementation slice
+
+For VC02, review one read-only pilot routed through the same Nest handler
+under its existing URI and a proposed `/v1` URI. Verify status,
+response body, applicable authorization and throttling on both paths,
+and 404 for an unsupported major. Verify the existing health routes
+alongside the pilot. Keep generated contract and consumer migration in
+reviewed steps before widening the route set. Removing legacy paths
+requires the separate API03 deprecation decision and supported-client
+evidence tracked under [#1000](https://github.com/sauron9521/ovranto/issues/1000).

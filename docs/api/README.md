@@ -23,6 +23,7 @@ Infrastructure includes `src/infra/database` (Prisma), `src/infra/health`, `src/
 
 ## Contracts
 
+- [API03 URI versioning inventory](uri-versioning-inventory.md) records the current paths and compatibility checks for the first pilot.
 - Controllers and validation schemas in `apps/api/src` are the implementation.
 - `apps/api/openapi/openapi.json` is the checked-in HTTP contract; `packages/api-client/src/generated/schema.d.ts` is the generated frontend contract.
 - After changing routes or request/response schemas, run `pnpm api:contract:generate` from the monorepo root and commit both generated files. CI checks for drift.
