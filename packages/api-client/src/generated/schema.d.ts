@@ -724,6 +724,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/training-programs/assignments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['TrainingProgramAssignmentsController_findManyAssignments_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/training-programs/assignments/{assignmentId}': {
     parameters: {
       query?: never;
@@ -732,6 +748,22 @@ export interface paths {
       cookie?: never;
     };
     get: operations['TrainingProgramAssignmentsController_findOneAssignment'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/training-programs/assignments/{assignmentId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['TrainingProgramAssignmentsController_findOneAssignment_v1'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1524,6 +1556,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/training-programs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['TrainingProgramsController_findMany_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/training-programs/{programId}': {
     parameters: {
       query?: never;
@@ -1535,6 +1583,22 @@ export interface paths {
     put?: never;
     post?: never;
     delete: operations['TrainingProgramsController_archive'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/training-programs/{programId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['TrainingProgramsController_findOne_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -1556,6 +1620,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/training-programs/{programId}/versions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['TrainingProgramVersionsController_findVersions_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/training-programs/{programId}/published-versions': {
     parameters: {
       query?: never;
@@ -1564,6 +1644,22 @@ export interface paths {
       cookie?: never;
     };
     get: operations['TrainingProgramVersionsController_findPublishedVersions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/training-programs/{programId}/published-versions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['TrainingProgramVersionsController_findPublishedVersions_v1'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1602,6 +1698,22 @@ export interface paths {
     options?: never;
     head?: never;
     patch: operations['TrainingProgramVersionsController_updateDraftVersion'];
+    trace?: never;
+  };
+  '/v1/training-programs/{programId}/versions/{versionId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['TrainingProgramVersionsController_findVersion_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/training-programs/{programId}/versions/{versionId}/publish': {
@@ -4769,7 +4881,508 @@ export interface operations {
       };
     };
   };
+  TrainingProgramAssignmentsController_findManyAssignments_v1: {
+    parameters: {
+      query?: {
+        page?: number;
+        limit?: number;
+        status?: 'ACTIVE' | 'COMPLETED' | 'CANCELLED' | 'TERMINATED';
+        trainerAthleteId?: string;
+        view?: 'full' | 'summary';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: (
+              | {
+                  /** Format: uuid */
+                  id: string;
+                  /** Format: uuid */
+                  versionId: string;
+                  /** Format: uuid */
+                  trainerAthleteId: string;
+                  /** Format: uuid */
+                  athleteId: string;
+                  /** Format: uuid */
+                  assignedById: string;
+                  /** @enum {string} */
+                  status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED' | 'TERMINATED';
+                  /** Format: date-time */
+                  assignedAt: string;
+                  /** Format: date-time */
+                  startedAt: string | null;
+                  /** Format: date-time */
+                  completedAt: string | null;
+                  /** Format: date-time */
+                  endedAt: string | null;
+                  /** Format: uuid */
+                  endedById: string | null;
+                  endReason: string | null;
+                  version: {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    programId: string;
+                    version: number;
+                    title: string;
+                    description: string | null;
+                    durationWeeks: number | null;
+                    /** @enum {string} */
+                    status: 'DRAFT' | 'PUBLISHED';
+                    /** Format: date-time */
+                    publishedAt: string | null;
+                    program: {
+                      /** Format: uuid */
+                      id: string;
+                      /** Format: uuid */
+                      trainerId: string;
+                      /** @enum {string} */
+                      status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+                    };
+                  };
+                  trainerAthlete: {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    trainerId: string;
+                    /** Format: uuid */
+                    athleteId: string;
+                    /** @enum {string} */
+                    status: 'PENDING' | 'ACTIVE' | 'DECLINED' | 'CANCELLED' | 'TERMINATED';
+                  };
+                  athlete: {
+                    /** Format: uuid */
+                    id: string;
+                    email: string;
+                    /** @enum {string} */
+                    role: 'ATHLETE' | 'TRAINER' | 'ADMIN';
+                  };
+                  assignedBy: {
+                    /** Format: uuid */
+                    id: string;
+                    email: string;
+                    /** @enum {string} */
+                    role: 'ATHLETE' | 'TRAINER' | 'ADMIN';
+                  };
+                  endedBy: {
+                    /** Format: uuid */
+                    id: string;
+                    email: string;
+                    /** @enum {string} */
+                    role: 'ATHLETE' | 'TRAINER' | 'ADMIN';
+                  } | null;
+                  workouts: {
+                    /** Format: uuid */
+                    id: string;
+                    title: string;
+                    /** @enum {string} */
+                    status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+                    /** Format: date-time */
+                    scheduledAt: string | null;
+                    /** Format: date-time */
+                    startedAt: string | null;
+                    /** Format: date-time */
+                    completedAt: string | null;
+                  }[];
+                  /** Format: date-time */
+                  createdAt: string;
+                  /** Format: date-time */
+                  updatedAt: string;
+                }
+              | {
+                  /** Format: uuid */
+                  id: string;
+                  /** Format: uuid */
+                  versionId: string;
+                  /** Format: uuid */
+                  trainerAthleteId: string;
+                  /** Format: uuid */
+                  athleteId: string;
+                  /** Format: uuid */
+                  assignedById: string;
+                  /** @enum {string} */
+                  status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED' | 'TERMINATED';
+                  /** Format: date-time */
+                  assignedAt: string;
+                  /** Format: date-time */
+                  startedAt: string | null;
+                  /** Format: date-time */
+                  completedAt: string | null;
+                  /** Format: date-time */
+                  endedAt: string | null;
+                  /** Format: uuid */
+                  endedById: string | null;
+                  endReason: string | null;
+                  version: {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    programId: string;
+                    version: number;
+                    title: string;
+                    description: string | null;
+                    durationWeeks: number | null;
+                    /** @enum {string} */
+                    status: 'DRAFT' | 'PUBLISHED';
+                    /** Format: date-time */
+                    publishedAt: string | null;
+                    program: {
+                      /** Format: uuid */
+                      id: string;
+                      /** Format: uuid */
+                      trainerId: string;
+                      /** @enum {string} */
+                      status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+                    };
+                  };
+                  trainerAthlete: {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    trainerId: string;
+                    /** Format: uuid */
+                    athleteId: string;
+                    /** @enum {string} */
+                    status: 'PENDING' | 'ACTIVE' | 'DECLINED' | 'CANCELLED' | 'TERMINATED';
+                  };
+                  athlete: {
+                    /** Format: uuid */
+                    id: string;
+                    email: string;
+                    /** @enum {string} */
+                    role: 'ATHLETE' | 'TRAINER' | 'ADMIN';
+                  };
+                  assignedBy: {
+                    /** Format: uuid */
+                    id: string;
+                    email: string;
+                    /** @enum {string} */
+                    role: 'ATHLETE' | 'TRAINER' | 'ADMIN';
+                  };
+                  endedBy: {
+                    /** Format: uuid */
+                    id: string;
+                    email: string;
+                    /** @enum {string} */
+                    role: 'ATHLETE' | 'TRAINER' | 'ADMIN';
+                  } | null;
+                  /** Format: date-time */
+                  createdAt: string;
+                  /** Format: date-time */
+                  updatedAt: string;
+                }
+              | {
+                  /** Format: uuid */
+                  id: string;
+                  /** Format: uuid */
+                  versionId: string;
+                  /** Format: uuid */
+                  trainerAthleteId: string;
+                  /** Format: uuid */
+                  athleteId: string;
+                  /** Format: uuid */
+                  assignedById: string;
+                  /** @enum {string} */
+                  status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED' | 'TERMINATED';
+                  /** Format: date-time */
+                  assignedAt: string;
+                  /** Format: date-time */
+                  startedAt: string | null;
+                  /** Format: date-time */
+                  completedAt: string | null;
+                  /** Format: date-time */
+                  endedAt: string | null;
+                  /** Format: uuid */
+                  endedById: string | null;
+                  endReason: string | null;
+                  version: {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    programId: string;
+                    version: number;
+                    title: string;
+                    description: string | null;
+                    durationWeeks: number | null;
+                    /** @enum {string} */
+                    status: 'DRAFT' | 'PUBLISHED';
+                    /** Format: date-time */
+                    publishedAt: string | null;
+                  };
+                  trainerAthlete: {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    trainerId: string;
+                    /** Format: uuid */
+                    athleteId: string;
+                    /** @enum {string} */
+                    status: 'PENDING' | 'ACTIVE' | 'DECLINED' | 'CANCELLED' | 'TERMINATED';
+                  };
+                  athlete: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @enum {string} */
+                    role: 'ATHLETE' | 'TRAINER' | 'ADMIN';
+                  };
+                  /** Format: date-time */
+                  createdAt: string;
+                  /** Format: date-time */
+                  updatedAt: string;
+                }
+            )[];
+            meta: {
+              total: number;
+              skip: number;
+              take: number;
+              totalPages: number;
+            };
+          };
+        };
+      };
+    };
+  };
   TrainingProgramAssignmentsController_findOneAssignment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        assignmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json':
+            | {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                versionId: string;
+                /** Format: uuid */
+                trainerAthleteId: string;
+                /** Format: uuid */
+                athleteId: string;
+                /** Format: uuid */
+                assignedById: string;
+                /** @enum {string} */
+                status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED' | 'TERMINATED';
+                /** Format: date-time */
+                assignedAt: string;
+                /** Format: date-time */
+                startedAt: string | null;
+                /** Format: date-time */
+                completedAt: string | null;
+                /** Format: date-time */
+                endedAt: string | null;
+                /** Format: uuid */
+                endedById: string | null;
+                endReason: string | null;
+                version: {
+                  /** Format: uuid */
+                  id: string;
+                  /** Format: uuid */
+                  programId: string;
+                  version: number;
+                  title: string;
+                  description: string | null;
+                  durationWeeks: number | null;
+                  /** @enum {string} */
+                  status: 'DRAFT' | 'PUBLISHED';
+                  /** Format: date-time */
+                  publishedAt: string | null;
+                  workouts: {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    versionId: string;
+                    weekNumber: number;
+                    dayNumber: number;
+                    title: string;
+                    notes: string | null;
+                    exercises: {
+                      /** Format: uuid */
+                      id: string;
+                      /** Format: uuid */
+                      workoutId: string;
+                      /** Format: uuid */
+                      exerciseId: string;
+                      exerciseNameSnapshot: string;
+                      /** @enum {string} */
+                      exerciseTypeSnapshot:
+                        'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+                      sortOrder: number;
+                      notes: string | null;
+                      sets: {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        programExerciseId: string;
+                        setNumber: number;
+                        /** @enum {string} */
+                        setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+                        plannedReps: number | null;
+                        /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                        plannedWeightKg: string | null;
+                        plannedDurationSeconds: number | null;
+                        /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                        plannedDistanceMeters: string | null;
+                        restSeconds: number | null;
+                        /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                        targetRpe: string | null;
+                        targetRir: number | null;
+                        notes: string | null;
+                      }[];
+                      /** Format: date-time */
+                      createdAt: string;
+                      /** Format: date-time */
+                      updatedAt: string;
+                    }[];
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: date-time */
+                    updatedAt: string;
+                  }[];
+                  /** Format: date-time */
+                  createdAt: string;
+                  /** Format: date-time */
+                  updatedAt: string;
+                  program: {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    trainerId: string;
+                    /** @enum {string} */
+                    status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+                  };
+                };
+                trainerAthlete: {
+                  /** Format: uuid */
+                  id: string;
+                  /** Format: uuid */
+                  trainerId: string;
+                  /** Format: uuid */
+                  athleteId: string;
+                  /** @enum {string} */
+                  status: 'PENDING' | 'ACTIVE' | 'DECLINED' | 'CANCELLED' | 'TERMINATED';
+                };
+                athlete: {
+                  /** Format: uuid */
+                  id: string;
+                  email: string;
+                  /** @enum {string} */
+                  role: 'ATHLETE' | 'TRAINER' | 'ADMIN';
+                };
+                assignedBy: {
+                  /** Format: uuid */
+                  id: string;
+                  email: string;
+                  /** @enum {string} */
+                  role: 'ATHLETE' | 'TRAINER' | 'ADMIN';
+                };
+                endedBy: {
+                  /** Format: uuid */
+                  id: string;
+                  email: string;
+                  /** @enum {string} */
+                  role: 'ATHLETE' | 'TRAINER' | 'ADMIN';
+                } | null;
+                workouts: {
+                  /** Format: uuid */
+                  id: string;
+                  title: string;
+                  /** @enum {string} */
+                  status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+                  /** Format: date-time */
+                  scheduledAt: string | null;
+                  /** Format: date-time */
+                  startedAt: string | null;
+                  /** Format: date-time */
+                  completedAt: string | null;
+                }[];
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              }
+            | {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                versionId: string;
+                /** Format: uuid */
+                trainerAthleteId: string;
+                /** Format: uuid */
+                athleteId: string;
+                /** Format: uuid */
+                assignedById: string;
+                /** @enum {string} */
+                status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED' | 'TERMINATED';
+                /** Format: date-time */
+                assignedAt: string;
+                /** Format: date-time */
+                startedAt: string | null;
+                /** Format: date-time */
+                completedAt: string | null;
+                /** Format: date-time */
+                endedAt: string | null;
+                /** Format: uuid */
+                endedById: string | null;
+                endReason: string | null;
+                version: {
+                  /** Format: uuid */
+                  id: string;
+                  /** Format: uuid */
+                  programId: string;
+                  version: number;
+                  title: string;
+                  description: string | null;
+                  durationWeeks: number | null;
+                  /** @enum {string} */
+                  status: 'DRAFT' | 'PUBLISHED';
+                  /** Format: date-time */
+                  publishedAt: string | null;
+                };
+                trainerAthlete: {
+                  /** Format: uuid */
+                  id: string;
+                  /** Format: uuid */
+                  trainerId: string;
+                  /** Format: uuid */
+                  athleteId: string;
+                  /** @enum {string} */
+                  status: 'PENDING' | 'ACTIVE' | 'DECLINED' | 'CANCELLED' | 'TERMINATED';
+                };
+                athlete: {
+                  /** Format: uuid */
+                  id: string;
+                  /** @enum {string} */
+                  role: 'ATHLETE' | 'TRAINER' | 'ADMIN';
+                };
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              };
+        };
+      };
+    };
+  };
+  TrainingProgramAssignmentsController_findOneAssignment_v1: {
     parameters: {
       query?: never;
       header?: never;
@@ -8147,6 +8760,60 @@ export interface operations {
       };
     };
   };
+  TrainingProgramsController_findMany_v1: {
+    parameters: {
+      query?: {
+        page?: number;
+        limit?: number;
+        status?: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              trainerId: string;
+              /** @enum {string} */
+              status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+              versions: {
+                /** Format: uuid */
+                id: string;
+                version: number;
+                title: string;
+                description: string | null;
+                durationWeeks: number | null;
+                /** @enum {string} */
+                status: 'DRAFT' | 'PUBLISHED';
+                /** Format: date-time */
+                publishedAt: string | null;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            meta: {
+              total: number;
+              skip: number;
+              take: number;
+              totalPages: number;
+            };
+          };
+        };
+      };
+    };
+  };
   TrainingProgramsController_findOne: {
     parameters: {
       query?: never;
@@ -8235,6 +8902,50 @@ export interface operations {
       };
     };
   };
+  TrainingProgramsController_findOne_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        programId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            trainerId: string;
+            /** @enum {string} */
+            status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+            versions: {
+              /** Format: uuid */
+              id: string;
+              version: number;
+              title: string;
+              description: string | null;
+              durationWeeks: number | null;
+              /** @enum {string} */
+              status: 'DRAFT' | 'PUBLISHED';
+              /** Format: date-time */
+              publishedAt: string | null;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
   TrainingProgramVersionsController_findVersions: {
     parameters: {
       query?: never;
@@ -8273,7 +8984,90 @@ export interface operations {
       };
     };
   };
+  TrainingProgramVersionsController_findVersions_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        programId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            programId: string;
+            version: number;
+            title: string;
+            description: string | null;
+            durationWeeks: number | null;
+            /** @enum {string} */
+            status: 'DRAFT' | 'PUBLISHED';
+            /** Format: date-time */
+            publishedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          }[];
+        };
+      };
+    };
+  };
   TrainingProgramVersionsController_findPublishedVersions: {
+    parameters: {
+      query?: {
+        limit?: number;
+        /** @description Exclusive version number returned as nextBeforeVersion on the previous page. */
+        beforeVersion?: number;
+      };
+      header?: never;
+      path: {
+        programId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              programId: string;
+              version: number;
+              title: string;
+              description: string | null;
+              durationWeeks: number | null;
+              /** @enum {string} */
+              status: 'PUBLISHED';
+              /** Format: date-time */
+              publishedAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            nextBeforeVersion: number | null;
+          };
+        };
+      };
+    };
+  };
+  TrainingProgramVersionsController_findPublishedVersions_v1: {
     parameters: {
       query?: {
         limit?: number;
@@ -8516,6 +9310,96 @@ export interface operations {
         };
       };
     };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            programId: string;
+            version: number;
+            title: string;
+            description: string | null;
+            durationWeeks: number | null;
+            /** @enum {string} */
+            status: 'DRAFT' | 'PUBLISHED';
+            /** Format: date-time */
+            publishedAt: string | null;
+            workouts: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              versionId: string;
+              weekNumber: number;
+              dayNumber: number;
+              title: string;
+              notes: string | null;
+              exercises: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                workoutId: string;
+                /** Format: uuid */
+                exerciseId: string;
+                exerciseNameSnapshot: string;
+                /** @enum {string} */
+                exerciseTypeSnapshot: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+                sortOrder: number;
+                notes: string | null;
+                sets: {
+                  /** Format: uuid */
+                  id: string;
+                  /** Format: uuid */
+                  programExerciseId: string;
+                  setNumber: number;
+                  /** @enum {string} */
+                  setType: 'WARMUP' | 'WORKING' | 'DROP_SET' | 'AMRAP';
+                  plannedReps: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  plannedWeightKg: string | null;
+                  plannedDurationSeconds: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  plannedDistanceMeters: string | null;
+                  restSeconds: number | null;
+                  /** @description Exact decimal encoded as a JSON string by Prisma.Decimal */
+                  targetRpe: string | null;
+                  targetRir: number | null;
+                  notes: string | null;
+                }[];
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  TrainingProgramVersionsController_findVersion_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        programId: string;
+        versionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       200: {
         headers: {

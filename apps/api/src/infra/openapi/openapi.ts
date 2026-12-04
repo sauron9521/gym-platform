@@ -58,6 +58,22 @@ export function createOpenApiDocument(app: INestApplication) {
     ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
     ['/exercises/equipment', 'ExercisesController_listEquipment'],
     ['/body-measurements', 'BodyMeasurementsController_findMany'],
+    ['/training-programs', 'TrainingProgramsController_findMany'],
+    ['/training-programs/{programId}', 'TrainingProgramsController_findOne'],
+    ['/training-programs/{programId}/versions', 'TrainingProgramVersionsController_findVersions'],
+    [
+      '/training-programs/{programId}/published-versions',
+      'TrainingProgramVersionsController_findPublishedVersions',
+    ],
+    [
+      '/training-programs/{programId}/versions/{versionId}',
+      'TrainingProgramVersionsController_findVersion',
+    ],
+    ['/training-programs/assignments', 'TrainingProgramAssignmentsController_findManyAssignments'],
+    [
+      '/training-programs/assignments/{assignmentId}',
+      'TrainingProgramAssignmentsController_findOneAssignment',
+    ],
     ['/workouts', 'WorkoutsController_findMany'],
     ['/workouts/{id}', 'WorkoutsController_findOne'],
     ['/workouts/{id}/export', 'WorkoutsController_exportCompleted'],

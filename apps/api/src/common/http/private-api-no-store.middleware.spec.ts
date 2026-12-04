@@ -33,6 +33,8 @@ describe('PrivateApiNoStoreMiddleware', () => {
     '/admin/trainer-applications',
     '/admin/trainer-applications/123/approve',
     '/training-programs/abc',
+    '/v1/training-programs/abc',
+    '/v1/training-programs/assignments',
     '/body-measurements/statistics',
     '/exercises', // Mixed guest/private library requires non-shared caching.
     '/avatars/1234.png',

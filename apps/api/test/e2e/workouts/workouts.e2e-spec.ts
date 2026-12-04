@@ -601,6 +601,30 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
         });
 
       expect(listResponse.status).toBe(200);
+      const http = request(app!.getHttpServer());
+      for (const [cookie, legacy] of [
+        [trainerCookie, trainerResponse],
+        [athleteCookie, athleteResponse],
+      ] as const) {
+        const versioned = await http
+          .get('/v1' + detailsUrl)
+          .set('Cookie', cookie)
+          .expect(200);
+        expect(versioned.body).toEqual(legacy.body);
+        expect(versioned.headers['cache-control']).toBe('no-store');
+      }
+      const versionedList = await http
+        .get('/v1/training-programs/assignments')
+        .set('Cookie', trainerCookie)
+        .query({ page: 1, limit: 100 })
+        .expect(200);
+      expect(versionedList.body).toEqual(listResponse.body);
+      expect(versionedList.headers['cache-control']).toBe('no-store');
+      await http.get('/v1' + detailsUrl).expect(401);
+      await http
+        .get('/v2' + detailsUrl)
+        .set('Cookie', athleteCookie)
+        .expect(404);
 
       type AssignmentListItem = {
         id: string;
