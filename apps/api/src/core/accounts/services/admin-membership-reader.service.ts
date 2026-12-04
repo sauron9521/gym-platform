@@ -2,7 +2,11 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Prisma } from '#prisma/client';
 import type { AppConfigService } from '#common/config/app-config.types';
-import { hasPersistedAdminPermissions, parseAdminPermissionRequirement, type AdminPermission } from '#common/rbac/admin-permissions';
+import {
+  hasPersistedAdminPermissions,
+  parseAdminPermissionRequirement,
+  type AdminPermission,
+} from '#common/rbac/admin-permissions';
 import { parseOperatorSuperAdminIds } from '#common/rbac/operator-superadmin-allowlist';
 import { compareAdminPermissionModels } from '../policies/admin-membership-shadow.policy.js';
 import { AdminMembershipRepository } from '../repositories/admin-membership.repository.js';
@@ -41,7 +45,10 @@ export class AdminMembershipReaderService implements AdminMembershipReader {
   ) {
     const permissions = parseAdminPermissionRequirement(required);
     if (!permissions) return false;
-    return hasPersistedAdminPermissions(await this.readCurrentStaffRoleForWrite(tx, userId, lockMode), permissions);
+    return hasPersistedAdminPermissions(
+      await this.readCurrentStaffRoleForWrite(tx, userId, lockMode),
+      permissions,
+    );
   }
 
   async compareLegacyPermissions(userId: string) {
