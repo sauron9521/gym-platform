@@ -63,7 +63,7 @@ describe('PersistedAdminChallengeSessionStore', () => {
     expect((await store.createPending(pending)).expiresAt).toEqual(pending.expiresAt);
   });
 
-  it('rejects wrong owner, wrong state, expired and non-console membership before writing', async () => {
+  it('rejects wrong owner, state, expiry and non-console membership', async () => {
     const { store, tx, pending } = setup();
     for (const patch of [
       { userId: 'other' },
@@ -78,7 +78,7 @@ describe('PersistedAdminChallengeSessionStore', () => {
     expect(moderator.tx.session.create).not.toHaveBeenCalled();
   });
 
-  it('locks and consumes exactly the pending row before writing canonical TOTP metadata', async () => {
+  it('consumes only the exact pending row and writes canonical TOTP metadata', async () => {
     const { store, tx, pending, replacement } = setup();
     const result = await store.rotateAfterTotp(pending.id, {
       ...replacement,
@@ -133,7 +133,8 @@ describe('PersistedAdminChallengeSessionStore', () => {
       { mfa: 'pending' as const },
       { createdAt: new Date(pending.createdAt.getTime() + 1) },
     ]) {
-      await expect(store.rotateAfterTotp(pending.id, { ...replacement, ...patch })).rejects.toThrow();
+      const rotation = store.rotateAfterTotp(pending.id, { ...replacement, ...patch });
+      await expect(rotation).rejects.toThrow();
     }
     expect(tx.session.deleteMany).not.toHaveBeenCalled();
     tx.session.deleteMany.mockResolvedValueOnce({ count: 0 });
