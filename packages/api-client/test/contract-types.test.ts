@@ -134,3 +134,13 @@ void native.GET('/v1/exercises/muscle-groups');
 void native.GET('/exercises/muscle-groups');
 // @ts-expect-error - v2 is outside the supported contract
 void native.GET('/v2/exercises/muscle-groups');
+
+// Body measurement history, statistics and detail support both read URI forms.
+void browser.GET('/v1/body-measurements', { params: { query: { page: 1 } } });
+void native.GET('/v1/body-measurements/statistics', { params: { query: { metric: 'weightKg' } } });
+void native.GET('/v1/body-measurements/{id}', { params: { path: { id: 'measurement-id' } } });
+void browser.GET('/body-measurements');
+void native.GET('/body-measurements/statistics');
+void native.GET('/body-measurements/{id}', { params: { path: { id: 'measurement-id' } } });
+// @ts-expect-error - versioned body measurement writes are not published
+void native.POST('/v1/body-measurements', { body: { weightKg: 80 } });

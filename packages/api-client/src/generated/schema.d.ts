@@ -1012,6 +1012,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/body-measurements': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['BodyMeasurementsController_findMany_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/body-measurements/statistics': {
     parameters: {
       query?: never;
@@ -1020,6 +1036,22 @@ export interface paths {
       cookie?: never;
     };
     get: operations['BodyMeasurementsController_statistics'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/body-measurements/statistics': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['BodyMeasurementsController_statistics_v1'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1042,6 +1074,22 @@ export interface paths {
     options?: never;
     head?: never;
     patch: operations['BodyMeasurementsController_update'];
+    trace?: never;
+  };
+  '/v1/body-measurements/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['BodyMeasurementsController_findOne_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/workout-analytics/summary': {
@@ -5513,7 +5561,119 @@ export interface operations {
       };
     };
   };
+  BodyMeasurementsController_findMany_v1: {
+    parameters: {
+      query?: {
+        page?: number;
+        limit?: number;
+        from?: string;
+        to?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Paginated body measurement history. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              /** Format: uuid */
+              id: string;
+              weightKg: number | null;
+              bodyFatPct: number | null;
+              chestCm: number | null;
+              waistCm: number | null;
+              hipsCm: number | null;
+              armCm: number | null;
+              thighCm: number | null;
+              notes: string | null;
+              /** Format: date-time */
+              measuredAt: string;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            meta: {
+              total: number;
+              skip: number;
+              take: number;
+              totalPages: number;
+            };
+          };
+        };
+      };
+    };
+  };
   BodyMeasurementsController_statistics: {
+    parameters: {
+      query?: {
+        metric?: 'weightKg' | 'bodyFatPct' | 'chestCm' | 'waistCm' | 'hipsCm' | 'armCm' | 'thighCm';
+        range?: '7d' | '30d' | '90d';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description First/latest metric values, differences over 7/30/90 days and a UTC daily chart series. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            metric:
+              'weightKg' | 'bodyFatPct' | 'chestCm' | 'waistCm' | 'hipsCm' | 'armCm' | 'thighCm';
+            /** @enum {string} */
+            unit: 'kg' | '%' | 'cm';
+            /** @enum {string} */
+            range: '7d' | '30d' | '90d';
+            /** Format: date-time */
+            asOf: string;
+            first?: {
+              /** Format: uuid */
+              id?: string;
+              /** Format: date-time */
+              measuredAt?: string;
+              value?: number;
+            } | null;
+            latest?: {
+              /** Format: uuid */
+              id?: string;
+              /** Format: date-time */
+              measuredAt?: string;
+              value?: number;
+            } | null;
+            overall: {
+              delta?: number | null;
+              percentChange?: number | null;
+            };
+            /** @description Keys: 7d, 30d, 90d. Each includes nullable baseline, delta and percentChange. */
+            changes: {
+              [key: string]: unknown;
+            };
+            series: {
+              /** Format: uuid */
+              id?: string;
+              /** Format: date-time */
+              measuredAt?: string;
+              value?: number;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  BodyMeasurementsController_statistics_v1: {
     parameters: {
       query?: {
         metric?: 'weightKg' | 'bodyFatPct' | 'chestCm' | 'waistCm' | 'hipsCm' | 'armCm' | 'thighCm';
@@ -5660,6 +5820,45 @@ export interface operations {
     };
     responses: {
       /** @description Updated body measurement. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            weightKg: number | null;
+            bodyFatPct: number | null;
+            chestCm: number | null;
+            waistCm: number | null;
+            hipsCm: number | null;
+            armCm: number | null;
+            thighCm: number | null;
+            notes: string | null;
+            /** Format: date-time */
+            measuredAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  BodyMeasurementsController_findOne_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Body measurement. */
       200: {
         headers: {
           [name: string]: unknown;

@@ -131,6 +131,9 @@ test('API03 versioned read routes preserve their legacy contracts and have disti
     ['/exercises/{id}', 'ExercisesController_findOne'],
     ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
     ['/exercises/equipment', 'ExercisesController_listEquipment'],
+    ['/body-measurements', 'BodyMeasurementsController_findMany'],
+    ['/body-measurements/statistics', 'BodyMeasurementsController_statistics'],
+    ['/body-measurements/{id}', 'BodyMeasurementsController_findOne'],
     ['/workout-analytics/summary', 'WorkoutAnalyticsController_summary'],
     ['/workout-analytics/personal-records', 'WorkoutAnalyticsController_personalRecords'],
     [
