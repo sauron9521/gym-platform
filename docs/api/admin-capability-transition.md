@@ -523,3 +523,23 @@ This PR adds test coverage only; results require the PostgreSQL CI run.
 No live provider registration, production execution, cookie cutover or
 environment-specific acceptance is claimed. Recovery/enrollment migration,
 trusted-origin integration and full administrative cutover remain open.
+
+## R4d.2c.4a — dormant browser cookie boundary
+
+The internal membership-v2 browser adapter requires POST and explicit exact
+Admin Origin for credential writes, in addition to the existing origin
+policy. It reads only one canonical dedicated Admin cookie; duplicate,
+malformed and ordinary cookies cannot supply a pending token. Successful
+proof returns only the MFA-required flag to the future HTTP adapter.
+The committed token is serialized with Secure, HttpOnly, Path=/,
+SameSite=Strict, no Domain, and Max-Age bounded by the persisted deadline.
+The server's idle expiry remains authoritative. No cookie is emitted on
+failed proof, and completion requires a distinct rotated token.
+
+This is deliberately not registered as a live provider or routed controller.
+A future adapter must resolve the owner from server-side credentials, retain
+HTTP quotas, preserve the browser Origin through the Admin Next.js proxy,
+and prove HTTPS host isolation. Exact-cookie verified principal resolution,
+transaction-bound guards, scoped sign-out, activity renewal, enrollment and
+recovery migration remain separate prerequisites. No legacy fallback or
+authority cutover is introduced.
