@@ -9,6 +9,8 @@ import {
   Patch,
   Post,
   Query,
+  Version,
+  VERSION_NEUTRAL,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -17,6 +19,7 @@ import {
   ApiHeader,
   ApiNoContentResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 import { z } from 'zod';
@@ -69,6 +72,8 @@ const ApiInboxOwner = () =>
 export class AdminNotificationInboxController {
   constructor(private readonly service: AdminNotificationInboxService) {}
 
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'AdminNotificationInboxController_list', summary: undefined })
   @Get()
   @ApiInboxOwner()
   @RateLimit('read')
@@ -84,6 +89,8 @@ export class AdminNotificationInboxController {
     return this.service.list(userId, query);
   }
 
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'AdminNotificationInboxController_unreadCount', summary: undefined })
   @Get('unread-count')
   @ApiInboxOwner()
   @RateLimit('read')
@@ -97,6 +104,8 @@ export class AdminNotificationInboxController {
     return this.service.unreadCount(userId);
   }
 
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'AdminNotificationInboxController_detail', summary: undefined })
   @Get(':id')
   @ApiInboxOwner()
   @RateLimit('read')

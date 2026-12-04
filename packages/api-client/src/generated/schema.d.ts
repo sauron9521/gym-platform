@@ -212,6 +212,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/admin/notifications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminNotificationInboxController_list_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/notifications/unread-count': {
     parameters: {
       query?: never;
@@ -228,6 +244,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/admin/notifications/unread-count': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminNotificationInboxController_unreadCount_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/notifications/{id}': {
     parameters: {
       query?: never;
@@ -236,6 +268,22 @@ export interface paths {
       cookie?: never;
     };
     get: operations['AdminNotificationInboxController_detail'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/admin/notifications/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminNotificationInboxController_detail_v1'];
     put?: never;
     post?: never;
     delete?: never;
@@ -500,6 +548,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/notifications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['NotificationInboxController_list_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/notifications/unread-count': {
     parameters: {
       query?: never;
@@ -516,6 +580,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/notifications/unread-count': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['NotificationInboxController_unreadCount_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/notifications/{id}': {
     parameters: {
       query?: never;
@@ -524,6 +604,22 @@ export interface paths {
       cookie?: never;
     };
     get: operations['NotificationInboxController_detail'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/notifications/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['NotificationInboxController_detail_v1'];
     put?: never;
     post?: never;
     delete?: never;
@@ -2328,6 +2424,55 @@ export interface operations {
       };
     };
   };
+  AdminNotificationInboxController_list_v1: {
+    parameters: {
+      query?: {
+        limit?: string;
+        cursor?: string;
+        unread?: 'true' | 'false';
+      };
+      header?: {
+        /** @description Expected authenticated admin account ID; mismatch rejects before Inbox access. */
+        'x-inbox-owner'?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              type: 'admin.trainer.review.required';
+              /** @enum {string} */
+              category: 'ACCOUNT';
+              /** @enum {string} */
+              templateKey: 'admin.trainer.review.required';
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              readAt: string | null;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      /** @description Expected account differs from authenticated admin account */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   AdminNotificationInboxController_unreadCount: {
     parameters: {
       query?: never;
@@ -2359,7 +2504,82 @@ export interface operations {
       };
     };
   };
+  AdminNotificationInboxController_unreadCount_v1: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Expected authenticated admin account ID; mismatch rejects before Inbox access. */
+        'x-inbox-owner'?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            count: number;
+          };
+        };
+      };
+      /** @description Expected account differs from authenticated admin account */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   AdminNotificationInboxController_detail: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Expected authenticated admin account ID; mismatch rejects before Inbox access. */
+        'x-inbox-owner'?: string;
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: 'admin.trainer.review.required';
+            /** @enum {string} */
+            category: 'ACCOUNT';
+            /** @enum {string} */
+            templateKey: 'admin.trainer.review.required';
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            readAt: string | null;
+          };
+        };
+      };
+      /** @description Expected account differs from authenticated admin account */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminNotificationInboxController_detail_v1: {
     parameters: {
       query?: never;
       header?: {
@@ -3262,6 +3482,95 @@ export interface operations {
       };
     };
   };
+  NotificationInboxController_list_v1: {
+    parameters: {
+      query?: {
+        limit?: string;
+        cursor?: string;
+        category?: 'TRAINER' | 'PROGRAM' | 'WORKOUT' | 'ACCOUNT';
+        unread?: 'true' | 'false';
+      };
+      header?: {
+        /** @description Expected authenticated account ID; mismatch rejects the request before any Inbox access. */
+        'x-inbox-owner'?: string;
+        /** @description Optional trainer surface guard. When trainer is supplied, current trainer capability is required; records remain USER-scoped. */
+        'x-inbox-audience'?: 'trainer';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              type:
+                | 'account.security.changed'
+                | 'trainer.invitation.created'
+                | 'trainer.invitation.accepted'
+                | 'trainer.invitation.declined'
+                | 'trainer.invitation.cancelled'
+                | 'trainer.relationship.terminated'
+                | 'program.assigned'
+                | 'program.assignment.cancelled'
+                | 'program.assignment.terminated'
+                | 'program.assignment.completed'
+                | 'trainer.application.reviewed'
+                | 'trainer.application.revoked';
+              /** @enum {string} */
+              category: 'ACCOUNT' | 'TRAINER' | 'PROGRAM';
+              /** @enum {string} */
+              templateKey:
+                | 'account.security.changed'
+                | 'trainer.invitation.created'
+                | 'trainer.invitation.accepted'
+                | 'trainer.invitation.declined'
+                | 'trainer.invitation.cancelled'
+                | 'trainer.relationship.terminated'
+                | 'program.assigned'
+                | 'program.assignment.cancelled'
+                | 'program.assignment.terminated'
+                | 'program.assignment.completed'
+                | 'trainer.application.reviewed'
+                | 'trainer.application.revoked';
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              readAt: string | null;
+              target?: {
+                /** @enum {string} */
+                kind: 'PROGRAM_ASSIGNMENT' | 'TRAINER_RELATIONSHIP';
+                /** Format: uuid */
+                id: string;
+              };
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      /** @description Current trainer capability is required for trainer audience */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Expected account differs from authenticated account */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   NotificationInboxController_unreadCount: {
     parameters: {
       query?: never;
@@ -3302,7 +3611,130 @@ export interface operations {
       };
     };
   };
+  NotificationInboxController_unreadCount_v1: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Expected authenticated account ID; mismatch rejects the request before any Inbox access. */
+        'x-inbox-owner'?: string;
+        /** @description Optional trainer surface guard. When trainer is supplied, current trainer capability is required; records remain USER-scoped. */
+        'x-inbox-audience'?: 'trainer';
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            count: number;
+          };
+        };
+      };
+      /** @description Current trainer capability is required for trainer audience */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Expected account differs from authenticated account */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   NotificationInboxController_detail: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Expected authenticated account ID; mismatch rejects the request before any Inbox access. */
+        'x-inbox-owner'?: string;
+        /** @description Optional trainer surface guard. When trainer is supplied, current trainer capability is required; records remain USER-scoped. */
+        'x-inbox-audience'?: 'trainer';
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type:
+              | 'account.security.changed'
+              | 'trainer.invitation.created'
+              | 'trainer.invitation.accepted'
+              | 'trainer.invitation.declined'
+              | 'trainer.invitation.cancelled'
+              | 'trainer.relationship.terminated'
+              | 'program.assigned'
+              | 'program.assignment.cancelled'
+              | 'program.assignment.terminated'
+              | 'program.assignment.completed'
+              | 'trainer.application.reviewed'
+              | 'trainer.application.revoked';
+            /** @enum {string} */
+            category: 'ACCOUNT' | 'TRAINER' | 'PROGRAM';
+            /** @enum {string} */
+            templateKey:
+              | 'account.security.changed'
+              | 'trainer.invitation.created'
+              | 'trainer.invitation.accepted'
+              | 'trainer.invitation.declined'
+              | 'trainer.invitation.cancelled'
+              | 'trainer.relationship.terminated'
+              | 'program.assigned'
+              | 'program.assignment.cancelled'
+              | 'program.assignment.terminated'
+              | 'program.assignment.completed'
+              | 'trainer.application.reviewed'
+              | 'trainer.application.revoked';
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            readAt: string | null;
+            target?: {
+              /** @enum {string} */
+              kind: 'PROGRAM_ASSIGNMENT' | 'TRAINER_RELATIONSHIP';
+              /** Format: uuid */
+              id: string;
+            };
+          };
+        };
+      };
+      /** @description Current trainer capability is required for trainer audience */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Expected account differs from authenticated account */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  NotificationInboxController_detail_v1: {
     parameters: {
       query?: never;
       header?: {
