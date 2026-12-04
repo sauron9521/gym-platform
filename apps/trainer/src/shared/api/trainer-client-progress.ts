@@ -1,5 +1,5 @@
 import { parseInstant, rollingDaysStart } from '@ovranto/datetime';
-import { createTrainerServerApiClient } from './trainer-server-api';
+import { createTrainerServerApiClient, isMissingTrainerReadRoute } from './trainer-server-api';
 
 const RELATION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -34,9 +34,16 @@ export async function loadTrainerClientProgress(
 
   try {
     const api = createTrainerServerApiClient(cookieHeader, configuredOrigin, send);
-    const progress = await api.GET('/trainer-dashboard/clients/{relationId}/progress', {
-      params: { path: { relationId } },
-    });
+    const progressOptions = { params: { path: { relationId } } };
+    let progress = await api.GET(
+      '/v1/trainer-dashboard/clients/{relationId}/progress',
+      progressOptions,
+    );
+    if (
+      isMissingTrainerReadRoute(progress, `/v1/trainer-dashboard/clients/${relationId}/progress`)
+    ) {
+      progress = await api.GET('/trainer-dashboard/clients/{relationId}/progress', progressOptions);
+    }
 
     if (progress.response.status === 401) return { kind: 'unauthenticated' };
     if (progress.response.status === 403) return { kind: 'forbidden' };
@@ -61,9 +68,11 @@ export async function loadTrainerClientProgress(
 
     // Only fetch identifying fields after the strict progress permission check.
     // The second endpoint can independently deny access if moderation happened.
-    const relation = await api.GET('/trainer-athletes/{id}', {
-      params: { path: { id: relationId } },
-    });
+    const relationOptions = { params: { path: { id: relationId } } };
+    let relation = await api.GET('/v1/trainer-athletes/{id}', relationOptions);
+    if (isMissingTrainerReadRoute(relation, `/v1/trainer-athletes/${relationId}`)) {
+      relation = await api.GET('/trainer-athletes/{id}', relationOptions);
+    }
     if (relation.response.status === 401) return { kind: 'unauthenticated' };
     if (relation.response.status === 403) return { kind: 'forbidden' };
     if (relation.response.status === 404) return { kind: 'not_found' };
