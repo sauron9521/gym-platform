@@ -19,7 +19,7 @@ test('typed exercise queries scope filters, page sizes and 401 handling', () => 
     'utf8',
   );
   assert.match(code, /GET\('\/exercises'/);
-  assert.match(code, /GET\('\/exercises\/muscle-groups'/);
+  assert.match(code, /GET\('\/v1\/exercises\/muscle-groups'/);
   assert.match(code, /GET\('\/exercises\/equipment'/);
   assert.match(code, /useInfiniteQuery/);
   assert.match(code, /nextExercisePage/);
