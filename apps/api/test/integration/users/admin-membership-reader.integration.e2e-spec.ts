@@ -6,6 +6,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AccountsModule } from '../../../src/core/accounts/accounts.module.js';
 import {
   ADMIN_MEMBERSHIP_READER,
+  ACCOUNT_CAPABILITIES_READER,
+  type AccountCapabilitiesReader,
   type AdminMembershipReader,
 } from '../../../src/core/accounts/public-api.js';
 import { UsersService } from '../../../src/core/accounts/services/users.service.js';
@@ -16,9 +18,10 @@ describe('Persisted Admin membership reader (PostgreSQL)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let reader: AdminMembershipReader;
+  let capabilities: AccountCapabilitiesReader;
   let grantor: string;
   const ids: string[] = [];
-  async function account(role: 'ATHLETE' | 'ADMIN') {
+  async function account(role: 'ATHLETE' | 'TRAINER' | 'ADMIN') {
     const id = randomUUID();
     await prisma.user.create({
       data: { id, email: `staff-reader-${id}@example.test`, role, passwordHash: 'fixture-only' },
@@ -50,12 +53,14 @@ describe('Persisted Admin membership reader (PostgreSQL)', () => {
     await app.init();
     prisma = app.get(PrismaService);
     reader = app.get<AdminMembershipReader>(ADMIN_MEMBERSHIP_READER);
+    capabilities = app.get<AccountCapabilitiesReader>(ACCOUNT_CAPABILITIES_READER);
     grantor = await account('ADMIN');
   }, 20_000);
   afterAll(async () => {
     try {
       if (prisma && ids.length) {
         await prisma.adminMembership.deleteMany({ where: { userId: { in: ids } } });
+        await prisma.trainerProfile.deleteMany({ where: { userId: { in: ids } } });
         await prisma.user.deleteMany({ where: { id: { in: ids } } });
       }
     } finally {
@@ -85,6 +90,122 @@ describe('Persisted Admin membership reader (PostgreSQL)', () => {
     }
     expect(await reader.readCurrentStaffRole(randomUUID())).toBeNull();
   });
+  it.each([
+    ['ATHLETE', null, true, false, false],
+    ['ATHLETE', true, true, true, false],
+    ['ATHLETE', false, true, false, false],
+    ['TRAINER', null, true, true, false],
+    ['TRAINER', true, true, true, false],
+    ['TRAINER', false, true, false, false],
+    ['ADMIN', null, false, false, true],
+    ['ADMIN', true, false, false, true],
+    ['ADMIN', false, false, false, true],
+  ] as const)(
+    'preserves read/write projection parity for role=%s profile=%s across staff lifecycle',
+    async (role, profile, athlete, trainer, admin) => {
+      const id = await account(role);
+      if (profile !== null) {
+        await prisma.trainerProfile.create({
+          data: {
+            userId: id,
+            isActive: profile,
+            ...(profile ? { approvedAt: new Date(), approvedById: grantor } : {}),
+          },
+        });
+      }
+      const expected = { athlete, trainer, admin };
+      const assertParity = async () => {
+        expect(await capabilities.getAccountCapabilities(id)).toEqual(expected);
+        expect(
+          await prisma.$transaction((tx) => capabilities.getAccountCapabilitiesForWrite(tx, id)),
+        ).toEqual(expected);
+        expect(
+          await prisma.$transaction((tx) =>
+            capabilities.getAccountCapabilitiesForWrite(tx, id, 'skip-locked'),
+          ),
+        ).toEqual(expected);
+        expect(await app.get(UsersService).hasTrainerCapability(id)).toBe(trainer);
+      };
+      await assertParity();
+      if (role === 'ADMIN') {
+        await prisma.adminMembership.create({
+          data: { userId: id, origin: 'LEGACY_ADMIN_INVENTORY' },
+        });
+        await assertParity();
+        await prisma.adminMembership.delete({ where: { userId: id } });
+      }
+      const membership = await activeMembership(id, 'SUPER_ADMIN');
+      await assertParity();
+      await prisma.adminMembership.update({
+        where: { userId: id },
+        data: { role: 'MODERATOR' },
+      });
+      await assertParity();
+      await prisma.adminMembership.update({
+        where: { userId: id },
+        data: { status: 'REVOKED', revokedAt: membership.grantedAt!, revokedById: grantor },
+      });
+      await assertParity();
+    },
+  );
+
+  it('denies ineligible account snapshots regardless of membership or trainer approval', async () => {
+    const id = await account('ATHLETE');
+    await prisma.trainerProfile.create({
+      data: { userId: id, isActive: true, approvedAt: new Date(), approvedById: grantor },
+    });
+    await activeMembership(id);
+    const assertDenied = async (userId: string) => {
+      await expect(capabilities.getAccountCapabilities(userId)).rejects.toMatchObject({
+        status: 404,
+      });
+      await expect(
+        prisma.$transaction((tx) => capabilities.getAccountCapabilitiesForWrite(tx, userId)),
+      ).rejects.toMatchObject({ status: 404 });
+      expect(await app.get(UsersService).hasTrainerCapability(userId)).toBe(false);
+    };
+    await assertDenied(randomUUID());
+    await prisma.user.update({ where: { id }, data: { status: 'SUSPENDED' } });
+    await assertDenied(id);
+    await prisma.user.update({ where: { id }, data: { status: 'ACTIVE', deletedAt: new Date() } });
+    await assertDenied(id);
+  });
+
+  it('does not confuse a contested TrainerProfile with the legacy profile-less fallback', async () => {
+    const id = await account('TRAINER');
+    await prisma.trainerProfile.create({
+      data: { userId: id, isActive: true, approvedAt: new Date(), approvedById: grantor },
+    });
+    await activeMembership(id);
+    await prisma.$transaction(
+      async (holder) => {
+        await holder.trainerProfile.update({
+          where: { userId: id },
+          data: { isActive: false, revokedAt: new Date(), revokedById: grantor },
+        });
+        expect(await capabilities.getAccountCapabilities(id)).toEqual({
+          athlete: true,
+          trainer: true,
+          admin: false,
+        });
+        await expect(
+          prisma.$transaction((tx) =>
+            capabilities.getAccountCapabilitiesForWrite(tx, id, 'skip-locked'),
+          ),
+        ).rejects.toMatchObject({ status: 404 });
+      },
+      { timeout: 10_000 },
+    );
+    expect(await capabilities.getAccountCapabilities(id)).toEqual({
+      athlete: true,
+      trainer: false,
+      admin: false,
+    });
+    expect(
+      await prisma.$transaction((tx) => capabilities.getAccountCapabilitiesForWrite(tx, id)),
+    ).toEqual({ athlete: true, trainer: false, admin: false });
+  });
+
   it('denies suspended, deleted and revoked persisted memberships', async () => {
     const id = await account('ADMIN');
     const membership = await activeMembership(id, 'SUPER_ADMIN');
