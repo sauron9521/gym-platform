@@ -1,8 +1,7 @@
-export const THEME_COOKIE_NAME = 'ovranto-theme';
-export const THEME_COOKIE_MAX_AGE_SECONDS = 31_536_000;
-
-export type ThemePreference = 'light' | 'dark' | 'system';
-
-export function parseThemePreference(value: unknown): ThemePreference {
-  return value === 'light' || value === 'dark' ? value : 'system';
-}
+// Keep the app-local SSR import boundary; implementation is shared and server-safe.
+export {
+  parseThemePreference,
+  THEME_COOKIE_MAX_AGE_SECONDS,
+  THEME_COOKIE_NAME,
+  type ThemePreference,
+} from '@ovranto/ui-web/theme-preference';

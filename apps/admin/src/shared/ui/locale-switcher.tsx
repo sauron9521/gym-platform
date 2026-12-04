@@ -1,5 +1,6 @@
 'use client';
 
+import { LocaleSelect } from '@ovranto/ui-web';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 
@@ -9,7 +10,7 @@ export function LocaleSwitcher() {
   const t = useTranslations('common');
   const router = useRouter();
   return (
-    <select
+    <LocaleSelect
       aria-label={t('language')}
       className="rounded border border-border bg-background px-2 py-1 text-sm"
       value={locale}
@@ -19,9 +20,6 @@ export function LocaleSwitcher() {
         document.cookie = `gym-locale=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
         router.refresh();
       }}
-    >
-      <option value="uk">Українська</option>
-      <option value="en">English</option>
-    </select>
+    />
   );
 }
