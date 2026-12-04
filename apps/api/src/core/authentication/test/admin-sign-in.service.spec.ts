@@ -1,5 +1,6 @@
 import { UnauthorizedException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AdminMembershipShadowService } from '../services/admin-membership-shadow.service.js';
 import { AdminSignInService } from '../services/admin-sign-in.service.js';
 import type { CredentialsService } from '../services/credentials.service.js';
 import type { AdminCookieAuthService } from '../services/admin-cookie-auth.service.js';
@@ -8,11 +9,13 @@ import type { Response } from 'express';
 describe('AdminSignInService', () => {
   const credentialsService = { verify: vi.fn() };
   const adminCookieAuth = { signIn: vi.fn() };
+  const membershipShadow = { observe: vi.fn() };
   const adminRequest = { headers: {}, method: 'POST' };
   const adminResponse = { append: vi.fn() } as unknown as Response;
   const service = new AdminSignInService(
     credentialsService as unknown as CredentialsService,
     adminCookieAuth as unknown as AdminCookieAuthService,
+    membershipShadow as unknown as AdminMembershipShadowService,
   );
   beforeEach(() => vi.resetAllMocks());
   describe('adminSignIn', () => {
@@ -28,6 +31,7 @@ describe('AdminSignInService', () => {
       await expect(service.signIn(input, adminRequest, adminResponse)).resolves.toEqual({
         mfaRequired: true,
       });
+      expect(membershipShadow.observe).toHaveBeenCalledExactlyOnceWith('sign_in', 'operator-id');
       expect(adminCookieAuth.signIn).toHaveBeenCalledExactlyOnceWith(
         'operator-id',
         adminRequest,
@@ -47,6 +51,10 @@ describe('AdminSignInService', () => {
         );
       }
       expect(adminCookieAuth.signIn).not.toHaveBeenCalled();
+      expect(membershipShadow.observe.mock.calls).toEqual([
+        ['sign_in', 'athlete'],
+        ['sign_in', 'trainer'],
+      ]);
     });
   });
 

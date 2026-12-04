@@ -600,3 +600,12 @@ shadow comparison identifies permission differences without unioning
 authority or changing any endpoint. See [R4 transition](admin-capability-transition.md)
 for the provisional compatibility map and lock-order contract.
 R4d–R4g and R5 remain open.
+
+## R4d.1 — Admin Auth shadow integration
+
+An opt-in, default-off diagnostic now compares current legacy and
+persisted permission models at verified Admin credential/session
+boundaries. Bounded concurrent admission and redacted count-only logs;
+no union, no new permission authority or MFA/session behavior change.
+See [R4 transition](admin-capability-transition.md). Actual staging
+observations and the coordinated authority migration remain pending.

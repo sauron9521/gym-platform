@@ -40,7 +40,11 @@ import { AdminAccountsApiModule } from '../../../src/interfaces/admin/accounts/a
 import { AdminUsersController } from '../../../src/interfaces/admin/accounts/controllers/admin-users.controller.js';
 import { AccountsModule } from '../../../src/core/accounts/accounts.module.js';
 import { UsersRepository } from '../../../src/core/accounts/repositories/users.repository.js';
-import { AdminUsersReadService } from '../../../src/core/accounts/public-api.js';
+import {
+  ADMIN_MEMBERSHIP_READER,
+  AdminUsersReadService,
+  type AdminMembershipReader,
+} from '../../../src/core/accounts/public-api.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { AdminMfaChallengeService } from '../../../src/core/authentication/services/admin-mfa-challenge.service.js';
 import { AdminMfaEnrollmentService } from '../../../src/core/authentication/services/admin-mfa-enrollment.service.js';
@@ -182,6 +186,71 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
       else process.env.SUPERADMIN_USER_IDS = priorAllowlist;
     }
   }, 20_000);
+
+  it('observes real membership drift without switching Admin session authority', async () => {
+    const config = app.get(ConfigService);
+    const previous = config.get('ADMIN_MEMBERSHIP_SHADOW_MODE');
+    const reader = app.get<AdminMembershipReader>(ADMIN_MEMBERSHIP_READER);
+    const compare = vi.spyOn(reader, 'compareLegacyPermissions');
+    const athlete = await prisma.user.findUniqueOrThrow({
+      where: { email: `admin-list-athlete-${suffix}@example.test` },
+      select: { id: true, email: true },
+    });
+    try {
+      config.set('ADMIN_MEMBERSHIP_SHADOW_MODE', 'off');
+      expect(
+        (
+          await request(app.getHttpServer())
+            .get('/auth/admin-session')
+            .set('Cookie', cookies.operator!)
+        ).status,
+      ).toBe(200);
+      expect(compare).not.toHaveBeenCalled();
+
+      config.set('ADMIN_MEMBERSHIP_SHADOW_MODE', 'compare');
+      expect(
+        (
+          await request(app.getHttpServer())
+            .get('/auth/admin-session')
+            .set('Cookie', cookies.operator!)
+        ).status,
+      ).toBe(200);
+      expect(compare).toHaveBeenCalledExactlyOnceWith(operatorId);
+      const legacy = await compare.mock.results[0]!.value;
+      expect(legacy.legacyOnly).toContain('admin.accounts.read');
+      expect(legacy.membershipOnly).toEqual([]);
+
+      await prisma.adminMembership.create({
+        data: {
+          userId: athlete.id,
+          role: 'SUPER_ADMIN',
+          status: 'ACTIVE',
+          origin: 'EXPLICIT_ASSIGNMENT',
+          grantedAt: new Date(),
+          grantedById: operatorId,
+        },
+      });
+      const rejected = await request(app.getHttpServer())
+        .post('/auth/admin-login')
+        .send({ email: athlete.email, password });
+      expect(rejected.status).toBe(401);
+      expect(rejected.headers['set-cookie']).toBeUndefined();
+      expect(compare).toHaveBeenLastCalledWith(athlete.id);
+      const persisted = await compare.mock.results.at(-1)!.value;
+      expect(persisted.legacyOnly).toEqual([]);
+      expect(persisted.membershipOnly).toContain('admin.accounts.read');
+      const beforeOrdinary = compare.mock.calls.length;
+      expect(
+        (await request(app.getHttpServer()).get('/users/me').set('Cookie', cookies.athlete!))
+          .status,
+      ).toBe(200);
+      expect(compare).toHaveBeenCalledTimes(beforeOrdinary);
+    } finally {
+      compare.mockRestore();
+      config.set('ADMIN_MEMBERSHIP_SHADOW_MODE', previous);
+      await prisma.adminMembership.deleteMany({ where: { userId: athlete.id } });
+    }
+  });
 
   it('registers the directory controller once in the Admin API module with a shared Users provider', () => {
     const modules = app.get(ModulesContainer);

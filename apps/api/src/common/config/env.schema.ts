@@ -190,6 +190,7 @@ const baseEnvSchema = z.object({
       )
       .optional(),
   ),
+  ADMIN_MEMBERSHIP_SHADOW_MODE: z.enum(['off', 'compare']).default('off'),
   SUPERADMIN_USER_IDS: z.preprocess(
     emptyToUndefined,
     z
