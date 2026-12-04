@@ -71,7 +71,7 @@ test('workouts route has independent server guard and typed summary API request'
     new URL('../src/features/workouts/api/workouts-list-query.ts', import.meta.url),
     'utf8',
   );
-  assert.match(api, /webApi\s*\.GET\('\/workouts'/);
+  assert.match(api, /webApi\s*\.GET\('\/v1\/workouts'/);
   assert.match(api, /view: 'summary'/);
   assert.match(api, /signal,/);
   assert.match(ui, /useQuery\(workoutListQueryOptions\(filter, page\)\)/);

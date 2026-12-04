@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
@@ -130,6 +131,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       .compile();
 
     const instance = moduleRef.createNestApplication();
+    enableUriVersioning(instance);
     instance.useGlobalPipes(new StandardSchemaValidationPipe());
     try {
       await instance.init();
@@ -3635,6 +3637,46 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       expect(english.body.text).toContain('1. 7 reps · 0 kg · 32 s · 12.34 m · 8.5 RPE · 0 RIR');
       await exportAsOwner().query({ locale: 'invalid' }).expect(400);
       await http.get(path).set('Cookie', otherAthleteCookie).expect(404);
+
+      const issued = await http
+        .post('/auth/token')
+        .send({ email: ownerEmail, password })
+        .expect(200);
+      const authorization = 'Bearer ' + String(issued.body.accessToken);
+      for (const readPath of [
+        path + '?locale=en',
+        '/workouts/' + id,
+        '/workouts?status=COMPLETED&view=summary&page=1&limit=10',
+      ]) {
+        const legacy = await http.get(readPath).set('Cookie', ownerCookie).expect(200);
+        await http.get('/v1' + readPath).expect(401);
+        const versioned = await http
+          .get('/v1' + readPath)
+          .set('Authorization', authorization)
+          .expect(200);
+        expect(versioned.body).toEqual(legacy.body);
+        expect(versioned.headers['cache-control']).toBe(legacy.headers['cache-control']);
+      }
+      for (const readPath of [path, '/workouts/' + id]) {
+        const foreign = await http.get(readPath).set('Cookie', otherAthleteCookie).expect(404);
+        const versioned = await http
+          .get('/v1' + readPath)
+          .set('Cookie', otherAthleteCookie)
+          .expect(404);
+        expect(versioned.body).toMatchObject({
+          code: foreign.body.code,
+          message: foreign.body.message,
+        });
+      }
+      await http
+        .get('/v2' + path)
+        .set('Cookie', ownerCookie)
+        .expect(404);
+      await http
+        .post('/v1/workouts')
+        .set('Cookie', ownerCookie)
+        .send(workoutPayload(title))
+        .expect(404);
     });
   });
 

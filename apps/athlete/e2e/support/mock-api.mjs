@@ -273,7 +273,7 @@ const server = createServer(async (request, response) => {
       return send(response, 200);
     }
 
-    if (request.method === 'GET' && route === '/workouts') {
+    if (request.method === 'GET' && (route === '/workouts' || route === '/v1/workouts')) {
       // Personal workouts remain an Athlete feature for legacy trainers too.
       // This fixture only includes non-admin authenticated identities.
       const matching = workouts.filter(

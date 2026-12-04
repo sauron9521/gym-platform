@@ -22,7 +22,8 @@ const SENSITIVE_API_ROOTS = new Set([
 @Injectable()
 export class PrivateApiNoStoreMiddleware implements NestMiddleware {
   use(request: Request, response: Response, next: NextFunction): void {
-    const root = request.path.split('/', 3)[1]?.toLowerCase();
+    const [, first, second] = request.path.toLowerCase().split('/', 3);
+    const root = first === 'v1' ? second : first;
     if (root && SENSITIVE_API_ROOTS.has(root)) {
       response.setHeader('Cache-Control', 'no-store');
     }
