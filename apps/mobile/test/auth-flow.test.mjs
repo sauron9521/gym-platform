@@ -32,7 +32,12 @@ test('native token flow guards protected routes and avoids plaintext storage', (
   assert.match(layout, /guard=\{Boolean\(account && hasMobileAccess\(capabilities\)\)\}/);
   assert.match(auth, /guestApi\.POST\('\/auth\/token'/);
   assert.match(auth, /api\.POST\('\/auth\/token\/revoke'/);
-  assert.match(auth, /api\.GET\('\/users\/me'/);
+  assert.match(auth, /readMobileAccount\(api, isCurrent\)/);
+  const reads = readFileSync(
+    new URL('../src/shared/api/account-reads.ts', import.meta.url),
+    'utf8',
+  );
+  assert.ok(reads.includes("versioned ? '/v1/users/me' : '/users/me'"));
   assert.doesNotMatch(auth, /AsyncStorage|localStorage|console\.log/);
 });
 

@@ -32,9 +32,13 @@ const account = { id: 'athlete-a', role: 'ATHLETE' };
 const grants = { athlete: true, trainer: false, admin: false };
 const ok = (data: unknown) => ({ response: { status: 200 }, data });
 
-function deferred() {
-  let resolve: (value: ReturnType<typeof ok>) => void = () => undefined;
-  const promise = new Promise<ReturnType<typeof ok>>((done) => {
+function missingRoute(path: string) {
+  return { response: { status: 404 }, error: { message: 'Cannot GET ' + path } };
+}
+
+function deferred<T = ReturnType<typeof ok>>() {
+  let resolve: (value: T) => void = () => undefined;
+  const promise = new Promise<T>((done) => {
     resolve = done;
   });
   return { promise, resolve };
@@ -95,7 +99,7 @@ describe('auth foreground account-cache lifecycle', () => {
     mocks.write.mockResolvedValue(undefined);
     mocks.remove.mockResolvedValue(undefined);
     mocks.get.mockImplementation(async (path: string) =>
-      ok(path === '/users/me' ? account : grants),
+      ok(path === '/v1/users/me' ? account : grants),
     );
     mocks.post.mockResolvedValue(
       ok({
@@ -139,32 +143,62 @@ describe('auth foreground account-cache lifecycle', () => {
       expect(h.client.getQueryData(workoutKey)).toBeUndefined();
       expect(h.client.getQueryData(accountQueryKeys.me('other-account'))).toBeUndefined();
       expect(mocks.get.mock.calls.map(([path]) => path)).toEqual([
-        '/users/me',
-        '/users/me/capabilities',
-        '/users/me/capabilities',
+        '/v1/users/me',
+        '/v1/users/me/capabilities',
+        '/v1/users/me/capabilities',
       ]);
     } finally {
       await h.dispose();
     }
   });
 
-  it('does not restore an account marker from an obsolete foreground check', async () => {
+  it('verifies the profile and capabilities through legacy GETs on an older API', async () => {
+    mocks.get
+      .mockResolvedValueOnce(missingRoute('/v1/users/me'))
+      .mockResolvedValueOnce(ok(account))
+      .mockResolvedValueOnce(missingRoute('/v1/users/me/capabilities'))
+      .mockResolvedValueOnce(ok(grants));
+
     const h = await harness();
-    const key = accountQueryKeys.me(account.id);
     try {
-      await h.emit('background');
-      const check = deferred();
-      mocks.get.mockReturnValueOnce(check.promise);
-      await h.emit('active');
-      await h.emit('background');
-      await act(async () => check.resolve(ok(grants)));
-      expect(h.client.getQueryData(key)).toBeUndefined();
-      expect(h.result.current.capabilities).toBeNull();
-      expect(privateData.verified).not.toHaveBeenCalled();
+      expect(h.result.current.account).toEqual(account);
+      expect(mocks.get.mock.calls.map(([path]) => path)).toEqual([
+        '/v1/users/me',
+        '/users/me',
+        '/v1/users/me/capabilities',
+        '/users/me/capabilities',
+      ]);
+      expect(mocks.post.mock.calls.map(([path]) => path)).toEqual(['/auth/token']);
     } finally {
       await h.dispose();
     }
   });
+
+  it.each([ok(grants), missingRoute('/v1/users/me/capabilities')])(
+    'discards obsolete foreground verification with HTTP $response.status',
+    async (result) => {
+      const h = await harness();
+      const key = accountQueryKeys.me(account.id);
+      try {
+        await h.emit('background');
+        const check = deferred<typeof result>();
+        mocks.get.mockReturnValueOnce(check.promise);
+        await h.emit('active');
+        await h.emit('background');
+        await act(async () => check.resolve(result));
+        expect(h.client.getQueryData(key)).toBeUndefined();
+        expect(h.result.current.capabilities).toBeNull();
+        expect(privateData.verified).not.toHaveBeenCalled();
+        expect(mocks.get.mock.calls.map(([path]) => path)).toEqual([
+          '/v1/users/me',
+          '/v1/users/me/capabilities',
+          '/v1/users/me/capabilities',
+        ]);
+      } finally {
+        await h.dispose();
+      }
+    },
+  );
 
   it('does not restore private cache after logout during a pending foreground check', async () => {
     const h = await harness();
@@ -230,7 +264,7 @@ describe('auth foreground account-cache lifecycle', () => {
     );
     const hook = await renderHook(() => useAuth(), { wrapper });
     try {
-      await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/users/me/capabilities'));
+      await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/v1/users/me/capabilities'));
       expect(hook.result.current.restoring).toBe(true);
       expect(hook.result.current.account).toBeNull();
       expect(hook.result.current.capabilities).toBeNull();

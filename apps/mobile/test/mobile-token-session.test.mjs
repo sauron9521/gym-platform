@@ -279,7 +279,8 @@ test('native secure storage and gated profile bootstrap are wired without web pe
   const config = JSON.parse(read('../app.json'));
 
   assert.ok(lifecycle.includes('await session.restore()'));
-  assert.ok(lifecycle.includes("api.GET('/users/me')"));
+  assert.ok(lifecycle.includes('readMobileAccount(api, isCurrent)'));
+  assert.ok(lifecycle.includes('readMobileAccountCapabilities(api, isCurrent)'));
   assert.ok(auth.includes("POST('/auth/token/refresh'"));
   assert.ok(auth.includes("POST('/auth/token/revoke'"));
   assert.ok(auth.includes('session.getAccessToken()'));
@@ -339,14 +340,18 @@ test('transient profile failure exposes a safe retry without replaying one-time 
   );
   assert.match(auth, /session\.canRevalidate\(\)/);
   assert.match(auth, /retryVerification/);
-  assert.ok(auth.includes('createMobileApi(baseUrl, () => session.getRevalidationToken())'));
+  const verificationApi = auth
+    .split('const getVerificationApi =')[1]
+    ?.split('useAuthBootstrap(')[0];
+  assert.ok(verificationApi?.includes('return session.getRevalidationToken()'));
+  assert.ok(!verificationApi.includes('session.getAccessToken()'));
   assert.ok(
     lifecycle.includes('response.response.status === 401 || response.response.status === 403'),
   );
   assert.ok(auth.includes('result.response.status === 401 || result.response.status === 403'));
   const retry = auth.split('const retryVerification =')[1]?.split('const signIn =')[0];
   assert.ok(retry, 'Verification callback exists');
-  assert.ok(retry.includes('getVerificationApi()'));
+  assert.ok(retry.includes('getVerificationApi(isCurrent)'));
   assert.ok(!retry.includes('getApi()'), 'Verification must not rotate tokens');
   assert.ok(screen.includes("t('recover')"), 'Session recovery action retains its localized label');
 });
