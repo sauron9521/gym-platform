@@ -100,7 +100,7 @@ beforeEach(() => {
       if (path === '/notifications/unread-count')
         return ok({ count: rows.filter((row) => !row.readAt).length });
       if (path === '/notifications/{id}') return ok(program);
-      if (path === '/training-programs/assignments/{assignmentId}')
+      if (path === '/v1/training-programs/assignments/{assignmentId}')
         return ok({ id: assignmentId, athleteId: activeOwner });
       if (path === '/notifications') {
         const q = options.params?.query;
@@ -182,7 +182,7 @@ describe('Mobile Inbox UI with real TanStack Query', () => {
     mocks.push.mockClear();
     const base = mocks.get.getMockImplementation()!;
     mocks.get.mockImplementation(async (path: string, options: unknown) =>
-      path === '/training-programs/assignments/{assignmentId}' ? fail(403) : base(path, options),
+      path === '/v1/training-programs/assignments/{assignmentId}' ? fail(403) : base(path, options),
     );
     await waitFor(() =>
       expect(

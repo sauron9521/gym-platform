@@ -11,6 +11,7 @@ import { useAuth } from '@/features/auth';
 import { hasAthleteAccess } from '@/features/auth/capabilities';
 import { nextAssignmentPage } from '../lib/assignment-pagination';
 import { accountQueryKeys } from '@/shared/api/query-client';
+import { isMissingMobileReadRoute } from '@/shared/api/api-error-policy';
 import {
   clearProgramWorkoutAttempt,
   getProgramWorkoutAttempt,
@@ -72,14 +73,12 @@ export function useProgramAssignment(id: string) {
       if (!api) throw new Error('Немає доступу до API.');
       const options = { params: { path: { assignmentId: id } }, signal };
       let response = await api.GET('/v1/training-programs/assignments/{assignmentId}', options);
-      const error: unknown = response.error;
       if (
-        response.response.status === 404 &&
         !signal.aborted &&
-        typeof error === 'object' &&
-        error !== null &&
-        'message' in error &&
-        error.message === `Cannot GET /v1/training-programs/assignments/${encodeURIComponent(id)}`
+        isMissingMobileReadRoute(
+          response,
+          `/v1/training-programs/assignments/${encodeURIComponent(id)}`,
+        )
       ) {
         response = await api.GET('/training-programs/assignments/{assignmentId}', options);
       }

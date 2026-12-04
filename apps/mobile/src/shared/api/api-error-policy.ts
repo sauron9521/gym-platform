@@ -53,3 +53,18 @@ export function shouldRetryMobileRead(failureCount: number, error: Error): boole
 
   return true;
 }
+
+/** Older APIs report a missing route differently from an inaccessible resource. */
+export function isMissingMobileReadRoute(
+  result: { response: { status: number }; error?: unknown },
+  path: string,
+): boolean {
+  const { error } = result;
+  return (
+    result.response.status === 404 &&
+    typeof error === 'object' &&
+    error !== null &&
+    'message' in error &&
+    error.message === 'Cannot GET ' + path
+  );
+}
