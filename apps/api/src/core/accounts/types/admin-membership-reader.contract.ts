@@ -1,6 +1,13 @@
 import type { AdminStaffRole, Prisma } from '#prisma/client';
 import type { AdminPermission } from '#common/rbac/admin-permissions';
 
+/** Current persisted authority snapshot; epoch is a revocation fence, not a credential. */
+export type AdminMembershipSessionAuthority = {
+  staffRole: AdminStaffRole;
+  sessionEpoch: string;
+  authInvalidatedAt: Date | null;
+};
+
 export type AdminMembershipPermissionComparison = {
   legacyOnly: AdminPermission[];
   membershipOnly: AdminPermission[];
@@ -26,6 +33,12 @@ export interface AdminMembershipReader {
     required: readonly AdminPermission[],
     lockMode?: 'skip-locked',
   ): Promise<boolean>;
+  /** Lock the active owner and membership before authorizing an exact Admin session. */
+  readSessionAuthorityForWrite(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    lockMode?: 'skip-locked',
+  ): Promise<AdminMembershipSessionAuthority | null>;
   /** Diagnostic comparison only. Never union the two permission sets. */
   compareLegacyPermissions(userId: string): Promise<AdminMembershipPermissionComparison>;
 }

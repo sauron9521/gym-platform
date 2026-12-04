@@ -364,3 +364,47 @@ new configuration or schema, and no permission scope approved by merging
 this PR. Next R4d.2b: define the dedicated Admin session authorization
 boundary and migration fence; then migrate MFA, guards and resource
 transactions behind the complete compatibility gate before cutover.
+
+## R4d.2b — persisted Admin session authority and migration fence
+
+Add a database-generated opaque sessionEpoch to each membership. A
+PostgreSQL BEFORE INSERT/UPDATE trigger replaces the epoch on every
+membership write, including raw SQL, no-op updates and replacement rows.
+This deliberately invalidates persisted Admin sessions conservatively;
+do not perform periodic membership touches. No legacy session or grant
+is rewritten. The trigger is not protection from a privileged DB owner
+who can disable it; restoring old snapshots requires the existing
+credential invalidation/recovery runbook and new proof before service.
+
+Reserve purpose=admin with adminMfaFlow=membership-v2, verified TOTP,
+adminMfaMethod=totp and the exact adminMembershipEpoch from current
+locked storage. Keep the same purpose so the adjacent ordinary provider
+rejects a renamed Admin cookie. The distinct flow is not accepted by
+the legacy challenge-v1 reader or legacy password-only cookie reader.
+Password-only, pending, recovery, unknown flow, wrong owner, stale
+epoch, expired and authInvalidatedAt-fenced records deny in the new
+boundary. A membership alone, role claim or metadata alone is never
+sufficient. Moderator has no effective permissions.
+
+The private PersistedAdminSessionAuthorityService checks the current
+owner and membership under shared locks, then the exact stored session
+under a shared lock, with current confirmed MFA factor and cumulative
+permissions. Caller-owned transaction keeps all three locks for the
+protected operation; optional SKIP LOCKED denies contention. Future
+issuers and MFA writers must maintain owner -> membership -> session
+lock order. This is an authorization primitive for a server-derived
+principal from the dedicated cookie provider, not a cookie parser,
+origin guard, MFA keyring/step-up verifier or HTTP handler. It performs
+no touch or rotation. No public export, existing request wiring, or
+runtime issuance of the new format. Legacy authority unchanged.
+
+Next: migrate Admin MFA challenge/enrollment/recovery/rotation and
+cookie/guard integration coherently, preserving trusted origin, keyring,
+auth invalidation and proof fences. The cutover must require fresh
+proof and reject all legacy Admin sessions (including in-flight old
+issuance), stop/drain incompatible binaries, and prohibit rollback
+to legacy authorization after membership revocation. No per-instance
+fallback or mixed authority rollout. Existing legacy sessions continue
+to work only while legacy authority is deliberately active. Staging
+and actual owner-approved cutover remain R4g; this PR is expand-only
+and does not grant or activate any staff account.

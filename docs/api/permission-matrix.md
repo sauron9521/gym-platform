@@ -618,3 +618,14 @@ or malformed requirements and missing, inactive, revoked or contested
 membership; no legacy fallback in persisted checks. Existing endpoint
 authority remains legacy until the coordinated session, MFA, guard,
 resource and operational gates. See [R4 transition](admin-capability-transition.md).
+
+## R4d.2b — persisted Admin session fence
+
+A database-rotated membership sessionEpoch and distinct membership-v2
+Admin TOTP provenance bind future sessions to current persisted authority.
+A private Auth transaction boundary locks active owner, membership and
+exact session, verifies expiry, credential fence, confirmed factor and
+all permissions without legacy fallback. No new session is issued or
+accepted by a live route in this slice. See
+[R4 transition](admin-capability-transition.md) for the remaining MFA,
+cookie, guard and operational cutover requirements.

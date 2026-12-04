@@ -62,6 +62,7 @@ describe('AccountsModule public dependency boundary', () => {
       | 'readCurrentStaffRoleForWrite'
       | 'hasCurrentPermissions'
       | 'hasCurrentPermissionsForWrite'
+      | 'readSessionAuthorityForWrite'
       | 'compareLegacyPermissions'
     >();
     expect(providers).toContainEqual({

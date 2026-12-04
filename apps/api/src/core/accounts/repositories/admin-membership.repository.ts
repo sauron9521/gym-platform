@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma, type AdminStaffRole, type Role } from '#prisma/client';
 import { PrismaService } from '#infra/database/index';
+import type { AdminMembershipSessionAuthority } from '../types/admin-membership-reader.contract.js';
 import type { StaffMembershipSnapshot } from '../policies/admin-membership-shadow.policy.js';
 
 @Injectable()
@@ -29,18 +30,30 @@ export class AdminMembershipRepository {
     userId: string,
     lockMode?: 'skip-locked',
   ): Promise<AdminStaffRole | null> {
+    return (await this.findSessionAuthorityForWrite(tx, userId, lockMode))?.staffRole ?? null;
+  }
+
+  async findSessionAuthorityForWrite(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    lockMode?: 'skip-locked',
+  ): Promise<AdminMembershipSessionAuthority | null> {
     const skip = lockMode === 'skip-locked' ? Prisma.sql`SKIP LOCKED` : Prisma.empty;
-    const accounts = await tx.$queryRaw<Array<{ role: Role }>>`
-      SELECT "role" FROM "users"
+    const accounts = await tx.$queryRaw<Array<{ role: Role; authInvalidatedAt: Date | null }>>`
+      SELECT "role", "auth_invalidated_at" AS "authInvalidatedAt" FROM "users"
       WHERE "id" = ${userId} AND "status" = 'ACTIVE' AND "deleted_at" IS NULL
       FOR SHARE ${skip}
     `;
     if (accounts.length !== 1) return null;
-    const memberships = await tx.$queryRaw<Array<{ role: AdminStaffRole }>>`
-      SELECT "role" FROM "admin_memberships"
+    const memberships = await tx.$queryRaw<Array<{ role: AdminStaffRole; sessionEpoch: string }>>`
+      SELECT "role", "session_epoch" AS "sessionEpoch" FROM "admin_memberships"
       WHERE "user_id" = ${userId} AND "status" = 'ACTIVE'
       FOR SHARE ${skip}
     `;
-    return memberships.length === 1 ? memberships[0]!.role : null;
+    return memberships.length === 1 ? {
+      staffRole: memberships[0]!.role,
+      sessionEpoch: memberships[0]!.sessionEpoch,
+      authInvalidatedAt: accounts[0]!.authInvalidatedAt,
+    } : null;
   }
 }
