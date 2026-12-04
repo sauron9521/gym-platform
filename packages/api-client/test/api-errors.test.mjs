@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { classifyHttpFailure, parseRetryAfterSeconds } from '../src/errors';
+import { describe, expect, it, vi } from 'vitest';
+import { classifyHttpFailure, parseRetryAfterSeconds, readCompatibleApiRoute } from '../src/errors';
 
 describe('stable API failure categories', () => {
   it.each([
@@ -61,5 +61,48 @@ describe('Retry-After', () => {
     expect(parseRetryAfterSeconds('Wed, 18 Nov 2026 00:00:35 UTC')).toBe(null);
     expect(parseRetryAfterSeconds('x'.repeat(129))).toBe(null);
     expect(parseRetryAfterSeconds('Wed, 18 Nov 2026 00:00:35 GMT', NaN)).toBe(null);
+  });
+});
+
+describe('versioned read compatibility', () => {
+  const path = '/v1/admin/notifications';
+  const missing = {
+    response: { status: 404 },
+    error: { message: 'Cannot GET ' + path + '?limit=20' },
+  };
+
+  it('uses one legacy read when the older API reports a missing URI with its query string', async () => {
+    const legacy = { response: { status: 200 }, data: { data: [], nextCursor: null } };
+    const read = vi.fn().mockResolvedValueOnce(missing).mockResolvedValueOnce(legacy);
+    await expect(readCompatibleApiRoute(path, new AbortController().signal, read)).resolves.toBe(
+      legacy,
+    );
+    expect(read.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it.each([
+    { response: { status: 404 }, error: { message: 'Notification not found' } },
+    { response: { status: 404 }, error: { message: 'Cannot GET /v1/notifications' } },
+    { response: { status: 401 } },
+    { response: { status: 403 } },
+    { response: { status: 429 } },
+  ])('preserves the original response without fallback: %j', async (result) => {
+    const read = vi.fn().mockResolvedValue(result);
+    await expect(readCompatibleApiRoute(path, new AbortController().signal, read)).resolves.toBe(
+      result,
+    );
+    expect(read.mock.calls).toEqual([[true]]);
+  });
+
+  it('does not start a legacy request after the read is aborted', async () => {
+    const controller = new AbortController();
+    const read = vi.fn(async () => {
+      controller.abort();
+      return missing;
+    });
+    await expect(readCompatibleApiRoute(path, controller.signal, read)).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    expect(read.mock.calls).toEqual([[true]]);
   });
 });

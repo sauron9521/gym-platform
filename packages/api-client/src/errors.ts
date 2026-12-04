@@ -52,3 +52,28 @@ export function parseRetryAfterSeconds(header: string | null, nowMs = Date.now()
     return null;
   return Math.min(Math.ceil((dateMs - nowMs) / 1000), 86_400);
 }
+
+/** Retry a read only when the older API explicitly reports the versioned URI missing. */
+export async function readCompatibleApiRoute<
+  T extends { response: { status: number }; error?: unknown },
+>(path: string, signal: AbortSignal, read: (versioned: boolean) => Promise<T>): Promise<T> {
+  signal.throwIfAborted();
+  const result = await read(true);
+  signal.throwIfAborted();
+
+  const message =
+    typeof result.error === 'object' && result.error !== null && 'message' in result.error
+      ? result.error.message
+      : undefined;
+  const missingRoute = 'Cannot GET ' + path;
+  if (
+    result.response.status === 404 &&
+    typeof message === 'string' &&
+    (message === missingRoute || message.startsWith(missingRoute + '?'))
+  ) {
+    const legacy = await read(false);
+    signal.throwIfAborted();
+    return legacy;
+  }
+  return result;
+}

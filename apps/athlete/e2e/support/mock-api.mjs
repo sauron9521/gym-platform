@@ -217,16 +217,19 @@ const server = createServer(async (request, response) => {
     if (!session) return send(response, 401, { message: 'Unauthenticated' });
 
     if (
-      route.startsWith('/notifications') &&
+      (route.startsWith('/notifications') || route.startsWith('/v1/notifications')) &&
       request.headers['x-inbox-owner'] !== undefined &&
       request.headers['x-inbox-owner'] !== session.account.id
     ) {
       return send(response, 409, { message: 'Notification account changed' });
     }
-    if (request.method === 'GET' && route === '/notifications/unread-count') {
+    if (
+      request.method === 'GET' &&
+      (route === '/notifications/unread-count' || route === '/v1/notifications/unread-count')
+    ) {
       return send(response, 200, { count: 0 });
     }
-    if (request.method === 'GET' && route === '/notifications') {
+    if (request.method === 'GET' && (route === '/notifications' || route === '/v1/notifications')) {
       return send(response, 200, { data: [], nextCursor: null });
     }
     if (request.method === 'GET' && route === '/users/me') {
