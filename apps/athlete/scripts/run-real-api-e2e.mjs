@@ -25,6 +25,7 @@ console.info(
 for (const spec of selectedSpecs) {
   console.info('Real-API browser integration: ' + spec);
   const command = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
+  const startedAt = performance.now();
   const result = spawnSync(
     command,
     [
@@ -45,6 +46,14 @@ for (const spec of selectedSpecs) {
   );
 
   if (result.error) throw result.error;
+  console.info(
+    'Real-API browser timing: ' +
+      JSON.stringify({
+        spec,
+        elapsedMs: Math.round(performance.now() - startedAt),
+        status: result.status,
+      }),
+  );
   if (result.status !== 0) {
     process.exitCode = result.status ?? 1;
     break;
