@@ -881,6 +881,7 @@ jobs:
         with:
           name: api-coverage-report
           path: apps/api/coverage/
+          retention-days: ${{ github.ref == 'refs/heads/main' && 30 || 7 }}
           if-no-files-found: ignore
 
   dependency-security:
