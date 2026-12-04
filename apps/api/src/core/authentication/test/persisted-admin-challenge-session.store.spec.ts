@@ -97,7 +97,7 @@ describe('PersistedAdminChallengeSessionStore', () => {
     });
     expect(result?.expiresAt.getTime()).toBe(pending.createdAt.getTime() + 28_800_000);
     expect(tx.session.create).toHaveBeenCalledWith({ data: result });
-    expect(tx.session.deleteMany.mock.invocationCallOrder[0]).toBeLessThan(
+    expect(tx.session.deleteMany.mock.invocationCallOrder[0]!).toBeLessThan(
       tx.session.create.mock.invocationCallOrder[0]!,
     );
   });
@@ -121,9 +121,7 @@ describe('PersistedAdminChallengeSessionStore', () => {
     expect(tx.session.deleteMany).not.toHaveBeenCalled();
     expect(tx.session.create).not.toHaveBeenCalled();
     const fenced = setup({ ...authority, authInvalidatedAt: new Date() });
-    expect(
-      await fenced.store.rotateAfterTotp(fenced.pending.id, fenced.replacement),
-    ).toBeNull();
+    expect(await fenced.store.rotateAfterTotp(fenced.pending.id, fenced.replacement)).toBeNull();
     expect(fenced.tx.session.create).not.toHaveBeenCalled();
   });
 
@@ -135,9 +133,7 @@ describe('PersistedAdminChallengeSessionStore', () => {
       { mfa: 'pending' as const },
       { createdAt: new Date(pending.createdAt.getTime() + 1) },
     ]) {
-      await expect(
-        store.rotateAfterTotp(pending.id, { ...replacement, ...patch }),
-      ).rejects.toThrow();
+      await expect(store.rotateAfterTotp(pending.id, { ...replacement, ...patch })).rejects.toThrow();
     }
     expect(tx.session.deleteMany).not.toHaveBeenCalled();
     tx.session.deleteMany.mockResolvedValueOnce({ count: 0 });
