@@ -18,6 +18,14 @@ export interface AdminMembershipReader {
     userId: string,
     lockMode?: 'skip-locked',
   ): Promise<AdminStaffRole | null>;
+  /** Staff-facet permission checks only; callers must prove Admin session/assurance separately. */
+  hasCurrentPermissions(userId: string, required: readonly AdminPermission[]): Promise<boolean>;
+  hasCurrentPermissionsForWrite(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    required: readonly AdminPermission[],
+    lockMode?: 'skip-locked',
+  ): Promise<boolean>;
   /** Diagnostic comparison only. Never union the two permission sets. */
   compareLegacyPermissions(userId: string): Promise<AdminMembershipPermissionComparison>;
 }

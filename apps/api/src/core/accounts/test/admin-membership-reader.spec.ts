@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '#infra/database/index';
 import type { Prisma } from '#prisma/client';
 import type { AppConfigService } from '#common/config/app-config.types';
-import { ADMIN_PERMISSIONS } from '#common/rbac/admin-permissions';
+import { ADMIN_PERMISSIONS, type AdminPermission } from '#common/rbac/admin-permissions';
 import { compareAdminPermissionModels } from '../policies/admin-membership-shadow.policy.js';
 import { AdminMembershipRepository } from '../repositories/admin-membership.repository.js';
 import { AdminMembershipReaderService } from '../services/admin-membership-reader.service.js';
@@ -92,6 +92,43 @@ describe('persisted membership reader and diagnostic shadow', () => {
     expect(query).toHaveBeenCalledTimes(3);
     for (const call of query.mock.calls)
       expect(call[2]).toMatchObject({ strings: ['SKIP LOCKED'] });
+  });
+  it('checks every requested persisted permission, independently of legacy authority', async () => {
+    const query = vi.fn().mockResolvedValue([{ legacyRole: 'ADMIN', staffRole: 'ADMIN' }]);
+    const service = new AdminMembershipReaderService(new AdminMembershipRepository({ $queryRaw: query } as unknown as PrismaService), { get: () => userId } as unknown as AppConfigService);
+    expect(await service.hasCurrentPermissions(userId, ['admin.console.read'])).toBe(true);
+    expect(await service.hasCurrentPermissions(userId, ['admin.console.read', 'admin.accounts.manage'])).toBe(false);
+    query.mockResolvedValueOnce([{ legacyRole: 'ADMIN', staffRole: null }]);
+    expect(await service.hasCurrentPermissions(userId, ['admin.console.read'])).toBe(false);
+    query.mockResolvedValueOnce([{ legacyRole: 'ATHLETE', staffRole: 'SUPER_ADMIN' }]);
+    expect(await service.hasCurrentPermissions(userId, ADMIN_PERMISSIONS)).toBe(true);
+  });
+  it('rejects malformed and empty requirements before IO and copies requirements across await', async () => {
+    const query = vi.fn().mockResolvedValue([{ legacyRole: 'ATHLETE', staffRole: 'ADMIN' }]);
+    const service = new AdminMembershipReaderService(new AdminMembershipRepository({ $queryRaw: query } as unknown as PrismaService), {} as AppConfigService);
+    const txQuery = vi.fn().mockResolvedValueOnce([{ role: 'ATHLETE' }]).mockResolvedValueOnce([{ role: 'ADMIN' }]);
+    const tx = { $queryRaw: txQuery } as unknown as Prisma.TransactionClient;
+    for (const invalid of [[], ['admin.unknown'], new Array(1), null, 'admin.console.read'] as unknown as readonly AdminPermission[][]) {
+      expect(await service.hasCurrentPermissions(userId, invalid)).toBe(false);
+      expect(await service.hasCurrentPermissionsForWrite(tx, userId, invalid)).toBe(false);
+    }
+    expect(query).not.toHaveBeenCalled();
+    expect(txQuery).not.toHaveBeenCalled();
+    const required: AdminPermission[] = ['admin.console.read', 'admin.accounts.manage'];
+    const result = service.hasCurrentPermissions(userId, required);
+    required.pop();
+    expect(await result).toBe(false);
+    expect(await service.hasCurrentPermissionsForWrite(tx, userId, ['admin.console.read'])).toBe(true);
+    expect(txQuery).toHaveBeenCalledTimes(2);
+  });
+  it('denies locked reads if the persisted membership is absent or contested and propagates storage errors', async () => {
+    const query = vi.fn().mockResolvedValueOnce([{ role: 'ADMIN' }]).mockResolvedValueOnce([]);
+    const failure = new Error('storage unavailable');
+    const service = new AdminMembershipReaderService(new AdminMembershipRepository({ $queryRaw: vi.fn().mockRejectedValue(failure) } as unknown as PrismaService), { get: () => userId } as unknown as AppConfigService);
+    expect(await service.hasCurrentPermissionsForWrite({ $queryRaw: query } as unknown as Prisma.TransactionClient, userId, ['admin.console.read'], 'skip-locked')).toBe(false);
+    expect(await service.hasCurrentPermissions(userId, []).catch(() => true)).toBe(false);
+    await expect(service.hasCurrentPermissions(userId, ['admin.console.read'])).rejects.toBe(failure);
+    await expect(service.hasCurrentPermissionsForWrite({ $queryRaw: vi.fn().mockRejectedValue(failure) } as unknown as Prisma.TransactionClient, userId, ['admin.console.read'])).rejects.toBe(failure);
   });
   it('does not mask database errors as successful reads', async () => {
     const failure = new Error('database unavailable');

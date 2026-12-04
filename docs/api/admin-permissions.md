@@ -37,3 +37,14 @@ ADMIN implementation, with a staged migration and approval gate. The
 current configured operator allowlist is transitional, not a persisted
 SUPERADMIN membership. Do not enable role assignment, change effective
 permissions or remove session isolation from this documentation update.
+
+## Persisted staff permission policy (R4d.2a)
+
+The new pure persisted policy explicitly maps SUPER_ADMIN to the eight
+existing registered permissions, ADMIN to console read only, and MODERATOR
+to none until a scoped review. Unknown, empty and malformed requirements
+deny; all requested permissions must pass. The Accounts membership reader
+checks current persisted state, with a locked variant for protected
+transactions. Shadow comparison uses this same map. The currently deployed
+legacy guard and allowlist behavior are unchanged. These primitives do not
+establish Admin session purpose, MFA assurance or a release cutover.

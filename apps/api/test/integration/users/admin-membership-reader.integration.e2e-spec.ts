@@ -133,6 +133,41 @@ describe('Persisted Admin membership reader (PostgreSQL)', () => {
       ).toBeNull();
     },
   );
+  it('checks the canonical cumulative permission map for current memberships, not legacy roles', async () => {
+    const legacy = await account('ADMIN');
+    expect(await reader.hasCurrentPermissions(legacy, ['admin.console.read'])).toBe(false);
+    await prisma.adminMembership.create({ data: { userId: legacy, origin: 'LEGACY_ADMIN_INVENTORY' } });
+    expect(await reader.hasCurrentPermissions(legacy, ['admin.console.read'])).toBe(false);
+    for (const role of ['ADMIN', 'MODERATOR', 'SUPER_ADMIN'] as const) {
+      const id = await account('ATHLETE');
+      await activeMembership(id, role);
+      expect(await reader.hasCurrentPermissions(id, ['admin.console.read'])).toBe(role !== 'MODERATOR');
+      const required = ['admin.console.read', 'admin.accounts.manage'] as const;
+      expect(await reader.hasCurrentPermissions(id, required)).toBe(role === 'SUPER_ADMIN');
+      expect(await prisma.$transaction(tx => reader.hasCurrentPermissionsForWrite(tx, id, required))).toBe(role === 'SUPER_ADMIN');
+      expect(await reader.hasCurrentPermissions(id, [])).toBe(false);
+      expect(await app.get(UsersService).getAccountCapabilities(id)).toEqual({ athlete: true, trainer: false, admin: false });
+    }
+  });
+  it('denies contested permission checks and rechecks demotion, suspension and revocation after commit', async () => {
+    const id = await account('ADMIN');
+    const membership = await activeMembership(id, 'SUPER_ADMIN');
+    const required = ['admin.console.read', 'admin.roles.assign'] as const;
+    expect(await reader.hasCurrentPermissions(id, required)).toBe(true);
+    await prisma.$transaction(async holder => {
+      await holder.adminMembership.update({ where: { userId: id }, data: { role: 'ADMIN' } });
+      expect(await reader.hasCurrentPermissions(id, required)).toBe(true);
+      expect(await prisma.$transaction(tx => reader.hasCurrentPermissionsForWrite(tx, id, required, 'skip-locked'))).toBe(false);
+    }, { timeout: 10_000 });
+    expect(await reader.hasCurrentPermissions(id, required)).toBe(false);
+    expect(await reader.hasCurrentPermissions(id, ['admin.console.read'])).toBe(true);
+    await prisma.user.update({ where: { id }, data: { status: 'SUSPENDED' } });
+    expect(await reader.hasCurrentPermissions(id, ['admin.console.read'])).toBe(false);
+    await prisma.user.update({ where: { id }, data: { status: 'ACTIVE' } });
+    await prisma.adminMembership.update({ where: { userId: id }, data: { status: 'REVOKED', revokedAt: membership.grantedAt!, revokedById: grantor } });
+    expect(await reader.hasCurrentPermissions(id, ['admin.console.read'])).toBe(false);
+    expect(await prisma.$transaction(tx => reader.hasCurrentPermissionsForWrite(tx, id, ['admin.console.read']))).toBe(false);
+  });
   it('retains both row locks through the calling transaction', async () => {
     const id = await account('ATHLETE');
     await activeMembership(id);

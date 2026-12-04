@@ -58,7 +58,7 @@ describe('AccountsModule public dependency boundary', () => {
     const exports = Reflect.getMetadata(MODULE_METADATA.EXPORTS, AccountsModule) as unknown[];
     expectTypeOf<AdminMembershipReaderService>().toExtend<AdminMembershipReader>();
     expectTypeOf<keyof AdminMembershipReader>().toEqualTypeOf<
-      'readCurrentStaffRole' | 'readCurrentStaffRoleForWrite' | 'compareLegacyPermissions'
+      'readCurrentStaffRole' | 'readCurrentStaffRoleForWrite' | 'hasCurrentPermissions' | 'hasCurrentPermissionsForWrite' | 'compareLegacyPermissions'
     >();
     expect(providers).toContainEqual({
       provide: ADMIN_MEMBERSHIP_READER,

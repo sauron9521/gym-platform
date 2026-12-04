@@ -337,3 +337,30 @@ cutover. Directory, trainer review, notifications, role assignment,
 ordinary resource compatibility and staged operational acceptance remain
 separate gates. No runtime permission change or live environment
 configuration in this PR.
+
+## R4d.2a — canonical persisted permission policy
+
+The provisional shadow matrix is now a single explicit persisted staff
+permission policy in common/rbac/admin-permissions.ts. SUPER_ADMIN receives
+the eight existing enumerated permissions, ADMIN console-read only,
+MODERATOR none pending a separately approved moderation scope. New or
+unknown permissions, unknown staff roles, absent membership, and empty or
+malformed requirements deny. All requirements are cumulative. The shadow
+comparison uses precisely this policy; the legacy function is unchanged.
+The narrow Accounts reader exposes current permission checks and the
+caller-owned locked variant, validates and copies requirements before IO,
+and never falls back to legacy role or SUPERADMIN_USER_IDS. Storage failure
+propagates (no successful permission decision); callers must not catch and
+grant. A regular read observes a current committed snapshot; use the locked
+variant through protected reads/writes when revocation must serialize.
+
+These are staff-facet primitives, not authentication or permission to enter
+the Admin realm. Never call them with a role supplied by an HTTP client,
+JWT claim, cached session or ordinary product authorization. The reader
+must derive the membership from storage and future Admin routes must still
+verify purpose, principal/session identity, expiry, origin and assurance.
+No existing guard or endpoint is switched, no membership activated, no
+new configuration or schema, and no permission scope approved by merging
+this PR. Next R4d.2b: define the dedicated Admin session authorization
+boundary and migration fence; then migrate MFA, guards and resource
+transactions behind the complete compatibility gate before cutover.
