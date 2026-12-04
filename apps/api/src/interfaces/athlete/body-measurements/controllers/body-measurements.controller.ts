@@ -9,6 +9,8 @@ import {
   Patch,
   Post,
   Query,
+  Version,
+  VERSION_NEUTRAL,
 } from '@nestjs/common';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import {
@@ -16,6 +18,7 @@ import {
   ApiCookieAuth,
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 
@@ -63,6 +66,8 @@ export class BodyMeasurementsController {
     return this.service.create(actor.id, input);
   }
 
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'BodyMeasurementsController_findMany', summary: undefined })
   @Get()
   @ApiOkResponse({
     description: 'Paginated body measurement history.',
@@ -76,6 +81,8 @@ export class BodyMeasurementsController {
   }
 
   /** Must appear before the dynamic :id route. */
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'BodyMeasurementsController_statistics', summary: undefined })
   @Get('statistics')
   @ApiOkResponse({
     description:
@@ -144,6 +151,8 @@ export class BodyMeasurementsController {
     return this.statisticsService.getStatistics(actor.id, query);
   }
 
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'BodyMeasurementsController_findOne', summary: undefined })
   @Get(':id')
   @ApiOkResponse({ description: 'Body measurement.', schema: bodyMeasurementResponseSchema })
   findOne(
