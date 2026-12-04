@@ -32,16 +32,16 @@ The table describes the ordinary product projection, **not** staff authority.
 All private access also requires a valid ordinary credential, current active
 identity, ownership/relationship and applicable resource authorization.
 
-| Existing state | Proposed ordinary role | Athlete / Trainer / legacy admin boolean | Staff treatment |
-| --- | --- | --- | --- |
-| Active ATHLETE, no active TrainerProfile | ATHLETE unchanged | true / false / false | Unchanged; membership independently evaluated |
-| Active ATHLETE, active TrainerProfile | ATHLETE unchanged | true / true / false | Unchanged |
-| Active TRAINER, active or absent TrainerProfile | TRAINER unchanged | true / true / false | Preserve profile-less legacy fallback; no new approval |
-| Active TRAINER, inactive TrainerProfile | TRAINER unchanged | true / false / false | Unchanged |
-| Reviewed active ADMIN, no active TrainerProfile | ATHLETE | true / false / false | Only separately approved current membership can supply staff authority |
-| Reviewed active ADMIN, active TrainerProfile | ATHLETE | true / true / false | Existing independent approval only; owner must verify it |
-| ADMIN with missing, pending, revoked, ambiguous or mismatched membership | No automatic mapping | Current behavior remains until explicit disposition and safe cutover | No implicit grant or regrant; reconcile each record |
-| Suspended or soft-deleted identity | No automatic mapping or reactivation | No authorized private product access | Ineligible; preserve audit and historical ownership |
+| Existing state                                                           | Proposed ordinary role               | Athlete / Trainer / legacy admin boolean                             | Staff treatment                                                        |
+| ------------------------------------------------------------------------ | ------------------------------------ | -------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Active ATHLETE, no active TrainerProfile                                 | ATHLETE unchanged                    | true / false / false                                                 | Unchanged; membership independently evaluated                          |
+| Active ATHLETE, active TrainerProfile                                    | ATHLETE unchanged                    | true / true / false                                                  | Unchanged                                                              |
+| Active TRAINER, active or absent TrainerProfile                          | TRAINER unchanged                    | true / true / false                                                  | Preserve profile-less legacy fallback; no new approval                 |
+| Active TRAINER, inactive TrainerProfile                                  | TRAINER unchanged                    | true / false / false                                                 | Unchanged                                                              |
+| Reviewed active ADMIN, no active TrainerProfile                          | ATHLETE                              | true / false / false                                                 | Only separately approved current membership can supply staff authority |
+| Reviewed active ADMIN, active TrainerProfile                             | ATHLETE                              | true / true / false                                                  | Existing independent approval only; owner must verify it               |
+| ADMIN with missing, pending, revoked, ambiguous or mismatched membership | No automatic mapping                 | Current behavior remains until explicit disposition and safe cutover | No implicit grant or regrant; reconcile each record                    |
+| Suspended or soft-deleted identity                                       | No automatic mapping or reactivation | No authorized private product access                                 | Ineligible; preserve audit and historical ownership                    |
 
 For an active legacy ADMIN who should lose staff rights entirely, a
 separate explicit owner disposition must specify both staff revocation/
@@ -61,14 +61,14 @@ ADMIN before allowing ordinary access.
 
 ## 3. Contract recommendation
 
-| Surface | Proposed compatibility rule |
-| --- | --- |
-| `GET /users/me` and existing ordinary account DTOs | Preserve ATHLETE/TRAINER/ADMIN enum and exact existing response shapes during transition; after an approved identity mapping, return the actual normalized ordinary role. Do not synthesize staff roles or expose membership epoch in this DTO. |
-| `GET /users/me/capabilities` | Preserve exact three booleans and current legacy-exclusive meaning of admin for unmapped legacy accounts. A mapped ordinary identity returns the same projection as its ordinary role/profile peers, independent of staff membership. Do not globally force admin=false or return admin=true for membership holders. |
-| `GET /auth/admin-session` | Keep the dedicated session verification DTO distinct from ordinary account data. The existing role=ADMIN literal is a compatibility marker for the Admin session response, not a User.role claim. It must follow verified current Admin authority; do not reuse it as a product credential. |
-| Admin directory and staff lifecycle | Distinguish ordinary role/profile from staff role/status and actual permissions. Current role filters and labels are legacy account fields; review an explicit separate staff projection/filter before normalization. Do not silently redefine existing filters. |
-| Athlete / Trainer / Mobile | Existing admin exclusion remains a compatibility guard, not proof of authorization. Review direct role checks, creation defaults and cached account DTOs before cutover. Staff membership must not cause ordinary UI eviction or allow ordinary clients to enter Admin. |
-| OpenAPI and generated client | No shape or semantic change in this proposal. If future changes require new fields/endpoints, review contract and compatibility explicitly; regenerate through the existing pipeline, never hand-edit generated schema. |
+| Surface                                            | Proposed compatibility rule                                                                                                                                                                                                                                                                                          |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /users/me` and existing ordinary account DTOs | Preserve ATHLETE/TRAINER/ADMIN enum and exact existing response shapes during transition; after an approved identity mapping, return the actual normalized ordinary role. Do not synthesize staff roles or expose membership epoch in this DTO.                                                                      |
+| `GET /users/me/capabilities`                       | Preserve exact three booleans and current legacy-exclusive meaning of admin for unmapped legacy accounts. A mapped ordinary identity returns the same projection as its ordinary role/profile peers, independent of staff membership. Do not globally force admin=false or return admin=true for membership holders. |
+| `GET /auth/admin-session`                          | Keep the dedicated session verification DTO distinct from ordinary account data. The existing role=ADMIN literal is a compatibility marker for the Admin session response, not a User.role claim. It must follow verified current Admin authority; do not reuse it as a product credential.                          |
+| Admin directory and staff lifecycle                | Distinguish ordinary role/profile from staff role/status and actual permissions. Current role filters and labels are legacy account fields; review an explicit separate staff projection/filter before normalization. Do not silently redefine existing filters.                                                     |
+| Athlete / Trainer / Mobile                         | Existing admin exclusion remains a compatibility guard, not proof of authorization. Review direct role checks, creation defaults and cached account DTOs before cutover. Staff membership must not cause ordinary UI eviction or allow ordinary clients to enter Admin.                                              |
+| OpenAPI and generated client                       | No shape or semantic change in this proposal. If future changes require new fields/endpoints, review contract and compatibility explicitly; regenerate through the existing pipeline, never hand-edit generated schema.                                                                                              |
 
 Retain the current role enum for adjacent-client compatibility. Its
 eventual removal and retirement of profile-less legacy TRAINER fallback
