@@ -27,7 +27,9 @@ function check(response: Response) {
   if (!response.ok) throw new InboxError(response.status);
 }
 export async function readOwner(signal: AbortSignal) {
-  const { response, data } = await api.GET('/users/me', { signal });
+  const { response, data } = await readCompatibleApiRoute('/v1/users/me', signal, (versioned) =>
+    api.GET(versioned ? '/v1/users/me' : '/users/me', { signal }),
+  );
   check(response);
   if (!data || data.role === 'ADMIN' || !uuid.test(data.id)) throw new InboxError(403);
   return data.id;

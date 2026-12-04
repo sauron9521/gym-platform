@@ -41,7 +41,7 @@ beforeEach(() => {
   get
     .mockReset()
     .mockImplementation(async (path: string) =>
-      path === '/users/me' ? ok({ id: owner }) : ok(stored),
+      path === '/v1/users/me' ? ok({ id: owner }) : ok(stored),
     );
   patch
     .mockReset()
@@ -174,7 +174,7 @@ describe('account workout settings', () => {
 
   it('rejects malformed response and allows read-only retry', async () => {
     get.mockImplementation(async (path: string) =>
-      path === '/users/me'
+      path === '/v1/users/me'
         ? ok({ id: owner })
         : ok({ autoRestTimer: true, restDurationSeconds: 91 }),
     );
@@ -182,7 +182,7 @@ describe('account workout settings', () => {
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Could not load'));
     expect(screen.queryByRole('switch')).toBeNull();
     get.mockImplementation(async (path: string) =>
-      path === '/users/me' ? ok({ id: owner }) : ok(stored),
+      path === '/v1/users/me' ? ok({ id: owner }) : ok(stored),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Refresh settings' }));
     await ready();

@@ -33,7 +33,7 @@ test('login form uses RHF and Zod without weakening session or MFA guards', asyn
   assert.match(ui, /handleSubmit\(submit\)/);
   assert.match(ui, /webApi.POST\('\/auth\/login'/);
   assert.match(ui, /webApi.POST\('\/auth\/sign-out'\)/);
-  assert.match(ui, /webApi.GET\('\/users\/me'\)/);
+  assert.match(ui, /await readWebAccount\(\)/);
   assert.match(ui, /classifySessionCheck/);
   assert.match(ui, /router.replace\('\/dashboard'\)/);
   assert.doesNotMatch(ui, /localStorage|sessionStorage|document.cookie/);

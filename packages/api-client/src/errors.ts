@@ -56,10 +56,14 @@ export function parseRetryAfterSeconds(header: string | null, nowMs = Date.now()
 /** Retry a read only when the older API explicitly reports the versioned URI missing. */
 export async function readCompatibleApiRoute<
   T extends { response: { status: number }; error?: unknown },
->(path: string, signal: AbortSignal, read: (versioned: boolean) => Promise<T>): Promise<T> {
-  signal.throwIfAborted();
+>(
+  path: string,
+  signal: AbortSignal | undefined,
+  read: (versioned: boolean) => Promise<T>,
+): Promise<T> {
+  signal?.throwIfAborted();
   const result = await read(true);
-  signal.throwIfAborted();
+  signal?.throwIfAborted();
 
   const message =
     typeof result.error === 'object' && result.error !== null && 'message' in result.error
@@ -72,8 +76,28 @@ export async function readCompatibleApiRoute<
     (message === missingRoute || message.startsWith(missingRoute + '?'))
   ) {
     const legacy = await read(false);
-    signal.throwIfAborted();
+    signal?.throwIfAborted();
     return legacy;
   }
   return result;
+}
+
+/** Apply the same compatibility policy when a caller owns its fetch transport. */
+export async function readCompatibleFetchRoute(
+  path: string,
+  signal: AbortSignal | undefined,
+  read: (versioned: boolean) => Promise<Response>,
+): Promise<Response> {
+  const { response } = await readCompatibleApiRoute(path, signal, async (versioned) => {
+    const response = await read(versioned);
+    const error: unknown =
+      versioned && response.status === 404
+        ? await response
+            .clone()
+            .json()
+            .catch(() => undefined)
+        : undefined;
+    return { response, error };
+  });
+  return response;
 }
