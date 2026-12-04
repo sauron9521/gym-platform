@@ -437,3 +437,11 @@ authorization: a selected record may still contain malformed method
 or recovery metadata, which the separate classifier must reject.
 These synthetic data fixtures do not establish real password/TOTP
 proof or session issuance. No production code or configuration change.
+
+## R4e.1 — ordinary product compatibility inventory
+
+See [R4e ordinary product compatibility inventory](ordinary-product-compatibility.md)
+for the reviewed baseline, direct legacy dependencies across domain and
+client boundaries, pending DTO/mapping decision and proposed acceptance
+sequence. This is independent of the incomplete R4d.2c.2 issuance work;
+no current permission, route, schema or client behavior changes.
