@@ -426,3 +426,14 @@ regression tests. It does not issue, rotate, accept or persist any new
 session in runtime; no changes to current cookie, MFA, authorization or
 database schema. Issuance/rotation and real proof/concurrency acceptance
 are separate R4d.2c.2 and R4d.2c.3 work. Recovery remains isolated.
+
+### R4d.2c.1 — PostgreSQL scope regression evidence
+
+The exact pending selector is exercised against real PostgreSQL JSONB
+records for matching and mismatched owner, session, purpose, flow,
+epoch and MFA state. A membership update rotates the epoch; an old
+pending row no longer matches the current epoch. The query is not
+authorization: a selected record may still contain malformed method
+or recovery metadata, which the separate classifier must reject.
+These synthetic data fixtures do not establish real password/TOTP
+proof or session issuance. No production code or configuration change.
