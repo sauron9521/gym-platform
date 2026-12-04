@@ -1,18 +1,22 @@
 import type { Prisma } from '#prisma/client';
 
-const activeParticipant = {
-  deletedAt: null,
-  status: 'ACTIVE',
-  role: { not: 'ADMIN' },
-} satisfies Prisma.UserWhereInput;
+function activeParticipantWhere() {
+  return {
+    deletedAt: null,
+    status: 'ACTIVE' as const,
+    role: { not: 'ADMIN' as const },
+  };
+}
 
-const activeTrainer = {
-  ...activeParticipant,
-  OR: [
-    { trainerProfile: { is: { isActive: true } } },
-    { role: 'TRAINER' as const, trainerProfile: { is: null } },
-  ],
-} satisfies Prisma.UserWhereInput;
+function activeTrainerWhere() {
+  return {
+    ...activeParticipantWhere(),
+    OR: [
+      { trainerProfile: { is: { isActive: true } } },
+      { role: 'TRAINER' as const, trainerProfile: { is: null } },
+    ],
+  };
+}
 
 /** A revoked but active Trainer retains restricted cleanup/history access. */
 export function trainerRelationshipReadWhere(
@@ -21,7 +25,7 @@ export function trainerRelationshipReadWhere(
 ): Prisma.TrainerAthleteRelationshipWhereInput {
   return {
     trainerId: actorId,
-    trainer: { is: requireTrainerCapability ? activeTrainer : activeParticipant },
+    trainer: { is: requireTrainerCapability ? activeTrainerWhere() : activeParticipantWhere() },
   };
 }
 
@@ -31,7 +35,7 @@ export function participantRelationshipReadWhere(
   return {
     OR: [
       trainerRelationshipReadWhere(actorId),
-      { athleteId: actorId, athlete: { is: activeParticipant } },
+      { athleteId: actorId, athlete: { is: activeParticipantWhere() } },
     ],
   };
 }
@@ -46,7 +50,7 @@ export function fullRelationshipReadWhere(
   hasTrainerCapability: boolean,
 ): Prisma.TrainerAthleteRelationshipWhereInput {
   const allowed: Prisma.TrainerAthleteRelationshipWhereInput[] = [
-    { athleteId: actorId, athlete: { is: activeParticipant } },
+    { athleteId: actorId, athlete: { is: activeParticipantWhere() } },
   ];
 
   if (hasTrainerCapability) {
@@ -66,7 +70,7 @@ export function activeDashboardRelationshipWhere(
   return {
     ...trainerRelationshipReadWhere(trainerId, true),
     status: 'ACTIVE',
-    athlete: { is: activeParticipant },
+    athlete: { is: activeParticipantWhere() },
   };
 }
 
@@ -75,5 +79,5 @@ export function activeDashboardRelationshipWhere(
 export function athleteExerciseRelationshipWhere(
   athleteId: string,
 ): Prisma.TrainerAthleteRelationshipWhereInput {
-  return { athleteId, status: 'ACTIVE', athlete: { is: activeParticipant } };
+  return { athleteId, status: 'ACTIVE', athlete: { is: activeParticipantWhere() } };
 }
