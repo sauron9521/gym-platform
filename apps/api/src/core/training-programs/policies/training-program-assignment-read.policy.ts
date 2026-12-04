@@ -1,6 +1,9 @@
 import type { Prisma } from '#prisma/client';
 
-import { activeParticipantWhere, activeTrainerWhere } from './training-program-owner-read.policy.js';
+import {
+  activeParticipantWhere,
+  activeTrainerWhere,
+} from './training-program-owner-read.policy.js';
 
 /**
  * Participant-scoped, restricted reads include an eligible user's own athlete
