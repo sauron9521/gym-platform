@@ -10,6 +10,7 @@ import {
   projectRuntime,
   buildLocalAcceptance,
   validateLocalAcceptance,
+  validateRunningAcceptance,
   firewallDigest,
   writeLocalAcceptance,
 } from './staging-home-acceptance.mjs';
@@ -58,9 +59,14 @@ function fixture() {
   const network = {
     Id: 'f'.repeat(64),
     Name: project + '_default',
-    Labels: { 'com.docker.compose.project': project },
+    Labels: { 'com.docker.compose.project': project, 'com.docker.compose.network': 'default' },
     Internal: true,
     Driver: 'bridge',
+    Scope: 'local',
+    Ingress: false,
+    EnableIPv6: false,
+    Options: {},
+    Containers: {},
   };
   const containers = services.map((service, i) => ({
     Id: String(i + 1).repeat(64),
@@ -80,9 +86,26 @@ function fixture() {
       NetworkMode: network.Name,
       Privileged: false,
       RestartPolicy: { Name: 'unless-stopped' },
+      PortBindings: dependencies[service]
+        ? {}
+        : {
+            '3000/tcp': [
+              {
+                HostIp: '127.0.0.1',
+                HostPort: String(
+                  { api: 3001, landing: 3002, web: 3000, trainer: 3004, admin: 3003 }[service],
+                ),
+              },
+            ],
+          },
     },
     State: { Status: 'running', Running: true, Health: { Status: 'healthy' } },
+    NetworkSettings: { Networks: { [network.Name]: { NetworkID: network.Id } } },
   }));
+  network.Containers = Object.fromEntries(containers.map((c) => [c.Id, {}]));
+  const links = [
+    { ifname: 'br-' + network.Id.slice(0, 12), ifindex: 10, linkinfo: { info_kind: 'bridge' } },
+  ];
   const volumes = ['avatars', 'staging-db', 'staging-redis'].map((v) => ({
     Name: project + '_' + v,
     Driver: 'local',
@@ -91,7 +114,7 @@ function fixture() {
   }));
   const observed = projectRuntime(network, containers, volumes);
   const digest = '1'.repeat(64);
-  return { request, summary, network, containers, volumes, observed, digest };
+  return { request, summary, network, containers, volumes, observed, digest, links };
 }
 test('local acceptance binds release, healthy runtime and rule digest without raw secrets or authorization', () => {
   const f = fixture();
@@ -161,6 +184,37 @@ test('rejects missing, foreign, unhealthy or changed runtime and mismatched rele
   assert.throws(() =>
     validateLocalAcceptance({ ...record, ingressEnabled: true }, f.request, f.observed, f.digest),
   );
+});
+test('running check rejects network and port drift not represented by Compose labels', () => {
+  const f = fixture();
+  const record = buildLocalAcceptance(f.summary, f.request, f.observed, f.digest);
+  const check = (v) =>
+    validateRunningAcceptance(record, v.network, v.containers, v.volumes, v.links, v.digest);
+  assert.deepEqual(check(f), record.accepted);
+  for (const mutate of [
+    (v) => {
+      v.containers[3].NetworkSettings.Networks.foreign = { NetworkID: 'e'.repeat(64) };
+    },
+    (v) => {
+      v.network.Containers['e'.repeat(64)] = {};
+    },
+    (v) => {
+      delete v.network.Containers[v.containers[0].Id];
+    },
+    (v) => {
+      v.containers[3].HostConfig.PortBindings['3000/tcp'][0].HostIp = '0.0.0.0';
+    },
+    (v) => {
+      v.network.EnableIPv6 = true;
+    },
+    (v) => {
+      v.links[0].linkinfo.info_kind = 'dummy';
+    },
+  ]) {
+    const changed = structuredClone(f);
+    mutate(changed);
+    assert.throws(() => check(changed));
+  }
 });
 test('exclusive durable publication preserves first record and does not leave temporary files', () => {
   const dir = mkdtempSync(join(tmpdir(), 'home-acceptance-test-'));

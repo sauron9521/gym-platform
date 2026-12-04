@@ -801,7 +801,8 @@ fsync. An existing receipt cannot be silently replaced.
 
 The [inactive systemd check](../services/ovranto-staging-home-check.service)
 verifies a running accepted runtime against the recorded identities
-and firewall digest. It neither starts containers nor creates or
+and firewall digest, including live bridge membership and loopback-only
+port bindings. It neither starts containers nor creates or
 restores rules. It is explicitly local-only and has no install target.
 The receipt is not a boot or external ingress authorization. Runtime
 health snapshots are not substitutes for functional probes or recovery

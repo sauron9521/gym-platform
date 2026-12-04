@@ -17,6 +17,10 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateAcceptedHome, validateExistingHome } from './staging-home-lifecycle.mjs';
 import { validateHomeReleaseRequest } from './staging-home-release.mjs';
+import {
+  validateIsolationContainers,
+  validateIsolationNetwork,
+} from './staging-home-isolation.mjs';
 
 const project = 'ovranto-staging-home';
 const services = ['postgres', 'redis', 'mailpit', 'api', 'landing', 'web', 'trainer', 'admin'];
@@ -146,6 +150,30 @@ export function validateLocalAcceptance(record, request, observed, rulesDigest) 
   return record.accepted;
 }
 
+// Recheck live network membership and port bindings as well as receipt identities.
+// The projected image references have already been verified against the receipt
+// and pinned dependencies.
+export function validateRunningAcceptance(
+  record,
+  network,
+  containers,
+  volumes,
+  links,
+  rulesDigest,
+) {
+  const observed = projectRuntime(network, containers, volumes);
+  validateLocalAcceptance(record, record.request, observed, rulesDigest);
+  const model = {
+    services: Object.fromEntries(
+      services.map((service) => [service, { image: observed.containers[service].imageRef }]),
+    ),
+  };
+  const ids = validateIsolationContainers(containers, model, { networkId: network.Id });
+  validateIsolationNetwork(network, links, ids);
+  assert.deepEqual(Object.keys(network.Containers ?? {}).sort(), [...ids].sort());
+  return record.accepted;
+}
+
 // Durable exclusive publication. A partial write or crash is never an
 // authorization. Existing receipt is retained and cannot be overwritten.
 export function writeLocalAcceptance(destination, record) {
@@ -235,8 +263,15 @@ async function main() {
     verifyPath: verifyOwnedPath,
     paths: hostPaths,
   });
-  const observed = projectRuntime(commands.network(), commands.containers(), commands.volumes());
-  validateLocalAcceptance(record, record.request, observed, firewallDigest(commands.readRules()));
+  const network = commands.network();
+  validateRunningAcceptance(
+    record,
+    network,
+    commands.containers(),
+    commands.volumes(),
+    commands.links('br-' + network.Id.slice(0, 12)),
+    firewallDigest(commands.readRules()),
+  );
   process.stdout.write('Accepted local runtime check PASS; no boot or ingress authorization.\n');
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
