@@ -33,9 +33,28 @@ test('Manual release accepts canonical CI only in a trusted manual main context'
     GITHUB_EVENT_NAME: 'workflow_dispatch',
   };
   const run = { ...good, repository: { ...good.repository, full_name: canonical } };
-  const payload = { workflow_runs: [run] };
-  assert.equal(requireGreenManualReleaseCi(payload, canonical, sha, env).verified, true);
+  const payload = { total_count: 1, workflow_runs: [{ ...run, workflow_id: 416593012 }] };
+  const web = { total_count: 1, workflow_runs: [{ ...run, id: 234, workflow_id: 418574699 }] };
+  assert.equal(requireGreenManualReleaseCi(payload, canonical, sha, env, web).webRunId, 234);
   assert.throws(() => requireGreenMainCi(payload, canonical, sha));
+  for (const invalid of [
+    undefined,
+    { total_count: 0, workflow_runs: [] },
+    { ...web, total_count: 2 },
+    payload,
+    { ...web, workflow_runs: [{ ...web.workflow_runs[0], head_sha: 'f'.repeat(40) }] },
+    { ...web, workflow_runs: [{ ...web.workflow_runs[0], conclusion: 'failure' }] },
+    {
+      total_count: 2,
+      workflow_runs: [
+        web.workflow_runs[0],
+        { ...web.workflow_runs[0], id: 235, status: 'in_progress' },
+      ],
+    },
+  ]) {
+    assert.throws(() => requireGreenManualReleaseCi(payload, canonical, sha, env, invalid));
+  }
+
   for (const change of [
     { GITHUB_REPOSITORY_ID: '1' },
     { GITHUB_REPOSITORY: repository },
@@ -43,15 +62,22 @@ test('Manual release accepts canonical CI only in a trusted manual main context'
     { GITHUB_EVENT_NAME: 'push' },
   ]) {
     assert.throws(() =>
-      requireGreenManualReleaseCi(payload, canonical, sha, { ...env, ...change }),
+      requireGreenManualReleaseCi(payload, canonical, sha, { ...env, ...change }, web),
     );
   }
   assert.throws(() =>
     requireGreenManualReleaseCi(
-      { workflow_runs: [run, { ...run, id: 124, conclusion: 'failure' }] },
+      {
+        total_count: 2,
+        workflow_runs: [
+          payload.workflow_runs[0],
+          { ...payload.workflow_runs[0], id: 124, conclusion: 'failure' },
+        ],
+      },
       canonical,
       sha,
       env,
+      web,
     ),
   );
 });
@@ -106,11 +132,18 @@ test('more recent failure blocks release even when older CI passed', () => {
 });
 
 test('both manual workflows verify exact main CI without exposing registry write to PRs', async () => {
-  for (const path of ['release-artifacts.yml', 'publish-ghcr.yml']) {
+  for (const path of [
+    'release-artifacts.yml',
+    'publish-ghcr.yml',
+    'release-full-stack.yml',
+    'publish-full-stack-ghcr.yml',
+  ]) {
     const source = await readFile(new URL('../.github/workflows/' + path, import.meta.url), 'utf8');
     assert.match(source, /^on:\n  workflow_dispatch:/m);
     assert.match(source, /github\.ref == 'refs\/heads\/main'/);
     assert.match(source, /actions\/workflows\/ci\.yml\/runs\?head_sha=/);
+    assert.match(source, /actions\/workflows\/web-integration\.yml\/runs\?head_sha=/);
+    assert.match(source, /--manual-release "\$RUNNER_TEMP\/main-web-ci\.json"/);
     assert.match(source, /node scripts\/release-ci-gate\.mjs .* --manual-release/);
     assert.doesNotMatch(source, /^\s+(push|pull_request|schedule):/m);
   }

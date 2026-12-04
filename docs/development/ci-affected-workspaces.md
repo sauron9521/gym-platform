@@ -105,3 +105,22 @@ This split does **not** skip tests or change release-source CI requirements.
 The current CI uses explicit Turbo filters chosen from the conservative selector, not `turbo --affected` as a replacement. Shared UI typecheck is included whenever Web scope is selected, and i18n is included for frontend scopes. The selector has policy obligations that a task graph alone cannot infer (security, database, operational and release checks).
 
 The [observed Turbo shadow audit](../audits/turbo-affected-shadow-evidence-2026-11-24.md) found a cross-cutting change that selected zero Turbo packages while the policy required seven application/client workspaces. Direct replacement remains NO-GO. Use the [manual tooling audit](tooling-audit.md) for further diagnostic comparisons without changing protected checks.
+
+## CI performance baseline and release evidence
+
+Run `GITHUB_REPOSITORY=sauron9521/ovranto node scripts/ci-performance-report.mjs 8`
+with an authenticated GitHub CLI, or dispatch CI performance report on main.
+The read-only report samples the latest successful PR and main push runs for CI
+and Web Integration independently. It reports run IDs, sample counts, median
+and nearest-rank p95 elapsed seconds (run start to last successful job), summed
+successful job seconds, skipped job counts and per-job timing distributions.
+These are execution timings, not billed minutes or a failure-rate measure.
+Compare equivalent affected scopes and runner environments before changing gates;
+the small successful-run sample is descriptive, not a performance guarantee.
+
+Manual API/full-stack candidate creation and GHCR publishing require successful
+latest main push evidence from both CI and Web Integration for the exact source
+SHA. Missing, incomplete, mismatched or non-green evidence blocks the operation.
+The workflow IDs are repository-specific. Historical artifact verification
+retains its previous CI evidence contract; this change does not retroactively
+rewrite signed evidence. Required branch check names and full main CI are unchanged.

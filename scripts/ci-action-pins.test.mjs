@@ -13,6 +13,7 @@ const pinnedActions = new Map([
 ]);
 
 const workflowInventory = [
+  ['ci-performance-report.yml', 2],
   ['dependency-audit.yml', 3],
   ['staging-live-smoke.yml', 2],
   ['roadmap-milestones.yml', 2],
