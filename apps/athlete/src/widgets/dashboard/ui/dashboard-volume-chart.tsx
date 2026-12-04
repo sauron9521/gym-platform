@@ -28,10 +28,15 @@ function summaryOptions(range: Range) {
     queryKey: ['workout-analytics', 'summary', range] as const,
     queryFn: async ({ signal }: { signal: AbortSignal }) => {
       try {
-        const { data, response } = await webApi.GET('/workout-analytics/summary', {
+        const options = {
           params: { query: { range } },
           signal,
-        });
+        };
+        let result = await webApi.GET('/v1/workout-analytics/summary', options);
+        if (result.response.status === 404 && !signal.aborted) {
+          result = await webApi.GET('/workout-analytics/summary', options);
+        }
+        const { data, response } = result;
         if (response.status !== 200 || !data) throw new AnalyticsError(response.status);
         return data;
       } catch (error) {
