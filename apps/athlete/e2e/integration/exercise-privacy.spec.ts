@@ -58,7 +58,25 @@ async function readExercise(page: Page, id: string) {
 test('real API: athlete creates and edits a private exercise with persisted taxonomy', async ({
   page,
 }) => {
-  const { id, name, ownerId } = await createPrivateExercise(page);
+  const taxonomyResources = ['muscle-groups', 'equipment'] as const;
+  const taxonomyResponses = taxonomyResources.map((resource) =>
+    page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === `/backend/v1/exercises/${resource}` &&
+        response.request().method() === 'GET',
+    ),
+  );
+  const [{ id, name, ownerId }, ...versioned] = await Promise.all([
+    createPrivateExercise(page),
+    ...taxonomyResponses,
+  ]);
+
+  for (const [index, resource] of taxonomyResources.entries()) {
+    expect(versioned[index].status()).toBe(200);
+    const legacy = await page.request.get(`/backend/exercises/${resource}`);
+    expect(legacy.status()).toBe(200);
+    expect(await versioned[index].json()).toEqual(await legacy.json());
+  }
 
   const created = await readExercise(page, id);
   expect(created).toMatchObject({
