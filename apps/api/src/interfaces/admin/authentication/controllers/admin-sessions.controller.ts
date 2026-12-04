@@ -7,6 +7,8 @@ import {
   Post,
   UnauthorizedException,
   UseInterceptors,
+  Version,
+  VERSION_NEUTRAL,
   Req,
   Res,
 } from '@nestjs/common';
@@ -28,6 +30,7 @@ export class AdminSessionsController {
   /** Only a live, explicitly elevated cookie can prove Admin Web access. */
   @StableHttpOperation('SessionsController', 'adminSession', 'Sessions')
   @Get('admin-session')
+  @Version([VERSION_NEUTRAL, '1'])
   @AdminCookieRoute()
   @Authenticate({ providers: [AdminSessionCookieProvider] })
   @UseGuards(AdminOriginGuard, AdminSessionPurposeGuard)

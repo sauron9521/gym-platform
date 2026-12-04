@@ -132,6 +132,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/auth/admin-session': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['SessionsController_adminSession_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/auth/admin-sessions/revoke-all': {
     parameters: {
       query?: never;
@@ -540,6 +556,22 @@ export interface paths {
       cookie?: never;
     };
     get: operations['SessionsController_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/auth/sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['SessionsController_list_v1'];
     put?: never;
     post?: never;
     delete?: never;
@@ -2447,6 +2479,30 @@ export interface operations {
       };
     };
   };
+  SessionsController_adminSession_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            role: 'ADMIN';
+          };
+        };
+      };
+    };
+  };
   SessionsController_revokeAdminSessions: {
     parameters: {
       query?: never;
@@ -3478,6 +3534,34 @@ export interface operations {
     };
   };
   SessionsController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Safe session list, excluding credential and private metadata. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastActiveAt: string;
+            userAgent: string | null;
+            current: boolean;
+          }[];
+        };
+      };
+    };
+  };
+  SessionsController_list_v1: {
     parameters: {
       query?: never;
       header?: never;

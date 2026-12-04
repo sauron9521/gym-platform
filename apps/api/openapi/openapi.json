@@ -588,6 +588,42 @@
         "tags": ["Sessions"]
       }
     },
+    "/v1/auth/admin-session": {
+      "get": {
+        "operationId": "SessionsController_adminSession_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": ["ADMIN"]
+                    }
+                  },
+                  "required": ["id", "role"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSessionCookie": []
+          }
+        ],
+        "tags": ["Sessions"]
+      }
+    },
     "/auth/admin-sessions/revoke-all": {
       "post": {
         "operationId": "SessionsController_revokeAdminSessions",
@@ -2687,6 +2723,50 @@
     "/auth/sessions": {
       "get": {
         "operationId": "SessionsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Safe session list, excluding credential and private metadata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "lastActiveAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "userAgent": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "current": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["id", "createdAt", "lastActiveAt", "userAgent", "current"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Sessions"]
+      }
+    },
+    "/v1/auth/sessions": {
+      "get": {
+        "operationId": "SessionsController_list_v1",
         "parameters": [],
         "responses": {
           "200": {

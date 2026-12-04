@@ -48,7 +48,7 @@ test('admin verification only forwards the cookie to an uncached fixed endpoint'
 
   const session = await readAdminSession('sid=private', endpoint, send);
   assert.deepEqual(session, { kind: 'admin', id: 'admin-id' });
-  assert.equal(requestedUrl, endpoint + '/auth/admin-session');
+  assert.equal(requestedUrl, endpoint + '/v1/auth/admin-session');
   assert.equal(requestOptions.headers.cookie, 'sid=private');
   assert.equal(requestOptions.cache, 'no-store');
   assert.equal(requestOptions.redirect, 'error');
@@ -64,4 +64,24 @@ test('admin verification refuses redirects, empty user IDs and unexpected API pa
 
   const invalidUrl = await readAdminSession('sid=test', endpoint + '/other', reply(200));
   assert.deepEqual(invalidUrl, { kind: 'unavailable' });
+});
+
+test('uses the same cookie and timeout on the legacy session verification', async () => {
+  const calls = [];
+  const result = await readAdminSession('sid=opaque', endpoint, async (url, options) => {
+    calls.push({ url, options });
+    if (calls.length === 1) {
+      return Response.json({ message: 'Cannot GET /v1/auth/admin-session' }, { status: 404 });
+    }
+    return Response.json({ id: 'admin-id', role: 'ADMIN' });
+  });
+  assert.deepEqual(result, { kind: 'admin', id: 'admin-id' });
+  assert.deepEqual(
+    calls.map(({ url }) => url),
+    [endpoint + '/v1/auth/admin-session', endpoint + '/auth/admin-session'],
+  );
+  assert.deepEqual(calls[0].options, calls[1].options);
+  assert.equal(calls[1].options.headers.cookie, 'sid=opaque');
+  assert.equal(calls[1].options.cache, 'no-store');
+  assert.equal(calls[1].options.redirect, 'error');
 });

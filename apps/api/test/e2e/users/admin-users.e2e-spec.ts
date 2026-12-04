@@ -757,6 +757,30 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
     }
   });
 
+  it('preserves the Admin cookie realm, Origin checks and no-store on v1 session verification', async () => {
+    const http = request(app.getHttpServer());
+    const path = '/v1/auth/admin-session';
+    const legacy = await http
+      .get('/auth/admin-session')
+      .set('Cookie', cookies.operator!)
+      .expect(200);
+    const versioned = await http
+      .get(path)
+      .set('Cookie', cookies.operator!)
+      .expect('Cache-Control', 'no-store')
+      .expect(200);
+    expect(versioned.body).toEqual(legacy.body);
+    await http.get(path).expect('Cache-Control', 'no-store').expect(401);
+    await http.get(path).set('Cookie', cookies.athlete!).expect(401);
+    await http
+      .get(path)
+      .set('Cookie', cookies.operator!)
+      .set('Origin', 'https://untrusted-admin-origin.invalid')
+      .expect(403);
+    await http.get('/v2/auth/admin-session').set('Cookie', cookies.operator!).expect(404);
+    await http.post('/v1/auth/admin-sign-out').set('Cookie', cookies.operator!).expect(404);
+  });
+
   it('refuses admin-purpose verification with only an operator bearer JWT', async () => {
     const operator = await prisma.user.findUniqueOrThrow({
       where: { id: operatorId },
@@ -766,10 +790,13 @@ describe('GET /admin/users (HTTP + PostgreSQL)', () => {
       .post('/auth/token')
       .send({ email: operator.email, password });
     expect(issued.status).toBe(200);
-    const result = await request(app.getHttpServer())
-      .get('/auth/admin-session')
-      .set('Authorization', 'Bearer ' + issued.body.accessToken);
-    expect(result.status).toBe(401);
+    for (const path of ['/auth/admin-session', '/v1/auth/admin-session']) {
+      await request(app.getHttpServer())
+        .get(path)
+        .set('Authorization', 'Bearer ' + issued.body.accessToken)
+        .expect('Cache-Control', 'no-store')
+        .expect(401);
+    }
   });
 
   it('rejects valid operator bearer JWT on privileged reads but preserves ordinary API token access', async () => {

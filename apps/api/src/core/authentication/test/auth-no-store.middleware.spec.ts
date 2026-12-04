@@ -27,6 +27,10 @@ describe('AuthNoStoreMiddleware', () => {
     '/auth/token/refresh',
     '/auth/sessions',
     '/AUTH/token/refresh',
+    '/v1/auth',
+    '/v1/auth/sessions',
+    '/v1/auth/admin-session',
+    '/v1/auth/login',
   ])('sets no-store for the auth route boundary %s', (path) => {
     const { headers, setHeader } = run(path);
     expect(headers.get('cache-control')).toBe('no-store');
@@ -39,7 +43,8 @@ describe('AuthNoStoreMiddleware', () => {
     '/authentication',
     '/authentic',
     '/auth-token',
-    '/v1/auth/login',
+    '/v1/authentication',
+    '/v2/auth/sessions',
   ])('leaves unrelated route %s unchanged', (path) => {
     const { headers, setHeader } = run(path);
     expect(headers.has('cache-control')).toBe(false);
