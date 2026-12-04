@@ -36,6 +36,10 @@ jobs:
       workspaces: ${{ steps.select.outputs.workspaces }}
       monitoring_shadow: ${{ steps.select.outputs.monitoringShadow }}
       redis: ${{ steps.select.outputs.redis }}
+      infra_contracts: ${{ steps.select.outputs.infraContracts }}
+      staging_contracts: ${{ steps.select.outputs.stagingContracts }}
+      recovery_contracts: ${{ steps.select.outputs.recoveryContracts }}
+      windows_prepush: ${{ steps.select.outputs.windowsPrepush }}
 
     steps:
       - name: Checkout complete history for safe PR diff
@@ -94,84 +98,6 @@ jobs:
       - name: Check Markdown structure
         run: pnpm docs:lint
 
-      - name: Validate inactive OpenTofu infrastructure with mocked providers
-        if: needs.changes.outputs.full == 'true'
-        run: bash infra/tofu/verify.sh
-
-      - name: Validate inactive Ansible inventory and fixture idempotence
-        if: needs.changes.outputs.full == 'true'
-        run: bash infra/ansible/verify.sh
-
-      - name: Validate inactive Ubuntu SSH access candidate
-        if: needs.changes.outputs.full == 'true'
-        run: bash infra/security/verify.sh
-
-      - name: Rehearse signed Ubuntu package bootstrap without service activation
-        if: needs.changes.outputs.full == 'true'
-        run: bash infra/bootstrap/verify.sh
-
-      - name: Verify inactive staging systemd and daemon candidates
-        if: needs.changes.outputs.full == 'true'
-        run: bash infra/services/verify.sh
-
-      - name: Verify synthetic staging secret scope and environment isolation
-        if: needs.changes.outputs.full == 'true'
-        env:
-          COMPOSE_PROJECT_NAME: untrusted-fixture
-          DATABASE_URL: postgresql://ambient.invalid/wrong
-          JWT_SECRET: ambient-fixture-not-a-secret
-          SMTP_URL: smtps://ambient.invalid:465
-          HTTP_METRICS_ENABLED: 'true'
-        run: node scripts/staging-env-fixture.mjs
-
-      - name: Verify inactive staging digest-only Compose contract
-        if: needs.changes.outputs.full == 'true'
-        run: node scripts/staging-digest-fixture.mjs
-
-      - name: Rehearse authenticated disposable staging stateful services
-        if: needs.changes.outputs.full == 'true'
-        run: node scripts/staging-stateful-fixture.mjs
-
-      - name: Rehearse authenticated disposable staging SMTPS
-        if: needs.changes.outputs.full == 'true'
-        run: node scripts/staging-smtps-fixture.mjs
-
-      - name: Verify integrated disposable staging Compose model
-        if: needs.changes.outputs.full == 'true'
-        run: node scripts/staging-integration-fixture.mjs
-
-      - name: Verify inactive persistent home staging Compose model
-        if: needs.changes.outputs.full == 'true'
-        run: node scripts/staging-home-fixture.mjs
-
-      - name: Rehearse disposable database and data continuity
-        if: needs.changes.outputs.full == 'true'
-        run: node scripts/staging-data-continuity-fixture.mjs
-
-      - name: Rehearse isolated PostgreSQL physical backup and WAL recovery
-        if: needs.changes.outputs.full == 'true'
-        run: bash infra/recovery/verify-pitr.sh
-
-      - name: Rehearse encrypted pgBackRest backup and WAL recovery
-        if: needs.changes.outputs.full == 'true'
-        run: bash infra/recovery/pgbackrest/verify.sh
-
-      - name: Rehearse isolated Redis persistence and recovery
-        if: needs.changes.outputs.full == 'true'
-        run: bash infra/recovery/redis/verify.sh
-
-      - name: Rehearse encrypted Restic media and coordinated recovery
-        if: needs.changes.outputs.full == 'true'
-        run: bash infra/recovery/restic/verify.sh
-
-      - name: Rehearse isolated Alertmanager delivery and receiver failure
-        if: needs.changes.outputs.full == 'true'
-        run: bash ops/monitoring/alert-delivery/verify.sh
-
-      - name: Rehearse six-image archive identity and tamper rejection
-        if: needs.changes.outputs.full == 'true'
-        run: bash infra/release/verify-archive.sh
-
       - name: Enforce named and relative workspace imports via dependency-cruiser
         run: pnpm architecture:cruise:boundaries
 
@@ -181,7 +107,7 @@ jobs:
   prepush-windows:
     name: Pre-push / Windows Node 24
     needs: changes
-    if: needs.changes.outputs.full == 'true'
+    if: needs.changes.outputs.windows_prepush == 'true'
     runs-on: windows-latest
     timeout-minutes: 10
 
@@ -235,6 +161,159 @@ jobs:
 
       - name: Bundle iOS in Metro dev mode (HMR and pnpm link resolution)
         run: node apps/mobile/scripts/smoke-ios-dev.mjs
+
+  infra-contracts:
+    name: Infrastructure contracts / isolated fixtures
+    needs: changes
+    if: needs.changes.outputs.infra_contracts == 'true'
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configure persistent self-hosted package caches
+        if: runner.environment == 'self-hosted'
+        run: bash scripts/ci-local-cache.sh pnpm
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+          package-manager-cache: false
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate inactive OpenTofu infrastructure with mocked providers
+        run: bash infra/tofu/verify.sh
+
+      - name: Validate inactive Ansible inventory and fixture idempotence
+        run: bash infra/ansible/verify.sh
+
+      - name: Validate inactive Ubuntu SSH access candidate
+        run: bash infra/security/verify.sh
+
+      - name: Rehearse signed Ubuntu package bootstrap without service activation
+        run: bash infra/bootstrap/verify.sh
+
+      - name: Verify inactive staging systemd and daemon candidates
+        run: bash infra/services/verify.sh
+
+  staging-contracts:
+    name: Staging contracts / isolated fixtures
+    needs: changes
+    if: needs.changes.outputs.staging_contracts == 'true'
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configure persistent self-hosted package caches
+        if: runner.environment == 'self-hosted'
+        run: bash scripts/ci-local-cache.sh pnpm
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+          package-manager-cache: false
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify synthetic staging secret scope and environment isolation
+        env:
+          COMPOSE_PROJECT_NAME: untrusted-fixture
+          DATABASE_URL: postgresql://ambient.invalid/wrong
+          JWT_SECRET: ambient-fixture-not-a-secret
+          SMTP_URL: smtps://ambient.invalid:465
+          HTTP_METRICS_ENABLED: 'true'
+        run: node scripts/staging-env-fixture.mjs
+
+      - name: Verify inactive staging digest-only Compose contract
+        run: node scripts/staging-digest-fixture.mjs
+
+      - name: Rehearse authenticated disposable staging stateful services
+        run: node scripts/staging-stateful-fixture.mjs
+
+      - name: Rehearse authenticated disposable staging SMTPS
+        run: node scripts/staging-smtps-fixture.mjs
+
+      - name: Verify integrated disposable staging Compose model
+        run: node scripts/staging-integration-fixture.mjs
+
+      - name: Verify inactive persistent home staging Compose model
+        run: node scripts/staging-home-fixture.mjs
+
+      - name: Rehearse disposable database and data continuity
+        run: node scripts/staging-data-continuity-fixture.mjs
+
+  recovery-contracts:
+    name: Recovery contracts / isolated fixtures
+    needs: changes
+    if: needs.changes.outputs.recovery_contracts == 'true'
+    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configure persistent self-hosted package caches
+        if: runner.environment == 'self-hosted'
+        run: bash scripts/ci-local-cache.sh pnpm
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+          package-manager-cache: false
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Rehearse isolated PostgreSQL physical backup and WAL recovery
+        run: bash infra/recovery/verify-pitr.sh
+
+      - name: Rehearse encrypted pgBackRest backup and WAL recovery
+        run: bash infra/recovery/pgbackrest/verify.sh
+
+      - name: Rehearse isolated Redis persistence and recovery
+        run: bash infra/recovery/redis/verify.sh
+
+      - name: Rehearse encrypted Restic media and coordinated recovery
+        run: bash infra/recovery/restic/verify.sh
+
+      - name: Rehearse isolated Alertmanager delivery and receiver failure
+        run: bash ops/monitoring/alert-delivery/verify.sh
+
+      - name: Rehearse six-image archive identity and tamper rejection
+        run: bash infra/release/verify-archive.sh
 
   web-browser-e2e:
     name: Web / Browser E2E (Chromium, fixture API, shard ${{ matrix.shard }}/2)
@@ -707,6 +786,9 @@ jobs:
       - api-observability
       - monitoring-shadow
       - api-docker
+      - infra-contracts
+      - staging-contracts
+      - recovery-contracts
     if: always()
     runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 5
@@ -717,7 +799,13 @@ jobs:
           QUALITY_WORKSPACES_RESULT: ${{ needs.quality-workspaces.result }}
           TOOLING_CONTRACTS_RESULT: ${{ needs.tooling-contracts.result }}
           CHANGE_DETECTION_RESULT: ${{ needs.changes.result }}
-          FULL_SCOPE: ${{ needs.changes.outputs.full }}
+          WINDOWS_REQUIRED: ${{ needs.changes.outputs.windows_prepush }}
+          INFRA_CONTRACTS_REQUIRED: ${{ needs.changes.outputs.infra_contracts }}
+          INFRA_CONTRACTS_RESULT: ${{ needs.infra-contracts.result }}
+          STAGING_CONTRACTS_REQUIRED: ${{ needs.changes.outputs.staging_contracts }}
+          STAGING_CONTRACTS_RESULT: ${{ needs.staging-contracts.result }}
+          RECOVERY_CONTRACTS_REQUIRED: ${{ needs.changes.outputs.recovery_contracts }}
+          RECOVERY_CONTRACTS_RESULT: ${{ needs.recovery-contracts.result }}
           WEB_REQUIRED: ${{ needs.changes.outputs.web }}
           ADMIN_REQUIRED: ${{ needs.changes.outputs.admin_browser }}
           ADMIN_E2E_RESULT: ${{ needs.admin-browser-e2e.result }}
@@ -748,11 +836,29 @@ jobs:
           test "$CHANGE_DETECTION_RESULT" = success
           test "$QUALITY_WORKSPACES_RESULT" = success
           test "$TOOLING_CONTRACTS_RESULT" = success
-          if [ "$FULL_SCOPE" = true ]; then
+          if [ "$WINDOWS_REQUIRED" = true ]; then
             test "$WINDOWS_RESULT" = success
           else
-            test "$FULL_SCOPE" = false
+            test "$WINDOWS_REQUIRED" = false
             test "$WINDOWS_RESULT" = skipped
+          fi
+          if [ "$INFRA_CONTRACTS_REQUIRED" = true ]; then
+            test "$INFRA_CONTRACTS_RESULT" = success
+          else
+            test "$INFRA_CONTRACTS_REQUIRED" = false
+            test "$INFRA_CONTRACTS_RESULT" = skipped
+          fi
+          if [ "$STAGING_CONTRACTS_REQUIRED" = true ]; then
+            test "$STAGING_CONTRACTS_RESULT" = success
+          else
+            test "$STAGING_CONTRACTS_REQUIRED" = false
+            test "$STAGING_CONTRACTS_RESULT" = skipped
+          fi
+          if [ "$RECOVERY_CONTRACTS_REQUIRED" = true ]; then
+            test "$RECOVERY_CONTRACTS_RESULT" = success
+          else
+            test "$RECOVERY_CONTRACTS_REQUIRED" = false
+            test "$RECOVERY_CONTRACTS_RESULT" = skipped
           fi
           if [ "$WEB_REQUIRED" = true ]; then
             test "$WEB_E2E_RESULT" = success
