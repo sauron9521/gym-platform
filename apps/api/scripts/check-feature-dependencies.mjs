@@ -444,10 +444,11 @@ export function checkFeatureDependencies(repositoryRoot) {
           const isPublicContract = targetPath === 'public-api';
           // SA02b: preserve DI checks when the existing Auth facade moves to public-api.
           if (name === 'authentication' && targetFeature === 'accounts') {
-            const isMembershipShadow =
-              relative(featureRoot, file).split(sep).join('/') ===
-              'services/admin-membership-shadow.service.ts';
-            const allowedAuthProvider = isMembershipShadow
+            const isMembershipConsumer = [
+              'services/admin-membership-shadow.service.ts',
+              'services/persisted-admin-session-authority.service.ts',
+            ].includes(relative(featureRoot, file).split(sep).join('/'));
+            const allowedAuthProvider = isMembershipConsumer
               ? 'ADMIN_MEMBERSHIP_READER'
               : 'UsersAuthFacade';
             if (!isModule && !isPublicContract) {

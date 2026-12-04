@@ -49,4 +49,5 @@ export { ADMIN_MEMBERSHIP_READER } from './types/admin-membership-reader.contrac
 export type {
   AdminMembershipReader,
   AdminMembershipPermissionComparison,
+  AdminMembershipSessionAuthority,
 } from './types/admin-membership-reader.contract.js';

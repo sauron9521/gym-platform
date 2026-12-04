@@ -22,6 +22,7 @@ model AdminMembership {
   role AdminStaffRole @default(ADMIN)
   status AdminMembershipStatus @default(PENDING_REVIEW)
   origin AdminMembershipOrigin
+  sessionEpoch String @default(dbgenerated("gen_random_uuid()")) @map("session_epoch") @db.Uuid
 
   grantedAt DateTime? @map("granted_at") @db.Timestamptz(3)
   grantedById String? @map("granted_by_id")
