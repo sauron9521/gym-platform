@@ -125,14 +125,19 @@ test('external routes, operation IDs, authentication realms and retry headers st
   }
 });
 
-test('the API03 muscle group pilot preserves its legacy contract and publishes a distinct v1 operation', () => {
-  const legacy = openapi.paths['/exercises/muscle-groups']?.get;
-  assert.ok(legacy);
-  assert.equal(legacy.operationId, 'ExercisesController_listMuscleGroups');
-  assert.deepEqual(openapi.paths['/v1/exercises/muscle-groups']?.get, {
-    ...legacy,
-    operationId: 'ExercisesController_listMuscleGroups_v1',
-  });
+test('API03 taxonomy routes preserve their legacy contracts and have distinct v1 operation IDs', () => {
+  for (const [path, id] of [
+    ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
+    ['/exercises/equipment', 'ExercisesController_listEquipment'],
+  ]) {
+    const legacy = openapi.paths[path]?.get;
+    assert.ok(legacy);
+    assert.equal(legacy.operationId, id);
+    assert.deepEqual(openapi.paths[`/v1${path}`]?.get, {
+      ...legacy,
+      operationId: `${id}_v1`,
+    });
+  }
 
   const operations = Object.entries(openapi.paths).flatMap(([path, item]) =>
     Object.entries(item)

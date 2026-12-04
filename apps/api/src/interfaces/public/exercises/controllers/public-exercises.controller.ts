@@ -68,6 +68,7 @@ export class PublicExercisesController {
     'Exercises',
     RATE_LIMIT_POLICIES.read,
   )
+  @Version([VERSION_NEUTRAL, '1'])
   @Get('equipment')
   @ApiOkResponse({ schema: exerciseTaxonomyListResponseSchema })
   @Authenticate({ optional: true })

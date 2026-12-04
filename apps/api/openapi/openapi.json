@@ -8234,6 +8234,42 @@
         "tags": ["Exercises"]
       }
     },
+    "/v1/exercises/equipment": {
+      "get": {
+        "operationId": "ExercisesController_listEquipment_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "slug": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["id", "name", "slug"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Exercises"]
+      }
+    },
     "/body-measurements": {
       "post": {
         "operationId": "BodyMeasurementsController_create",
