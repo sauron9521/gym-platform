@@ -177,3 +177,34 @@ and required. This avoids two repeated API build invocations without
 transferring images across runners or weakening release evidence. Layer-cache
 hits may already make repeated builds inexpensive; compare job and step
 timings before consolidating additional builds.
+
+## E2E shard rebalance (CIO07)
+
+Five successful main runs per workflow on 2026-12-04 UTC were sampled.
+API runs: 47436252505, 47434916666, 47433498223, 47431654913, 47430500247.
+Web runs: 47436252506, 47434916670, 47433501549, 47431654885, 47430500256.
+Median total job times were API 243/205 seconds and Web 158/133/170/138
+seconds (in shard order). The shard-1-only API preflight and restore steps
+had a combined median of approximately 29 seconds.
+
+API weights now cover all 102 discovered files from five successful shard
+logs (two to three measurements per file; one log download timed out).
+The median inter-file overhead estimate is rounded to 650 ms, the fixed
+shard-1 overhead to 30 seconds, and new specs use a 2-second test estimate.
+Web weights cover all 21 specs from three complete successful runs, using
+elapsed time from each spec start to Playwright completion; the runner now
+also emits explicit numeric timing records.
+
+Replaying the old and new assignments against the same rounded measurements:
+
+| Suite                                 | Old modeled shard load (seconds) | New modeled shard load (seconds) |
+| ------------------------------------- | -------------------------------- | -------------------------------- |
+| API, including fixed shard-1 overhead | 194.2 / 145.1                    | 169.3 / 170.0                    |
+| Web, excluding common job setup       | 73 / 58 / 95 / 58                | 70 / 70 / 76 / 68                |
+
+These are modeled loads, not measured post-change speedups. Retain two API
+and four Web shards, isolated databases, migrations, seed, full test
+coverage and required gates. API build in each Web shard took only about
+7–8 seconds; cross-runner build artifacts or a shared mutable database
+are not justified by this evidence. Re-measure after merge before changing
+shard counts or setup architecture.

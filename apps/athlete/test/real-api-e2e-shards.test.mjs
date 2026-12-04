@@ -47,10 +47,10 @@ test('four-shard runs place expensive specs first and include newly added specs'
     shards.selectRealApiSpecs(files, { index, count: 4 }),
   );
   assert.deepEqual(assigned, [
-    ['trainer-web-auth.spec.ts'],
     ['exercise-privacy.spec.ts'],
-    ['workout-writes.spec.ts'],
-    ['real-api.spec.ts', 'new-spec.spec.ts'],
+    ['trainer-web-auth.spec.ts'],
+    ['new-spec.spec.ts'],
+    ['real-api.spec.ts', 'workout-writes.spec.ts'],
   ]);
 });
 
