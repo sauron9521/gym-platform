@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { classifySessionCheck } from '@features/auth/session';
+import { readWebAccount } from '@shared/api/account-read';
 import { webApi } from '@shared/api/client';
 import { Button } from '@shared/ui/button';
 import { DashboardHome } from './dashboard-home';
@@ -34,12 +35,11 @@ export function DashboardScreen({ initialUser }: { initialUser: AuthenticatedUse
   const [signOutError, setSignOutError] = useState<string | null>(null);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
 
-    void webApi
-      .GET('/users/me')
+    void readWebAccount(controller.signal)
       .then(({ data, response }) => {
-        if (!active) return;
+        if (controller.signal.aborted) return;
 
         const decision = classifySessionCheck(response.status, Boolean(data));
         if (decision === 'unauthenticated') {
@@ -62,11 +62,11 @@ export function DashboardScreen({ initialUser }: { initialUser: AuthenticatedUse
         });
       })
       .catch(() => {
-        if (active) setState({ kind: 'error' });
+        if (!controller.signal.aborted) setState({ kind: 'error' });
       });
 
     return () => {
-      active = false;
+      controller.abort();
     };
   }, [router, attempt]);
 

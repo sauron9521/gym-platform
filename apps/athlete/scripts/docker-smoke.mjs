@@ -25,7 +25,7 @@ http.createServer((req,res)=>{
     });
     return;
   }
-  if(req.url==='/users/me'){
+  if(req.url==='/users/me'||req.url==='/v1/users/me'){
     if(!(req.headers.cookie||'').includes('pilot_session=fixture'))return send(401,{denied:true});
     return send(200,{id:'fixture-user',email:'fixture@example.test',role:'ATHLETE',profile:{displayName:'Pilot Fixture Athlete'}});
   }

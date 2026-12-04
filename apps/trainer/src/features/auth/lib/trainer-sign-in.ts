@@ -1,3 +1,5 @@
+import { readCompatibleFetchRoute } from '@ovranto/api-client';
+
 export type TrainerSignInResult =
   | 'authenticated'
   | 'invalidCredentials'
@@ -77,13 +79,16 @@ export async function signInTrainer(
       return 'mfaRequired';
     }
 
-    const grantsResponse = await send('/backend/users/me/capabilities', {
-      method: 'GET',
-      credentials: 'same-origin',
-      cache: 'no-store',
-      redirect: 'error',
-      headers: { accept: 'application/json' },
-    });
+    const path = '/v1/users/me/capabilities';
+    const grantsResponse = await readCompatibleFetchRoute(path, undefined, (versioned) =>
+      send('/backend' + (versioned ? path : '/users/me/capabilities'), {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        redirect: 'error',
+        headers: { accept: 'application/json' },
+      }),
+    );
 
     if (grantsResponse.status !== 200) {
       await clearSession(send);

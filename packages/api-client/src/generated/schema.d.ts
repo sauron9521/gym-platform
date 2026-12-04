@@ -548,6 +548,22 @@ export interface paths {
     patch: operations['TrainerApplicationsController_updateMine'];
     trace?: never;
   };
+  '/v1/trainer-applications/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['TrainerApplicationsController_findMine_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/trainer-applications': {
     parameters: {
       query?: never;
@@ -734,6 +750,22 @@ export interface paths {
     get: operations['AccountDeletionRequestsController_findOwn'];
     put?: never;
     post: operations['AccountDeletionRequestsController_submit'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/users/me/account-deletion-request': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AccountDeletionRequestsController_findOwn_v1'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -3410,6 +3442,42 @@ export interface operations {
       };
     };
   };
+  TrainerApplicationsController_findMine_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            application: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'REVOKED';
+              applicantNote: string | null;
+              reviewReason: string | null;
+              /** Format: date-time */
+              reviewedAt: string | null;
+              /** Format: date-time */
+              revokedAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
   TrainerApplicationsController_submit: {
     parameters: {
       query?: never;
@@ -4284,6 +4352,34 @@ export interface operations {
               /** Format: date-time */
               requestedAt: string;
             };
+          };
+        };
+      };
+    };
+  };
+  AccountDeletionRequestsController_findOwn_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            request: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'REQUESTED';
+              /** Format: date-time */
+              requestedAt: string;
+            } | null;
           };
         };
       };

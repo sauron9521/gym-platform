@@ -15,7 +15,7 @@ test('canonical and legacy env aliases drive both rewrite and default server req
         { source: '/backend/:path*', destination: 'https://api.test/:path*' },
       ]);
       const send = vi.fn(async (url, init) => {
-        assert.equal(url, 'https://api.test/users/me');
+        assert.equal(url, 'https://api.test/v1/users/me');
         assert.equal(init.headers.cookie, 'sid=fixture');
         return new Response(null, { status: 401 });
       });

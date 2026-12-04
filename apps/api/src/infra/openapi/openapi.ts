@@ -79,6 +79,8 @@ export function createOpenApiDocument(app: INestApplication) {
     ['/users/me/capabilities', 'UsersController_myCapabilities'],
     ['/users/me/preferences/workouts', 'UsersController_myWorkoutPreferences'],
     ['/users/me/notification-settings', 'NotificationSettingsController_get'],
+    ['/trainer-applications/me', 'TrainerApplicationsController_findMine'],
+    ['/users/me/account-deletion-request', 'AccountDeletionRequestsController_findOwn'],
     ['/trainer-athletes', 'TrainerAthletesController_findMany'],
     ['/trainer-athletes/{id}', 'TrainerAthletesController_findOne'],
     ['/trainer-dashboard/overview', 'TrainerDashboardController_overview'],

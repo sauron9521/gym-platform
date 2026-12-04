@@ -2,6 +2,7 @@ import { isRestDuration } from '@ovranto/domain';
 import { readCompatibleApiRoute, type paths } from '@ovranto/api-client';
 import { onlineManager, queryOptions } from '@tanstack/react-query';
 
+import { readWebAccount } from '@shared/api/account-read';
 import { webApi } from '@shared/api/client';
 
 const path = '/users/me/preferences/workouts';
@@ -42,7 +43,7 @@ export const workoutPreferencesKey = (accountId: string) =>
 /** The protected route supplies the verified owner; recheck the browser
  * session before using a resource (e.g. another tab may have signed in). */
 async function verifyOwner(accountId: string, signal?: AbortSignal) {
-  const { response, data } = await webApi.GET('/users/me', { signal });
+  const { response, data } = await readWebAccount(signal);
   if (response.status !== 200 || !data) throw new WorkoutPreferencesError(response.status);
   if (data.id !== accountId) throw new WorkoutPreferencesError(undefined, true);
 }

@@ -1,8 +1,8 @@
-import type { operations } from '@ovranto/api-client';
+import { readCompatibleFetchRoute, type operations } from '@ovranto/api-client';
 
 import { getApiUpstreamOrigin, readConfiguredApiOrigin } from './upstream.mjs';
 
-type Account = operations['UsersController_me']['responses'][200]['content']['application/json'];
+type Account = operations['UsersController_me_v1']['responses'][200]['content']['application/json'];
 
 export type AuthenticatedUser = {
   id: string;
@@ -27,6 +27,24 @@ function isAccount(value: unknown): value is Account {
   );
 }
 
+function readServerAccount(
+  origin: string,
+  path: '/users/me' | '/users/me/capabilities',
+  cookieHeader: string,
+  send: typeof fetch,
+) {
+  const versionedPath = '/v1' + path;
+  const signal = AbortSignal.timeout(5000);
+  return readCompatibleFetchRoute(versionedPath, signal, (versioned) =>
+    send(origin + (versioned ? versionedPath : path), {
+      headers: { cookie: cookieHeader, accept: 'application/json' },
+      cache: 'no-store',
+      redirect: 'error',
+      signal,
+    }),
+  );
+}
+
 /**
  * Server-only HTTP request. Forward just the incoming Cookie header to the
  * fixed API upstream. Never reuse the browser singleton or cache private data.
@@ -41,12 +59,7 @@ export async function verifyServerSession(
 
   try {
     const origin = upstream ?? getApiUpstreamOrigin(readConfiguredApiOrigin());
-    const response = await send(origin + '/users/me', {
-      headers: { cookie: cookieHeader, accept: 'application/json' },
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-    });
+    const response = await readServerAccount(origin, '/users/me', cookieHeader, send);
 
     if (response.status === 401) return { kind: 'unauthenticated' };
     if (response.status === 403) return { kind: 'forbidden' };
@@ -90,7 +103,7 @@ function isPersistedCapabilities(value: unknown): value is PersistedCapabilities
 
 /**
  * Only capability-gated server pages make this additional uncached request.
- * /users/me remains the source of legacy account display fields, while the
+ * The profile read supplies account display fields, while the
  * live grants endpoint (not User.role) decides entry to a trainer/athlete route.
  * The fixed upstream receives only the current request's Cookie header.
  */
@@ -105,12 +118,7 @@ export async function verifyServerCapability(
     const origin = upstream ?? getApiUpstreamOrigin(readConfiguredApiOrigin());
     const session = await verifyServerSession(cookieHeader, origin, send);
     if (session.kind !== 'authenticated') return session;
-    const response = await send(origin + '/users/me/capabilities', {
-      headers: { cookie: cookieHeader, accept: 'application/json' },
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-    });
+    const response = await readServerAccount(origin, '/users/me/capabilities', cookieHeader, send);
 
     if (response.status === 401) return { kind: 'unauthenticated' };
     if (response.status === 403) return { kind: 'forbidden' };
