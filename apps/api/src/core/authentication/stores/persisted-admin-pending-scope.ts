@@ -11,8 +11,12 @@ export function persistedAdminPendingScope(
   userId: string,
   sessionEpoch: string,
 ): Prisma.SessionWhereInput {
-  if (typeof sessionId !== 'string' || !sessionId.trim() ||
-      typeof userId !== 'string' || !userId.trim()) {
+  if (
+    typeof sessionId !== 'string' ||
+    !sessionId.trim() ||
+    typeof userId !== 'string' ||
+    !userId.trim()
+  ) {
     throw new Error('Exact pending session and owner required');
   }
   const metadata = persistedAdminPendingMetadata(sessionEpoch);
