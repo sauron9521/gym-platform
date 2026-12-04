@@ -7,7 +7,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { PersistedAdminSessionAuthorityService } from '../../../src/core/authentication/services/persisted-admin-session-authority.service.js';
-import { persistedAdminTotpMetadata } from '../../../src/core/authentication/policies/persisted-admin-session.policy.js';
+import {
+  isPersistedAdminPendingRecord,
+  persistedAdminPendingMetadata,
+  persistedAdminTotpMetadata,
+} from '../../../src/core/authentication/policies/persisted-admin-session.policy.js';
+import { persistedAdminPendingScope } from '../../../src/core/authentication/stores/persisted-admin-pending-scope.js';
+import { toSessionRecord } from '../../../src/core/authentication/mappers/auth-session.mapper.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Persisted Admin session authority (internal PostgreSQL)', () => {
@@ -87,6 +93,115 @@ describe('Persisted Admin session authority (internal PostgreSQL)', () => {
 
   const permits = (principal: { userId: string; sessionId: string }) =>
     prisma.$transaction((tx) => service.permits(tx, principal, required));
+
+  it('selects only the exact pending owner, purpose, flow and epoch in PostgreSQL', async () => {
+    const userId = await account('ADMIN');
+    const otherId = await account('ATHLETE');
+    const membership = await prisma.adminMembership.create({
+      data: { userId, origin: 'LEGACY_ADMIN_INVENTORY' },
+    });
+    const epoch = membership.sessionEpoch;
+    const pending = persistedAdminPendingMetadata(epoch);
+    const now = new Date();
+    const base = {
+      userId,
+      createdAt: now,
+      lastActiveAt: now,
+      expiresAt: new Date(now.getTime() + 60_000),
+      mfa: 'pending',
+      metadata: pending,
+    };
+    const matching = await prisma.session.create({ data: { ...base, id: randomUUID() } });
+    const sameOwnerOther = await prisma.session.create({ data: { ...base, id: randomUUID() } });
+    const otherOwner = await prisma.session.create({
+      data: { ...base, id: randomUUID(), userId: otherId },
+    });
+    const select = (id: string, owner = userId, expectedEpoch = epoch) =>
+      prisma.session.findFirst({ where: persistedAdminPendingScope(id, owner, expectedEpoch) });
+    expect(await select(matching.id)).toEqual(matching);
+    expect(await select(sameOwnerOther.id)).toEqual(sameOwnerOther);
+    expect(await select(otherOwner.id)).toBeNull();
+    expect(await select(matching.id, otherId)).toBeNull();
+    expect(await select(matching.id, userId, randomUUID())).toBeNull();
+    expect(await select(randomUUID())).toBeNull();
+
+    for (const metadata of [
+      { purpose: 'web', adminMfaFlow: 'membership-v2', adminMembershipEpoch: epoch },
+      { purpose: 'admin', adminMfaFlow: 'challenge-v1', adminMembershipEpoch: epoch },
+      { purpose: 'admin', adminMfaFlow: 'membership-v2' },
+      { ...pending, adminMembershipEpoch: null },
+      { ...pending, adminMembershipEpoch: [epoch] },
+      { ...pending, adminMembershipEpoch: randomUUID() },
+    ]) {
+      const row = await prisma.session.create({ data: { ...base, id: randomUUID(), metadata } });
+      expect(await select(row.id)).toBeNull();
+    }
+
+    const verified = await prisma.session.create({
+      data: {
+        ...base,
+        id: randomUUID(),
+        mfa: 'verified',
+        metadata: persistedAdminTotpMetadata(epoch),
+      },
+    });
+    expect(await select(verified.id)).toBeNull();
+    const ordinary = await prisma.session.create({
+      data: { ...base, id: randomUUID(), mfa: null, metadata: { purpose: 'web' } },
+    });
+    expect(await select(ordinary.id)).toBeNull();
+
+    // The SQL filter is not proof of valid pending assurance. Additional
+    // malformed provenance must be denied by the separate classifier.
+    for (const metadata of [
+      { ...pending, adminMfaMethod: 'totp' },
+      { ...pending, adminRecoveryFence: null },
+    ]) {
+      const row = await prisma.session.create({ data: { ...base, id: randomUUID(), metadata } });
+      const selected = await select(row.id);
+      expect(selected).not.toBeNull();
+      expect(isPersistedAdminPendingRecord(toSessionRecord(selected!), epoch)).toBe(false);
+    }
+    expect(isPersistedAdminPendingRecord(toSessionRecord(matching), epoch)).toBe(true);
+    // A pending inventory membership and matching metadata are not permission.
+    expect(await permits({ userId, sessionId: matching.id })).toBe(false);
+  });
+
+  it('does not match an old pending epoch after a membership update', async () => {
+    const userId = await account('ADMIN');
+    const membership = await prisma.adminMembership.create({
+      data: { userId, origin: 'LEGACY_ADMIN_INVENTORY' },
+    });
+    const now = new Date();
+    const row = await prisma.session.create({
+      data: {
+        id: randomUUID(),
+        userId,
+        createdAt: now,
+        lastActiveAt: now,
+        expiresAt: new Date(now.getTime() + 60_000),
+        mfa: 'pending',
+        metadata: persistedAdminPendingMetadata(membership.sessionEpoch),
+      },
+    });
+    expect(
+      await prisma.session.findFirst({
+        where: persistedAdminPendingScope(row.id, userId, membership.sessionEpoch),
+      }),
+    ).not.toBeNull();
+    const updated = await prisma.adminMembership.update({
+      where: { userId },
+      data: { role: 'ADMIN' },
+    });
+    expect(updated.sessionEpoch).not.toBe(membership.sessionEpoch);
+    expect(
+      await prisma.session.findFirst({
+        where: persistedAdminPendingScope(row.id, userId, updated.sessionEpoch),
+      }),
+    ).toBeNull();
+    expect(isPersistedAdminPendingRecord(toSessionRecord(row), updated.sessionEpoch)).toBe(false);
+    expect(await prisma.session.findUnique({ where: { id: row.id } })).toEqual(row);
+  });
 
   it('requires current persisted authority and the exact stored verified session', async () => {
     const principal = await fixture();
