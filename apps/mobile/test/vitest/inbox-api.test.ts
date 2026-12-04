@@ -145,13 +145,46 @@ describe('Mobile Inbox authenticated API', () => {
     expect(await h.coordinator.open({ notificationId })).toBe('opened');
     expect(h.get.mock.calls.map(([path]) => path)).toEqual([
       '/notifications/{id}',
-      '/training-programs/assignments/{assignmentId}',
+      '/v1/training-programs/assignments/{assignmentId}',
     ]);
     expect(h.navigate).toHaveBeenCalledExactlyOnceWith({
       pathname: '/programs/[id]',
       params: { id: assignmentId },
     });
   });
+  it('uses the legacy assignment URI only when the current API reports the route missing', async () => {
+    const h = harness();
+    h.get
+      .mockResolvedValueOnce(ok(item))
+      .mockResolvedValueOnce({
+        ...fail(404),
+        error: { message: 'Cannot GET /v1/training-programs/assignments/' + assignmentId },
+      })
+      .mockResolvedValueOnce(ok({ id: assignmentId, athleteId: owner }));
+    expect(await h.coordinator.open({ notificationId })).toBe('opened');
+    expect(h.get.mock.calls.slice(1)).toEqual([
+      [
+        '/v1/training-programs/assignments/{assignmentId}',
+        { signal: expect.any(AbortSignal), params: { path: { assignmentId } } },
+      ],
+      [
+        '/training-programs/assignments/{assignmentId}',
+        { signal: expect.any(AbortSignal), params: { path: { assignmentId } } },
+      ],
+    ]);
+  });
+
+  it('keeps a resource-level assignment 404 final', async () => {
+    const h = harness();
+    h.get.mockResolvedValueOnce(ok(item)).mockResolvedValueOnce({
+      ...fail(404),
+      error: { message: 'Assignment not found' },
+    });
+    expect(await h.coordinator.open({ notificationId })).not.toBe('opened');
+    expect(h.get).toHaveBeenCalledTimes(2);
+    expect(h.navigate).not.toHaveBeenCalled();
+  });
+
   it('rejects arbitrary envelope before network; denies stale detail, revoked resource, foreign target and wrong owner', async () => {
     const h = harness();
     expect(await h.coordinator.open({ notificationId, url: '/admin' })).toBe('invalid');
@@ -168,22 +201,33 @@ describe('Mobile Inbox authenticated API', () => {
     expect(await h.coordinator.open({ notificationId })).toBe('denied');
     expect(h.navigate).not.toHaveBeenCalled();
   });
-  it('never navigates after background or same-account re-verification during resource read', async () => {
-    const h = harness();
-    let finish!: (value: unknown) => void;
-    h.get.mockResolvedValueOnce(ok(item)).mockReturnValueOnce(
-      new Promise((resolve) => {
-        finish = resolve;
-      }),
-    );
-    const pending = h.coordinator.open({ notificationId });
-    await vi.waitFor(() => expect(h.get).toHaveBeenCalledTimes(2));
-    focusManager.setFocused(false);
-    h.client.clear();
-    h.client.setQueryData(accountQueryKeys.me(owner), { id: owner });
-    focusManager.setFocused(true);
-    finish(ok({ id: assignmentId, athleteId: owner }));
-    expect(await pending).toBe('stale');
-    expect(h.navigate).not.toHaveBeenCalled();
-  });
+  it.each([false, true])(
+    'never navigates after session replacement (legacy fallback: %s)',
+    async (missingRoute) => {
+      const h = harness();
+      let finish!: (value: unknown) => void;
+      h.get.mockResolvedValueOnce(ok(item)).mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+      );
+      const pending = h.coordinator.open({ notificationId });
+      await vi.waitFor(() => expect(h.get).toHaveBeenCalledTimes(2));
+      focusManager.setFocused(false);
+      h.client.clear();
+      h.client.setQueryData(accountQueryKeys.me(owner), { id: owner });
+      focusManager.setFocused(true);
+      finish(
+        missingRoute
+          ? {
+              ...fail(404),
+              error: { message: 'Cannot GET /v1/training-programs/assignments/' + assignmentId },
+            }
+          : ok({ id: assignmentId, athleteId: owner }),
+      );
+      expect(await pending).toBe('stale');
+      expect(h.get).toHaveBeenCalledTimes(2);
+      expect(h.navigate).not.toHaveBeenCalled();
+    },
+  );
 });

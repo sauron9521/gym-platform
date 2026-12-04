@@ -5,7 +5,11 @@ import { z } from 'zod';
 
 import type { createMobileApi } from '@/shared/api/client';
 import { accountQueryKeys } from '@/shared/api/query-client';
-import { MobileSessionExpiredError, mobileReadError } from '@/shared/api/api-error-policy';
+import {
+  isMissingMobileReadRoute,
+  MobileSessionExpiredError,
+  mobileReadError,
+} from '@/shared/api/api-error-policy';
 import type { AccountCapabilities } from '@/features/auth/capabilities';
 
 export type InboxPage =
@@ -148,12 +152,21 @@ export async function resolveProgramTarget(
   const item = detail.data;
   if (!item || item.id !== notificationId || !canOpenProgram(item) || !item.target) return null;
   const id = item.target.id;
-  const resource = await request(scope, signal, (api) =>
-    api.GET('/training-programs/assignments/{assignmentId}', {
-      signal,
-      params: { path: { assignmentId: id } },
-    }),
-  );
+  const options = { signal, params: { path: { assignmentId: id } } };
+  const resource = await request(scope, signal, async (api) => {
+    const versioned = await api.GET('/v1/training-programs/assignments/{assignmentId}', options);
+    if (
+      isMissingMobileReadRoute(
+        versioned,
+        `/v1/training-programs/assignments/${encodeURIComponent(id)}`,
+      )
+    ) {
+      assertInboxCurrent(scope, signal);
+      if (!onlineManager.isOnline()) throw new Error('Inbox unavailable offline');
+      return api.GET('/training-programs/assignments/{assignmentId}', options);
+    }
+    return versioned;
+  });
   if (resource.data?.id !== id || resource.data.athleteId !== scope.ownerId) return null;
   assertInboxCurrent(scope, signal);
   return { notificationId, target: { kind: 'programAssignment', id } };
