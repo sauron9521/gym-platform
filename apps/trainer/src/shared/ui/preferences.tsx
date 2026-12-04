@@ -1,8 +1,8 @@
 'use client';
 
 import type { Locale } from '@ovranto/i18n';
+import { LocaleSelect, ThemeSelect } from '@ovranto/ui-web';
 import { useRouter } from 'next/navigation';
-import { ThemeSelect } from '@ovranto/ui-web';
 
 import { getTrainerCopy } from '@/shared/i18n/copy';
 import {
@@ -30,7 +30,7 @@ export function Preferences({
     <div className="flex flex-wrap items-center gap-3">
       <label className="flex items-center gap-2 text-sm text-muted-foreground">
         <span>{t.language}</span>
-        <select
+        <LocaleSelect
           aria-label={t.language}
           defaultValue={locale}
           className="min-h-11 rounded-lg border border-border bg-background px-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -39,10 +39,7 @@ export function Preferences({
             setPreferenceCookie('gym-locale', next, 31_536_000);
             router.refresh();
           }}
-        >
-          <option value="uk">Українська</option>
-          <option value="en">English</option>
-        </select>
+        />
       </label>
       <label className="flex items-center gap-2 text-sm text-muted-foreground">
         <span>{t.theme}</span>
