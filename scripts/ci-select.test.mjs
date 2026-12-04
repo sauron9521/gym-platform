@@ -32,6 +32,10 @@ test('Web-only change skips API E2E, Docker and Mobile', () => {
     client: false,
     deps: false,
     workspaces: true,
+    infraContracts: false,
+    stagingContracts: false,
+    recoveryContracts: false,
+    windowsPrepush: false,
     monitoringShadow: false,
     redis: false,
   });
@@ -50,6 +54,10 @@ test('Landing-only changes check landing without requiring API or Web browser su
     client: false,
     deps: false,
     workspaces: true,
+    infraContracts: false,
+    stagingContracts: false,
+    recoveryContracts: false,
+    windowsPrepush: false,
     monitoringShadow: false,
     redis: false,
   });
@@ -148,6 +156,10 @@ test('OpenAPI changes check every typed API consumer without full scope', () => 
     client: true,
     deps: false,
     workspaces: true,
+    infraContracts: false,
+    stagingContracts: false,
+    recoveryContracts: false,
+    windowsPrepush: false,
     monitoringShadow: false,
     redis: false,
   });
@@ -193,6 +205,10 @@ test('known shared packages select consumers and avoid unrelated API E2E', () =>
       client: false,
       deps: false,
       workspaces: true,
+      infraContracts: false,
+      stagingContracts: false,
+      recoveryContracts: false,
+      windowsPrepush: false,
       monitoringShadow: false,
       redis: false,
     });
@@ -214,6 +230,10 @@ test('shared locale changes select API mail and all UI consumers', () => {
       client: false,
       deps: false,
       workspaces: true,
+      infraContracts: false,
+      stagingContracts: false,
+      recoveryContracts: false,
+      windowsPrepush: false,
       monitoringShadow: false,
       redis: false,
     });
@@ -342,6 +362,10 @@ test('application handbooks and nested infrastructure Markdown skip expensive PR
     client: false,
     deps: false,
     workspaces: false,
+    infraContracts: false,
+    stagingContracts: false,
+    recoveryContracts: false,
+    windowsPrepush: false,
     monitoringShadow: false,
     redis: false,
   });
@@ -837,4 +861,50 @@ test('Website directory and historical Landing deletions select the same require
     classifyChangedPaths(['apps/landing/package.json']),
   );
   assert.equal(classifyChangedPaths(['apps/website/src/app/page.tsx']).landing, true);
+});
+
+test('isolated fixture scopes select only their dedicated required jobs', () => {
+  const cases = [
+    ['infra/tofu/staging/tests/inert.tftest.hcl', 'infraContracts'],
+    ['infra/ansible/tests/verify-fixture.sh', 'infraContracts'],
+    ['scripts/staging-stateful-fixture.mjs', 'stagingContracts'],
+    ['infra/recovery/pgbackrest/fixture.sh', 'recoveryContracts'],
+    ['ops/monitoring/alert-delivery/sinks.fixture.cjs', 'recoveryContracts'],
+  ];
+  for (const [path, scope] of cases) {
+    const result = classifyChangedPaths([path]);
+    assert.deepEqual(
+      Object.keys(result).filter((key) => result[key]),
+      [scope],
+      path,
+    );
+    const mixed = classifyChangedPaths([path, 'apps/api/src/main.ts']);
+    assert.equal(mixed[scope], true);
+    assert.equal(mixed.api, true);
+    assert.equal(mixed.windowsPrepush, false);
+    assert.deepEqual(classifyChangedPaths(['apps/api/src/main.ts', path]), mixed);
+    for (const key of [
+      'infraContracts',
+      'stagingContracts',
+      'recoveryContracts',
+      'windowsPrepush',
+    ]) {
+      assert.equal(classifyChangedPaths([path, 'pnpm-lock.yaml'])[key], true);
+    }
+  }
+  for (const path of [
+    'infra/tofu/staging/main.tf',
+    'infra/recovery/new-file.sh',
+    'scripts/staging-home-model.mjs',
+    'infra/docker/compose.yaml',
+    '.husky/pre-push',
+    'scripts/pre-push-checks.mjs',
+  ]) {
+    const result = classifyChangedPaths([path]);
+    assert.equal(result.full, true, path);
+    assert.equal(result.windowsPrepush, true, path);
+  }
+  for (const key of ['infraContracts', 'stagingContracts', 'recoveryContracts', 'windowsPrepush']) {
+    assert.equal(selectFromGitHubEnvironment({ CI_FORCE_ALL: 'true' })[key], true);
+  }
 });

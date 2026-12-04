@@ -24,6 +24,32 @@ const monitoringShadowTriggers = new Set([
   'scripts/ci-select.mjs',
 ]);
 
+// Explicitly reviewed disposable fixtures only. Runtime configuration, new
+// paths and shared helpers retain the existing full-regression fallback.
+const isolatedFixtureScopes = new Map([
+  ['infra/tofu/modules/vps/tests/candidate.tftest.hcl', 'infraContracts'],
+  ['infra/tofu/production/tests/inert.tftest.hcl', 'infraContracts'],
+  ['infra/tofu/staging/tests/inert.tftest.hcl', 'infraContracts'],
+  ['infra/ansible/tests/hosts.yml', 'infraContracts'],
+  ['infra/ansible/tests/verify-fixture.sh', 'infraContracts'],
+  ['infra/ansible/tests/verify-staging-bundle.sh', 'infraContracts'],
+  ['infra/security/verify-sshd.sh', 'infraContracts'],
+  ['infra/services/verify-fixture.sh', 'infraContracts'],
+  ['scripts/staging-stateful-fixture.mjs', 'stagingContracts'],
+  ['scripts/staging-smtps-fixture.mjs', 'stagingContracts'],
+  ['scripts/staging-integration-fixture.mjs', 'stagingContracts'],
+  ['scripts/staging-data-continuity-fixture.mjs', 'stagingContracts'],
+  ['infra/recovery/pitr-fixture.sh', 'recoveryContracts'],
+  ['infra/recovery/pgbackrest/fixture.sh', 'recoveryContracts'],
+  ['infra/recovery/redis/fixture.sh', 'recoveryContracts'],
+  ['infra/recovery/redis/redis.conf.fixture', 'recoveryContracts'],
+  ['infra/recovery/restic/fixture.sh', 'recoveryContracts'],
+  ['ops/monitoring/alert-delivery/alertmanager.fixture.yml', 'recoveryContracts'],
+  ['ops/monitoring/alert-delivery/prometheus.fixture.yml', 'recoveryContracts'],
+  ['ops/monitoring/alert-delivery/assert.fixture.cjs', 'recoveryContracts'],
+  ['ops/monitoring/alert-delivery/sinks.fixture.cjs', 'recoveryContracts'],
+]);
+
 function allScopes() {
   return {
     full: true,
@@ -37,6 +63,10 @@ function allScopes() {
     client: true,
     deps: true,
     workspaces: true,
+    infraContracts: true,
+    stagingContracts: true,
+    recoveryContracts: true,
+    windowsPrepush: true,
     monitoringShadow: true,
     redis: false,
   };
@@ -59,6 +89,10 @@ export function classifyChangedPaths(paths, { forceFull = false } = {}) {
     client: false,
     deps: false,
     workspaces: false,
+    infraContracts: false,
+    stagingContracts: false,
+    recoveryContracts: false,
+    windowsPrepush: false,
     monitoringShadow: paths.some(
       (raw) => typeof raw === 'string' && monitoringShadowTriggers.has(raw.replaceAll('\\', '/')),
     ),
@@ -110,6 +144,12 @@ export function classifyChangedPaths(paths, { forceFull = false } = {}) {
 
     // Root tooling contracts validate this file; package changes still select the audit.
     if (path === '.github/dependabot.yml') continue;
+
+    const fixtureScope = isolatedFixtureScopes.get(path);
+    if (fixtureScope) {
+      selected[fixtureScope] = true;
+      continue;
+    }
 
     // The isolated shadow pilot has its own offline validators.
     if (monitoringShadowPaths.has(path)) continue;
