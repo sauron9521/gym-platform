@@ -142,3 +142,15 @@ No role mapping, privilege change, schema or endpoint change. Actual
 mapping requires explicit disposition; R4d.2c.2 and the confirmed-factor
 ordinary authentication dependency remain open. Resource and client
 migration require the coordinated security gates.
+
+## R4e.3b — resource-level pre-cutover regression
+
+Extend the existing PostgreSQL service/repository suites for personal
+workouts and Trainer-owned program lifecycle. Staff membership creation,
+role change and revocation must preserve ordinary ownership and must not
+extend access to a foreign private resource. Independent Trainer approval
+revocation still denies new program operations while preserving stored
+history. These are synthetic resource-level fixtures, not authenticated
+HTTP or real staff grant/revocation acceptance. Current eligibility
+predicates, role mapping, permissions and credential checks are unchanged.
+Other resource and client migration gates remain open.
