@@ -7,8 +7,8 @@ or live deployment is changed by this slice.
 
 ## Entry evidence and limits
 
-The [INF09b.4c signed rollback run](https://github.com/sauron9521/gym-platform/actions/runs/46189610543)
-passed; see the [reviewed evidence](https://github.com/sauron9521/gym-platform/issues/351#issuecomment-7245805609).
+The [INF09b.4c signed rollback run](https://github.com/sauron9521/ovranto/actions/runs/46189610543)
+passed; see the [reviewed evidence](https://github.com/sauron9521/ovranto/issues/351#issuecomment-7245805609).
 It proves disposable same-schema runtime switching with retained state,
 not schema-changing compatibility, backup restoration or persistent-host
 boot behavior. The VM work must not repeat the disposable test and call
@@ -19,7 +19,16 @@ amd64, four CPU cores, available AMD-V and readable/writable KVM device,
 but no QEMU/libvirt management tools. Available memory was approximately
 4.7 GiB; only 11 GiB was free on the 93%-used Linux filesystem. Other
 partitions were not inspected for free space or write suitability.
-An existing development Docker daemon and a dirty, outdated checkout
+A read-only reassessment on 2026-12-04 after the CPU upgrade found
+Linux Mint 22.3, AMD Ryzen 7 5700X (8 cores / 16 logical CPUs), AMD-V
+and readable/writable KVM. QEMU and virsh were still absent. The Linux
+filesystem had approximately 26 GiB free (82% used), and available
+RAM was approximately 6.6 GiB out of 11 GiB reported by the OS.
+CPU capacity improved, but disk, available memory and hypervisor
+preparation still fail the proposed entry gates below. These are
+point-in-time observations, not a reservation of resources.
+
+An existing development Docker daemon and existing development checkouts
 must remain untouched. Do not install packages, delete caches, prune
 Docker, remove snapshots, resize partitions or mount other disks as part
 of this PR.
@@ -91,7 +100,8 @@ Guest sizing and storage destination require owner review before changes.
   HTTPS with a trusted guest-local test CA and correct hostname.
 - Existing edge unit is explicitly started, not enabled on boot. A
   persistent runtime/boot contract needs separate review before
-  enabling any service. Do not add an implicit migration dependency.
+  enabling any service. The HST07b.6 read-only check is not a boot
+  service. Do not add an implicit migration dependency.
 
 ### INF09c.4 — signed persistent staging candidate
 
@@ -102,12 +112,25 @@ Guest sizing and storage destination require owner review before changes.
   attestations, cached/pulled digest identities and authorization.
   Renew expired artifacts through the existing reviewed release process.
 - A persistent guest needs a separately reviewed model and runner:
-  the current integrated rehearsal deliberately removes loopback
+  the disposable integrated rehearsal deliberately removes loopback
   publications, disables restart and cleans up all fixture state.
   Never run its disposable cleanup against the persistent guest project.
   Validate explicit project identity, private volumes, isolated inputs,
   no local builds or mutable image tags, and edge-required loopback
   bindings only. Never publish database, Redis or SMTP ports.
+- Reuse the reviewed [home-hosted staging contracts](../../infra/docker/home-hosted-staging.md)
+  through HST07b.6 instead of building another executor. They provide
+  signed release and rollback evidence checks, private input and
+  recovery-review gates, isolation, health probes and exclusive local
+  acceptance recording. Review applicability inside the VM; the
+  code is not evidence of an installed or accepted guest.
+- Before first install, resolve the internal-bridge loopback reachability
+  issue identified in the rootless trial, review actual firewall
+  enforcement and establish a project-specific boot guard. Require
+  an independently reviewed restore drill with off-host evidence and
+  current release-bound rollback evidence. Do not reuse the trial
+  browser network, or start an automatic restart policy without the
+  reviewed boot protection.
 - Start authenticated dependencies, wait for health, execute the explicit
   reviewed forward migration once, then start API and web applications.
   Require functional authenticated smoke, SMTP capture and private HTTPS
@@ -118,7 +141,13 @@ Guest sizing and storage destination require owner review before changes.
 
 - Establish a synthetic authenticated account and state markers, record
   exact runtime identities, schema/ledger, volume identities and data.
-- Reboot the guest under the reviewed systemd/runtime policy, observe
+  Reuse the HST07b.6 root-owned local acceptance receipt and inactive
+  read-only systemd check; verify the trusted executable and installed
+  path prerequisites inside the guest. The check detects runtime
+  identity, health, network membership, loopback binding and firewall
+  drift; it does not restore firewall rules or start containers.
+- Only after the separate boot guard and firewall restoration gates
+  are accepted, reboot the guest under the reviewed systemd/runtime policy, observe
   service ordering, dependency health, recovery and private HTTPS.
   Verify that no migration or seed ran implicitly, all persistent state
   survives and an authenticated read/write still succeeds.
@@ -136,5 +165,8 @@ per gate and outstanding risks in #351. Separate private evidence from
 public summaries. Cleanup only explicitly identified disposable guest
 resources after owner review; do not delete evidence or host data.
 Success on the local VM is not real staging, production or Beta GO.
+Neither the merged HST07b.6 contract nor the temporary rootless staging
+trial is evidence of INF09c.2–6 completion. The current VM gate remains
+BLOCKED; no host installation or VM creation is authorized here.
 INF09d (staging VPS) requires separate owner authorization and current
 cost review; INF09e external staging evidence remains pending.
