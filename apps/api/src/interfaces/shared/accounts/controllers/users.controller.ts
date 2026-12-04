@@ -10,6 +10,8 @@ import {
   Delete,
   UploadedFile,
   UseInterceptors,
+  Version,
+  VERSION_NEUTRAL,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
@@ -18,6 +20,7 @@ import {
   ApiCookieAuth,
   ApiBearerAuth,
   ApiOkResponse,
+  ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 import { restDurationPresets } from '@ovranto/domain';
@@ -114,6 +117,8 @@ export class UsersController {
   ) {}
 
   @Get('me/capabilities')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'UsersController_myCapabilities', summary: undefined })
   @RateLimit('read')
   @ApiOkResponse({
     description: 'Current database-derived account capabilities; does not authorize admin actions.',
@@ -133,6 +138,8 @@ export class UsersController {
   }
 
   @Get('me')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'UsersController_me', summary: undefined })
   // Server route guards and browser profile reads share this endpoint. Normal
   // navigation must not exhaust the stricter default mutation budget.
   @RateLimit('read')
@@ -161,6 +168,8 @@ export class UsersController {
   }
 
   @Get('me/preferences/workouts')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'UsersController_myWorkoutPreferences', summary: undefined })
   @RateLimit('read')
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse(workoutPreferencesResponse)

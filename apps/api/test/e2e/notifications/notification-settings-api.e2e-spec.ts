@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 import { PasswordHasher } from '@nestjs/authentication';
 import { StandardSchemaValidationPipe, type INestApplication } from '@nestjs/common';
@@ -59,6 +60,7 @@ describe('account notification settings HTTP + PostgreSQL', () => {
       .useValue({ canActivate: () => true })
       .compile();
     app = moduleRef.createNestApplication();
+    enableUriVersioning(app);
     app.useGlobalPipes(new StandardSchemaValidationPipe());
     await app.init();
     prisma = app.get(PrismaService);
@@ -137,6 +139,33 @@ describe('account notification settings HTTP + PostgreSQL', () => {
     expect(await prisma.notificationSettings.count({ where: { userId: owner } })).toBe(0);
     expect(await prisma.notificationPreference.count({ where: { userId: owner } })).toBe(0);
     expect((await get(otherCookie).expect(200)).body).toEqual(expected);
+  });
+
+  it('preserves auth, owner checks and no-store on the versioned settings read', async () => {
+    const http = request(app.getHttpServer());
+    const versioned = `/v1${path}`;
+    await http.get(versioned).expect(401);
+    await http
+      .get(versioned)
+      .set('Cookie', otherCookie)
+      .set('x-notification-owner', owner)
+      .expect(409);
+    const browser = await http
+      .get(versioned)
+      .set('Cookie', ownerCookie)
+      .set('x-notification-owner', owner)
+      .expect('Cache-Control', 'no-store')
+      .expect(200);
+    const mobile = await http
+      .get(versioned)
+      .set('Authorization', `Bearer ${token}`)
+      .expect('Cache-Control', 'no-store')
+      .expect(200);
+    expect(browser.body).toEqual(expected);
+    expect(mobile.body).toEqual(expected);
+    await http.get(`/v2${path}`).set('Cookie', ownerCookie).expect(404);
+    await http.patch(versioned).set('Cookie', ownerCookie).expect(404);
+    expect(await prisma.notificationSettings.count({ where: { userId: owner } })).toBe(0);
   });
 
   it('uses canonical profile timezone and does not accept timezone writes', async () => {

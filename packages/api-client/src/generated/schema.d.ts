@@ -340,6 +340,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/users/me/capabilities': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['UsersController_myCapabilities_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/users/me': {
     parameters: {
       query?: never;
@@ -354,6 +370,22 @@ export interface paths {
     options?: never;
     head?: never;
     patch: operations['UsersController_updateMe'];
+    trace?: never;
+  };
+  '/v1/users/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['UsersController_me_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/users/me/preferences': {
@@ -386,6 +418,22 @@ export interface paths {
     options?: never;
     head?: never;
     patch: operations['UsersController_updateWorkoutPreferences'];
+    trace?: never;
+  };
+  '/v1/users/me/preferences/workouts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['UsersController_myWorkoutPreferences_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/users/me/preferences/workouts/initialize': {
@@ -530,6 +578,22 @@ export interface paths {
     options?: never;
     head?: never;
     patch: operations['NotificationSettingsController_patch'];
+    trace?: never;
+  };
+  '/v1/users/me/notification-settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['NotificationSettingsController_get_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/notifications': {
@@ -2782,6 +2846,30 @@ export interface operations {
       };
     };
   };
+  UsersController_myCapabilities_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Current database-derived account capabilities; does not authorize admin actions. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            athlete: boolean;
+            trainer: boolean;
+            admin: boolean;
+          };
+        };
+      };
+    };
+  };
   UsersController_me: {
     parameters: {
       query?: never;
@@ -2852,6 +2940,52 @@ export interface operations {
         };
       };
     };
+    responses: {
+      /** @description Authenticated account and nullable profile. Never includes credentials. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: email */
+            email: string;
+            emailVerified: boolean;
+            /** @enum {string} */
+            role: 'ATHLETE' | 'TRAINER' | 'ADMIN';
+            /** @enum {string|null} */
+            preferredLocale: 'uk' | 'en' | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            profile: {
+              name?: string | null;
+              firstName?: string | null;
+              lastName?: string | null;
+              displayName?: string | null;
+              avatarUrl?: string | null;
+              timezone?: string;
+              /** Format: date */
+              birthday?: string | null;
+              height?: number | null;
+              weight?: number | null;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  UsersController_me_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       /** @description Authenticated account and nullable profile. Never includes credentials. */
       200: {
@@ -2989,6 +3123,30 @@ export interface operations {
             };
       };
     };
+    responses: {
+      /** @description Stored account workout preferences; null means uninitialized. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            autoRestTimer: boolean | null;
+            /** @enum {integer|null} */
+            restDurationSeconds: 60 | 90 | 120 | null;
+          };
+        };
+      };
+    };
+  };
+  UsersController_myWorkoutPreferences_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       /** @description Stored account workout preferences; null means uninitialized. */
       200: {
@@ -3402,6 +3560,72 @@ export interface operations {
         };
       };
     };
+    responses: {
+      /** @description Account preferences; consent does not imply delivery or OS permission. Null timezone means invalid stored timezone. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            quietHoursEnabled: boolean;
+            quietStartMinute: number;
+            quietEndMinute: number;
+            /** @enum {integer} */
+            reminderLeadMinutes: 15 | 60 | 1440;
+            timezone: string | null;
+            preferences: (
+              | {
+                  /** @enum {string} */
+                  category: 'TRAINER' | 'PROGRAM';
+                  /** @enum {string} */
+                  channel: 'MOBILE_PUSH';
+                  enabled: boolean;
+                  /** Format: date-time */
+                  consentedAt: string | null;
+                }
+              | {
+                  /** @enum {string} */
+                  category: 'WORKOUT';
+                  /** @enum {string} */
+                  channel: 'LOCAL_REMINDER';
+                  enabled: boolean;
+                  /** Format: date-time */
+                  consentedAt: string | null;
+                }
+              | {
+                  /** @enum {string} */
+                  category: 'ACCOUNT';
+                  /** @enum {string} */
+                  channel: 'EMAIL';
+                  enabled: boolean;
+                  /** Format: date-time */
+                  consentedAt: string | null;
+                }
+            )[];
+          };
+        };
+      };
+      /** @description Expected account differs from authenticated account */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  NotificationSettingsController_get_v1: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Expected authenticated account ID; mismatch rejects settings access. */
+        'x-notification-owner'?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       /** @description Account preferences; consent does not imply delivery or OS permission. Null timezone means invalid stored timezone. */
       200: {

@@ -7,6 +7,8 @@ import {
   Headers,
   Patch,
   Query,
+  Version,
+  VERSION_NEUTRAL,
 } from '@nestjs/common';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import {
@@ -15,6 +17,7 @@ import {
   ApiCookieAuth,
   ApiHeader,
   ApiOkResponse,
+  ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 import { z } from 'zod';
@@ -96,6 +99,8 @@ export class NotificationSettingsController {
   constructor(private readonly service: NotificationSettingsService) {}
 
   @Get()
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'NotificationSettingsController_get', summary: undefined })
   @ApiSettingsOwner()
   @RateLimit('read')
   @Header('Cache-Control', 'no-store')

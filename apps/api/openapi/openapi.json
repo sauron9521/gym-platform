@@ -1473,6 +1473,46 @@
         "tags": ["Users"]
       }
     },
+    "/v1/users/me/capabilities": {
+      "get": {
+        "operationId": "UsersController_myCapabilities_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current database-derived account capabilities; does not authorize admin actions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["athlete", "trainer", "admin"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "athlete": {
+                      "type": "boolean"
+                    },
+                    "trainer": {
+                      "type": "boolean"
+                    },
+                    "admin": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Users"]
+      }
+    },
     "/users/me": {
       "get": {
         "operationId": "UsersController_me",
@@ -1651,6 +1691,115 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Authenticated account and nullable profile. Never includes credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "email",
+                    "emailVerified",
+                    "role",
+                    "preferredLocale",
+                    "createdAt",
+                    "updatedAt",
+                    "profile"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "email": {
+                      "type": "string",
+                      "format": "email"
+                    },
+                    "emailVerified": {
+                      "type": "boolean"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": ["ATHLETE", "TRAINER", "ADMIN"]
+                    },
+                    "preferredLocale": {
+                      "type": "string",
+                      "enum": ["uk", "en"],
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "profile": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "firstName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "lastName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "avatarUrl": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "timezone": {
+                          "type": "string"
+                        },
+                        "birthday": {
+                          "type": "string",
+                          "format": "date",
+                          "nullable": true
+                        },
+                        "height": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "weight": {
+                          "type": "number",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Users"]
+      }
+    },
+    "/v1/users/me": {
+      "get": {
+        "operationId": "UsersController_me_v1",
+        "parameters": [],
         "responses": {
           "200": {
             "description": "Authenticated account and nullable profile. Never includes credentials.",
@@ -1965,6 +2114,46 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Stored account workout preferences; null means uninitialized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["autoRestTimer", "restDurationSeconds"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "autoRestTimer": {
+                      "type": "boolean",
+                      "nullable": true
+                    },
+                    "restDurationSeconds": {
+                      "type": "integer",
+                      "enum": [60, 90, 120, null],
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Users"]
+      }
+    },
+    "/v1/users/me/preferences/workouts": {
+      "get": {
+        "operationId": "UsersController_myWorkoutPreferences_v1",
+        "parameters": [],
         "responses": {
           "200": {
             "description": "Stored account workout preferences; null means uninitialized.",
@@ -2774,6 +2963,156 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Account preferences; consent does not imply delivery or OS permission. Null timezone means invalid stored timezone.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "quietHoursEnabled",
+                    "quietStartMinute",
+                    "quietEndMinute",
+                    "reminderLeadMinutes",
+                    "timezone",
+                    "preferences"
+                  ],
+                  "properties": {
+                    "quietHoursEnabled": {
+                      "type": "boolean"
+                    },
+                    "quietStartMinute": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1439
+                    },
+                    "quietEndMinute": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1439
+                    },
+                    "reminderLeadMinutes": {
+                      "type": "integer",
+                      "enum": [15, 60, 1440]
+                    },
+                    "timezone": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "preferences": {
+                      "type": "array",
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["category", "channel", "enabled", "consentedAt"],
+                            "properties": {
+                              "category": {
+                                "type": "string",
+                                "enum": ["TRAINER", "PROGRAM"]
+                              },
+                              "channel": {
+                                "type": "string",
+                                "enum": ["MOBILE_PUSH"]
+                              },
+                              "enabled": {
+                                "type": "boolean"
+                              },
+                              "consentedAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "nullable": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["category", "channel", "enabled", "consentedAt"],
+                            "properties": {
+                              "category": {
+                                "type": "string",
+                                "enum": ["WORKOUT"]
+                              },
+                              "channel": {
+                                "type": "string",
+                                "enum": ["LOCAL_REMINDER"]
+                              },
+                              "enabled": {
+                                "type": "boolean"
+                              },
+                              "consentedAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "nullable": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["category", "channel", "enabled", "consentedAt"],
+                            "properties": {
+                              "category": {
+                                "type": "string",
+                                "enum": ["ACCOUNT"]
+                              },
+                              "channel": {
+                                "type": "string",
+                                "enum": ["EMAIL"]
+                              },
+                              "enabled": {
+                                "type": "boolean"
+                              },
+                              "consentedAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Expected account differs from authenticated account"
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Notifications"]
+      }
+    },
+    "/v1/users/me/notification-settings": {
+      "get": {
+        "operationId": "NotificationSettingsController_get_v1",
+        "parameters": [
+          {
+            "name": "x-notification-owner",
+            "required": false,
+            "in": "header",
+            "description": "Expected authenticated account ID; mismatch rejects settings access.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Account preferences; consent does not imply delivery or OS permission. Null timezone means invalid stored timezone.",

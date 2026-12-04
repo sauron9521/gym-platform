@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
@@ -65,6 +66,7 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
+    enableUriVersioning(app);
     app.useGlobalPipes(new StandardSchemaValidationPipe());
     await app.init();
 
@@ -167,6 +169,25 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
     const patch = await request(app.getHttpServer()).patch('/users/me').send({ name: 'Anonymous' });
     expect(get.status).toBe(401);
     expect(patch.status).toBe(401);
+  });
+
+  it.each(['/users/me', '/users/me/capabilities', '/users/me/preferences/workouts'])(
+    'serves the authenticated %s read under both URIs',
+    async (path) => {
+      const http = request(app.getHttpServer());
+      const legacy = await http.get(path).set('Cookie', athleteCookie).expect(200);
+      const versioned = await http.get(`/v1${path}`).set('Cookie', athleteCookie).expect(200);
+      expect(versioned.body).toEqual(legacy.body);
+      expect(versioned.headers['cache-control']).toBe(legacy.headers['cache-control']);
+      await http.get(`/v1${path}`).expect(401);
+      await http.get(`/v2${path}`).set('Cookie', athleteCookie).expect(404);
+    },
+  );
+
+  it('keeps profile and workout preference updates on their original URIs', async () => {
+    const http = request(app.getHttpServer());
+    await http.patch('/v1/users/me').set('Cookie', athleteCookie).expect(404);
+    await http.patch('/v1/users/me/preferences/workouts').set('Cookie', athleteCookie).expect(404);
   });
 
   it('intakes one confirmed deletion request and keeps the receipt private to its owner', async () => {
