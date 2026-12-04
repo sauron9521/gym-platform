@@ -7,26 +7,17 @@ import type {
   ExerciseCreationScope,
 } from '../types/exercise.types.js';
 
-const activeAthleteAccount = {
-  deletedAt: null,
-  status: 'ACTIVE',
-  role: { not: 'ADMIN' },
-} satisfies Prisma.UserWhereInput;
-
-const activeTrainerAccount = {
-  ...activeAthleteAccount,
-  OR: [
-    { trainerProfile: { is: { isActive: true } } },
-    { role: 'TRAINER', trainerProfile: { is: null } },
-  ],
-} satisfies Prisma.UserWhereInput;
+import {
+  ordinaryExerciseOwnerWhere,
+  ordinaryExerciseTrainerWhere,
+} from './ordinary-exercise-eligibility.policy.js';
 
 /** Ownership survives Trainer approval revocation, not account suspension or Admin promotion. */
 function ownCustomExerciseWhere(
   actor: ExerciseActor,
   source: 'ATHLETE_CUSTOM' | 'TRAINER_CUSTOM',
 ): Prisma.ExerciseWhereInput {
-  return { source, createdById: actor.id, createdBy: { is: activeAthleteAccount } };
+  return { source, createdById: actor.id, createdBy: { is: ordinaryExerciseOwnerWhere() } };
 }
 
 /** Centralizes all exercise read and write visibility rules. */
@@ -72,7 +63,7 @@ export function buildExerciseVisibilityWhere(
                 some: {
                   athleteId: actor.id,
                   status: 'ACTIVE',
-                  athlete: { is: activeAthleteAccount },
+                  athlete: { is: ordinaryExerciseOwnerWhere() },
                 },
               },
             },
@@ -218,7 +209,7 @@ export function buildProgramExerciseLibraryWhere(trainerId: string): Prisma.Exer
       {
         source: 'TRAINER_CUSTOM',
         createdById: trainerId,
-        createdBy: { is: activeTrainerAccount },
+        createdBy: { is: ordinaryExerciseTrainerWhere() },
       },
     ],
   };
@@ -240,7 +231,7 @@ function sharedAthleteExerciseWhere(
         // Re-check current TrainerProfile approval in this SAME SQL query.
         // A cached activeAthleteIds list must never outlive moderation.
         trainer: {
-          is: activeTrainerAccount,
+          is: ordinaryExerciseTrainerWhere(),
         },
       },
     },

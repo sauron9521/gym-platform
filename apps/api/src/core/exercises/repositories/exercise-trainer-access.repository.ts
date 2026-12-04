@@ -7,11 +7,7 @@ import {
 import type { Prisma } from '#prisma/client';
 import { PrismaService } from '#infra/database/index';
 
-const activeOwner = {
-  deletedAt: null,
-  status: 'ACTIVE',
-  role: { not: 'ADMIN' },
-} satisfies Prisma.UserWhereInput;
+import { ordinaryExerciseOwnerWhere } from '../policies/ordinary-exercise-eligibility.policy.js';
 
 function ownedExerciseWhere(exerciseId: string, athleteId: string): Prisma.ExerciseWhereInput {
   return {
@@ -19,7 +15,7 @@ function ownedExerciseWhere(exerciseId: string, athleteId: string): Prisma.Exerc
     source: 'ATHLETE_CUSTOM',
     createdById: athleteId,
     isArchived: false,
-    createdBy: { is: activeOwner },
+    createdBy: { is: ordinaryExerciseOwnerWhere() },
   };
 }
 
