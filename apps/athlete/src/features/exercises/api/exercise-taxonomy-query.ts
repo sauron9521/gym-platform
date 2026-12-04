@@ -18,7 +18,13 @@ export function exerciseTaxonomyQueryOptions() {
     queryFn: async ({ signal }) => {
       try {
         const [muscles, equipment] = await Promise.all([
-          webApi.GET('/exercises/muscle-groups', { signal }),
+          webApi.GET('/v1/exercises/muscle-groups', { signal }).then((response) => {
+            // An adjacent older API release can still serve the legacy taxonomy path.
+            if (response.response.status === 404 && !signal.aborted) {
+              return webApi.GET('/exercises/muscle-groups', { signal });
+            }
+            return response;
+          }),
           webApi.GET('/exercises/equipment', { signal }),
         ]);
 

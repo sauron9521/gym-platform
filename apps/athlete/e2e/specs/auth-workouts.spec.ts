@@ -305,7 +305,7 @@ test('exercise detail query redirects on 401 without rendering private content',
 
 test('exercise taxonomy query redirects on 401 when creating an exercise', async ({ page }) => {
   await signIn(page);
-  await page.route('**/backend/exercises/muscle-groups', (route) =>
+  await page.route('**/backend/v1/exercises/muscle-groups', (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/exercises/new');
