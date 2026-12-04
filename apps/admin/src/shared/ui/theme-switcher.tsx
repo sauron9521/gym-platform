@@ -25,7 +25,12 @@ export function ThemeSwitcher({ initialTheme, labels }: ThemeSwitcherProps) {
   return (
     <ThemeSelect
       initialPreference={initialTheme}
-      labels={{ label: labels.title, system: labels.system, light: labels.light, dark: labels.dark }}
+      labels={{
+        label: labels.title,
+        system: labels.system,
+        light: labels.light,
+        dark: labels.dark,
+      }}
       cookieName={THEME_COOKIE_NAME}
       cookieMaxAgeSeconds={THEME_COOKIE_MAX_AGE_SECONDS}
       onPreferenceChange={() => router.refresh()}
