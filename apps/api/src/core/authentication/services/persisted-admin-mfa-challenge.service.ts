@@ -81,7 +81,10 @@ export class PersistedAdminMfaChallengeService {
 
     return this.factors.withLockedOwner(userId, async (tx) => {
       const authority = await this.memberships.readSessionAuthorityForWrite(tx, userId);
-      if (!authority || !hasPersistedAdminPermissions(authority.staffRole, ['admin.console.read'])) {
+      if (
+        !authority ||
+        !hasPersistedAdminPermissions(authority.staffRole, ['admin.console.read'])
+      ) {
         return null;
       }
       const current = await readEnrolledOwner(tx, userId);
