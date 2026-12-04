@@ -125,12 +125,19 @@ test('external routes, operation IDs, authentication realms and retry headers st
   }
 });
 
-test('API03 exercise catalog routes preserve their legacy contracts and have distinct v1 operation IDs', () => {
+test('API03 versioned read routes preserve their legacy contracts and have distinct v1 operation IDs', () => {
   for (const [path, id] of [
     ['/exercises', 'ExercisesController_findMany'],
     ['/exercises/{id}', 'ExercisesController_findOne'],
     ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
     ['/exercises/equipment', 'ExercisesController_listEquipment'],
+    ['/workout-analytics/summary', 'WorkoutAnalyticsController_summary'],
+    ['/workout-analytics/personal-records', 'WorkoutAnalyticsController_personalRecords'],
+    [
+      '/workout-analytics/exercises/{exerciseId}/previous-sets',
+      'WorkoutAnalyticsController_previousSets',
+    ],
+    ['/workout-analytics/exercises/{exerciseId}', 'WorkoutAnalyticsController_exercise'],
   ]) {
     const legacy = openapi.paths[path]?.get;
     assert.ok(legacy);

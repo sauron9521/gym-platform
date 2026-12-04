@@ -57,6 +57,13 @@ export function createOpenApiDocument(app: INestApplication) {
     ['/exercises/{id}', 'ExercisesController_findOne'],
     ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
     ['/exercises/equipment', 'ExercisesController_listEquipment'],
+    ['/workout-analytics/summary', 'WorkoutAnalyticsController_summary'],
+    ['/workout-analytics/personal-records', 'WorkoutAnalyticsController_personalRecords'],
+    [
+      '/workout-analytics/exercises/{exerciseId}/previous-sets',
+      'WorkoutAnalyticsController_previousSets',
+    ],
+    ['/workout-analytics/exercises/{exerciseId}', 'WorkoutAnalyticsController_exercise'],
   ]) {
     const operation = document.paths[`/v1${path}`]?.get;
     if (operation) operation.operationId = `${legacyId}_v1`;

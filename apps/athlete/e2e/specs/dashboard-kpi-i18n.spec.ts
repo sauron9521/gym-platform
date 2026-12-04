@@ -40,7 +40,7 @@ test('English Dashboard status KPI and lifetime record cards show verified API d
       },
     });
   });
-  await page.route('**/backend/workout-analytics/personal-records*', (route) =>
+  await page.route('**/backend/v1/workout-analytics/personal-records*', (route) =>
     route.fulfill({
       status: 200,
       json: { exerciseCount: 3, asOf: '2026-11-19T09:00:00.000Z' },
@@ -63,7 +63,7 @@ test('English Dashboard status KPI and lifetime record cards show verified API d
 
 test('English personal-records rate limit gives a localized, labelled retry', async ({ page }) => {
   let requests = 0;
-  await page.route('**/backend/workout-analytics/personal-records*', (route) => {
+  await page.route('**/backend/v1/workout-analytics/personal-records*', (route) => {
     requests += 1;
     return route.fulfill({ status: 429, json: {} });
   });

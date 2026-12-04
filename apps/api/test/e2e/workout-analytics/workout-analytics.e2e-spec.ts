@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 
 import { PasswordHasher } from '@nestjs/authentication';
@@ -125,6 +126,7 @@ describe('Workout Analytics (HTTP + PostgreSQL)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
+    enableUriVersioning(app);
     app.useGlobalPipes(new StandardSchemaValidationPipe());
     await app.init();
 
@@ -273,6 +275,46 @@ describe('Workout Analytics (HTTP + PostgreSQL)', () => {
       .set('Cookie', trainerCookie)
       .expect(200);
     expect(foreignExercise.body).toMatchObject({ workoutCount: 0, name: null });
+  });
+
+  it('keeps all v1 analytics routes equivalent for both session and bearer callers', async () => {
+    const http = request(app.getHttpServer());
+    const issued = await http
+      .post('/auth/token')
+      .send({ email: emails.owner, password })
+      .expect(200);
+    const token: string = issued.body.accessToken;
+    expect(token).toEqual(expect.any(String));
+    for (const path of [
+      '/workout-analytics/summary?range=30d',
+      '/workout-analytics/personal-records',
+      `/workout-analytics/exercises/${benchId}?range=30d`,
+      `/workout-analytics/exercises/${benchId}/previous-sets`,
+    ]) {
+      const legacy = await http.get(path).set('Cookie', athleteCookie).expect(200);
+      await http.get('/v1' + path).expect(401);
+      const sameSession = await http
+        .get('/v1' + path)
+        .set('Cookie', athleteCookie)
+        .expect(200);
+      const bearer = await http
+        .get('/v1' + path)
+        .set('Authorization', 'Bearer ' + token)
+        .expect(200);
+      // Generated timestamps reflect each request, even when the underlying history matches.
+      const { asOf: _legacyAsOf, from: _legacyFrom, ...expected } = legacy.body;
+      for (const response of [sameSession, bearer]) {
+        const { asOf: _asOf, from: _from, ...actual } = response.body;
+        expect(actual).toEqual(expected);
+        expect(response.headers['cache-control']).toBe(legacy.headers['cache-control']);
+      }
+    }
+
+    await http
+      .get('/v1/workout-analytics/summary?athleteId=' + anotherAthleteId)
+      .set('Cookie', athleteCookie)
+      .expect(400);
+    await http.get('/v2/workout-analytics/summary').set('Cookie', athleteCookie).expect(404);
   });
 
   it('returns verified per-exercise lifetime best counts without leaking other users', async () => {
