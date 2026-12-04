@@ -316,7 +316,7 @@ test('athlete assignment query redirects on 401 without exposing private summari
   page,
 }) => {
   await signIn(page);
-  await page.route('**/backend/training-programs/assignments*', (route) =>
+  await page.route('**/backend/v1/training-programs/assignments*', (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/athlete/programs');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 
 import {
   ASSIGNMENT_STATUSES,
@@ -14,6 +14,11 @@ import {
   PROGRAM_STATUSES,
   sortProgramVersions,
 } from '../src/features/training-programs/lib/training-programs-list.ts';
+
+import { athleteAssignmentsListQueryOptions } from '../src/features/training-programs/api/athlete-assignments-list-query.ts';
+
+const { get } = vi.hoisted(() => ({ get: vi.fn() }));
+vi.mock('../src/shared/api/client.ts', () => ({ webApi: { GET: get } }));
 
 const versions = [
   {
@@ -151,7 +156,7 @@ test('athlete journal uses a privacy-safe TanStack Query assignment summary', as
   assert.match(athlete, /if \(unauthenticated\) return null/);
   assert.doesNotMatch(athlete, /localStorage|sessionStorage|dangerouslySetInnerHTML/);
 
-  assert.match(api, /GET\('\/training-programs\/assignments'/);
+  assert.match(api, /GET\('\/v1\/training-programs\/assignments'/);
   assert.match(api, /view: 'summary'/);
   assert.match(api, /status === 'ALL'/);
   assert.match(api, /limit: PAGE_SIZE/);
@@ -163,3 +168,36 @@ test('athlete journal uses a privacy-safe TanStack Query assignment summary', as
   assert.ok(dashboard.includes("'/trainer/programs'"));
   assert.ok(dashboard.includes("'/athlete/programs'"));
 });
+
+test('assignment reads preserve the selected page and status when v1 is unavailable', async () => {
+  const { signal } = new AbortController();
+  const data = { data: [], meta: { total: 22, totalPages: 2 } };
+  get
+    .mockReset()
+    .mockResolvedValueOnce({ response: { status: 404 } })
+    .mockResolvedValueOnce({
+      response: { status: 200 },
+      data,
+    });
+
+  const query = athleteAssignmentsListQueryOptions('ACTIVE', 2);
+  assert.deepEqual(await query.queryFn({ signal }), { assignments: [], total: 22, pages: 2 });
+  const options = {
+    signal,
+    params: { query: { status: 'ACTIVE', page: 2, limit: 20, view: 'summary' } },
+  };
+  assert.deepEqual(get.mock.calls, [
+    ['/v1/training-programs/assignments', options],
+    ['/training-programs/assignments', options],
+  ]);
+});
+
+test.each([401, 403, 429])(
+  'assignment reads preserve HTTP %i without a legacy request',
+  async (status) => {
+    get.mockReset().mockResolvedValueOnce({ response: { status } });
+    const query = athleteAssignmentsListQueryOptions('ALL', 1);
+    await assert.rejects(query.queryFn({ signal: new AbortController().signal }), { status });
+    assert.equal(get.mock.calls.length, 1);
+  },
+);
