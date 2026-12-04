@@ -168,3 +168,15 @@ preparation, not cutover. PostgreSQL regression checks ordinary invitation
 visibility across synthetic staff lifecycle changes and still denies after
 independent Trainer approval revocation. Remaining resource and client
 migration gates are unchanged.
+
+## R4e.4b — ordinary exercise query fragment consolidation
+
+Exercise visibility, private program library and trainer access grant
+owner lookups share module-local query fragments for the existing ordinary
+owner and current Trainer eligibility. Each call builds a fresh filter.
+The legacy ADMIN exclusion, independent approval and profile-less TRAINER
+fallback are unchanged. Keep existing foreign ownership, explicit sharing
+and relationship predicates, archive/source conditions, SQL row locks and
+error contracts unchanged. Global catalog moderation is outside this
+refactor and remains a coordinated Admin authority migration dependency.
+No role mapping, credential, staff permission, API or schema changes.

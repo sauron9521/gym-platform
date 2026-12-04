@@ -11,6 +11,10 @@ import {
   resolveExerciseVisibility,
 } from '../policies/exercise-access.policy.js';
 import type { ExerciseActor, ExerciseAccessContext } from '../types/exercise.types.js';
+import {
+  ordinaryExerciseOwnerWhere,
+  ordinaryExerciseTrainerWhere,
+} from '../policies/ordinary-exercise-eligibility.policy.js';
 
 const trainer: ExerciseActor = { id: 'trainer-1', role: 'TRAINER' };
 const athlete: ExerciseActor = { id: 'athlete-1', role: 'ATHLETE' };
@@ -34,6 +38,25 @@ const liveTrainerGrant = (trainerId: string) => ({
       ],
     },
   },
+});
+
+describe('ordinary exercise query fragments', () => {
+  it('retains the exact legacy eligibility and returns independent nested objects', () => {
+    const owner = ordinaryExerciseOwnerWhere();
+    const trainerWhere = ordinaryExerciseTrainerWhere();
+    expect(owner).toEqual({ deletedAt: null, status: 'ACTIVE', role: { not: 'ADMIN' } });
+    expect(trainerWhere).toEqual({
+      ...owner,
+      OR: [
+        { trainerProfile: { is: { isActive: true } } },
+        { role: 'TRAINER', trainerProfile: { is: null } },
+      ],
+    });
+    expect(ordinaryExerciseOwnerWhere()).not.toBe(owner);
+    expect(ordinaryExerciseOwnerWhere().role).not.toBe(owner.role);
+    expect(ordinaryExerciseTrainerWhere().OR).not.toBe(trainerWhere.OR);
+    expect(ordinaryExerciseTrainerWhere().OR[0]).not.toBe(trainerWhere.OR[0]);
+  });
 });
 
 describe('exercise access policy', () => {
