@@ -124,3 +124,27 @@ test('external routes, operation IDs, authentication realms and retry headers st
     }
   }
 });
+
+test('the API03 muscle group pilot preserves its legacy contract and publishes a distinct v1 operation', () => {
+  const legacy = openapi.paths['/exercises/muscle-groups']?.get;
+  assert.ok(legacy);
+  assert.equal(legacy.operationId, 'ExercisesController_listMuscleGroups');
+  assert.deepEqual(openapi.paths['/v1/exercises/muscle-groups']?.get, {
+    ...legacy,
+    operationId: 'ExercisesController_listMuscleGroups_v1',
+  });
+
+  const operations = Object.entries(openapi.paths).flatMap(([path, item]) =>
+    Object.entries(item)
+      .filter(([method]) =>
+        ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'].includes(method),
+      )
+      .map(([method, operation]) => [method + ' ' + path, operation.operationId]),
+  );
+  const byId = new Map();
+  for (const [route, id] of operations) {
+    assert.ok(id, route + ' is missing an operation ID');
+    assert.ok(!byId.has(id), id + ' is shared by ' + byId.get(id) + ' and ' + route);
+    byId.set(id, route);
+  }
+});

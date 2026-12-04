@@ -116,3 +116,21 @@ void relationTarget;
 void programTarget;
 void unsafeTarget;
 void programType;
+
+// Both supported URI forms must return mutually assignable response types.
+type LegacyMuscleGroups =
+  operations['ExercisesController_listMuscleGroups']['responses'][200]['content']['application/json'];
+type VersionedMuscleGroups =
+  operations['ExercisesController_listMuscleGroups_v1']['responses'][200]['content']['application/json'];
+
+export type ExerciseTaxonomyCompatibility = [
+  Assert<LegacyMuscleGroups extends VersionedMuscleGroups ? true : false>,
+  Assert<VersionedMuscleGroups extends LegacyMuscleGroups ? true : false>,
+];
+
+void browser.GET('/v1/exercises/muscle-groups');
+void browser.GET('/exercises/muscle-groups');
+void native.GET('/v1/exercises/muscle-groups');
+void native.GET('/exercises/muscle-groups');
+// @ts-expect-error - v2 is outside the supported contract
+void native.GET('/v2/exercises/muscle-groups');
