@@ -84,7 +84,7 @@ describe('Trainer assigned programs page bounds', () => {
     const request = calls[0]!;
     const url = new URL(request.url);
     expect(url.origin).toBe(origin);
-    expect(url.pathname).toBe('/training-programs/assignments');
+    expect(url.pathname).toBe('/v1/training-programs/assignments');
     expect(url.searchParams.get('trainerAthleteId')).toBe(id);
     expect(url.searchParams.get('page')).toBe('1');
     expect(url.searchParams.get('limit')).toBe('8');
