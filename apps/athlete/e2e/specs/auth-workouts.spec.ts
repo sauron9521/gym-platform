@@ -270,7 +270,7 @@ test('workout list loads from the same-origin API and filters by status', async 
 
 test('workouts query redirects on 401 without rendering private results', async ({ page }) => {
   await signIn(page);
-  await page.route('**/backend/workouts*', (route) =>
+  await page.route('**/backend/v1/workouts*', (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/workouts');

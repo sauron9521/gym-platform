@@ -22,6 +22,11 @@ describe('PrivateApiNoStoreMiddleware', () => {
     '/users/me',
     '/workouts',
     '/workouts/123',
+    '/v1/workouts',
+    '/v1/workouts/123/export',
+    '/v1/body-measurements/statistics',
+    '/v1/exercises/muscle-groups',
+    '/V1/USERS/me',
     '/trainer-athletes',
     '/trainer-applications',
     '/trainer-applications/me',
@@ -43,7 +48,10 @@ describe('PrivateApiNoStoreMiddleware', () => {
     '/users-other',
     '/exercises-public',
     '/workoutsOther',
-    '/v1/users/me',
+    '/v1/workouts-other',
+    '/v1/health/live',
+    '/v2/workouts',
+    '/v1',
     '/',
   ])('does not alter unrelated path %s', (path) => {
     expect(invoke(path)).not.toHaveBeenCalled();

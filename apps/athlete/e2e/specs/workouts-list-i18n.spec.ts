@@ -47,7 +47,7 @@ test('English list rate limiting hides backend payload and permits explicit retr
   await page.goto('/workouts');
   await expect(page.getByText('Found: 2')).toBeVisible();
   let requests = 0;
-  await page.route('**/backend/workouts**', (route) => {
+  await page.route('**/backend/v1/workouts**', (route) => {
     requests += 1;
     if (requests === 1) {
       return route.fulfill({
@@ -72,7 +72,7 @@ test('English list pagination keeps accessible navigation and source workout tit
   page,
 }) => {
   await signInEnglish(page);
-  await page.route('**/backend/workouts**', (route) => {
+  await page.route('**/backend/v1/workouts**', (route) => {
     const requestUrl = new URL(route.request().url());
     const pageNumber = Number(requestUrl.searchParams.get('page') ?? 1);
     return route.fulfill({
@@ -103,4 +103,17 @@ test('English list pagination keeps accessible navigation and source workout tit
   await expect(nav).toContainText('Page 2 of 2');
   await expect(page.getByRole('heading', { name: 'Присідання' })).toBeVisible();
   await expect(nav.getByRole('button', { name: 'Next' })).toBeDisabled();
+});
+
+test('history preserves its status filter when an older API returns 404 on v1', async ({
+  page,
+}) => {
+  await signInEnglish(page);
+  await page.route('**/backend/v1/workouts?**', (route) =>
+    route.fulfill({ status: 404, json: { message: 'Not found' } }),
+  );
+  await page.goto('/workouts');
+  await expect(page.getByText('Found: 2')).toBeVisible();
+  await page.getByLabel('Status', { exact: true }).selectOption('COMPLETED');
+  await expect(page.getByText('Found: 1')).toBeVisible();
 });

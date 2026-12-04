@@ -11,6 +11,8 @@ import {
   Patch,
   Post,
   Query,
+  Version,
+  VERSION_NEUTRAL,
 } from '@nestjs/common';
 
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
@@ -76,6 +78,7 @@ export class WorkoutsController {
   }
 
   @StableHttpOperation('WorkoutsController', 'findMany', 'Workouts', RATE_LIMIT_POLICIES.read)
+  @Version([VERSION_NEUTRAL, '1'])
   @Get()
   @ApiQuery({
     name: 'view',
@@ -102,6 +105,7 @@ export class WorkoutsController {
   }
 
   @StableHttpOperation('WorkoutsController', 'findOne', 'Workouts', RATE_LIMIT_POLICIES.read)
+  @Version([VERSION_NEUTRAL, '1'])
   @Get(':id')
   @ApiOkResponse({ schema: workoutResponseSchema })
   findOne(@Param('id', { schema: workoutIdSchema }) id: string, @CurrentUser() user: WorkoutActor) {
@@ -114,6 +118,7 @@ export class WorkoutsController {
     'Workouts',
     RATE_LIMIT_POLICIES.read,
   )
+  @Version([VERSION_NEUTRAL, '1'])
   @Get(':id/export')
   @ApiOkResponse({ schema: workoutExportResponseSchema })
   exportCompleted(

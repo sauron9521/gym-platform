@@ -16,27 +16,30 @@ const meta = { page: 1, limit: 10, total: 1, totalPages: 1 };
 test('English dashboard shows real active workout title with localized actions', async ({
   page,
 }) => {
-  await page.route('**/backend/workouts*', (route) => {
-    const url = new URL(route.request().url());
-    if (url.searchParams.get('status') !== 'IN_PROGRESS') return route.continue();
+  await page.route(
+    (url) => ['/backend/workouts', '/backend/v1/workouts'].includes(url.pathname),
+    (route) => {
+      const url = new URL(route.request().url());
+      if (url.searchParams.get('status') !== 'IN_PROGRESS') return route.continue();
 
-    return route.fulfill({
-      status: 200,
-      json: {
-        data: [
-          {
-            id: '00000000-0000-4000-8000-000000000456',
-            title: 'Bench press session',
-            status: 'IN_PROGRESS',
-            startedAt: '2026-11-18T09:00:00.000Z',
-            scheduledAt: null,
-            exerciseCount: 2,
-          },
-        ],
-        meta,
-      },
-    });
-  });
+      return route.fulfill({
+        status: 200,
+        json: {
+          data: [
+            {
+              id: '00000000-0000-4000-8000-000000000456',
+              title: 'Bench press session',
+              status: 'IN_PROGRESS',
+              startedAt: '2026-11-18T09:00:00.000Z',
+              scheduledAt: null,
+              exerciseCount: 2,
+            },
+          ],
+          meta,
+        },
+      });
+    },
+  );
 
   await signInEnglish(page);
   await expect(page.getByRole('heading', { name: 'Bench press session' })).toBeVisible();
@@ -51,32 +54,35 @@ test('English dashboard shows real active workout title with localized actions',
 test('English dashboard shows upcoming workout after confirmed empty active list', async ({
   page,
 }) => {
-  await page.route('**/backend/workouts*', (route) => {
-    const url = new URL(route.request().url());
-    if (url.searchParams.get('status') === 'IN_PROGRESS') {
+  await page.route(
+    (url) => ['/backend/workouts', '/backend/v1/workouts'].includes(url.pathname),
+    (route) => {
+      const url = new URL(route.request().url());
+      if (url.searchParams.get('status') === 'IN_PROGRESS') {
+        return route.fulfill({
+          status: 200,
+          json: { data: [], meta: { ...meta, total: 0 } },
+        });
+      }
+      if (url.searchParams.get('status') !== 'PLANNED') return route.continue();
+
       return route.fulfill({
         status: 200,
-        json: { data: [], meta: { ...meta, total: 0 } },
+        json: {
+          data: [
+            {
+              id: '00000000-0000-4000-8000-000000000457',
+              title: 'Leg session',
+              status: 'PLANNED',
+              scheduledAt: '2035-04-02T09:00:00.000Z',
+              exerciseCount: 5,
+            },
+          ],
+          meta,
+        },
       });
-    }
-    if (url.searchParams.get('status') !== 'PLANNED') return route.continue();
-
-    return route.fulfill({
-      status: 200,
-      json: {
-        data: [
-          {
-            id: '00000000-0000-4000-8000-000000000457',
-            title: 'Leg session',
-            status: 'PLANNED',
-            scheduledAt: '2035-04-02T09:00:00.000Z',
-            exerciseCount: 5,
-          },
-        ],
-        meta,
-      },
-    });
-  });
+    },
+  );
 
   await signInEnglish(page);
   await expect(page.getByRole('heading', { level: 2, name: 'Leg session' })).toBeVisible();
