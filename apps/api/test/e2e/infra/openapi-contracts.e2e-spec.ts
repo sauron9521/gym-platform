@@ -550,6 +550,13 @@ describe('OpenAPI / HTTP contract regression (PostgreSQL)', () => {
     ['/exercises/{id}', 'ExercisesController_findOne'],
     ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
     ['/exercises/equipment', 'ExercisesController_listEquipment'],
+    ['/trainer-athletes', 'TrainerAthletesController_findMany'],
+    ['/trainer-athletes/{id}', 'TrainerAthletesController_findOne'],
+    ['/trainer-dashboard/overview', 'TrainerDashboardController_overview'],
+    [
+      '/trainer-dashboard/clients/{relationId}/progress',
+      'TrainerDashboardController_clientProgress',
+    ],
   ])('documents both URI forms of %s with distinct operation IDs', (path, id) => {
     const legacy = document.paths?.[path]?.get;
     expect(legacy?.operationId).toBe(id);
