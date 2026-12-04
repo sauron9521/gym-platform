@@ -1,7 +1,7 @@
 import type { operations } from '@ovranto/api-client';
 import { z } from 'zod';
 
-type MeResponse = operations['UsersController_me']['responses'][200];
+type MeResponse = operations['UsersController_me_v1']['responses'][200];
 export type Account = MeResponse['content']['application/json'];
 type UpdateMe = operations['UsersController_updateMe'];
 export type ProfilePatch = UpdateMe['requestBody']['content']['application/json'];

@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import { webApi } from '@shared/api/client';
+import { readWebAccount } from '@shared/api/account-read';
 
 import { getProfileErrorMessage } from '../lib/profile-form';
 import { profileQueryKeys } from '../lib/profile-query-keys';
@@ -21,7 +21,7 @@ export function profileQueryOptions() {
     queryKey: profileQueryKeys.me(),
     queryFn: async ({ signal }) => {
       try {
-        const { response, data } = await webApi.GET('/users/me', { signal });
+        const { response, data } = await readWebAccount(signal);
         if (response.status !== 200 || !data) {
           throw new ProfileRequestError(response.status);
         }

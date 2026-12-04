@@ -113,7 +113,7 @@ test('profile update conflict preserves the unsaved draft and only retries on cl
 test('profile query retries an unavailable GET only after user action', async ({ page }) => {
   await signIn(page);
   let available = false;
-  await page.route('**/backend/users/me', (route) => {
+  await page.route('**/backend/v1/users/me', (route) => {
     if (route.request().method() !== 'GET' || available) return route.continue();
     return route.fulfill({ status: 503, contentType: 'application/json', body: '{}' });
   });
@@ -129,9 +129,25 @@ test('profile query retries an unavailable GET only after user action', async ({
   await expect(page.getByText('Пошта: athlete@example.test')).toBeVisible();
 });
 
+test('profile read uses the old URL only if the v1 route is missing', async ({ page }) => {
+  await signIn(page);
+  const reads: string[] = [];
+  await page.route(/\/backend\/(?:v1\/)?users\/me$/, (route) => {
+    const path = new URL(route.request().url()).pathname;
+    reads.push(path);
+    if (path.startsWith('/backend/v1/')) {
+      return route.fulfill({ status: 404, json: { message: 'Cannot GET /v1/users/me' } });
+    }
+    return route.continue();
+  });
+  await page.goto('/profile');
+  await expect(page.getByText('Пошта: athlete@example.test')).toBeVisible();
+  expect(reads).toEqual(['/backend/v1/users/me', '/backend/users/me']);
+});
+
 test('profile query 401 clears private data and redirects to sign-in', async ({ page }) => {
   await signIn(page);
-  await page.route('**/backend/users/me', (route) =>
+  await page.route('**/backend/v1/users/me', (route) =>
     route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/profile');
@@ -157,7 +173,7 @@ test('avatar upload and delete refresh the canonical profile once per mutation',
   let profileGets = 0;
   const methods: string[] = [];
 
-  await page.route('**/backend/users/me', async (route) => {
+  await page.route('**/backend/v1/users/me', async (route) => {
     if (route.request().method() !== 'GET') return route.continue();
     profileGets += 1;
     const response = await route.fetch();

@@ -89,7 +89,7 @@ describe('SignInForm browser interactions', () => {
     render(<SignInForm />);
     submitCredentials();
     expect(await screen.findByText(/Не вдалося зберегти сесію/)).toBeTruthy();
-    expect(get).toHaveBeenCalledWith('/users/me');
+    expect(get).toHaveBeenCalledWith('/v1/users/me', { signal: undefined });
     expect(clear).not.toHaveBeenCalled();
     expect(replace).not.toHaveBeenCalled();
   });
@@ -103,7 +103,7 @@ describe('SignInForm browser interactions', () => {
     expect(post).toHaveBeenCalledWith('/auth/login', {
       body: { email: 'athlete@example.test', password: 'valid-password' },
     });
-    expect(get).toHaveBeenCalledWith('/users/me');
+    expect(get).toHaveBeenCalledWith('/v1/users/me', { signal: undefined });
     expect(clear).toHaveBeenCalledOnce();
     expect(refresh).toHaveBeenCalledOnce();
   });

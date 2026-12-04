@@ -27,7 +27,7 @@ describe('Trainer server capability boundary', () => {
 
     expect(access).toEqual({ kind: 'allowed' });
     expect(calls).toHaveLength(1);
-    expect(calls[0]?.url).toBe(apiOrigin + '/users/me/capabilities');
+    expect(calls[0]?.url).toBe(apiOrigin + '/v1/users/me/capabilities');
     expect(calls[0]?.options).toMatchObject({
       headers: { cookie, accept: 'application/json' },
       cache: 'no-store',

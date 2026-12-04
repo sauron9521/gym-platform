@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
+import { readWebAccount } from '@shared/api/account-read';
 import { webApi } from '@shared/api/client';
 import { Button } from '@shared/ui/button';
 import { FormFeedback } from '@shared/ui/form-feedback';
@@ -68,7 +69,7 @@ export function SignInForm() {
       }
 
       // A login response alone cannot establish that the browser accepted the session.
-      const account = await webApi.GET('/users/me');
+      const account = await readWebAccount();
       const decision = classifySessionCheck(account.response.status, Boolean(account.data));
 
       if (decision !== 'authenticated') {

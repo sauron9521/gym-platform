@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { classifyHttpFailure, parseRetryAfterSeconds, readCompatibleApiRoute } from '../src/errors';
+import {
+  classifyHttpFailure,
+  parseRetryAfterSeconds,
+  readCompatibleApiRoute,
+  readCompatibleFetchRoute,
+} from '../src/errors';
 
 describe('stable API failure categories', () => {
   it.each([
@@ -105,4 +110,30 @@ describe('versioned read compatibility', () => {
     });
     expect(read.mock.calls).toEqual([[true]]);
   });
+});
+
+describe('fetch-based read compatibility', () => {
+  const path = '/v1/users/me';
+  it('returns the legacy response when the versioned GET is unregistered', async () => {
+    const legacy = Response.json({ id: 'account' });
+    const read = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ message: 'Cannot GET ' + path }, { status: 404 }))
+      .mockResolvedValueOnce(legacy);
+
+    await expect(readCompatibleFetchRoute(path, undefined, read)).resolves.toBe(legacy);
+    expect(read.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it.each(['{"message":"Account not found"}', '<html>Not found</html>'])(
+    'preserves an unrelated 404 and its response body: %s',
+    async (body) => {
+      const response = new Response(body, { status: 404 });
+      const read = vi.fn().mockResolvedValue(response);
+
+      await expect(readCompatibleFetchRoute(path, undefined, read)).resolves.toBe(response);
+      await expect(response.text()).resolves.toBe(body);
+      expect(read).toHaveBeenCalledExactlyOnceWith(true);
+    },
+  );
 });

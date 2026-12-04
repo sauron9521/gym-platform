@@ -19,7 +19,7 @@ describe('Trainer browser sign-in safety', () => {
     expect(result).toBe('authenticated');
     expect(requests.map((request) => request.input)).toEqual([
       '/backend/auth/login',
-      '/backend/users/me/capabilities',
+      '/backend/v1/users/me/capabilities',
     ]);
     for (const { init } of requests) {
       expect(init).toMatchObject({
@@ -34,6 +34,26 @@ describe('Trainer browser sign-in safety', () => {
       JSON.stringify({ email: 'trainer@example.test', password: 'very-secret' }),
     );
     expect(requests[1]?.init?.body).toBeUndefined();
+  });
+
+  it('uses legacy capability verification without repeating login on an older API', async () => {
+    const requests: string[] = [];
+    const result = await signInTrainer('trainer@example.test', 'secret', async (input) => {
+      const path = String(input);
+      requests.push(path);
+      if (path === '/backend/auth/login') return Response.json({ mfaRequired: false });
+      if (path === '/backend/v1/users/me/capabilities') {
+        return Response.json({ message: 'Cannot GET /v1/users/me/capabilities' }, { status: 404 });
+      }
+      return Response.json({ athlete: true, trainer: true, admin: false });
+    });
+
+    expect(result).toBe('authenticated');
+    expect(requests).toEqual([
+      '/backend/auth/login',
+      '/backend/v1/users/me/capabilities',
+      '/backend/users/me/capabilities',
+    ]);
   });
 
   it.each([
@@ -70,7 +90,7 @@ describe('Trainer browser sign-in safety', () => {
       expect(result).toBe(expected);
       expect(paths).toEqual([
         '/backend/auth/login',
-        '/backend/users/me/capabilities',
+        '/backend/v1/users/me/capabilities',
         '/backend/auth/sign-out',
       ]);
     },

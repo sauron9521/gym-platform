@@ -15,7 +15,7 @@ test('canonical and legacy origins drive rewrite and default Trainer transport',
         { source: '/backend/:path*', destination: 'https://api.test/:path*' },
       ]);
       const send = vi.fn<typeof fetch>(async (url, init) => {
-        expect(url).toBe('https://api.test/users/me/capabilities');
+        expect(url).toBe('https://api.test/v1/users/me/capabilities');
         expect(init?.headers).toMatchObject({ cookie: 'sid=fixture' });
         return new Response(null, { status: 401 });
       });

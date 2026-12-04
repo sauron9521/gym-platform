@@ -28,7 +28,7 @@ http.createServer((req,res)=>{
   }
   const session=(req.headers.cookie||'').match(/(?:^|;\s*)pilot_session=([^;]+)/)?.[1];
   if(!session)return send(401,{denied:true});
-  if(path==='/users/me/capabilities'){
+  if(path==='/users/me/capabilities'||path==='/v1/users/me/capabilities'){
     if(session==='malformed')return send(200,{trainer:'true'});
     if(session==='outage')return send(503,{denied:true});
     return send(200,{athlete:true,trainer:['trainer','revoked','admin'].includes(session),admin:session==='admin'});

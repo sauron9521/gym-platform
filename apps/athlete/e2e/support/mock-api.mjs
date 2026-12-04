@@ -232,14 +232,17 @@ const server = createServer(async (request, response) => {
     if (request.method === 'GET' && (route === '/notifications' || route === '/v1/notifications')) {
       return send(response, 200, { data: [], nextCursor: null });
     }
-    if (request.method === 'GET' && route === '/users/me') {
+    if (request.method === 'GET' && (route === '/users/me' || route === '/v1/users/me')) {
       return send(response, 200, accountResponse(session));
     }
 
     // Match the live persisted-capability policy: a legacy TRAINER without a
     // profile is BOTH a trainer and an athlete. The fixture has no moderator
     // profile state; real approval/revocation is exercised by PostgreSQL E2E.
-    if (request.method === 'GET' && route === '/users/me/capabilities') {
+    if (
+      request.method === 'GET' &&
+      (route === '/users/me/capabilities' || route === '/v1/users/me/capabilities')
+    ) {
       return send(response, 200, {
         athlete: true,
         trainer: session.account.role === 'TRAINER',

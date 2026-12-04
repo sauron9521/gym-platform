@@ -46,7 +46,7 @@ test('server forwards only cookies and verifies the user with uncached requests'
     },
   );
 
-  assert.equal(urlSeen, 'https://api.internal.test/users/me');
+  assert.equal(urlSeen, 'https://api.internal.test/v1/users/me');
   assert.equal(initSeen.headers.cookie, 'session=opaque-value');
   assert.equal(initSeen.cache, 'no-store');
   assert.equal(initSeen.redirect, 'error');
@@ -113,13 +113,43 @@ test('capability guard allows a persisted ATHLETE trainer, even if /users/me rol
   assert.equal(result.user.role, 'ATHLETE');
   assert.deepEqual(
     seen.map(({ url }) => url),
-    ['https://api.internal.test/users/me', 'https://api.internal.test/users/me/capabilities'],
+    ['https://api.internal.test/v1/users/me', 'https://api.internal.test/v1/users/me/capabilities'],
   );
   for (const { init } of seen) {
     assert.equal(init.headers.cookie, '__Host-sid=opaque');
     assert.equal(init.cache, 'no-store');
     assert.equal(init.redirect, 'error');
   }
+});
+
+test('server fallback keeps each cookie, timeout and fixed origin for both URI forms', async () => {
+  const cookie = '__Host-sid=opaque';
+  const origin = 'https://api.internal.test';
+  const calls = [];
+  const result = await verifyServerCapability(cookie, 'athlete', origin, async (url, options) => {
+    const destination = new URL(url);
+    assert.equal(destination.origin, origin);
+    const path = destination.pathname;
+    calls.push({ path, options });
+    if (path.startsWith('/v1/')) {
+      return Response.json({ message: 'Cannot GET ' + path }, { status: 404 });
+    }
+    return Response.json(
+      path.endsWith('/capabilities') ? { athlete: true, trainer: false, admin: false } : account,
+    );
+  });
+  assert.equal(result.kind, 'authenticated');
+  assert.deepEqual(
+    calls.map(({ path }) => path),
+    ['/v1/users/me', '/users/me', '/v1/users/me/capabilities', '/users/me/capabilities'],
+  );
+  for (const { options } of calls) {
+    assert.equal(options.headers.cookie, cookie);
+    assert.equal(options.cache, 'no-store');
+    assert.equal(options.redirect, 'error');
+  }
+  assert.equal(calls[0].options.signal, calls[1].options.signal);
+  assert.equal(calls[2].options.signal, calls[3].options.signal);
 });
 
 test('capability guard denies revoked TRAINER roles while preserving athlete access', async () => {

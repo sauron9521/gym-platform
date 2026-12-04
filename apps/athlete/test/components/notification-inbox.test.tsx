@@ -81,7 +81,7 @@ beforeEach(() => {
         params?: { query?: { category?: string; unread?: string; cursor?: string } };
       },
     ) => {
-      if (path === '/users/me')
+      if (path === '/v1/users/me')
         return sessionStatus === 200 ? ok({ id: owner, role: 'ATHLETE' }) : fail(sessionStatus);
       if (path.startsWith('/v1/notifications')) {
         if (sessionStatus !== 200) return fail(sessionStatus);
@@ -138,7 +138,7 @@ function mount(locale: 'en' | 'uk' = 'en') {
 }
 const countCalls = () =>
   get.mock.calls.filter(([path]) => path === '/v1/notifications/unread-count').length;
-const profileCalls = () => get.mock.calls.filter(([path]) => path === '/users/me').length;
+const profileCalls = () => get.mock.calls.filter(([path]) => path === '/v1/users/me').length;
 const listCalls = () => get.mock.calls.filter(([path]) => path === '/v1/notifications').length;
 async function loaded() {
   await screen.findByRole('heading', { name: 'A training program was assigned' });

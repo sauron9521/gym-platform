@@ -109,7 +109,7 @@ test('profile remains protected and uses shared TanStack query and mutation flow
   assert.match(ui, /onChanged=\{loadProfile\}/);
   assert.match(ui, /useAuthFailure\(\)/);
   assert.match(ui, /if \(!account \|\| mutation.isPending\) return/);
-  assert.match(query, /webApi.GET\('\/users\/me', \{ signal \}\)/);
+  assert.match(query, /readWebAccount\(signal\)/);
   assert.match(query, /retry: false/);
   assert.match(mutations, /webApi.PATCH\('\/users\/me'/);
   assert.match(mutations, /response.status !== 200/);

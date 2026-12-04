@@ -49,7 +49,7 @@ This is a browser-only adapter. **Next.js Server Components must not reuse
 its singleton** for authenticated requests: pass cookies explicitly through
 a server-side boundary, with appropriate authorization and CSRF checks.
 `/login` provides browser sign-in using the generated `@ovranto/api-client` contract.
-It confirms the HttpOnly session through `GET /users/me` before redirecting to
+It confirms the HttpOnly session through `GET /v1/users/me` before redirecting to
 `/dashboard`. The dashboard renders no private information until that check
 succeeds. HTTP 401 redirects to `/login`; HTTP 403 shows an access error; network
 failures are retryable. Sign-out calls `POST /auth/sign-out` and clears the
@@ -65,7 +65,7 @@ CORS_ORIGINS=http://localhost:3000 in the API environment.
   so the API's host-only HttpOnly session cookie is scoped to the web host.
 - Deployments MUST configure a trusted HTTP(S) API origin (prefer OVRANTO_API_INTERNAL_URL) at
   build time and runtime. Legacy GYM_API_INTERNAL_URL is accepted during transition; conflicting or invalid values fail closed. The localhost default is only for development/CI.
-- Next.js server pages forward the incoming Cookie header to NestJS /users/me
+- Next.js server pages forward the incoming Cookie header to NestJS /v1/users/me
   with cache: no-store, no redirects, and a bounded timeout.
 - Every protected page must perform its OWN session check. Layouts are cached
   by the Next.js client router and MUST NOT be treated as an auth guard.
@@ -92,7 +92,7 @@ whether verification email submission was `SUBMITTED` or
 `RETRY_REQUIRED`; neither status guarantees that the email is verified.
 The screen does **not** assume a verified email or automatically redirect
 past an authentication check. The existing `/dashboard` route verifies the
-session independently via `GET /users/me`. Email confirmation, resend and
+session independently via `GET /v1/users/me`. Email confirmation, resend and
 password recovery are already implemented at `/verify-email`,
 `/verify-email/resend`, `/forgot-password` and `/reset-password`.
 
@@ -155,16 +155,16 @@ password recovery against a live server are not claimed by offline CI.
 
 ## User profile
 
-The dynamic /profile route verifies the cookie-backed session server-side before rendering any private UI. Its client form loads profile data using the typed same-origin GET /users/me and updates using PATCH /users/me. PATCH 200 has no response body in OpenAPI; the UI re-reads GET after successful changes. Weight and height accept decimal values; nullable fields can be cleared. Email and account role are read-only. Avatar upload, replacement and removal are implemented on the same profile page (see below). Tokens and raw API errors are never displayed or stored in browser storage.
+The dynamic /profile route verifies the cookie-backed session server-side before rendering any private UI. Its client form loads profile data using the typed same-origin GET /v1/users/me and updates using PATCH /users/me. PATCH 200 has no response body in OpenAPI; the UI re-reads GET after successful changes. Weight and height accept decimal values; nullable fields can be cleared. Email and account role are read-only. Avatar upload, replacement and removal are implemented on the same profile page (see below). Tokens and raw API errors are never displayed or stored in browser storage.
 
 ## Avatar management
 
-The authenticated /profile page displays a backend-managed avatar from GET /users/me.
+The authenticated /profile page displays a backend-managed avatar from GET /v1/users/me.
 Only canonical /avatars/<uuid>.(png|jpg|webp) paths are accepted and mapped to
 same-origin /backend/avatars/*, never arbitrary external URLs. Image files are
 posted using native multipart FormData with field "file" to POST /users/me/avatar.
 DELETE /users/me/avatar removes the avatar only after explicit confirmation.
-Both mutations re-read GET /users/me; on failure the UI does not claim success.
+Both mutations re-read GET /v1/users/me; on failure the UI does not claim success.
 Client-side guards allow PNG/JPEG/WebP up to 2 MiB, while the API remains
 authoritative for image content validation and dimensions. No bearer tokens,
 image blobs, or arbitrary upstream errors are stored or logged. No new packages.
@@ -187,7 +187,7 @@ The login form uses React Hook Form with the Zod resolver. It trims and
 validates the email address, checks for a non-blank password without
 transforming password bytes, and displays accessible field errors. It keeps
 the existing MFA-pending safeguard and verifies the session through
-`GET /users/me` before routing to the dashboard. Backend authorization,
+`GET /v1/users/me` before routing to the dashboard. Backend authorization,
 rate limiting and credentials checks remain authoritative.
 
 ## Registration form (React Hook Form + Zod)
