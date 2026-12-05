@@ -172,8 +172,9 @@ by Compose. Missing or mismatched images fail closed. Cleanup removes only
 the rehearsal tags and disposable resources, not the source CI tags.
 
 Local default/load rehearsals and signed release verification remain
-unchanged. The four separate frontend Docker smoke jobs remain independent
-and required. This avoids two repeated API build invocations without
+unchanged. At this increment the four separate frontend Docker smoke jobs
+remained independent; CIO20 below changes their full hosted routing. This
+avoids two repeated API build invocations without
 transferring images across runners or weakening release evidence. Layer-cache
 hits may already make repeated builds inexpensive; compare job and step
 timings before consolidating additional builds.
@@ -499,3 +500,46 @@ isolated environment lacked the explicit loopback API origin required
 by Next.js. The corrected workload sets both origin aliases to the
 same fixture URL used by CI; the successful retry is recorded above.
 No application server or database was started.
+
+## Reuse frontend images for full hosted CI (CIO20)
+
+Full GitHub-hosted CI runs build the four frontend images once in
+the existing isolated full-stack rehearsal. Before starting its
+database or application services, run all four original standalone
+frontend smoke scripts against the immutable image IDs of those
+freshly built images. The rendered Compose build definitions must
+match the same root context and Dockerfiles used by the separate
+jobs, without extra build options. Reject missing/duplicate image
+IDs, mismatched definitions, changed image tags and any failed smoke.
+The existing integration, mail, edge, replica, recovery and other
+API Docker checks still run. A separate `frontend-smokes` phase is
+recorded in the CI rehearsal timing logs.
+
+The changes job exposes the full-hosted reuse decision; the required
+Quality gate verifies it explicitly. When reuse is selected, all four
+frontend scopes and API scope must be required, standalone Docker
+jobs must be skipped, and API Docker must succeed. Otherwise each
+selected standalone Docker job must succeed, and each unselected one
+must skip. Missing or inconsistent routing/results fail closed.
+Frontend-only and other narrow PRs keep independent Docker jobs;
+self-hosted full CI retains the previous path. Local/default, load
+and signed rehearsal modes remain unchanged. No cross-runner image
+transfer, cache or registry push is introduced.
+
+CIO19's eight-push transition cohort had standalone job medians of
+47, 52, 45 and 46 seconds (Landing, Athlete, Trainer, Admin), with
+respective build medians of 37, 39, 35.5 and 35 seconds and smoke
+medians of 2, 4, 4 and 4 seconds. This suggests approximately three
+runner-minutes of duplicated work per full hosted CI, not a measured
+saving. Sequential smoke execution avoids concurrent synthetic
+fixtures and adds their runtime to the API Docker critical path.
+Evaluate combined runner time and full CI elapsed separately; retain
+the independent path if the tradeoff is unacceptable. Compare at
+least eight equivalent successful main pushes after this change.
+
+Local validation: built all four frontend images from the reviewed
+checkout using a random disposable Compose project (143.244 s), then
+ran all four original smoke scripts against their immutable image IDs
+(19.363 s). All passed and temporary image tags were removed. This
+validates the reuse helper against real Docker images, not the entire
+full-stack rehearsal or hosted performance.

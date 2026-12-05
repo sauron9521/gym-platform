@@ -25,6 +25,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       full: ${{ steps.select.outputs.full }}
+      frontend_reuse: ${{ steps.select.outputs.full == 'true' && !(github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted') }}
       api: ${{ steps.select.outputs.api }}
       web: ${{ steps.select.outputs.web }}
       landing: ${{ steps.select.outputs.landing }}
@@ -401,7 +402,7 @@ jobs:
   landing-docker:
     name: Landing Docker / Node 24
     needs: changes
-    if: needs.changes.outputs.landing == 'true'
+    if: needs.changes.outputs.landing == 'true' && needs.changes.outputs.frontend_reuse == 'false'
     runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:
@@ -419,7 +420,7 @@ jobs:
   web-docker:
     name: Athlete Web Docker / Node 24
     needs: changes
-    if: needs.changes.outputs.web == 'true'
+    if: needs.changes.outputs.web == 'true' && needs.changes.outputs.frontend_reuse == 'false'
     runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:
@@ -437,7 +438,7 @@ jobs:
   trainer-docker:
     name: Trainer Web Docker / Node 24
     needs: changes
-    if: needs.changes.outputs.trainer == 'true'
+    if: needs.changes.outputs.trainer == 'true' && needs.changes.outputs.frontend_reuse == 'false'
     runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:
@@ -455,7 +456,7 @@ jobs:
   admin-docker:
     name: Admin Web Docker / Node 24
     needs: changes
-    if: needs.changes.outputs.admin == 'true'
+    if: needs.changes.outputs.admin == 'true' && needs.changes.outputs.frontend_reuse == 'false'
     runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:
@@ -749,6 +750,8 @@ jobs:
           STAGING_CONTRACTS_RESULT: ${{ needs.staging-contracts.result }}
           RECOVERY_CONTRACTS_REQUIRED: ${{ needs.changes.outputs.recovery_contracts }}
           RECOVERY_CONTRACTS_RESULT: ${{ needs.recovery-contracts.result }}
+          FULL_REQUIRED: ${{ needs.changes.outputs.full }}
+          FRONTEND_REUSE: ${{ needs.changes.outputs.frontend_reuse }}
           WEB_REQUIRED: ${{ needs.changes.outputs.web }}
           ADMIN_REQUIRED: ${{ needs.changes.outputs.admin_browser }}
           ADMIN_E2E_RESULT: ${{ needs.admin-browser-e2e.result }}
@@ -803,16 +806,32 @@ jobs:
             test "$RECOVERY_CONTRACTS_REQUIRED" = false
             test "$RECOVERY_CONTRACTS_RESULT" = skipped
           fi
+          # Full hosted runs reuse the exact rehearsal images for all four smoke
+          # suites. The API Docker job must succeed and standalone jobs must skip.
+          test "$FULL_REQUIRED" = true || test "$FULL_REQUIRED" = false
+          if [ "$FRONTEND_REUSE" = true ]; then
+            test "$FULL_REQUIRED" = true
+            test "$API_REQUIRED" = true
+            test "$WEB_REQUIRED" = true
+            test "$TRAINER_REQUIRED" = true
+            test "$ADMIN_DOCKER_REQUIRED" = true
+            test "$LANDING_REQUIRED" = true
+            test "$API_DOCKER_RESULT" = success
+            FRONTEND_EXPECTED=skipped
+          else
+            test "$FRONTEND_REUSE" = false
+            FRONTEND_EXPECTED=success
+          fi
           if [ "$WEB_REQUIRED" = true ]; then
             test "$WEB_E2E_RESULT" = success
-            test "$WEB_DOCKER_RESULT" = success
+            test "$WEB_DOCKER_RESULT" = "$FRONTEND_EXPECTED"
           else
             test "$WEB_REQUIRED" = false
             test "$WEB_E2E_RESULT" = skipped
             test "$WEB_DOCKER_RESULT" = skipped
           fi
           if [ "$TRAINER_REQUIRED" = true ]; then
-            test "$TRAINER_DOCKER_RESULT" = success
+            test "$TRAINER_DOCKER_RESULT" = "$FRONTEND_EXPECTED"
           else
             test "$TRAINER_REQUIRED" = false
             test "$TRAINER_DOCKER_RESULT" = skipped
@@ -824,7 +843,7 @@ jobs:
             test "$ADMIN_E2E_RESULT" = skipped
           fi
           if [ "$ADMIN_DOCKER_REQUIRED" = true ]; then
-            test "$ADMIN_DOCKER_RESULT" = success
+            test "$ADMIN_DOCKER_RESULT" = "$FRONTEND_EXPECTED"
           else
             test "$ADMIN_DOCKER_REQUIRED" = false
             test "$ADMIN_DOCKER_RESULT" = skipped
@@ -833,7 +852,7 @@ jobs:
           test "$SECURITY_RESULT" = success
           if [ "$LANDING_REQUIRED" = true ]; then
             test "$LANDING_E2E_RESULT" = success
-            test "$LANDING_DOCKER_RESULT" = success
+            test "$LANDING_DOCKER_RESULT" = "$FRONTEND_EXPECTED"
           else
             test "$LANDING_REQUIRED" = false
             test "$LANDING_E2E_RESULT" = skipped
@@ -1195,6 +1214,9 @@ jobs:
 
       - name: Rehearse full stack with disposable database (no deployment)
         if: needs.changes.outputs.full == 'true'
+        env:
+          CI_REUSE_FRONTEND_SMOKES: ${{ needs.changes.outputs.frontend_reuse }}
+          CI_RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: node scripts/full-stack-rehearsal.mjs --reuse-ci-api
 
       - name: Validate reverse proxy and isolated TLS routing
