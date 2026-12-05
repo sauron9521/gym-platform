@@ -167,7 +167,27 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
 
   it('requires authentication and athlete ownership', async () => {
     const path = `/exercises/${sharedId}/trainer-access`;
-    expect((await request(app.getHttpServer()).post(path).send({ trainerId })).status).toBe(401);
+    const http = request(app.getHttpServer());
+    for (const uri of [path, '/v1' + path]) {
+      await http.post(uri).send({ trainerId }).expect(401);
+      await http.delete(uri + '/' + trainerId).expect(401);
+      await http
+        .post(uri)
+        .set('Cookie', ownerCookie)
+        .set('Origin', 'https://untrusted.example.test')
+        .send({ trainerId })
+        .expect(401);
+      await http
+        .delete(uri + '/' + trainerId)
+        .set('Cookie', ownerCookie)
+        .set('Origin', 'https://untrusted.example.test')
+        .expect(401);
+      await http.post(uri).set('Cookie', outsiderCookie).send({ trainerId }).expect(404);
+      await http
+        .delete(uri + '/' + trainerId)
+        .set('Cookie', outsiderCookie)
+        .expect(404);
+    }
     expect(
       (
         await request(app.getHttpServer())
@@ -179,21 +199,6 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
     expect((await request(app.getHttpServer()).get(path).set('Cookie', trainerCookie)).status).toBe(
       404,
     );
-    expect(
-      (
-        await request(app.getHttpServer())
-          .post(path)
-          .set('Cookie', outsiderCookie)
-          .send({ trainerId })
-      ).status,
-    ).toBe(404);
-    expect(
-      (
-        await request(app.getHttpServer())
-          .delete(`${path}/${trainerId}`)
-          .set('Cookie', outsiderCookie)
-      ).status,
-    ).toBe(404);
     expect(
       (
         await request(app.getHttpServer())
@@ -225,7 +230,7 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
     expect(
       (
         await request(appServer)
-          .post(`/exercises/${sharedId}/trainer-access`)
+          .post(`/v1/exercises/${sharedId}/trainer-access`)
           .set('Cookie', ownerCookie)
           .send({ trainerId: otherTrainerId })
       ).status,
@@ -249,7 +254,7 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
     expect(
       (
         await request(appServer)
-          .delete(`/exercises/${sharedId}/trainer-access/nope`)
+          .delete(`/v1/exercises/${sharedId}/trainer-access/nope`)
           .set('Cookie', ownerCookie)
       ).status,
     ).toBe(400);
@@ -287,31 +292,41 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
     await request(server).get(versionedPath).set('Cookie', outsiderCookie).expect(404);
     await request(server).get(`/v2${path}`).set('Cookie', ownerCookie).expect(404);
     await request(server)
-      .post(versionedPath)
+      .post(`/v2${path}`)
       .set('Cookie', ownerCookie)
       .send({ trainerId })
       .expect(404);
-    await request(server)
-      .delete(`${versionedPath}/${trainerId}`)
-      .set('Cookie', ownerCookie)
-      .expect(404);
+    await request(server).delete(`/v2${path}/${trainerId}`).set('Cookie', ownerCookie).expect(404);
 
-    expect(
-      (await request(server).post(path).set('Cookie', ownerCookie).send({ trainerId })).status,
-    ).toBe(200);
+    await request(server)
+      .post(versionedPath)
+      .set('Cookie', ownerCookie)
+      .send({ trainerId })
+      .expect('Cache-Control', 'no-store')
+      .expect(200)
+      .expect(({ body }) =>
+        expect(body).toMatchObject({ exerciseId: sharedId, trainerId, revokedAt: null }),
+      );
     expect(
       await prisma.exerciseTrainerAccess.count({
-        where: { exerciseId: sharedId, trainerId, revokedAt: null },
+        where: { exerciseId: sharedId, trainerId },
       }),
     ).toBe(1);
 
-    const revoke = await request(server).delete(`${path}/${trainerId}`).set('Cookie', ownerCookie);
-    expect(revoke.status).toBe(204);
+    await request(server)
+      .delete(`${versionedPath}/${trainerId}`)
+      .set('Cookie', ownerCookie)
+      .expect('Cache-Control', 'no-store')
+      .expect(204, '');
+    const grantKey = { exerciseId_trainerId: { exerciseId: sharedId, trainerId } };
+    const revoked = await prisma.exerciseTrainerAccess.findUniqueOrThrow({ where: grantKey });
+    expect(revoked.revokedAt).toBeInstanceOf(Date);
+    await request(server).delete(`${path}/${trainerId}`).set('Cookie', ownerCookie).expect(204, '');
+    expect(await prisma.exerciseTrainerAccess.findUniqueOrThrow({ where: grantKey })).toEqual(
+      revoked,
+    );
     expect(
-      (await request(server).delete(`${path}/${trainerId}`).set('Cookie', ownerCookie)).status,
-    ).toBe(204);
-    expect(
-      (await request(server).get(`/exercises/${sharedId}`).set('Cookie', trainerCookie)).status,
+      (await request(server).get(`/v1/exercises/${sharedId}`).set('Cookie', trainerCookie)).status,
     ).toBe(404);
     expect((await request(server).get(path).set('Cookie', ownerCookie)).body).toEqual([]);
     const empty = await request(server).get(versionedPath).set('Cookie', ownerCookie).expect(200);
@@ -705,7 +720,7 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
     ).toBe(200);
 
     const hidden = await request(server)
-      .patch(`/exercises/${sharedId}`)
+      .patch(`/v1/exercises/${sharedId}`)
       .set('Cookie', ownerCookie)
       .send({ visibility: 'PRIVATE' });
     expect(hidden.status).toBe(200);

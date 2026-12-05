@@ -119,6 +119,19 @@ and that concurrent deletions remove an owned row once. A successful create
 still inserts a new measurement for each request. Clients keep their existing
 write URLs and retry behavior.
 
+## Exercise writes
+
+Exercise creation, editing and archiving, and granting or revoking trainer
+access support both URI forms. All ten exercise operations have `/v1`
+counterparts. Shared catalog writes retain their existing ownership and
+capability checks. The athlete grant handlers still require an active
+relationship and selected-trainer visibility when granting access.
+
+PostgreSQL tests cover foreign and missing IDs, archived exercises and
+trainer visibility across URI forms. Re-granting through the other form
+uses the same relationship grant record. Repeating a revoke preserves its
+timestamp. Clients continue to use their existing write URLs.
+
 ## First implementation slice
 
 For VC02, review one read-only pilot routed through the same Nest handler

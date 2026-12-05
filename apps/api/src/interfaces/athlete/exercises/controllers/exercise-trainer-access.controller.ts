@@ -44,6 +44,7 @@ export class ExerciseTrainerAccessController {
   }
 
   @StableHttpOperation('ExerciseTrainerAccessController', 'grant', 'Exercises')
+  @Version([VERSION_NEUTRAL, '1'])
   @Post()
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ schema: exerciseTrainerAccessResponseSchema })
@@ -57,6 +58,7 @@ export class ExerciseTrainerAccessController {
   }
 
   @StableHttpOperation('ExerciseTrainerAccessController', 'revoke', 'Exercises')
+  @Version([VERSION_NEUTRAL, '1'])
   @Delete(':trainerId')
   @HttpCode(HttpStatus.NO_CONTENT)
   revoke(

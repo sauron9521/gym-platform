@@ -1092,6 +1092,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/exercises': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['ExercisesController_findMany_v1'];
+    put?: never;
+    post: operations['ExercisesController_create_v1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/exercises/{id}': {
     parameters: {
       query?: never;
@@ -1106,6 +1122,22 @@ export interface paths {
     options?: never;
     head?: never;
     patch: operations['ExercisesController_update'];
+    trace?: never;
+  };
+  '/v1/exercises/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['ExercisesController_findOne_v1'];
+    put?: never;
+    post?: never;
+    delete: operations['ExercisesController_archive_v1'];
+    options?: never;
+    head?: never;
+    patch: operations['ExercisesController_update_v1'];
     trace?: never;
   };
   '/training-programs/assignments': {
@@ -1348,22 +1380,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/v1/exercises': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['ExercisesController_findMany_v1'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/exercises/muscle-groups': {
     parameters: {
       query?: never;
@@ -1420,22 +1436,6 @@ export interface paths {
       cookie?: never;
     };
     get: operations['ExercisesController_listEquipment_v1'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/v1/exercises/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['ExercisesController_findOne_v1'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1693,7 +1693,7 @@ export interface paths {
     };
     get: operations['ExerciseTrainerAccessController_list_v1'];
     put?: never;
-    post?: never;
+    post: operations['ExerciseTrainerAccessController_grant_v1'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1711,6 +1711,22 @@ export interface paths {
     put?: never;
     post?: never;
     delete: operations['ExerciseTrainerAccessController_revoke'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/exercises/{id}/trainer-access/{trainerId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['ExerciseTrainerAccessController_revoke_v1'];
     options?: never;
     head?: never;
     patch?: never;
@@ -6395,6 +6411,163 @@ export interface operations {
       };
     };
   };
+  ExercisesController_findMany_v1: {
+    parameters: {
+      query?: {
+        page?: number;
+        limit?: number;
+        search?: string;
+        muscleGroup?: string;
+        equipment?: string;
+        exerciseType?: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              /** Format: uuid */
+              id: string;
+              slug: string | null;
+              name: string;
+              description: string | null;
+              instructions: string | null;
+              /** @enum {string} */
+              source: 'GLOBAL' | 'ATHLETE_CUSTOM' | 'TRAINER_CUSTOM';
+              /** @enum {string|null} */
+              visibility: 'PRIVATE' | 'SELECTED_TRAINERS' | null;
+              /** @enum {string} */
+              exerciseType: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+              /** Format: uuid */
+              createdById: string | null;
+              isArchived: boolean;
+              /** Format: uuid */
+              copiedFromExerciseId: string | null;
+              muscleGroups: {
+                /** @enum {string} */
+                role: 'PRIMARY' | 'SECONDARY';
+                muscleGroup: {
+                  /** Format: uuid */
+                  id: string;
+                  name: string;
+                  slug: string;
+                };
+              }[];
+              equipment: {
+                equipment: {
+                  /** Format: uuid */
+                  id: string;
+                  name: string;
+                  slug: string;
+                };
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            meta: {
+              total: number;
+              skip: number;
+              take: number;
+              totalPages: number;
+            };
+          };
+        };
+      };
+    };
+  };
+  ExercisesController_create_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          description?: string;
+          instructions?: string;
+          /**
+           * @default STRENGTH
+           * @enum {string}
+           */
+          exerciseType?: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+          /** @enum {string} */
+          visibility?: 'PRIVATE' | 'SELECTED_TRAINERS';
+          /** @enum {string} */
+          creationScope?: 'ATHLETE' | 'TRAINER';
+          muscleGroups: {
+            slug: string;
+            /** @enum {string} */
+            role: 'PRIMARY' | 'SECONDARY';
+          }[];
+          /** @default [] */
+          equipment?: string[];
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string | null;
+            name: string;
+            description: string | null;
+            instructions: string | null;
+            /** @enum {string} */
+            source: 'GLOBAL' | 'ATHLETE_CUSTOM' | 'TRAINER_CUSTOM';
+            /** @enum {string|null} */
+            visibility: 'PRIVATE' | 'SELECTED_TRAINERS' | null;
+            /** @enum {string} */
+            exerciseType: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+            /** Format: uuid */
+            createdById: string | null;
+            isArchived: boolean;
+            /** Format: uuid */
+            copiedFromExerciseId: string | null;
+            muscleGroups: {
+              /** @enum {string} */
+              role: 'PRIMARY' | 'SECONDARY';
+              muscleGroup: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+              };
+            }[];
+            equipment: {
+              equipment: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+              };
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
   ExercisesController_findOne: {
     parameters: {
       query?: never;
@@ -6484,6 +6657,173 @@ export interface operations {
     };
   };
   ExercisesController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name?: string;
+          description?: string | null;
+          instructions?: string | null;
+          /** @enum {string} */
+          exerciseType?: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+          /** @enum {string} */
+          visibility?: 'PRIVATE' | 'SELECTED_TRAINERS';
+          muscleGroups?: {
+            slug: string;
+            /** @enum {string} */
+            role: 'PRIMARY' | 'SECONDARY';
+          }[];
+          equipment?: string[];
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string | null;
+            name: string;
+            description: string | null;
+            instructions: string | null;
+            /** @enum {string} */
+            source: 'GLOBAL' | 'ATHLETE_CUSTOM' | 'TRAINER_CUSTOM';
+            /** @enum {string|null} */
+            visibility: 'PRIVATE' | 'SELECTED_TRAINERS' | null;
+            /** @enum {string} */
+            exerciseType: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+            /** Format: uuid */
+            createdById: string | null;
+            isArchived: boolean;
+            /** Format: uuid */
+            copiedFromExerciseId: string | null;
+            muscleGroups: {
+              /** @enum {string} */
+              role: 'PRIMARY' | 'SECONDARY';
+              muscleGroup: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+              };
+            }[];
+            equipment: {
+              equipment: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+              };
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  ExercisesController_findOne_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string | null;
+            name: string;
+            description: string | null;
+            instructions: string | null;
+            /** @enum {string} */
+            source: 'GLOBAL' | 'ATHLETE_CUSTOM' | 'TRAINER_CUSTOM';
+            /** @enum {string|null} */
+            visibility: 'PRIVATE' | 'SELECTED_TRAINERS' | null;
+            /** @enum {string} */
+            exerciseType: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
+            /** Format: uuid */
+            createdById: string | null;
+            isArchived: boolean;
+            /** Format: uuid */
+            copiedFromExerciseId: string | null;
+            muscleGroups: {
+              /** @enum {string} */
+              role: 'PRIMARY' | 'SECONDARY';
+              muscleGroup: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+              };
+            }[];
+            equipment: {
+              equipment: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+              };
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  ExercisesController_archive_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            isArchived: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  ExercisesController_update_v1: {
     parameters: {
       query?: never;
       header?: never;
@@ -7864,80 +8204,6 @@ export interface operations {
       };
     };
   };
-  ExercisesController_findMany_v1: {
-    parameters: {
-      query?: {
-        page?: number;
-        limit?: number;
-        search?: string;
-        muscleGroup?: string;
-        equipment?: string;
-        exerciseType?: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: {
-              /** Format: uuid */
-              id: string;
-              slug: string | null;
-              name: string;
-              description: string | null;
-              instructions: string | null;
-              /** @enum {string} */
-              source: 'GLOBAL' | 'ATHLETE_CUSTOM' | 'TRAINER_CUSTOM';
-              /** @enum {string|null} */
-              visibility: 'PRIVATE' | 'SELECTED_TRAINERS' | null;
-              /** @enum {string} */
-              exerciseType: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
-              /** Format: uuid */
-              createdById: string | null;
-              isArchived: boolean;
-              /** Format: uuid */
-              copiedFromExerciseId: string | null;
-              muscleGroups: {
-                /** @enum {string} */
-                role: 'PRIMARY' | 'SECONDARY';
-                muscleGroup: {
-                  /** Format: uuid */
-                  id: string;
-                  name: string;
-                  slug: string;
-                };
-              }[];
-              equipment: {
-                equipment: {
-                  /** Format: uuid */
-                  id: string;
-                  name: string;
-                  slug: string;
-                };
-              }[];
-              /** Format: date-time */
-              createdAt: string;
-              /** Format: date-time */
-              updatedAt: string;
-            }[];
-            meta: {
-              total: number;
-              skip: number;
-              take: number;
-              totalPages: number;
-            };
-          };
-        };
-      };
-    };
-  };
   ExercisesController_listMuscleGroups: {
     parameters: {
       query?: never;
@@ -8030,67 +8296,6 @@ export interface operations {
             name: string;
             slug: string;
           }[];
-        };
-      };
-    };
-  };
-  ExercisesController_findOne_v1: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            slug: string | null;
-            name: string;
-            description: string | null;
-            instructions: string | null;
-            /** @enum {string} */
-            source: 'GLOBAL' | 'ATHLETE_CUSTOM' | 'TRAINER_CUSTOM';
-            /** @enum {string|null} */
-            visibility: 'PRIVATE' | 'SELECTED_TRAINERS' | null;
-            /** @enum {string} */
-            exerciseType: 'STRENGTH' | 'CARDIO' | 'MOBILITY' | 'PLYOMETRIC' | 'OTHER';
-            /** Format: uuid */
-            createdById: string | null;
-            isArchived: boolean;
-            /** Format: uuid */
-            copiedFromExerciseId: string | null;
-            muscleGroups: {
-              /** @enum {string} */
-              role: 'PRIMARY' | 'SECONDARY';
-              muscleGroup: {
-                /** Format: uuid */
-                id: string;
-                name: string;
-                slug: string;
-              };
-            }[];
-            equipment: {
-              equipment: {
-                /** Format: uuid */
-                id: string;
-                name: string;
-                slug: string;
-              };
-            }[];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-          };
         };
       };
     };
@@ -9034,7 +9239,66 @@ export interface operations {
       };
     };
   };
+  ExerciseTrainerAccessController_grant_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          trainerId: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            exerciseId: string;
+            /** Format: uuid */
+            trainerId: string;
+            /** Format: date-time */
+            grantedAt: string;
+            /** Format: date-time */
+            revokedAt: string | null;
+          };
+        };
+      };
+    };
+  };
   ExerciseTrainerAccessController_revoke: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        trainerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ExerciseTrainerAccessController_revoke_v1: {
     parameters: {
       query?: never;
       header?: never;

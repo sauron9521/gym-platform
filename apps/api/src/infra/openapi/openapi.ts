@@ -54,10 +54,19 @@ export function createOpenApiDocument(app: INestApplication) {
   // handler. Keep that ID on the legacy path and distinguish the v1 entry.
   for (const [path, legacyId, method = 'get'] of [
     ['/exercises', 'ExercisesController_findMany'],
+    ['/exercises', 'ExercisesController_create', 'post'],
     ['/exercises/{id}', 'ExercisesController_findOne'],
+    ['/exercises/{id}', 'ExercisesController_update', 'patch'],
+    ['/exercises/{id}', 'ExercisesController_archive', 'delete'],
     ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
     ['/exercises/equipment', 'ExercisesController_listEquipment'],
     ['/exercises/{id}/trainer-access', 'ExerciseTrainerAccessController_list'],
+    ['/exercises/{id}/trainer-access', 'ExerciseTrainerAccessController_grant', 'post'],
+    [
+      '/exercises/{id}/trainer-access/{trainerId}',
+      'ExerciseTrainerAccessController_revoke',
+      'delete',
+    ],
     ['/avatars/{key}', 'AvatarPublicController_get'],
     ['/body-measurements', 'BodyMeasurementsController_findMany'],
     ['/body-measurements', 'BodyMeasurementsController_create', 'post'],
