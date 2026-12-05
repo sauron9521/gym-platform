@@ -104,3 +104,14 @@ separate full-CI acceptance, not extrapolation from CPU counts.
 CIO25 should reconcile actual hosted CI performance after CIO20–23,
 including the removed Windows work, Turbo snapshot behavior and
 measured E2E balance. This report is not a release authorization.
+
+## Subsequent owner decision
+
+The owner rejected the notebook as a CI runner after reviewing these
+measurements. The notebook is reserved for testing and Staging, not
+regular or optional GitHub Actions execution. The original acceptance
+above remains a historical measurement record; the optional pilot
+recommendation is superseded by the
+[notebook retirement policy](../development/ci-affected-workspaces.md#notebook-ci-retirement-and-staging-role-cio24-owner-decision).
+The CI-only runner registration and autostart were retired; historical
+run evidence and the stopped VM disk were preserved.

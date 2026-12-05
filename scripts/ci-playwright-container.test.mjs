@@ -16,11 +16,7 @@ test('pins CI image to the Playwright test dependency version', () => {
   const tag = 'playwright:v' + version + '-noble@sha256:';
   assert.ok(suite.includes('image: mcr.microsoft.com/' + tag));
   assert.ok(workflow.startsWith('name: Web / Integration E2E\n'));
-  assert.ok(
-    suite.includes(
-      "runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-24.04' }}",
-    ),
-  );
+  assert.ok(suite.includes('runs-on: ubuntu-24.04'));
   assert.match(suite, /shard: \[1, 2, 3, 4\]/);
   assert.match(suite, /fail-fast: false/);
   assert.doesNotMatch(suite, /playwright install|actions\/cache@v6/);

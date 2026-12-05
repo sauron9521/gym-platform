@@ -14,12 +14,11 @@ const env = {
   GITHUB_SHA: sha,
   BENCH_RUNNER_KIND: 'github-hosted',
 };
-const context = { env, sha, local: false, host: 'hosted', uid: 1000 };
+const context = { env, sha, local: false, uid: 1000 };
 
-test('benchmark distinguishes local, hosted and dedicated runner contexts and rejects unsafe execution', () => {
+test('benchmark distinguishes local and hosted contexts and rejects unsafe execution', () => {
   assert.equal(validateContext(context), 'github-hosted');
   const self = { ...env, BENCH_RUNNER_KIND: 'self-hosted' };
-  assert.equal(validateContext({ ...context, env: self, host: 'ovranto-ci-01' }), 'self-hosted');
   assert.equal(validateContext({ ...context, env: {}, local: true }), 'local-desktop');
   for (const overrides of [
     { sha: 'main' },
@@ -76,27 +75,21 @@ test('both rounds use identical scoped frozen workload and a disposable store', 
   );
 });
 
-test('benchmark is manual main-only, read-only, and self-hosted opt-in', () => {
+test('benchmark is manual main-only, read-only, and hosted-only', () => {
   const w = parse(
     readFileSync(new URL('../.github/workflows/ci-runner-benchmark.yml', import.meta.url), 'utf8'),
   );
   assert.deepEqual(Object.keys(w.on), ['workflow_dispatch']);
-  assert.equal(w.on.workflow_dispatch.inputs.include_self_hosted.default, false);
+  assert.equal(w.on.workflow_dispatch, null);
   assert.deepEqual(w.permissions, { contents: 'read' });
   assert.equal(w.concurrency['cancel-in-progress'], false);
   const j = w.jobs.benchmark;
   assert.match(j.if, /github.ref == 'refs\/heads\/main'/);
-  assert.match(
-    j.if,
-    /!inputs.include_self_hosted \|\| inputs.confirmation == 'BENCHMARK_DEDICATED_CI'/,
-  );
-  assert.match(j.strategy.matrix.kind, /\["github-hosted","self-hosted"\].*\["github-hosted"\]/);
-  assert.match(j['runs-on'], /\["self-hosted","linux","x64","ovranto-ci"\]/);
-  assert.equal(j.strategy['fail-fast'], false);
+  assert.equal(j['runs-on'], 'ubuntu-latest');
+  assert.equal(j.strategy, undefined);
   assert.equal(j['timeout-minutes'], 15);
   assert.equal(j.steps[0].with['persist-credentials'], false);
-  assert.match(j.steps[1].run, /test "\$EXPECTED_RUNNER" = "\$ACTUAL_RUNNER"/);
-  assert.match(j.steps[1].run, /test "\$\(hostname\)" = ovranto-ci-01/);
+  assert.match(j.steps[1].run, /test "\$ACTUAL_RUNNER" = github-hosted/);
   assert.deepEqual(j.steps[2].with, {
     'node-version': nodeVersion.slice(1),
     'package-manager-cache': false,
