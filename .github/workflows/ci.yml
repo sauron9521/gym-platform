@@ -499,11 +499,14 @@ jobs:
       # Pull requests restore matching dependency-graph caches without uploading
       # a new large snapshot on every synthetic merge SHA.
       - name: Resolve build cache identity
-        if: needs.changes.outputs.workspaces == 'true' && runner.environment == 'github-hosted'
+        if: needs.changes.outputs.workspaces == 'true'
         id: build-cache-identity
         run: |
-          echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
-          echo "node=$(node -p 'process.version')" >> "$GITHUB_OUTPUT"
+          {
+            echo "day=$(date -u +%F)"
+            echo "node=$(node -p 'process.version')"
+            echo "graph=${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json', 'turbo.json', 'apps/**/package.json', 'packages/**/package.json', 'tooling/**/package.json') }}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Restore turbo build cache
         if: needs.changes.outputs.workspaces == 'true' && runner.environment == 'github-hosted'
@@ -557,6 +560,10 @@ jobs:
       - name: Restore persistent local build caches
         if: needs.changes.outputs.workspaces == 'true' && runner.environment == 'self-hosted'
         continue-on-error: true
+        env:
+          CI_BUILD_CACHE_GRAPH: ${{ steps.build-cache-identity.outputs.graph }}
+          CI_BUILD_CACHE_NODE: ${{ steps.build-cache-identity.outputs.node }}
+          CI_BUILD_CACHE_NEXT: ${{ (needs.changes.outputs.full == 'true' || needs.changes.outputs.web == 'true' || needs.changes.outputs.landing == 'true' || needs.changes.outputs.trainer == 'true' || needs.changes.outputs.admin == 'true') }}
         run: bash scripts/ci-local-cache.sh restore-build
 
       - name: Install dependencies
@@ -668,8 +675,12 @@ jobs:
           key: ${{ steps.next-build-cache.outputs.cache-primary-key }}
 
       - name: Save persistent local build caches
-        if: success() && needs.changes.outputs.workspaces == 'true' && runner.environment == 'self-hosted'
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.workspaces == 'true' && runner.environment == 'self-hosted'
         continue-on-error: true
+        env:
+          CI_BUILD_CACHE_GRAPH: ${{ steps.build-cache-identity.outputs.graph }}
+          CI_BUILD_CACHE_NODE: ${{ steps.build-cache-identity.outputs.node }}
+          CI_BUILD_CACHE_NEXT: ${{ (needs.changes.outputs.full == 'true' || needs.changes.outputs.web == 'true' || needs.changes.outputs.landing == 'true' || needs.changes.outputs.trainer == 'true' || needs.changes.outputs.admin == 'true') }}
         run: bash scripts/ci-local-cache.sh save-build
 
   monitoring-shadow:

@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  truncateSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -57,6 +65,20 @@ test('persistent caches are selected only for self-hosted Linux jobs; hosted and
   for (const mode of ['restore-build', 'save-build']) {
     const step = steps.find((s) => s.run === 'bash scripts/ci-local-cache.sh ' + mode);
     assert.match(step.if, /runner.environment == 'self-hosted'/);
+    assert.equal(step['continue-on-error'], true);
+    assert.equal(
+      step.env.CI_BUILD_CACHE_GRAPH,
+      '$' + '{{ steps.build-cache-identity.outputs.graph }}',
+    );
+    assert.equal(
+      step.env.CI_BUILD_CACHE_NODE,
+      '$' + '{{ steps.build-cache-identity.outputs.node }}',
+    );
+    assert.match(step.env.CI_BUILD_CACHE_NEXT, /outputs.web/);
+    if (mode === 'save-build') {
+      assert.match(step.if, /github.event_name == 'push'/);
+      assert.match(step.if, /github.ref == 'refs\/heads\/main'/);
+    }
   }
 });
 
@@ -72,8 +94,14 @@ test.skipIf(process.platform !== 'linux')(
       RUNNER_TOOL_CACHE: toolCache,
       GITHUB_WORKSPACE: workspace,
       GITHUB_ENV: githubEnv,
+      CI_BUILD_CACHE_GRAPH: 'a'.repeat(64),
+      CI_BUILD_CACHE_NODE: 'v24.1.0',
+      CI_BUILD_CACHE_NEXT: 'true',
+      GITHUB_EVENT_NAME: 'push',
+      GITHUB_REF: 'refs/heads/main',
     };
-    const run = (mode) => execFileSync('bash', [script, mode], { env, encoding: 'utf8' });
+    const run = (mode, overrides = {}) =>
+      execFileSync('bash', [script, mode], { env: { ...env, ...overrides }, encoding: 'utf8' });
     try {
       mkdirSync(workspace);
       mkdirSync(toolCache);
@@ -102,8 +130,17 @@ test.skipIf(process.platform !== 'linux')(
       writeFileSync(join(workspace, 'node_modules/fixture'), 'not cached');
       writeFileSync(join(workspace, '.env'), 'not cached');
       run('save-build');
+      assert.throws(() => run('save-build', { GITHUB_EVENT_NAME: 'pull_request' }));
+      assert.throws(() => run('save-build', { GITHUB_REF: 'refs/heads/feature' }));
       rmSync(workspace, { recursive: true });
       mkdirSync(workspace);
+      run('restore-build', { CI_BUILD_CACHE_GRAPH: 'b'.repeat(64) });
+      assert.equal(existsSync(join(workspace, '.turbo/cache/artifact')), false);
+      run('restore-build', { CI_BUILD_CACHE_NODE: 'v24.2.0' });
+      assert.equal(existsSync(join(workspace, '.turbo/cache/artifact')), false);
+      run('restore-build', { CI_BUILD_CACHE_NEXT: 'false' });
+      assert.equal(readFileSync(join(workspace, '.turbo/cache/artifact'), 'utf8'), 'turbo');
+      assert.equal(existsSync(join(workspace, 'apps/athlete/.next/cache/artifact')), false);
       run('restore-build');
       assert.equal(readFileSync(join(workspace, '.turbo/cache/artifact'), 'utf8'), 'turbo');
       assert.equal(
@@ -112,6 +149,17 @@ test.skipIf(process.platform !== 'linux')(
       );
       assert.equal(existsSync(join(workspace, 'node_modules')), false);
       assert.equal(existsSync(join(workspace, '.env')), false);
+
+      // Apparent size limit, without actually allocating a gigabyte.
+      const oversized = join(workspace, '.turbo/cache/oversized');
+      writeFileSync(oversized, '');
+      truncateSync(oversized, 1073741825);
+      assert.match(run('save-build', { CI_BUILD_CACHE_NEXT: 'false' }), /size\/free-space guard/);
+      rmSync(oversized);
+      rmSync(join(workspace, '.turbo/cache'), { recursive: true });
+      run('restore-build', { CI_BUILD_CACHE_NEXT: 'false' });
+      assert.equal(readFileSync(join(workspace, '.turbo/cache/artifact'), 'utf8'), 'turbo');
+      assert.equal(existsSync(oversized), false);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
