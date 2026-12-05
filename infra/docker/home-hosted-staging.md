@@ -1208,3 +1208,26 @@ procedure remain separate requirements. A recovery must not silently
 reset the history anchor, bypass forward-only checks, or change
 application release or database migration state. No automatic
 downgrade, deployment or privileged updater is introduced.
+
+### Interrupted installer update: audit-only state classification
+
+The pure `staging-home-code-state.mjs` classifier compares an
+independently anchored history, an independently collected observation,
+and an optional pending package review. It does not inspect the host
+or persist any state.
+
+| Observation                             | Pending review | Classification               |
+| --------------------------------------- | -------------- | ---------------------------- |
+| Matches recorded current version        | None           | AUDIT_OBSERVATION_CONSISTENT |
+| Absent, unknown, or different           | None           | INDEPENDENT_REVIEW_REQUIRED  |
+| Matches recorded current version        | Valid          | PENDING_BASE_OBSERVED        |
+| Matches candidate version               | Valid          | PENDING_CANDIDATE_OBSERVED   |
+| Absent, unknown, or different from both | Valid          | PENDING_STATE_UNCERTAIN      |
+
+A matching observation is not an authenticated installed-state claim.
+The pending review must bind the exact externally anchored history and
+the reviewed candidate. Stale anchors and inconsistent review evidence
+are rejected. No classification grants permission to install, recover,
+retry, alter approvals or deploy. In all cases the administrator must
+independently review the original evidence. Durable trusted state and
+the operational recovery procedure are not implemented by this model.
