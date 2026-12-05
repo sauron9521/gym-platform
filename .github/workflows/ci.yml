@@ -490,14 +490,16 @@ jobs:
       - name: Set up OVRANTO workspace
         uses: ./.github/actions/setup-workspace
 
-      # Immutable daily snapshots are seeded only by successful main pushes.
-      # Pull requests restore matching dependency-graph caches without uploading
-      # a new large snapshot on every synthetic merge SHA.
+      # Turbo snapshots follow tracked workspace input identity; Next retains daily
+      # snapshots. Only successful main pushes seed either cache.
       - name: Resolve build cache identity
         if: needs.changes.outputs.workspaces == 'true'
         id: build-cache-identity
         run: |
+          set -euo pipefail
+          source=$({ git ls-tree HEAD -- apps packages tooling assets scripts; git ls-tree HEAD | awk '$2 == "blob"'; } | sha256sum | cut -d' ' -f1)
           {
+            echo "source=$source"
             echo "day=$(date -u +%F)"
             echo "node=$(node -p 'process.version')"
             echo "graph=${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json', 'turbo.json', 'apps/**/package.json', 'packages/**/package.json', 'tooling/**/package.json') }}"
@@ -510,8 +512,9 @@ jobs:
         with:
           path: |
             .turbo/cache
-          key: ${{ runner.os }}-${{ runner.arch }}-${{ steps.build-cache-identity.outputs.node }}-build-v2-turbo-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json', 'turbo.json', 'apps/**/package.json', 'packages/**/package.json', 'tooling/**/package.json') }}-${{ steps.build-cache-identity.outputs.day }}
+          key: ${{ runner.os }}-${{ runner.arch }}-${{ steps.build-cache-identity.outputs.node }}-build-v3-turbo-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json', 'turbo.json', 'apps/**/package.json', 'packages/**/package.json', 'tooling/**/package.json') }}-${{ steps.build-cache-identity.outputs.source }}
           restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-${{ steps.build-cache-identity.outputs.node }}-build-v3-turbo-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json', 'turbo.json', 'apps/**/package.json', 'packages/**/package.json', 'tooling/**/package.json') }}-
             ${{ runner.os }}-${{ runner.arch }}-${{ steps.build-cache-identity.outputs.node }}-build-v2-turbo-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json', 'turbo.json', 'apps/**/package.json', 'packages/**/package.json', 'tooling/**/package.json') }}-
 
       - name: Restore next build cache
@@ -604,11 +607,11 @@ jobs:
       - name: Full workspace regression for main and cross-cutting changes
         if: needs.changes.outputs.full == 'true'
         run: |
-          pnpm lint
-          pnpm typecheck
+          pnpm lint --summarize
+          pnpm typecheck --summarize
           # API unit tests with coverage are enforced by the protected E2E gate.
-          pnpm exec turbo run test --filter=@ovranto/athlete --filter=@ovranto/mobile --filter=@ovranto/api-client --filter=@ovranto/website --filter=@ovranto/admin --filter=@ovranto/trainer --filter=@ovranto/domain --filter=@ovranto/datetime
-          pnpm build
+          pnpm exec turbo run test --filter=@ovranto/athlete --filter=@ovranto/mobile --filter=@ovranto/api-client --filter=@ovranto/website --filter=@ovranto/admin --filter=@ovranto/trainer --filter=@ovranto/domain --filter=@ovranto/datetime --summarize
+          pnpm build --summarize
 
       - name: Lint, typecheck, test and build affected workspaces
         if: needs.changes.outputs.full != 'true' && needs.changes.outputs.workspaces == 'true'
@@ -635,8 +638,8 @@ jobs:
           # Verify the shared locale package whenever one of its consumers is selected.
           if [ "$CI_WEB" = true ] || [ "$CI_LANDING" = true ] || [ "$CI_ADMIN" = true ] || [ "$CI_TRAINER" = true ] || [ "$CI_MOBILE" = true ]; then filters+=(--filter=@ovranto/i18n); fi
           test "${#filters[@]}" -gt 0
-          pnpm exec turbo run lint "${filters[@]}"
-          pnpm exec turbo run typecheck "${filters[@]}"
+          pnpm exec turbo run lint "${filters[@]}" --summarize
+          pnpm exec turbo run typecheck "${filters[@]}" --summarize
           # API unit tests run in the dedicated coverage job.
           test_filters=()
           if [ "$CI_WEB" = true ]; then test_filters+=(--filter=@ovranto/athlete); fi
@@ -646,12 +649,18 @@ jobs:
           if [ "$CI_ADMIN" = true ]; then test_filters+=(--filter=@ovranto/admin); fi
           if [ "$CI_TRAINER" = true ]; then test_filters+=(--filter=@ovranto/trainer); fi
           if [ "${#test_filters[@]}" -gt 0 ]; then
-            pnpm exec turbo run test "${test_filters[@]}"
+            pnpm exec turbo run test "${test_filters[@]}" --summarize
           fi
-          pnpm exec turbo run build "${filters[@]}"
+          pnpm exec turbo run build "${filters[@]}" --summarize
+
+      - name: Report task cache outcomes and bound snapshot size
+        if: success() && needs.changes.outputs.workspaces == 'true'
+        id: turbo-diagnostics
+        continue-on-error: true
+        run: node scripts/ci-turbo-diagnostics.mjs
 
       - name: Save turbo build cache snapshot
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.workspaces == 'true' && runner.environment == 'github-hosted' && steps.turbo-build-cache.outputs.cache-hit != 'true'
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.workspaces == 'true' && runner.environment == 'github-hosted' && steps.turbo-build-cache.outputs.cache-hit != 'true' && steps.turbo-diagnostics.outputs.save == 'true'
         uses: actions/cache/save@v6
         with:
           path: |

@@ -111,3 +111,34 @@ test('maintenance retains explicit dry-run default and bounded isolated cache cl
   assert.match(step.run, /node scripts\/actions-cache-maintenance\.mjs --apply/);
   assert.match(step.run, /else\s+node scripts\/actions-cache-maintenance\.mjs\s+fi/);
 });
+
+test('v3 Turbo snapshots retain two newest per graph and preserve recently used or unknown keys', () => {
+  const v3 = (source, graphKey = graph) =>
+    'Linux-X64-v24.22.3-build-v3-turbo-' + graphKey + '-' + source.repeat(64);
+  const list = [
+    cache(1, v3('1')),
+    cache(2, v3('2'), main, recent, old),
+    cache(3, v3('3'), main, recent, recent),
+    cache(4, v3('4'), main, recent, recent),
+    cache(5, v3('5', 'c'.repeat(64))),
+    cache(6, v3('6'), 'refs/pull/1/merge'),
+    cache(7, v3('7') + '-extra'),
+  ];
+  assert.deepEqual(select(list), [[1, 'redundant-v3-turbo']]);
+});
+
+test('recent v3 Turbo and same graph v2 Next allow legacy main retirement', () => {
+  const turbo = cache(
+    2,
+    'Linux-X64-v24.22.3-build-v3-turbo-' + graph + '-' + 'd'.repeat(64),
+    main,
+    recent,
+    recent,
+  );
+  const next = cache(3, v2('next', '2026-12-05'), main, recent, recent);
+  assert.deepEqual(select([cache(1), turbo, next]), [[1, 'retired-main-build']]);
+  assert.deepEqual(
+    select([cache(1), turbo, { ...next, key: v2('next', '2026-12-05', 'c'.repeat(64)) }]),
+    [],
+  );
+});

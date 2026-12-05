@@ -70,12 +70,12 @@ publishing. Deployment and release approval remain separate workflows.
 The `Quality workspaces / Node 24` job restores two independent hosted build
 caches: Turborepo task results and the four Next.js incremental caches. API-only
 and mobile-only PRs do not download Next.js caches. Documentation-only runs skip
-both. The new v2 keys include OS, architecture, exact Node version, dependency
-graph and UTC day; restore prefixes never cross the dependency graph. Only
-successful main pushes publish missing daily snapshots. PRs read compatible
-snapshots without creating a new build cache on every commit. A daily snapshot
-is immutable, so same-day runs do not replace it. The first run after migration
-or a graph change can be cold. Self-hosted build cache behavior is unchanged.
+both. The CIO05 v2 keys included OS, architecture, exact Node version, dependency
+graph and UTC day. CIO21 below replaces the daily Turbo key with a source
+fingerprint; Next remains daily. Restore prefixes never cross the dependency
+graph. Only successful main pushes publish missing snapshots. PRs read
+compatible snapshots without uploading their own. The first run after a
+graph change can be cold. Self-hosted build cache behavior is unchanged.
 
 API Docker and API migration jobs now explicitly restore the hosted pnpm store
 after setting up pnpm. All installs remain frozen. Compare restore, save and
@@ -315,12 +315,14 @@ also be previewed with
 Apply requires `--apply`; default batch size is 10 (maximum 20).
 
 Only exact retired aggregate build keys on main or closed same-repository
-PR merge refs, and redundant main v2 snapshots, are eligible. Closed
+PR merge refs, and redundant main v2/v3 snapshots, are eligible. Closed
 PRs and their caches must be inactive for at least one hour. Legacy
 main caches must be idle for at least 24 hours and a matching Turbo/Next
-v2 pair must have been accessed within two days. V2 keeps the newest two
+replacement pair must have been accessed within two days (matching v2
+day or same graph v3 Turbo and v2 Next). V2 keeps the newest two
 snapshots per exact graph, Node version and kind; older entries require
-seven days of inactivity. Unknown keys, pnpm stores, other branches,
+seven days of inactivity. V3 Turbo keeps the newest two per exact graph
+and Node version; older entries require 24 hours of inactivity. Unknown keys, pnpm stores, other branches,
 open PRs and the most recent v2 snapshots are preserved.
 
 The script checks repository identity, complete cache inventory and
@@ -543,3 +545,68 @@ ran all four original smoke scripts against their immutable image IDs
 (19.363 s). All passed and temporary image tags were removed. This
 validates the reuse helper against real Docker images, not the entire
 full-stack rehearsal or hosted performance.
+
+## Quality task cache diagnostics and refresh (CIO21)
+
+Analysis of 14 complete successful Quality workspaces job logs across
+CIO13/CIO19 and subsequent main pushes found a stale immutable daily
+Turbo snapshot. Two requested log downloads did not complete and are
+excluded from this log-based comparison. GitHub Actions reported exact
+Turbo and Next cache restores even as Turbo reported repeated misses.
+Before #1364, run 47496526669 had 6/6 lint hits, 8/8 typecheck hits
+and 6/7 build hits. After #1364 (API, Admin and API client changes),
+runs 47496998937, 47497887366, 47499815679, 47500618499 and
+47501604315 all had 4/6 lint, 2/8 typecheck and 2/7 build hits, with
+the same 13 task/hash misses in all five runs. The task cache is
+correctly invalidated by application changes; the restored snapshot
+never receives the newly computed entries that day.
+
+| Phase                   | Before (#1372) | After #1364 (five-run P50) |
+| ----------------------- | -------------: | -------------------------: |
+| Lint                    |        0.141 s |                    4.080 s |
+| Typecheck               |        0.150 s |                   14.718 s |
+| Tests (always uncached) |       43.477 s |                   43.019 s |
+| Build                   |        3.936 s |                   88.631 s |
+
+Mobile build is the longest repeated miss; shared API client changes
+also invalidate its typecheck and multiple web consumers. Do not
+disable tests, remove correct task inputs or narrow release evidence
+to improve cache hit rates.
+
+Hosted Turbo now uses a v3 key consisting of the existing OS/architecture,
+Node and dependency-graph identity plus a SHA-256 fingerprint of
+tracked apps, packages, tooling, assets, scripts trees and root blobs.
+The source fingerprint is not a commit SHA and does not include the
+docs or workflow directories. It is a conservative snapshot selector,
+not a substitute for Turbo's own task input hashes. Restore tries the
+exact v3 key, then the same-graph v3 prefix, then the existing v2
+Turbo prefix. Next stays on v2 daily keys, and local persistent
+cache behavior is unchanged.
+
+All existing lint, typecheck, test and build invocations emit Turbo
+run summaries. The diagnostic step reports only task IDs, task hashes,
+hit/miss/bypass outcomes, command phase elapsed times and cache byte
+size. Raw summaries (including environment and input metadata) are
+not uploaded or cached. Missing or invalid diagnostic evidence is
+advisory for CI and prevents the new hosted Turbo cache save. Only
+successful main pushes with a nonexact restore, at least one
+cacheable task miss, and a nonempty cache at most 512 MiB may seed
+a v3 snapshot. Test bypasses are not cache misses. No PR saves or
+remote cache are introduced.
+
+The existing bounded maintenance workflow retains the two newest v3
+Turbo snapshots per exact graph and Node version, with a 24-hour
+idle grace for older entries. V2 Next and migration fallback retain
+their existing seven-day policy. A recent same-graph v3 Turbo and v2
+Next pair is valid replacement evidence for retired legacy keys.
+There is no strict repository-wide size cap: concurrent source changes
+can temporarily increase snapshot count, and the 512 MiB per-snapshot
+guard can suppress saves for a large accumulated cache. Observe size,
+save/restore durations and hit rates before changing that limit or
+adding eviction. No live cache deletion is performed in this change.
+
+Validated actual Turbo 2.11.13 summaries using a disposable two-workspace
+fixture: three cold cacheable misses and one uncached test allowed save;
+the subsequent warm run reported three hits and one uncached test and
+did not request a save. Full monorepo hosted acceptance remains pending;
+no measured post-change CI speedup is claimed.

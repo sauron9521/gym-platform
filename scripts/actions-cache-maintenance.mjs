@@ -8,6 +8,7 @@ const day = 24 * hour;
 const legacyKey = /^Linux-node24-build-[a-f0-9]{64}-[a-f0-9]{40}$/;
 const v2Key =
   /^(Linux-X64-v24\.[0-9]+\.[0-9]+-build-v2)-(turbo|next)-([a-f0-9]{64})-(\d{4}-\d{2}-\d{2})$/;
+const v3Key = /^(Linux-X64-v24\.[0-9]+\.[0-9]+-build-v3-turbo-[a-f0-9]{64})-[a-f0-9]{64}$/;
 const pullRef = /^refs\/pull\/([1-9][0-9]*)\/merge$/;
 const mainRef = 'refs/heads/main';
 
@@ -39,7 +40,7 @@ export function cacheCandidates(caches, { now, pullRequests, repoId }) {
     if (!groups.has(identity)) groups.set(identity, { turbo: [], next: [] });
     groups.get(identity)[match[2]].push(c);
   }
-  const recentPair = [...groups.values()].some(({ turbo, next }) =>
+  const recentV2Pair = [...groups.values()].some(({ turbo, next }) =>
     turbo.some(
       (t) =>
         !idle(t, 2 * day) &&
@@ -47,6 +48,22 @@ export function cacheCandidates(caches, { now, pullRequests, repoId }) {
     ),
   );
   const selected = [];
+  const sourceGroups = new Map();
+  for (const c of known) {
+    const match = c.ref === mainRef && v3Key.exec(c.key);
+    if (!match) continue;
+    if (!sourceGroups.has(match[1])) sourceGroups.set(match[1], []);
+    sourceGroups.get(match[1]).push(c);
+  }
+  const recentPair =
+    recentV2Pair ||
+    [...sourceGroups.entries()].some(([key, list]) => {
+      const identity = key.replace('-build-v3-turbo-', '-build-v2-');
+      return (
+        list.some((c) => !idle(c, 2 * day)) &&
+        (groups.get(identity)?.next ?? []).some((c) => !idle(c, 2 * day))
+      );
+    });
   for (const c of known) {
     if (!legacyKey.test(c.key)) continue;
     if (c.ref === mainRef && recentPair && idle(c, day)) {
@@ -76,6 +93,14 @@ export function cacheCandidates(caches, { now, pullRequests, repoId }) {
       for (const c of list.slice(2)) {
         if (idle(c, 7 * day)) selected.push({ ...c, reason: 'redundant-v2-build', branch: 'main' });
       }
+    }
+  }
+  // V3 is source-scoped, not daily. Keep two newest per graph and Node,
+  // and require 24 hours of inactivity before removing older entries.
+  for (const list of sourceGroups.values()) {
+    list.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id);
+    for (const c of list.slice(2)) {
+      if (idle(c, day)) selected.push({ ...c, reason: 'redundant-v3-turbo', branch: 'main' });
     }
   }
   return selected.sort(

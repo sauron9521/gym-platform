@@ -60,7 +60,7 @@ test('every testable workspace has a full-main-CI execution path', () => {
   const catalogTest = quality.includes('run: pnpm --filter @ovranto/i18n test');
   const designTokensBuild =
     byName.get('@ovranto/design-tokens')?.scripts.build === 'pnpm test' &&
-    full.includes('          pnpm build\n');
+    full.includes('          pnpm build --summarize\n');
 
   const uncovered = manifests
     .filter(
