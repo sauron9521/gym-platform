@@ -161,11 +161,16 @@ export async function verifyReleasePair(
   return distinctPair(previous, target);
 }
 
-export function crossEraPairRequests(env) {
+export function canonicalHostedPairRequests(env) {
   const currentRepository = assertRepositoryContext(env);
   assert.equal(currentRepository, canonicalRepository);
   assert.equal(env.GITHUB_REF, 'refs/heads/main');
-  assert.equal(env.CONFIRM_ROLLBACK_REHEARSAL, 'REHEARSE_CROSS_ERA_FULL_STACK_ROLLBACK');
+  const previousEra = {
+    REHEARSE_CROSS_ERA_FULL_STACK_ROLLBACK: legacyRepository,
+    REHEARSE_CANONICAL_FULL_STACK_ROLLBACK: canonicalRepository,
+  };
+  assert.ok(Object.hasOwn(previousEra, env.CONFIRM_ROLLBACK_REHEARSAL));
+
   const request = (prefix, artifactRepository) => ({
     currentRepository,
     artifactRepository,
@@ -174,18 +179,24 @@ export function crossEraPairRequests(env) {
     publishSha: env[prefix + '_PUBLISH_SHA'],
     publishRun: env[prefix + '_PUBLISH_RUN_ID'],
   });
-  const previous = request('PREVIOUS', legacyRepository);
+  const previous = request('PREVIOUS', previousEra[env.CONFIRM_ROLLBACK_REHEARSAL]);
   const target = request('TARGET', canonicalRepository);
   validateArtifactPairRequests(previous, target);
   return { previous, target };
 }
 
-export async function verifyCrossEraReleasePair(
+// Historical cross-era entrypoint remains explicitly restricted.
+export function crossEraPairRequests(env) {
+  assert.equal(env.CONFIRM_ROLLBACK_REHEARSAL, 'REHEARSE_CROSS_ERA_FULL_STACK_ROLLBACK');
+  return canonicalHostedPairRequests(env);
+}
+
+export async function verifyCanonicalHostedReleasePair(
   env,
   execute = executeSignedStagingCommand,
   compareCommits = compareReleaseLineage,
 ) {
-  const requests = crossEraPairRequests(env);
+  const requests = canonicalHostedPairRequests(env);
   const comparison = await compareCommits(
     requests.previous.sourceSha,
     requests.target.sourceSha,
@@ -195,4 +206,9 @@ export async function verifyCrossEraReleasePair(
   const previous = await verifyArtifactRelease(requests.previous, execute);
   const target = await verifyArtifactRelease(requests.target, execute);
   return validateVerifiedArtifactPair(requests, comparison, { previous, target });
+}
+
+export async function verifyCrossEraReleasePair(env, execute, compareCommits) {
+  crossEraPairRequests(env);
+  return verifyCanonicalHostedReleasePair(env, execute, compareCommits);
 }
