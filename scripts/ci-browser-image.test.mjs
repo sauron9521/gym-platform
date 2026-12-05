@@ -32,11 +32,7 @@ test('browser E2E jobs use identical pinned Playwright images', () => {
     ['Landing', landingSuite],
   ]) {
     assert.ok(suite.includes('image: ' + image), label);
-    assert.ok(
-      suite.includes(
-        "runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-24.04' }}",
-      ),
-    );
+    assert.ok(suite.includes('runs-on: ubuntu-24.04'));
     assert.doesNotMatch(suite, /playwright install|ms-playwright/);
     assert.match(
       suite,

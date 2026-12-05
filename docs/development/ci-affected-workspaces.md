@@ -75,7 +75,7 @@ graph and UTC day. CIO21 below replaces the daily Turbo key with a source
 fingerprint; Next remains daily. Restore prefixes never cross the dependency
 graph. Only successful main pushes publish missing snapshots. PRs read
 compatible snapshots without uploading their own. The first run after a
-graph change can be cold. Self-hosted build cache behavior is unchanged.
+graph change can be cold. Local runner caches were retired after CIO24.
 
 API Docker and API migration jobs now explicitly restore the hosted pnpm store
 after setting up pnpm. All installs remain frozen. Compare restore, save and
@@ -273,7 +273,10 @@ registry writes are scheduled. The additional weekly check has a bounded
 Do not narrow main or accept nightly evidence for release until a separately
 reviewed release-evidence migration proves equivalent exact-commit coverage.
 
-## Self-hosted cache and remote-cache readiness (CIO12)
+## Self-hosted cache and remote-cache readiness (CIO12, historical)
+
+The following describes the retired pilot. The owner decision after CIO24
+supersedes the routing switch and local cache implementation; see below.
 
 The existing opt-in `OVRANTO_CI_RUNNER` switch is unchanged. GitHub-hosted
 runners remain the default operating mode. A dedicated trusted Linux
@@ -302,8 +305,8 @@ authenticated service, isolated credentials, artifact signing and
 read/write authorization, eviction policy, and a hosted-vs-local A/B
 measurement are approved. Do not introduce network cache dependencies
 into required CI or use a production server as a shared CI cache.
-The self-hosted pilot must be rerun on an available dedicated runner
-before enabling the repository-wide self-hosted switch.
+Any future dedicated CI server requires a separate security, capacity and
+performance acceptance. The old repository-wide routing switch is retired.
 
 ## Actions cache lifecycle (CIO14)
 
@@ -340,7 +343,7 @@ on GitHub-hosted runners via the CI-only Buildx Bake definition
 `infra/docker/ci-api-bake.hcl`. Both targets retain the existing
 Dockerfile, exact checkout SHA labels, distinct target labels, and
 local image tags. No registry push or external cache is introduced.
-Self-hosted runners retain the sequential builds until benchmarked.
+The former sequential self-hosted path was retired after CIO24.
 Release and publish workflows are unchanged.
 
 Six successful main API Docker jobs (run IDs 47496998937, 47496526669,
@@ -435,18 +438,15 @@ commands and imports selected host helpers from a temporary source-only
 snapshot without installed packages. Future external dependencies in
 these helpers require an explicit review of this policy.
 
-## Hosted versus self-hosted runner benchmark (CIO18)
+## Hosted versus self-hosted runner benchmark (CIO18, historical)
 
-The manual `CI / Runner benchmark` workflow is independent of release
-and required CI evidence. Dispatch trusted main only, default to hosted
-only. To measure both runners on the same commit, first verify that
-the dedicated `ovranto-ci-01` runner is online, idle, isolated from
-production/staging and has at least 8 GiB free disk, then enable
-`include_self_hosted` and enter `BENCHMARK_DEDICATED_CI`:
+The original manual benchmark supported a dedicated notebook runner.
+The notebook trial is now closed. The current workflow runs on hosted
+Ubuntu only, is independent of required CI and release evidence, and
+can be dispatched on trusted main:
 
 ```bash
-gh workflow run ci-runner-benchmark.yml --ref main \
-  -f include_self_hosted=true -f confirmation=BENCHMARK_DEDICATED_CI
+gh workflow run ci-runner-benchmark.yml --ref main
 ```
 
 Each job uses the same exact checkout, Node 24.22.3 and pnpm 12.18.0
@@ -468,8 +468,8 @@ toolchain, workload and cold/warm phases; record CPU, logical cores,
 available parallelism, memory and disk context. The cold round
 includes network downloads; the warm round may still perform network
 validation. OS page cache, network conditions, CPU contention and
-runner queue time are not controlled. Repeat at least three paired
-dispatches for medians; a single pair is diagnostic, not acceptance.
+runner queue time are not controlled. For a future dedicated runner evaluation, repeat at least three comparable
+measurements; a single pair is diagnostic, not acceptance.
 This benchmark does not measure Docker, Windows, browser, database
 or full workflow parallelism. Do not extrapolate its timings into a
 whole-CI savings claim or change the default runner automatically.
@@ -477,9 +477,9 @@ whole-CI savings claim or change the default runner automatically.
 For a desktop-only diagnostic on a fresh checkout, run
 `node scripts/ci-runner-benchmark.mjs --local`. Local mode is labeled
 `local-desktop`, not a GitHub self-hosted result. On 2026-12-05,
-the dedicated runner and notebook were offline, and the repository
-routing variable remained `github-hosted`. Paired acceptance remains
-blocked on the dedicated runner being available.
+the dedicated runner was initially offline. The later three successful
+measurements and owner decision are recorded in
+[CIO24 runtime acceptance](../audits/ci-runner-runtime-acceptance-2026-12-05.md).
 
 Desktop diagnostic, exact source
 `e74499e6e771cba38486c45460ee4ba7705c1ae0`: Ryzen 7 5700X,
@@ -523,7 +523,7 @@ jobs must be skipped, and API Docker must succeed. Otherwise each
 selected standalone Docker job must succeed, and each unselected one
 must skip. Missing or inconsistent routing/results fail closed.
 Frontend-only and other narrow PRs keep independent Docker jobs;
-self-hosted full CI retains the previous path. Local/default, load
+the former self-hosted full path is retired. Local/default, load
 and signed rehearsal modes remain unchanged. No cross-runner image
 transfer, cache or registry push is introduced.
 
@@ -579,8 +579,8 @@ The source fingerprint is not a commit SHA and does not include the
 docs or workflow directories. It is a conservative snapshot selector,
 not a substitute for Turbo's own task input hashes. Restore tries the
 exact v3 key, then the same-graph v3 prefix, then the existing v2
-Turbo prefix. Next stays on v2 daily keys, and local persistent
-cache behavior is unchanged.
+Turbo prefix. Next stays on v2 daily keys. The former local persistent
+cache path was retired after CIO24.
 
 All existing lint, typecheck, test and build invocations emit Turbo
 run summaries. The diagnostic step reports only task IDs, task hashes,
@@ -692,3 +692,30 @@ release and database gates. No Windows OS, source compatibility or
 historical evidence is deleted. If Windows becomes a supported
 development target again, restore dedicated compatibility checks
 with explicit acceptance criteria.
+
+## Notebook CI retirement and staging role (CIO24 owner decision)
+
+Owner decision, 2026-12-05: the notebook is not a CI runner. It is an
+on-demand test server and Staging host for signed-release rehearsals,
+database migration/restore checks, and isolated load tests. Production
+readiness and live Staging acceptance remain separate gates. Do not
+install a GitHub Actions runner on that host or execute PR jobs alongside
+Staging data, credentials or Docker services.
+
+Regular CI and Web Integration use explicit GitHub-hosted Ubuntu labels.
+The repository routing variable, dedicated pilot workflow, persistent
+self-hosted cache script and sequential API build fallback are retired.
+Full CI always uses the shared API Docker rehearsal frontend smoke path.
+Narrow frontend PRs retain their standalone builds. Hosted caches,
+all existing required checks, release validation and local rehearsal
+commands remain in place. The benchmark retains hosted and explicit
+local diagnostic execution, not a self-hosted Actions route.
+
+On the notebook, the idle runner registration (ID 21) was removed from
+GitHub; its guest service and the CI-only VM autostart were disabled
+and stopped. The VM disk and historical benchmark evidence were retained
+for deliberate offline archival or cleanup, not deleted. No Staging
+containers, data, domain routing or deployment credentials were changed.
+Future self-hosted CI requires a separate dedicated host, explicit owner
+approval and fresh capacity, isolation and availability evidence. The
+notebook is not a candidate.

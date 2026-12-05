@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, mkdirSync, mkdtempSync, rmSync, statfsSync } from 'node:fs';
-import { availableParallelism, cpus, freemem, hostname, tmpdir, totalmem } from 'node:os';
+import { availableParallelism, cpus, freemem, tmpdir, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertRepositoryContext, canonicalRepository } from './repository-identity.mjs';
@@ -12,7 +12,7 @@ export const pnpmVersion = '12.18.0';
 const gib = 1024 ** 3;
 export const minFreeBytes = 8 * gib;
 
-export function validateContext({ env, sha, local, host, uid }) {
+export function validateContext({ env, sha, local, uid }) {
   assert.match(sha, /^[a-f0-9]{40}$/);
   assert.ok(Number.isInteger(uid) && uid > 0, 'Non-root Linux runner required');
   if (local) {
@@ -24,10 +24,7 @@ export function validateContext({ env, sha, local, host, uid }) {
   assert.equal(env.GITHUB_EVENT_NAME, 'workflow_dispatch');
   assert.equal(env.GITHUB_REF, 'refs/heads/main');
   assert.equal(env.GITHUB_SHA, sha);
-  assert.ok(['github-hosted', 'self-hosted'].includes(env.BENCH_RUNNER_KIND));
-  if (env.BENCH_RUNNER_KIND === 'self-hosted') {
-    assert.equal(host, 'ovranto-ci-01', 'Dedicated runner required');
-  }
+  assert.equal(env.BENCH_RUNNER_KIND, 'github-hosted');
   return env.BENCH_RUNNER_KIND;
 }
 
@@ -64,7 +61,6 @@ function run(local) {
     env: process.env,
     sha,
     local,
-    host: hostname(),
     uid: process.getuid?.(),
   });
   assert.equal(process.platform, 'linux');

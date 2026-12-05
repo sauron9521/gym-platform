@@ -131,14 +131,13 @@ test('CI reuses only exact-checkout runtime and migration image identities', () 
   ]) {
     assert.throws(() => resolveCiApiImages({ env, sourceSha, inspect, ...invalid }));
   }
-  assert.match(
-    workflow,
-    /--target runtime --label "org.opencontainers.image.revision=\$GITHUB_SHA" --label org.ovranto.ci.target=runtime/,
-  );
-  assert.match(
-    workflow,
-    /--target migrate --label "org.opencontainers.image.revision=\$GITHUB_SHA" --label org.ovranto.ci.target=migrate/,
-  );
+  const bake = read('infra/docker/ci-api-bake.hcl');
+  assert.match(bake, /"org.opencontainers.image.revision" = GITHUB_SHA/);
+  for (const target of ['runtime', 'migrate']) {
+    const block = bake.split('target "' + target + '" {')[1];
+    assert.ok(block);
+    assert.ok(block.includes('"org.ovranto.ci.target" = "' + target + '"'));
+  }
   assert.match(workflow, /run: node scripts\/full-stack-rehearsal\.mjs --reuse-ci-api/);
   assert.match(
     runner,
@@ -161,7 +160,7 @@ test('CI reuse cannot bypass signed-release or load-rehearsal boundaries', async
   );
 });
 
-test('hosted API builds share a local Bake graph; self-hosted builds remain sequential', () => {
+test('hosted API builds share a local Bake graph', () => {
   const bake = read('infra/docker/ci-api-bake.hcl');
   assert.match(bake, /targets = \["runtime", "migrate"\]/);
   assert.match(bake, /dockerfile\s*= "apps\/api\/Dockerfile"/);
@@ -186,14 +185,10 @@ test('hosted API builds share a local Bake graph; self-hosted builds remain sequ
     ),
   );
   assert.doesNotMatch(hosted, /--push|continue-on-error/);
-  for (const title of [
-    'Build production runtime image (no deployment)',
-    'Build one-shot migration image (no migration execution)',
-  ]) {
-    const step = workflow.split('      - name: ' + title + '\n')[1].split('\n      - name:')[0];
-    assert.match(step, /runner.environment == 'self-hosted'/);
-    assert.match(step, /docker build -f apps\/api\/Dockerfile/);
-  }
+  assert.doesNotMatch(
+    workflow,
+    /Build production runtime image \(no deployment\)|Build one-shot migration image \(no migration execution\)/,
+  );
 });
 
 test('CI rehearsal reports phase duration without recording credentials or changing signed mode', () => {

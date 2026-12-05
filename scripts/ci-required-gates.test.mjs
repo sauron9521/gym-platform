@@ -232,7 +232,7 @@ test('required Quality gate fails closed for API errors and checks expected skip
   assert.notEqual(exitStatus({ FRONTEND_REUSE: '' }), 0);
   assert.notEqual(exitStatus({ FULL_REQUIRED: '' }), 0);
   assert.notEqual(exitStatus({ ...fullReuse, FRONTEND_REUSE: 'false' }), 0);
-  assert.equal(
+  assert.notEqual(
     exitStatus({
       ...fullReuse,
       FRONTEND_REUSE: 'false',
@@ -242,7 +242,7 @@ test('required Quality gate fails closed for API errors and checks expected skip
       LANDING_DOCKER_RESULT: 'success',
     }),
     0,
-    'full self-hosted CI retains separate frontend jobs',
+    'full hosted CI must use the shared frontend build path',
   );
 
   const skipped = Object.fromEntries(apiJobs.map(([, status]) => [status, 'skipped']));
