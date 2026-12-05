@@ -115,6 +115,8 @@ export class NotificationSettingsController {
   }
 
   @Patch()
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'NotificationSettingsController_patch', summary: undefined })
   @ApiSettingsOwner()
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse(response)

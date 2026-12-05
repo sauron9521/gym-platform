@@ -2388,6 +2388,134 @@
         "tags": ["Users"]
       }
     },
+    "/v1/users/me/preferences": {
+      "patch": {
+        "operationId": "UsersController_updatePreferences_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "preferredLocale": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": ["uk", "en"]
+                  }
+                },
+                "required": ["preferredLocale"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authenticated account and nullable profile. Never includes credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "email",
+                    "emailVerified",
+                    "role",
+                    "preferredLocale",
+                    "createdAt",
+                    "updatedAt",
+                    "profile"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "email": {
+                      "type": "string",
+                      "format": "email"
+                    },
+                    "emailVerified": {
+                      "type": "boolean"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": ["ATHLETE", "TRAINER", "ADMIN"]
+                    },
+                    "preferredLocale": {
+                      "type": "string",
+                      "enum": ["uk", "en"],
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "profile": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "firstName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "lastName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "avatarUrl": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "timezone": {
+                          "type": "string"
+                        },
+                        "birthday": {
+                          "type": "string",
+                          "format": "date",
+                          "nullable": true
+                        },
+                        "height": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "weight": {
+                          "type": "number",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Users"]
+      }
+    },
     "/users/me/preferences/workouts": {
       "get": {
         "operationId": "UsersController_myWorkoutPreferences",
@@ -2543,11 +2671,167 @@
           }
         ],
         "tags": ["Users"]
+      },
+      "patch": {
+        "operationId": "UsersController_updateWorkoutPreferences_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "autoRestTimer": {
+                        "type": "boolean"
+                      },
+                      "restDurationSeconds": {
+                        "type": "number",
+                        "enum": [60, 90, 120]
+                      }
+                    },
+                    "required": ["autoRestTimer"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "autoRestTimer": {
+                        "type": "boolean"
+                      },
+                      "restDurationSeconds": {
+                        "type": "number",
+                        "enum": [60, 90, 120]
+                      }
+                    },
+                    "required": ["restDurationSeconds"],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored account workout preferences; null means uninitialized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["autoRestTimer", "restDurationSeconds"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "autoRestTimer": {
+                      "type": "boolean",
+                      "nullable": true
+                    },
+                    "restDurationSeconds": {
+                      "type": "integer",
+                      "enum": [60, 90, 120, null],
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Users"]
       }
     },
     "/users/me/preferences/workouts/initialize": {
       "post": {
         "operationId": "UsersController_initializeWorkoutPreferences",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "autoRestTimer": {
+                        "type": "boolean"
+                      },
+                      "restDurationSeconds": {
+                        "type": "number",
+                        "enum": [60, 90, 120]
+                      }
+                    },
+                    "required": ["autoRestTimer"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "autoRestTimer": {
+                        "type": "boolean"
+                      },
+                      "restDurationSeconds": {
+                        "type": "number",
+                        "enum": [60, 90, 120]
+                      }
+                    },
+                    "required": ["restDurationSeconds"],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored account workout preferences; null means uninitialized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["autoRestTimer", "restDurationSeconds"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "autoRestTimer": {
+                      "type": "boolean",
+                      "nullable": true
+                    },
+                    "restDurationSeconds": {
+                      "type": "integer",
+                      "enum": [60, 90, 120, null],
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Users"]
+      }
+    },
+    "/v1/users/me/preferences/workouts/initialize": {
+      "post": {
+        "operationId": "UsersController_initializeWorkoutPreferences_v1",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -3594,6 +3878,247 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Account preferences; consent does not imply delivery or OS permission. Null timezone means invalid stored timezone.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "quietHoursEnabled",
+                    "quietStartMinute",
+                    "quietEndMinute",
+                    "reminderLeadMinutes",
+                    "timezone",
+                    "preferences"
+                  ],
+                  "properties": {
+                    "quietHoursEnabled": {
+                      "type": "boolean"
+                    },
+                    "quietStartMinute": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1439
+                    },
+                    "quietEndMinute": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1439
+                    },
+                    "reminderLeadMinutes": {
+                      "type": "integer",
+                      "enum": [15, 60, 1440]
+                    },
+                    "timezone": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "preferences": {
+                      "type": "array",
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["category", "channel", "enabled", "consentedAt"],
+                            "properties": {
+                              "category": {
+                                "type": "string",
+                                "enum": ["TRAINER", "PROGRAM"]
+                              },
+                              "channel": {
+                                "type": "string",
+                                "enum": ["MOBILE_PUSH"]
+                              },
+                              "enabled": {
+                                "type": "boolean"
+                              },
+                              "consentedAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "nullable": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["category", "channel", "enabled", "consentedAt"],
+                            "properties": {
+                              "category": {
+                                "type": "string",
+                                "enum": ["WORKOUT"]
+                              },
+                              "channel": {
+                                "type": "string",
+                                "enum": ["LOCAL_REMINDER"]
+                              },
+                              "enabled": {
+                                "type": "boolean"
+                              },
+                              "consentedAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "nullable": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["category", "channel", "enabled", "consentedAt"],
+                            "properties": {
+                              "category": {
+                                "type": "string",
+                                "enum": ["ACCOUNT"]
+                              },
+                              "channel": {
+                                "type": "string",
+                                "enum": ["EMAIL"]
+                              },
+                              "enabled": {
+                                "type": "boolean"
+                              },
+                              "consentedAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Expected account differs from authenticated account"
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Notifications"]
+      },
+      "patch": {
+        "operationId": "NotificationSettingsController_patch_v1",
+        "parameters": [
+          {
+            "name": "x-notification-owner",
+            "required": false,
+            "in": "header",
+            "description": "Expected authenticated account ID; mismatch rejects settings access.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "quietHoursEnabled": {
+                    "type": "boolean"
+                  },
+                  "quietStartMinute": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1439
+                  },
+                  "quietEndMinute": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1439
+                  },
+                  "reminderLeadMinutes": {
+                    "type": "number",
+                    "enum": [15, 60, 1440]
+                  },
+                  "preferences": {
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "category": {
+                              "type": "string",
+                              "enum": ["TRAINER", "PROGRAM"]
+                            },
+                            "channel": {
+                              "type": "string",
+                              "enum": ["MOBILE_PUSH"]
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["category", "channel", "enabled"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "category": {
+                              "type": "string",
+                              "enum": ["WORKOUT"]
+                            },
+                            "channel": {
+                              "type": "string",
+                              "enum": ["LOCAL_REMINDER"]
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["category", "channel", "enabled"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "category": {
+                              "type": "string",
+                              "enum": ["ACCOUNT"]
+                            },
+                            "channel": {
+                              "type": "string",
+                              "enum": ["EMAIL"]
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["category", "channel", "enabled"],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Account preferences; consent does not imply delivery or OS permission. Null timezone means invalid stored timezone.",

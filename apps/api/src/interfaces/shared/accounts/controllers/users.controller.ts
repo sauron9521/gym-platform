@@ -159,6 +159,8 @@ export class UsersController {
   }
   /** Locale preference is account-scoped, not a mutable personal profile attribute. */
   @Patch('me/preferences')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'UsersController_updatePreferences', summary: undefined })
   @ApiOkResponse(accountResponse)
   updatePreferences(
     @CurrentUser() user: UserActor,
@@ -178,6 +180,8 @@ export class UsersController {
   }
 
   @Patch('me/preferences/workouts')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'UsersController_updateWorkoutPreferences', summary: undefined })
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse(workoutPreferencesResponse)
   updateWorkoutPreferences(
@@ -189,6 +193,8 @@ export class UsersController {
 
   /** Retry-safe import of explicit device preferences; never replaces existing choices. */
   @Post('me/preferences/workouts/initialize')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'UsersController_initializeWorkoutPreferences', summary: undefined })
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse(workoutPreferencesResponse)

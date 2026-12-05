@@ -52,7 +52,7 @@ export function createOpenApiDocument(app: INestApplication) {
 
   // The stable operation decorator supplies one explicit ID for the shared
   // handler. Keep that ID on the legacy path and distinguish the v1 entry.
-  for (const [path, legacyId] of [
+  for (const [path, legacyId, method = 'get'] of [
     ['/exercises', 'ExercisesController_findMany'],
     ['/exercises/{id}', 'ExercisesController_findOne'],
     ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
@@ -79,10 +79,18 @@ export function createOpenApiDocument(app: INestApplication) {
     ['/workouts', 'WorkoutsController_findMany'],
     ['/users/me', 'UsersController_me'],
     ['/users/me/capabilities', 'UsersController_myCapabilities'],
+    ['/users/me/preferences', 'UsersController_updatePreferences', 'patch'],
     ['/users/me/preferences/workouts', 'UsersController_myWorkoutPreferences'],
+    ['/users/me/preferences/workouts', 'UsersController_updateWorkoutPreferences', 'patch'],
+    [
+      '/users/me/preferences/workouts/initialize',
+      'UsersController_initializeWorkoutPreferences',
+      'post',
+    ],
     ['/auth/admin-session', 'SessionsController_adminSession'],
     ['/auth/sessions', 'SessionsController_list'],
     ['/users/me/notification-settings', 'NotificationSettingsController_get'],
+    ['/users/me/notification-settings', 'NotificationSettingsController_patch', 'patch'],
     ['/admin/users', 'AdminUsersController_list'],
     ['/admin/users/{userId}', 'AdminUsersController_detail'],
     ['/admin/trainer-applications', 'TrainerReviewController_findPending'],
@@ -112,8 +120,8 @@ export function createOpenApiDocument(app: INestApplication) {
       'WorkoutAnalyticsController_previousSets',
     ],
     ['/workout-analytics/exercises/{exerciseId}', 'WorkoutAnalyticsController_exercise'],
-  ]) {
-    const operation = document.paths[`/v1${path}`]?.get;
+  ] as const) {
+    const operation = document.paths[`/v1${path}`]?.[method];
     if (operation) operation.operationId = `${legacyId}_v1`;
   }
 
