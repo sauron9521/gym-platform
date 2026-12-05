@@ -1,4 +1,4 @@
-// HST07b.1: privileged command boundary; no live CLI or activation entry point.
+// HST07b.1: privileged command boundary; the separate manual CLI owns activation.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { lstatSync, realpathSync, readFileSync, readdirSync, constants } from 'node:fs';
@@ -14,6 +14,7 @@ import { recordLocalAcceptance, projectRuntime } from './staging-home-acceptance
 import { createHomeHealth, validateHomeProbeCommand } from './staging-home-health.mjs';
 import { verifyHomeRecoveryReview } from './staging-home-recovery-gate.mjs';
 import { createTrustedReleaseAdapter } from './staging-home-release-commands.mjs';
+import { collectHomeHostInventory } from './staging-home-host.mjs';
 import {
   createHomeIsolation,
   createTrustedIsolationCommands,
@@ -167,10 +168,37 @@ async function readApproval(path) {
   }
 }
 
+// Refuse even a dangling symlink at either path. This local boundary does
+// not prove remote Cloudflare configuration; the operator must close it.
+export function assertFirstInstallClosed(inspect = lstatSync) {
+  for (const path of [
+    '/run/ovranto-staging-home-edge',
+    join(hostPaths.private, 'local-acceptance.json'),
+  ]) {
+    try {
+      inspect(path);
+      throw new Error('Existing ingress or accepted runtime requires review');
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+  }
+}
+
+export async function readHomeInstallRequest() {
+  verifyTrustedHomePaths();
+  assertFirstInstallClosed();
+  const path = join(hostPaths.private, 'install-approved.json');
+  verifyOwnedPath(path, 'file');
+  const approval = await readApproval(path);
+  validateApproval(approval, approval.request);
+  return approval.request;
+}
+
 // Claim only under the exclusive lock. Keep the consumed approval as audit
 // evidence. An interrupted installation never silently retries a spent approval.
 async function claimHomeApproval(request) {
   verifyTrustedHomePaths();
+  assertFirstInstallClosed();
   const lock = await lstat(hostPaths.lock);
   assert.ok(lock.isDirectory() && lock.uid === 0 && (lock.mode & 0o7777) === 0o700);
   const source = join(hostPaths.private, 'install-approved.json');
@@ -182,6 +210,7 @@ async function claimHomeApproval(request) {
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
+  verifyOwnedPath(source, 'file');
   validateApproval(await readApproval(source), request);
   await rename(source, consumed);
 }
@@ -283,11 +312,11 @@ export function createTrustedHomeCommands() {
   const guard = () => {
     assert.ok(locked && approved, 'Active lock and consumed approval required');
     verifyTrustedHomePaths();
+    assertFirstInstallClosed();
   };
   function run(args, environment, mode) {
     try {
-      assert.ok(locked && approved, 'Operation requires an active lock and consumed approval');
-      verifyTrustedHomePaths();
+      guard();
       validateHomeCommand(args, mode);
       // No user-configured Docker plugins or credential helpers.
       const configPath = join(hostPaths.dockerConfig, 'config.json');
@@ -331,7 +360,14 @@ export function createTrustedHomeCommands() {
     },
     verifyTrustedPaths: (directory) => {
       assert.equal(directory, hostPaths.inputs);
-      verifyTrustedHomePaths();
+      guard();
+    },
+    closeIngress: () => guard(),
+    inventory: () => {
+      guard();
+      for (const binary of ['/usr/bin/findmnt', '/usr/bin/ss', '/usr/bin/ip', '/usr/bin/systemctl'])
+        verifyOwnedPath(binary, 'executable');
+      return collectHomeHostInventory();
     },
     prepareIsolation: (prefix, model, environment) => {
       guard();
@@ -416,7 +452,7 @@ export function createTrustedHomeCommands() {
       createTrustedReleaseAdapter(request, {
         guard: () => {
           assert.ok(locked && approved && same(approvedRequest.release, request));
-          verifyTrustedHomePaths();
+          guard();
         },
         verifyPath: verifyOwnedPath,
         privateDirectory: hostPaths.private,

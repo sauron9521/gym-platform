@@ -1046,3 +1046,32 @@ they do not print exception bodies or private configuration.
 The corrected rehearsal still requires the actual hosted run
 and signed evidence; no new application build is required for
 this orchestration-only change.
+
+## HST-A3.4 / HST-A4.1 — actual recovery and manual first-install entrypoint
+
+See the [December 5 recovery audit](../../docs/audits/notebook-staging-recovery-2026-12-05.md)
+for actual two-machine synthetic restore and signed rollback evidence.
+These results are not automatic owner approval or production recovery
+acceptance.
+
+The manual entrypoint `scripts/staging-home-first-install.mjs install-local`
+now connects the existing trusted executor and first-install
+orchestrator. It accepts no alternate request path, arbitrary
+arguments or command overrides. It must be installed in the reviewed
+root-owned tree at `/opt/ovranto/staging-home` and launched as root
+with the reviewed system Node and a clean environment. It reads the
+exact unexpired root-owned installation approval; the executor
+revalidates it under the exclusive lock before consumption. The
+executor now connects actual host inventory, verifies its system
+binaries and refuses the local edge directory or an existing
+acceptance record before and during installation. It does not stop
+shared Caddy or cloudflared and cannot establish remote Cloudflare
+closure; the owner must independently close and review ingress.
+
+Only after root-owned code, private inputs, empty Docker config,
+release credentials, reviewed recovery reports, current host
+inventory and explicit install approval are present may an owner
+invoke the entrypoint. A failure leaves existing resources and the
+consumption record intact for inspection; never blindly retry.
+Do not install or launch directly from a user-writable checkout.
+No automatic boot, external ingress, rollback or restore is enabled.
