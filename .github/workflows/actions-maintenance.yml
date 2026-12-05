@@ -33,6 +33,16 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '24'
+      - name: Retire obsolete build caches or preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+        run: |
+          if [ "$APPLY" = true ]; then
+            node scripts/actions-cache-maintenance.mjs --apply
+          else
+            node scripts/actions-cache-maintenance.mjs
+          fi
       - name: Apply bounded cleanup or preview
         env:
           GH_TOKEN: ${{ github.token }}
