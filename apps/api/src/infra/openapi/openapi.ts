@@ -60,6 +60,7 @@ export function createOpenApiDocument(app: INestApplication) {
     ['/exercises/{id}/trainer-access', 'ExerciseTrainerAccessController_list'],
     ['/avatars/{key}', 'AvatarPublicController_get'],
     ['/body-measurements', 'BodyMeasurementsController_findMany'],
+    ['/body-measurements', 'BodyMeasurementsController_create', 'post'],
     ['/training-programs', 'TrainingProgramsController_findMany'],
     ['/training-programs/{programId}', 'TrainingProgramsController_findOne'],
     ['/training-programs/{programId}/versions', 'TrainingProgramVersionsController_findVersions'],
@@ -124,6 +125,8 @@ export function createOpenApiDocument(app: INestApplication) {
     ['/workouts/{id}/export', 'WorkoutsController_exportCompleted'],
     ['/body-measurements/statistics', 'BodyMeasurementsController_statistics'],
     ['/body-measurements/{id}', 'BodyMeasurementsController_findOne'],
+    ['/body-measurements/{id}', 'BodyMeasurementsController_update', 'patch'],
+    ['/body-measurements/{id}', 'BodyMeasurementsController_remove', 'delete'],
     ['/workout-analytics/summary', 'WorkoutAnalyticsController_summary'],
     ['/workout-analytics/personal-records', 'WorkoutAnalyticsController_personalRecords'],
     [
