@@ -51,8 +51,21 @@ the key and extension before rendering. External profile URLs still use
 the existing profile compatibility policy without being rendered as managed images.
 
 This coverage counts server operations. Some clients still use the existing
-URLs. Released-client adoption, mutation versioning, staging acceptance,
+URLs. Released-client adoption, further mutation versioning, staging acceptance,
 and legacy retirement remain separate API03 decisions.
+
+## Account preference writes
+
+Locale, workout preferences, workout preference initialization and notification
+settings accept both URI forms through their existing handlers. OpenAPI retains
+the original operation IDs and adds a distinct `_v1` entry for each write.
+The rollout keeps the existing client URLs.
+
+The PostgreSQL tests exercise authentication, validation and account isolation
+across both URI forms. They also verify that initialization fills only missing
+workout preferences across concurrent devices and that repeating a notification
+consent grant through the other URI preserves the original consent timestamp.
+This does not introduce a retry policy for preference updates.
 
 ## First implementation slice
 

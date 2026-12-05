@@ -184,10 +184,29 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
     },
   );
 
-  it('keeps profile and workout preference updates on their original URIs', async () => {
+  it('keeps the profile update on its original URI', async () => {
+    await request(app.getHttpServer())
+      .patch('/v1/users/me')
+      .set('Cookie', athleteCookie)
+      .expect(404);
+  });
+
+  it.each([
+    ['patch', '/users/me/preferences', { preferredLocale: 'uk' }],
+    ['patch', '/users/me/preferences/workouts', { autoRestTimer: true }],
+    ['post', '/users/me/preferences/workouts/initialize', { autoRestTimer: true }],
+  ] as const)('preserves authentication and validation for %s %s', async (method, path, body) => {
     const http = request(app.getHttpServer());
-    await http.patch('/v1/users/me').set('Cookie', athleteCookie).expect(404);
-    await http.patch('/v1/users/me/preferences/workouts').set('Cookie', athleteCookie).expect(404);
+    for (const uri of [path, `/v1${path}`]) {
+      await http[method](uri).send(body).expect(401);
+      await http[method](uri)
+        .set('Cookie', athleteCookie)
+        .set('Origin', 'https://untrusted.example.test')
+        .send(body)
+        .expect(401);
+      await http[method](uri).set('Cookie', athleteCookie).send({}).expect(400);
+    }
+    await http[method](`/v2${path}`).set('Cookie', athleteCookie).send(body).expect(404);
   });
 
   it('intakes one confirmed deletion request and keeps the receipt private to its owner', async () => {
@@ -884,7 +903,7 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
     expect(initial.body.preferredLocale).toBeNull();
 
     const updated = await request(app.getHttpServer())
-      .patch('/users/me/preferences')
+      .patch('/v1/users/me/preferences')
       .set('Cookie', athleteCookie)
       .send({ preferredLocale: 'en' })
       .expect(200);
@@ -949,7 +968,8 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
     await http.get(path).expect(401);
     await http.patch(path).send({ autoRestTimer: false }).expect(401);
     const own = () => http.get(path).set('Cookie', athleteCookie);
-    const patch = (body: object) => http.patch(path).set('Cookie', athleteCookie).send(body);
+    const patch = (body: object, uri = path) =>
+      http.patch(uri).set('Cookie', athleteCookie).send(body);
     const initial = { autoRestTimer: null, restDurationSeconds: null };
     expect((await own().expect('Cache-Control', 'no-store').expect(200)).body).toEqual(initial);
     for (const body of [
@@ -967,7 +987,11 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
       prisma.user.update({ where: { id: athleteId }, data: { restDurationSeconds: 91 } }),
     ).rejects.toThrow();
     expect(
-      (await patch({ autoRestTimer: false }).expect('Cache-Control', 'no-store').expect(200)).body,
+      (
+        await patch({ autoRestTimer: false }, `/v1${path}`)
+          .expect('Cache-Control', 'no-store')
+          .expect(200)
+      ).body,
     ).toEqual({ autoRestTimer: false, restDurationSeconds: null });
     expect((await patch({ restDurationSeconds: 120 }).expect(200)).body).toEqual({
       autoRestTimer: false,
@@ -975,7 +999,7 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
     });
     await Promise.all([
       patch({ autoRestTimer: true }).expect(200),
-      patch({ restDurationSeconds: 60 }).expect(200),
+      patch({ restDurationSeconds: 60 }, `/v1${path}`).expect(200),
     ]);
     expect((await own().expect(200)).body).toEqual({
       autoRestTimer: true,
@@ -1004,11 +1028,8 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
   it('initializes only missing explicit workout preferences, safely across retries and concurrent devices', async () => {
     const path = '/users/me/preferences/workouts';
     const http = request(app.getHttpServer());
-    const init = (body: object, cookie = otherCookie) =>
-      http
-        .post(path + '/initialize')
-        .set('Cookie', cookie)
-        .send(body);
+    const init = (body: object, uri = path) =>
+      http.post(`${uri}/initialize`).set('Cookie', otherCookie).send(body);
     const read = (cookie = otherCookie) => http.get(path).set('Cookie', cookie);
     const patch = (body: object) => http.patch(path).set('Cookie', otherCookie).send(body);
     const initial = { autoRestTimer: null, restDurationSeconds: null };
@@ -1038,9 +1059,13 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
       where: { id: otherId },
       select: { updatedAt: true },
     });
-    expect((await init({ autoRestTimer: true, restDurationSeconds: 60 }).expect(200)).body).toEqual(
-      mixed.body,
-    );
+    expect(
+      (
+        await init({ autoRestTimer: true, restDurationSeconds: 120 }, `/v1${path}`)
+          .expect('Cache-Control', 'no-store')
+          .expect(200)
+      ).body,
+    ).toEqual(mixed.body);
     expect(
       await prisma.user.findUniqueOrThrow({ where: { id: otherId }, select: { updatedAt: true } }),
     ).toEqual(beforeRetry);
@@ -1053,7 +1078,7 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
     await prisma.user.update({ where: { id: otherId }, data: initial });
     const [first, second] = await Promise.all([
       init({ autoRestTimer: false, restDurationSeconds: 60 }).expect(200),
-      init({ autoRestTimer: true, restDurationSeconds: 120 }).expect(200),
+      init({ autoRestTimer: true, restDurationSeconds: 120 }, `/v1${path}`).expect(200),
     ]);
     expect(second.body).toEqual(first.body);
     expect([

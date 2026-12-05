@@ -142,7 +142,7 @@ test('external routes, operation IDs, authentication realms and retry headers st
   }
 });
 
-test('API03 versioned read routes preserve their legacy contracts and have distinct v1 operation IDs', () => {
+test('API03 versioned read routes preserve their legacy contracts', () => {
   for (const [path, id] of [
     ['/exercises', 'ExercisesController_findMany'],
     ['/exercises/{id}', 'ExercisesController_findOne'],
@@ -192,7 +192,30 @@ test('API03 versioned read routes preserve their legacy contracts and have disti
       operationId: `${id}_v1`,
     });
   }
+});
 
+test('API03 versioned preference writes preserve their legacy contracts', () => {
+  for (const [path, method, id] of [
+    ['/users/me/preferences', 'patch', 'UsersController_updatePreferences'],
+    ['/users/me/preferences/workouts', 'patch', 'UsersController_updateWorkoutPreferences'],
+    [
+      '/users/me/preferences/workouts/initialize',
+      'post',
+      'UsersController_initializeWorkoutPreferences',
+    ],
+    ['/users/me/notification-settings', 'patch', 'NotificationSettingsController_patch'],
+  ]) {
+    const legacy = openapi.paths[path]?.[method];
+    assert.ok(legacy);
+    assert.equal(legacy.operationId, id);
+    assert.deepEqual(openapi.paths[`/v1${path}`]?.[method], {
+      ...legacy,
+      operationId: `${id}_v1`,
+    });
+  }
+});
+
+test('all OpenAPI operations have distinct IDs', () => {
   const operations = Object.entries(openapi.paths).flatMap(([path, item]) =>
     Object.entries(item)
       .filter(([method]) =>

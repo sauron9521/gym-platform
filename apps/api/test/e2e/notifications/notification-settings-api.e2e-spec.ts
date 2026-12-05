@@ -20,6 +20,7 @@ import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('account notification settings HTTP + PostgreSQL', () => {
   const path = '/users/me/notification-settings';
+  const versionedPath = `/v1${path}`;
   const password = 'StrongPassword123!';
   const owner = randomUUID();
   const other = randomUUID();
@@ -118,11 +119,21 @@ describe('account notification settings HTTP + PostgreSQL', () => {
   it('requires authentication and rejects foreign origin writes', async () => {
     const http = request(app.getHttpServer());
     await http.get(path).expect(401);
-    await http.patch(path).send({ quietHoursEnabled: false }).expect(401);
-    await patch()
-      .set('Origin', 'https://untrusted.example.test')
+    for (const uri of [path, versionedPath]) {
+      await http.patch(uri).send({ quietHoursEnabled: false }).expect(401);
+      await http
+        .patch(uri)
+        .set('Cookie', ownerCookie)
+        .set('Origin', 'https://untrusted.example.test')
+        .send({ quietHoursEnabled: false })
+        .expect(401);
+      await http.patch(uri).set('Cookie', ownerCookie).send({}).expect(400);
+    }
+    await http
+      .patch(`/v2${path}`)
+      .set('Cookie', ownerCookie)
       .send({ quietHoursEnabled: false })
-      .expect(401);
+      .expect(404);
     expect(await prisma.notificationSettings.count({ where: { userId: owner } })).toBe(0);
   });
 
@@ -143,28 +154,26 @@ describe('account notification settings HTTP + PostgreSQL', () => {
 
   it('preserves auth, owner checks and no-store on the versioned settings read', async () => {
     const http = request(app.getHttpServer());
-    const versioned = `/v1${path}`;
-    await http.get(versioned).expect(401);
+    await http.get(versionedPath).expect(401);
     await http
-      .get(versioned)
+      .get(versionedPath)
       .set('Cookie', otherCookie)
       .set('x-notification-owner', owner)
       .expect(409);
     const browser = await http
-      .get(versioned)
+      .get(versionedPath)
       .set('Cookie', ownerCookie)
       .set('x-notification-owner', owner)
       .expect('Cache-Control', 'no-store')
       .expect(200);
     const mobile = await http
-      .get(versioned)
+      .get(versionedPath)
       .set('Authorization', `Bearer ${token}`)
       .expect('Cache-Control', 'no-store')
       .expect(200);
     expect(browser.body).toEqual(expected);
     expect(mobile.body).toEqual(expected);
     await http.get(`/v2${path}`).set('Cookie', ownerCookie).expect(404);
-    await http.patch(versioned).set('Cookie', ownerCookie).expect(404);
     expect(await prisma.notificationSettings.count({ where: { userId: owner } })).toBe(0);
   });
 
@@ -234,11 +243,15 @@ describe('account notification settings HTTP + PostgreSQL', () => {
     expect(first.preferences.slice(1)).toEqual(expected.preferences.slice(1));
     expect(
       (
-        await patch()
+        await request(app.getHttpServer())
+          .patch(versionedPath)
+          .set('Authorization', `Bearer ${token}`)
           .send({ preferences: [{ ...pair, enabled: true }] })
+          .expect('Cache-Control', 'no-store')
           .expect(200)
       ).body,
     ).toEqual(first);
+    expect(await prisma.notificationPreference.count({ where: { userId: owner } })).toBe(1);
     expect(
       (
         await patch()
@@ -337,10 +350,14 @@ describe('account notification settings HTTP + PostgreSQL', () => {
   });
   it('fences settings reads and consent writes against a switched browser account', async () => {
     await get(otherCookie).set('x-notification-owner', owner).expect(409);
-    await patch(otherCookie)
-      .set('x-notification-owner', owner)
-      .send({ preferences: [{ ...pair, enabled: true }] })
-      .expect(409);
+    for (const uri of [path, versionedPath]) {
+      await request(app.getHttpServer())
+        .patch(uri)
+        .set('Cookie', otherCookie)
+        .set('x-notification-owner', owner)
+        .send({ preferences: [{ ...pair, enabled: true }] })
+        .expect(409);
+    }
     expect(await prisma.notificationPreference.count({ where: { userId: other } })).toBe(0);
     expect((await get().set('x-notification-owner', owner).expect(200)).body).toEqual(expected);
     await patch()
