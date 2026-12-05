@@ -97,11 +97,13 @@ const steps = Object.freeze([
 export async function prepareHomeRelease(
   request,
   { execute, collectRollbackBinding, verify = verifyArtifactRelease } = {},
+  onStage = () => {},
 ) {
   validateHomeReleaseRequest(request);
   assert.equal(typeof execute, 'function');
   assert.equal(typeof collectRollbackBinding, 'function');
   assert.equal(typeof verify, 'function');
+  onStage('verify-rollback-run');
   const run = JSON.parse(
     execute('gh', [
       'api',
@@ -109,8 +111,10 @@ export async function prepareHomeRelease(
     ]),
   );
   validateHomeRollbackRun(run, request);
+  onStage('verify-rollback-binding');
   const binding = await collectRollbackBinding(run);
   validateHomeRollbackBinding(binding, run, request);
+  onStage('verify-release-lineage');
   const comparison = compareReleaseLineage(
     request.previous.sourceSha,
     request.target.sourceSha,
@@ -118,8 +122,11 @@ export async function prepareHomeRelease(
     execute,
   );
   validateForwardLineage(comparison, request.previous.sourceSha, request.target.sourceSha);
+  onStage('verify-previous-release');
   const previous = await verify(request.previous, execute);
+  onStage('verify-target-release');
   const target = await verify(request.target, execute);
+  onStage('verify-release-pair');
   const pair = validateVerifiedArtifactPair(
     { previous: request.previous, target: request.target },
     comparison,

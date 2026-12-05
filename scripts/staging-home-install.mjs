@@ -21,7 +21,8 @@ const up = (...services) => [
 
 // Explicit owner confirmation is necessary but not sufficient. Every
 // privileged boundary must be implemented by a separately trusted caller.
-export async function installHomeCandidate(request, adapters) {
+export async function installHomeCandidate(request, adapters, onStage = () => {}) {
+  onStage('validate-request');
   assert.deepEqual(Object.keys(request).sort(), ['confirmation', 'directory', 'release']);
   assert.equal(request.confirmation, 'INSTALL_SIGNED_HOME_STAGING');
   assert.equal(request.directory, '/etc/ovranto/staging-home/inputs');
@@ -44,18 +45,31 @@ export async function installHomeCandidate(request, adapters) {
   ]) {
     assert.equal(typeof adapters?.[key], 'function');
   }
+  onStage('acquire-lock');
   return adapters.withLock(async () => {
+    onStage('owner-approval');
     await adapters.verifyOwnerApproval(request);
+    onStage('trusted-paths');
     await adapters.verifyTrustedPaths(request.directory);
+    onStage('local-ingress-closed');
     await adapters.closeIngress();
+    onStage('initial-host-inventory');
     validateHomeHostInventory(await adapters.inventory());
     // The first-install recovery gate includes an independent isolated
     // restore drill and a fresh empty-target check, not a fabricated backup.
+    onStage('recovery-review');
     await adapters.verifyRecovery(request.release);
-    const plan = await prepareHomeRelease(request.release, adapters.verifyRelease(request.release));
+    onStage('signed-release-adapter');
+    const plan = await prepareHomeRelease(
+      request.release,
+      adapters.verifyRelease(request.release),
+      onStage,
+    );
+    onStage('signed-release-plan');
     assert.equal(plan.project, project);
     assert.equal(plan.deploymentAuthorized, false);
     assert.equal(plan.pair.target.sourceSha, request.release.target.sourceSha);
+    onStage('render-home-model');
     const context = await loadHomeModel(
       request.directory,
       plan.pair.target.images,
@@ -72,29 +86,42 @@ export async function installHomeCandidate(request, adapters) {
     };
     const docker = (args) =>
       adapters.docker(['--host', 'unix:///var/run/docker.sock', ...args], context.environment);
-    const compose = async (...args) => {
+    const compose = async (stage, ...args) => {
+      onStage(stage + '-model-check');
       await check();
+      onStage(stage + '-isolation-check');
       await adapters.assertIsolation();
+      onStage(stage);
       await adapters.docker([...context.prefix, ...args], context.environment);
     };
     // Pull only reviewed dependency digests; application images have already
     // been pulled and inspected by the existing signed verifier.
-    for (const service of dependencies)
+    for (const service of dependencies) {
+      onStage('pull-' + service);
       await docker(['pull', '--platform', 'linux/amd64', context.model.services[service].image]);
+    }
+    onStage('post-pull-model-check');
     await check();
     // Recheck absence before creating the dedicated network. The trusted
     // adapter establishes the actual bridge and firewall without app ports.
+    onStage('post-pull-host-inventory');
     validateHomeHostInventory(await adapters.inventory());
+    onStage('prepare-isolation');
     await adapters.prepareIsolation(context.prefix, context.model, context.environment);
-    await compose(...up(...dependencies));
-    await compose('run', '--rm', '--no-deps', '--pull', 'never', 'migrate');
-    await compose(...up('api'));
+    await compose('start-dependencies', ...up(...dependencies));
+    await compose('migrate', 'run', '--rm', '--no-deps', '--pull', 'never', 'migrate');
+    await compose('start-api', ...up('api'));
+    onStage('probe-api');
     await adapters.probeApi();
-    await compose(...up(...web));
+    await compose('start-web', ...up(...web));
+    onStage('probe-web');
     await adapters.probeWeb();
+    onStage('final-model-check');
     await check();
+    onStage('final-isolation-check');
     await adapters.assertIsolation();
     // Only trusted projected evidence may be persisted; never raw config.
+    onStage('record-acceptance');
     await adapters.recordAcceptance({
       project,
       sourceSha: plan.pair.target.sourceSha,
