@@ -13496,6 +13496,169 @@
       }
     },
     "/v1/body-measurements": {
+      "post": {
+        "operationId": "BodyMeasurementsController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "weightKg": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 600,
+                    "multipleOf": 0.01
+                  },
+                  "bodyFatPct": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "multipleOf": 0.01
+                  },
+                  "chestCm": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 400,
+                    "multipleOf": 0.01
+                  },
+                  "waistCm": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 400,
+                    "multipleOf": 0.01
+                  },
+                  "hipsCm": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 400,
+                    "multipleOf": 0.01
+                  },
+                  "armCm": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "multipleOf": 0.01
+                  },
+                  "thighCm": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 250,
+                    "multipleOf": 0.01
+                  },
+                  "measuredAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "notes": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created body measurement; metrics are numbers or null.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "weightKg": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "bodyFatPct": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "chestCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "waistCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "hipsCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "armCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "thighCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "notes": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "measuredAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "weightKg",
+                    "bodyFatPct",
+                    "chestCm",
+                    "waistCm",
+                    "hipsCm",
+                    "armCm",
+                    "thighCm",
+                    "notes",
+                    "measuredAt",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Body Measurements"]
+      },
       "get": {
         "operationId": "BodyMeasurementsController_findMany_v1",
         "parameters": [
@@ -14347,6 +14510,209 @@
                 }
               }
             }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Body Measurements"]
+      },
+      "patch": {
+        "operationId": "BodyMeasurementsController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "weightKg": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 600,
+                    "multipleOf": 0.01
+                  },
+                  "bodyFatPct": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "multipleOf": 0.01
+                  },
+                  "chestCm": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 400,
+                    "multipleOf": 0.01
+                  },
+                  "waistCm": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 400,
+                    "multipleOf": 0.01
+                  },
+                  "hipsCm": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 400,
+                    "multipleOf": 0.01
+                  },
+                  "armCm": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "multipleOf": 0.01
+                  },
+                  "thighCm": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 250,
+                    "multipleOf": 0.01
+                  },
+                  "measuredAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "notes": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated body measurement.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "weightKg": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "bodyFatPct": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "chestCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "waistCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "hipsCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "armCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "thighCm": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "notes": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "measuredAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "weightKg",
+                    "bodyFatPct",
+                    "chestCm",
+                    "waistCm",
+                    "hipsCm",
+                    "armCm",
+                    "thighCm",
+                    "notes",
+                    "measuredAt",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessToken": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "tags": ["Body Measurements"]
+      },
+      "delete": {
+        "operationId": "BodyMeasurementsController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
           }
         },
         "security": [

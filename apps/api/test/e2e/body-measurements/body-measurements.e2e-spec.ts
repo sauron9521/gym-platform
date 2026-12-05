@@ -103,11 +103,14 @@ describe('Body Measurements (HTTP + PostgreSQL)', () => {
       measuredAt: '2026-11-08T10:30:00+02:00',
       notes: '  Morning  ',
     };
-    const res = await request(app.getHttpServer())
-      .post('/body-measurements')
-      .set('Cookie', firstCookie)
-      .send(body);
-    expect(res.status).toBe(201);
+    const http = request(app.getHttpServer());
+    const issued = await http.post('/auth/token').send({ email: firstEmail, password }).expect(200);
+    const res = await http
+      .post('/v1/body-measurements')
+      .set('Authorization', 'Bearer ' + String(issued.body.accessToken))
+      .send(body)
+      .expect('Cache-Control', 'no-store')
+      .expect(201);
     expect(res.body).toMatchObject({
       weightKg: 81.25,
       bodyFatPct: 14.5,
@@ -184,11 +187,14 @@ describe('Body Measurements (HTTP + PostgreSQL)', () => {
       .expect(200);
     const bearer = 'Bearer ' + String(issued.body.accessToken);
     const before = await prisma.bodyMeasurement.findUniqueOrThrow({ where: { id: measurementId } });
-    for (const id of [measurementId, randomUUID()]) {
-      const path = '/body-measurements/' + id;
-      await http.get(path).set('Authorization', bearer).expect(404);
-      await http.patch(path).set('Authorization', bearer).send({ weightKg: 72 }).expect(404);
-      await http.delete(path).set('Authorization', bearer).expect(404);
+    const ids = [measurementId, randomUUID()];
+    for (const base of ['/body-measurements', '/v1/body-measurements']) {
+      for (const id of ids) {
+        const path = base + '/' + id;
+        await http.get(path).set('Authorization', bearer).expect(404);
+        await http.patch(path).set('Authorization', bearer).send({ weightKg: 72 }).expect(404);
+        await http.delete(path).set('Authorization', bearer).expect(404);
+      }
     }
     expect(
       (await http.get('/body-measurements').set('Authorization', bearer).expect(200)).body.data,
@@ -230,7 +236,7 @@ describe('Body Measurements (HTTP + PostgreSQL)', () => {
     }
   });
 
-  it('retains owner isolation and leaves writes on the existing URIs', async () => {
+  it('retains owner isolation for versioned reads', async () => {
     const http = request(app.getHttpServer());
     const detailPath = '/v1/body-measurements/' + measurementId;
     const foreign = await http.get(detailPath).set('Cookie', secondCookie).expect(404);
@@ -256,19 +262,36 @@ describe('Body Measurements (HTTP + PostgreSQL)', () => {
       .set('Cookie', firstCookie)
       .expect(400);
     await http.get('/v2/body-measurements').set('Cookie', firstCookie).expect(404);
-    await http
-      .post('/v1/body-measurements')
-      .set('Cookie', firstCookie)
-      .send({ weightKg: 90 })
-      .expect(404);
-    await http.patch(detailPath).set('Cookie', firstCookie).send({ weightKg: 90 }).expect(404);
-    await http.delete(detailPath).set('Cookie', firstCookie).expect(404);
     await http.get(detailPath).set('Cookie', firstCookie).expect(200);
+  });
+
+  it('enforces authentication and origin checks for both write URI forms', async () => {
+    const http = request(app.getHttpServer());
+    const base = '/body-measurements';
+    const detail = base + '/' + measurementId;
+    for (const [method, path, body] of [
+      ['post', base, { weightKg: 90 }],
+      ['patch', detail, { weightKg: 90 }],
+      ['delete', detail, {}],
+    ] as const) {
+      for (const uri of [path, '/v1' + path]) {
+        await http[method](uri).send(body).expect('Cache-Control', 'no-store').expect(401);
+        await http[method](uri)
+          .set('Cookie', firstCookie)
+          .set('Origin', 'https://untrusted.example.test')
+          .send(body)
+          .expect(401);
+      }
+      await http[method]('/v2' + path)
+        .set('Cookie', firstCookie)
+        .send(body)
+        .expect(404);
+    }
   });
 
   it('supports partial update and prevents clearing the final metric', async () => {
     const update = await request(app.getHttpServer())
-      .patch(`/body-measurements/${measurementId}`)
+      .patch(`/v1/body-measurements/${measurementId}`)
       .set('Cookie', firstCookie)
       .send({ weightKg: 81.75, waistCm: null });
     expect(update.status).toBe(200);
@@ -291,6 +314,33 @@ describe('Body Measurements (HTTP + PostgreSQL)', () => {
     expect(invalid.status).toBe(400);
   });
 
+  it('keeps at least one metric when partial updates across URI forms race', async () => {
+    const http = request(app.getHttpServer());
+    const created = await http
+      .post('/body-measurements')
+      .set('Cookie', firstCookie)
+      .send({ weightKg: 81.75, waistCm: 82.25 })
+      .expect(201);
+    const path = '/body-measurements/' + String(created.body.id);
+    const versioned = '/v1' + path;
+    try {
+      const results = await Promise.all([
+        http.patch(path).set('Cookie', firstCookie).send({ weightKg: null }),
+        http.patch(versioned).set('Cookie', firstCookie).send({ waistCm: null }),
+      ]);
+      expect(results.map(({ status }) => status).sort((a, b) => a - b)).toEqual([200, 400]);
+      const winner = results.find(({ status }) => status === 200)!;
+      expect([
+        { weightKg: null, waistCm: 82.25 },
+        { weightKg: 81.75, waistCm: null },
+      ]).toContainEqual({ weightKg: winner.body.weightKg, waistCm: winner.body.waistCm });
+      await http.get(path).set('Cookie', firstCookie).expect(200, winner.body);
+      await http.get(versioned).set('Cookie', firstCookie).expect(200, winner.body);
+    } finally {
+      await http.delete(versioned).set('Cookie', firstCookie).expect(204);
+    }
+  });
+
   it('rejects invalid, empty and future-dated records', async () => {
     for (const body of [
       {},
@@ -301,23 +351,31 @@ describe('Body Measurements (HTTP + PostgreSQL)', () => {
       { weightKg: 80, userId: secondId },
       { weightKg: 80, measuredAt: '2099-01-01T00:00:00Z' },
     ]) {
-      const res = await request(app.getHttpServer())
-        .post('/body-measurements')
-        .set('Cookie', firstCookie)
-        .send(body);
-      expect(res.status).toBe(400);
+      for (const path of ['/body-measurements', '/v1/body-measurements']) {
+        await request(app.getHttpServer())
+          .post(path)
+          .set('Cookie', firstCookie)
+          .send(body)
+          .expect(400);
+      }
     }
   });
 
-  it('deletes own records with 204 and returns 404 afterward', async () => {
-    const res = await request(app.getHttpServer())
-      .delete(`/body-measurements/${measurementId}`)
-      .set('Cookie', firstCookie);
-    expect(res.status).toBe(204);
-    const after = await request(app.getHttpServer())
-      .get(`/body-measurements/${measurementId}`)
-      .set('Cookie', firstCookie);
-    expect(after.status).toBe(404);
+  it('deletes an owned record once when both URI forms race', async () => {
+    const http = request(app.getHttpServer());
+    const path = `/body-measurements/${measurementId}`;
+    const paths = [path, '/v1' + path];
+    const responses = await Promise.all(
+      paths.map((uri) =>
+        http.delete(uri).set('Cookie', firstCookie).expect('Cache-Control', 'no-store'),
+      ),
+    );
+    expect(responses.map(({ status }) => status).sort((a, b) => a - b)).toEqual([204, 404]);
+    expect(responses.find(({ status }) => status === 204)?.text).toBe('');
+    for (const uri of paths) {
+      await http.get(uri).set('Cookie', firstCookie).expect(404);
+    }
+    expect(await prisma.bodyMeasurement.findUnique({ where: { id: measurementId } })).toBeNull();
   });
   it('returns accurate private statistics and daily chart values', async () => {
     const stamp = (daysAgo: number, minutes = 0) =>
@@ -417,7 +475,7 @@ describe('Body Measurements (HTTP + PostgreSQL)', () => {
   it('preserves a legacy TRAINER account’s access to its own measurements and statistics', async () => {
     const http = request(app.getHttpServer());
     const created = await http
-      .post('/body-measurements')
+      .post('/v1/body-measurements')
       .set('Cookie', secondCookie)
       .send({ weightKg: 73.25, notes: 'Legacy trainer owner regression' })
       .expect(201);
@@ -425,7 +483,7 @@ describe('Body Measurements (HTTP + PostgreSQL)', () => {
     try {
       await http.get(`/body-measurements/${id}`).set('Cookie', secondCookie).expect(200);
       const updated = await http
-        .patch(`/body-measurements/${id}`)
+        .patch(`/v1/body-measurements/${id}`)
         .set('Cookie', secondCookie)
         .send({ weightKg: 74.25 })
         .expect(200);
@@ -438,7 +496,7 @@ describe('Body Measurements (HTTP + PostgreSQL)', () => {
       expect(statistics.body.latest).toMatchObject({ id, value: 74.25 });
       await http.get(`/body-measurements/${id}`).set('Cookie', firstCookie).expect(404);
     } finally {
-      await http.delete(`/body-measurements/${id}`).set('Cookie', secondCookie).expect(204);
+      await http.delete(`/v1/body-measurements/${id}`).set('Cookie', secondCookie).expect(204);
     }
   });
 

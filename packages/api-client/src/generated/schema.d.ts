@@ -1469,7 +1469,7 @@ export interface paths {
     };
     get: operations['BodyMeasurementsController_findMany_v1'];
     put?: never;
-    post?: never;
+    post: operations['BodyMeasurementsController_create_v1'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1534,10 +1534,10 @@ export interface paths {
     get: operations['BodyMeasurementsController_findOne_v1'];
     put?: never;
     post?: never;
-    delete?: never;
+    delete: operations['BodyMeasurementsController_remove_v1'];
     options?: never;
     head?: never;
-    patch?: never;
+    patch: operations['BodyMeasurementsController_update_v1'];
     trace?: never;
   };
   '/workout-analytics/summary': {
@@ -8247,6 +8247,58 @@ export interface operations {
       };
     };
   };
+  BodyMeasurementsController_create_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          weightKg?: number | null;
+          bodyFatPct?: number | null;
+          chestCm?: number | null;
+          waistCm?: number | null;
+          hipsCm?: number | null;
+          armCm?: number | null;
+          thighCm?: number | null;
+          /** Format: date-time */
+          measuredAt?: string;
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description Created body measurement; metrics are numbers or null. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            weightKg: number | null;
+            bodyFatPct: number | null;
+            chestCm: number | null;
+            waistCm: number | null;
+            hipsCm: number | null;
+            armCm: number | null;
+            thighCm: number | null;
+            notes: string | null;
+            /** Format: date-time */
+            measuredAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
   BodyMeasurementsController_statistics: {
     parameters: {
       query?: {
@@ -8495,6 +8547,79 @@ export interface operations {
     requestBody?: never;
     responses: {
       /** @description Body measurement. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            weightKg: number | null;
+            bodyFatPct: number | null;
+            chestCm: number | null;
+            waistCm: number | null;
+            hipsCm: number | null;
+            armCm: number | null;
+            thighCm: number | null;
+            notes: string | null;
+            /** Format: date-time */
+            measuredAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+    };
+  };
+  BodyMeasurementsController_remove_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  BodyMeasurementsController_update_v1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          weightKg?: number | null;
+          bodyFatPct?: number | null;
+          chestCm?: number | null;
+          waistCm?: number | null;
+          hipsCm?: number | null;
+          armCm?: number | null;
+          thighCm?: number | null;
+          /** Format: date-time */
+          measuredAt?: string;
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description Updated body measurement. */
       200: {
         headers: {
           [name: string]: unknown;

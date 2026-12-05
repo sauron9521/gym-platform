@@ -142,5 +142,11 @@ void native.GET('/v1/body-measurements/{id}', { params: { path: { id: 'measureme
 void browser.GET('/body-measurements');
 void native.GET('/body-measurements/statistics');
 void native.GET('/body-measurements/{id}', { params: { path: { id: 'measurement-id' } } });
-// @ts-expect-error - versioned body measurement writes are not published
 void native.POST('/v1/body-measurements', { body: { weightKg: 80 } });
+void browser.PATCH('/v1/body-measurements/{id}', {
+  params: { path: { id: 'measurement-id' } },
+  body: { waistCm: null },
+});
+void native.DELETE('/v1/body-measurements/{id}', { params: { path: { id: 'measurement-id' } } });
+// @ts-expect-error - v2 body measurement writes are outside the supported contract
+void native.POST('/v2/body-measurements', { body: { weightKg: 80 } });
