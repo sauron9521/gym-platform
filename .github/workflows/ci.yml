@@ -21,11 +21,11 @@ concurrency:
 jobs:
   changes:
     name: CI / Determine affected workspaces
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       full: ${{ steps.select.outputs.full }}
-      frontend_reuse: ${{ steps.select.outputs.full == 'true' && !(github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted') }}
+      frontend_reuse: ${{ steps.select.outputs.full == 'true' }}
       api: ${{ steps.select.outputs.api }}
       web: ${{ steps.select.outputs.web }}
       landing: ${{ steps.select.outputs.landing }}
@@ -66,7 +66,7 @@ jobs:
   tooling-contracts:
     name: Tooling contracts / Vitest Node 24
     needs: changes
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
@@ -120,7 +120,7 @@ jobs:
     name: Infrastructure contracts / isolated fixtures
     needs: changes
     if: needs.changes.outputs.infra_contracts == 'true'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
@@ -148,7 +148,7 @@ jobs:
     name: Staging contracts / isolated fixtures
     needs: changes
     if: needs.changes.outputs.staging_contracts == 'true'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
@@ -194,7 +194,7 @@ jobs:
     name: Recovery contracts / isolated fixtures
     needs: changes
     if: needs.changes.outputs.recovery_contracts == 'true'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
@@ -236,7 +236,7 @@ jobs:
       matrix:
         shard: [1, 2]
     # Reuse the version-matched image validated by Web integration E2E.
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
     timeout-minutes: 20
@@ -285,7 +285,7 @@ jobs:
     name: Admin / Browser Cookie & Proxy E2E (Chromium)
     needs: changes
     if: needs.changes.outputs.admin_browser == 'true'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     container:
       # Reuse the version-pinned image used for existing browser tests.
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
@@ -352,7 +352,7 @@ jobs:
     name: Landing / Browser E2E (Chromium)
     needs: changes
     if: needs.changes.outputs.landing == 'true'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
     timeout-minutes: 15
@@ -381,7 +381,7 @@ jobs:
     name: Landing Docker / Node 24
     needs: changes
     if: needs.changes.outputs.landing == 'true' && needs.changes.outputs.frontend_reuse == 'false'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -399,7 +399,7 @@ jobs:
     name: Athlete Web Docker / Node 24
     needs: changes
     if: needs.changes.outputs.web == 'true' && needs.changes.outputs.frontend_reuse == 'false'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -417,7 +417,7 @@ jobs:
     name: Trainer Web Docker / Node 24
     needs: changes
     if: needs.changes.outputs.trainer == 'true' && needs.changes.outputs.frontend_reuse == 'false'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -435,7 +435,7 @@ jobs:
     name: Admin Web Docker / Node 24
     needs: changes
     if: needs.changes.outputs.admin == 'true' && needs.changes.outputs.frontend_reuse == 'false'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -453,7 +453,7 @@ jobs:
     name: Quality workspaces / Node 24
     needs: changes
     if: needs.changes.result == 'success'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       # Build-time fixture only. Production deployment must supply the real API origin.
@@ -480,7 +480,6 @@ jobs:
             echo "source=$source"
             echo "day=$(date -u +%F)"
             echo "node=$(node -p 'process.version')"
-            echo "graph=${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json', 'turbo.json', 'apps/**/package.json', 'packages/**/package.json', 'tooling/**/package.json') }}"
           } >> "$GITHUB_OUTPUT"
 
       - name: Restore turbo build cache
@@ -532,15 +531,6 @@ jobs:
           for dir in .turbo/cache apps/athlete/.next/cache apps/website/.next/cache apps/admin/.next/cache apps/trainer/.next/cache; do
             if [ -d "$dir" ]; then du -sh "$dir"; fi
           done
-
-      - name: Restore persistent local build caches
-        if: needs.changes.outputs.workspaces == 'true' && runner.environment == 'self-hosted'
-        continue-on-error: true
-        env:
-          CI_BUILD_CACHE_GRAPH: ${{ steps.build-cache-identity.outputs.graph }}
-          CI_BUILD_CACHE_NODE: ${{ steps.build-cache-identity.outputs.node }}
-          CI_BUILD_CACHE_NEXT: ${{ (needs.changes.outputs.full == 'true' || needs.changes.outputs.web == 'true' || needs.changes.outputs.landing == 'true' || needs.changes.outputs.trainer == 'true' || needs.changes.outputs.admin == 'true') }}
-        run: bash scripts/ci-local-cache.sh restore-build
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -656,20 +646,11 @@ jobs:
             apps/trainer/.next/cache
           key: ${{ steps.next-build-cache.outputs.cache-primary-key }}
 
-      - name: Save persistent local build caches
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.workspaces == 'true' && runner.environment == 'self-hosted'
-        continue-on-error: true
-        env:
-          CI_BUILD_CACHE_GRAPH: ${{ steps.build-cache-identity.outputs.graph }}
-          CI_BUILD_CACHE_NODE: ${{ steps.build-cache-identity.outputs.node }}
-          CI_BUILD_CACHE_NEXT: ${{ (needs.changes.outputs.full == 'true' || needs.changes.outputs.web == 'true' || needs.changes.outputs.landing == 'true' || needs.changes.outputs.trainer == 'true' || needs.changes.outputs.admin == 'true') }}
-        run: bash scripts/ci-local-cache.sh save-build
-
   monitoring-shadow:
     name: Monitoring shadow / Offline validation
     needs: changes
     if: needs.changes.outputs.monitoring_shadow == 'true'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       ALLOY_IMAGE: grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189
@@ -720,7 +701,7 @@ jobs:
       - staging-contracts
       - recovery-contracts
     if: always()
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 5
 
     steps:
@@ -787,6 +768,7 @@ jobs:
           # Full hosted runs reuse the exact rehearsal images for all four smoke
           # suites. The API Docker job must succeed and standalone jobs must skip.
           test "$FULL_REQUIRED" = true || test "$FULL_REQUIRED" = false
+          test "$FRONTEND_REUSE" = "$FULL_REQUIRED"
           if [ "$FRONTEND_REUSE" = true ]; then
             test "$FULL_REQUIRED" = true
             test "$API_REQUIRED" = true
@@ -870,7 +852,7 @@ jobs:
     name: API Coverage / Critical modules
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 25
 
     steps:
@@ -921,7 +903,7 @@ jobs:
   dependency-security:
     name: Dependency vulnerability audit
     # Fresh advisory data is required even for source-only and docs-only PRs.
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
@@ -929,10 +911,6 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-
-      - name: Configure persistent self-hosted package caches
-        if: runner.environment == 'self-hosted'
-        run: bash scripts/ci-local-cache.sh pnpm
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
@@ -954,7 +932,7 @@ jobs:
     name: API Operations / Backup and monitoring
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
 
     steps:
@@ -1026,7 +1004,7 @@ jobs:
     name: API Staging / Signed GHCR offline contracts
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
@@ -1048,7 +1026,7 @@ jobs:
     name: API Readiness / Verified release NO-GO
     needs: [changes, tooling-contracts]
     if: needs.changes.outputs.api == 'true'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
@@ -1071,7 +1049,7 @@ jobs:
     name: API Migration / Source inventory and cutover NO-GO
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
@@ -1097,7 +1075,7 @@ jobs:
     name: API Observability / HTTP, Redis and Docker
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 25
 
     steps:
@@ -1144,7 +1122,7 @@ jobs:
     name: API Docker / Node 24
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 35
 
     steps:
@@ -1174,21 +1152,12 @@ jobs:
         run: docker compose -f infra/docker/compose.prod.yaml config --quiet
 
       # Build both targets in one BuildKit graph on the disposable hosted runner.
-      # Keep the sequential path on self-hosted machines until measured there.
       - name: Build runtime and migration images together (no deployment)
         if: runner.environment == 'github-hosted'
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           docker buildx bake --builder default --file infra/docker/ci-api-bake.hcl --load --progress plain runtime migrate
-
-      - name: Build production runtime image (no deployment)
-        if: runner.environment == 'self-hosted'
-        run: docker build -f apps/api/Dockerfile --target runtime --label "org.opencontainers.image.revision=$GITHUB_SHA" --label org.ovranto.ci.target=runtime -t ovranto-api:runtime-ci .
-
-      - name: Build one-shot migration image (no migration execution)
-        if: runner.environment == 'self-hosted'
-        run: docker build -f apps/api/Dockerfile --target migrate --label "org.opencontainers.image.revision=$GITHUB_SHA" --label org.ovranto.ci.target=migrate -t ovranto-api:migrate-ci .
 
       - name: Rehearse full stack with disposable database (no deployment)
         if: needs.changes.outputs.full == 'true'
@@ -1233,7 +1202,7 @@ jobs:
     name: API e2e suite / PostgreSQL 17
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 35
     # Independent runners provide separate PostgreSQL test databases.
     # The Vitest E2E sequencer balances test durations across these two jobs.
@@ -1397,7 +1366,7 @@ jobs:
     name: API e2e / PostgreSQL 17
     needs: [changes, api-e2e-suite, api-coverage]
     if: always()
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 5
 
     steps:

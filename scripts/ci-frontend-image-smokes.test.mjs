@@ -99,11 +99,7 @@ test('smoke failure and post-smoke identity change fail closed', () => {
 test('full hosted reuse routes standalone skips and retains all standalone commands for other runs', () => {
   const w = parse(readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8'));
   const route = w.jobs.changes.outputs.frontend_reuse;
-  assert.equal(
-    route,
-    '$' +
-      "{{ steps.select.outputs.full == 'true' && !(github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted') }}",
-  );
+  assert.equal(route, '$' + "{{ steps.select.outputs.full == 'true' }}");
   for (const [service, app] of Object.entries(apps)) {
     const job = w.jobs[service + '-docker'];
     assert.equal(

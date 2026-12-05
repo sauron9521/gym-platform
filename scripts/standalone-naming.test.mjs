@@ -80,10 +80,10 @@ test('API mutable image tags are aligned with CI and source Compose without chan
   assert.match(compose, /^  avatars:$/m);
   for (const target of ['runtime', 'migrate']) {
     assert.match(compose, new RegExp('image: ovranto-api:' + target + '-local'));
-    assert.match(
-      workflow,
-      new RegExp('--target ' + target + ' [^\\n]*-t ovranto-api:' + target + '-ci'),
-    );
+    const bake = read('infra/docker/ci-api-bake.hcl');
+    const targetBlock = bake.split('target "' + target + '" {')[1];
+    assert.ok(targetBlock);
+    assert.ok(targetBlock.includes('tags     = ["ovranto-api:' + target + '-ci"]'));
     assert.ok(workflow.includes('ovranto-api:' + target + '-ci -ec'));
   }
   assert.match(read('infra/docker/compose.digest.prod.yaml'), /DEPLOY_RUNTIME_IMAGE:\?/);

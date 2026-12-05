@@ -19,7 +19,7 @@ concurrency:
 jobs:
   changes:
     name: Web integration / Determine affected workspaces
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       run: ${{ steps.select.outputs.full == 'true' || steps.select.outputs.api == 'true' || steps.select.outputs.web == 'true' || steps.select.outputs.trainer == 'true' || steps.select.outputs.client == 'true' }}
@@ -53,7 +53,7 @@ jobs:
         shard: [1, 2, 3, 4]
     # Each shard gets its own isolated runner, Playwright image and disposable PostgreSQL service.
     # The versioned image contains Chromium and its system dependencies; no APT installation per shard.
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
     timeout-minutes: 15
@@ -118,7 +118,7 @@ jobs:
     name: Web / Real API and PostgreSQL
     needs: [changes, browser-api-suite]
     if: always()
-    runs-on: ${{ github.event.repository.private && vars.OVRANTO_CI_RUNNER == 'self-hosted' && 'ovranto-ci' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Enforce affected browser suite result (fail closed)

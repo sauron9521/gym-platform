@@ -2,15 +2,6 @@ name: CI / Runner benchmark
 
 on:
   workflow_dispatch:
-    inputs:
-      include_self_hosted:
-        description: Include the online dedicated CI runner
-        type: boolean
-        default: false
-      confirmation:
-        description: Enter BENCHMARK_DEDICATED_CI only when the dedicated runner is ready
-        type: string
-        default: ''
 
 permissions:
   contents: read
@@ -21,13 +12,9 @@ concurrency:
 
 jobs:
   benchmark:
-    name: Runner benchmark / ${{ matrix.kind }}
-    if: github.repository == 'sauron9521/ovranto' && github.ref == 'refs/heads/main' && (!inputs.include_self_hosted || inputs.confirmation == 'BENCHMARK_DEDICATED_CI')
-    strategy:
-      fail-fast: false
-      matrix:
-        kind: ${{ fromJSON(inputs.include_self_hosted && '["github-hosted","self-hosted"]' || '["github-hosted"]') }}
-    runs-on: ${{ fromJSON(matrix.kind == 'self-hosted' && '["self-hosted","linux","x64","ovranto-ci"]' || '["ubuntu-latest"]') }}
+    name: Runner benchmark / github-hosted
+    if: github.repository == 'sauron9521/ovranto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout trusted main
@@ -37,19 +24,15 @@ jobs:
 
       - name: Verify runner isolation and exact source
         env:
-          EXPECTED_RUNNER: ${{ matrix.kind }}
           ACTUAL_RUNNER: ${{ runner.environment }}
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = 1455816474
           test "$GITHUB_EVENT_NAME" = workflow_dispatch
           test "$GITHUB_REF" = refs/heads/main
-          test "$EXPECTED_RUNNER" = "$ACTUAL_RUNNER"
+          test "$ACTUAL_RUNNER" = github-hosted
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(id -u)" -ne 0
-          if [ "$ACTUAL_RUNNER" = self-hosted ]; then
-            test "$(hostname)" = ovranto-ci-01
-          fi
 
       - name: Set up exact benchmark Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
