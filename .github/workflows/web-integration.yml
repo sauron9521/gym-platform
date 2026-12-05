@@ -84,7 +84,7 @@ jobs:
           persist-credentials: false
       - name: Set up OVRANTO workspace
         uses: ./.github/actions/setup-workspace
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter ovranto --filter @ovranto/api... --filter @ovranto/athlete... --filter @ovranto/trainer... install --frozen-lockfile
       # The inventory test covers all four shards, independent of the current shard.
       - name: Verify all specs are assigned to exactly one CI shard
         if: matrix.shard == 1

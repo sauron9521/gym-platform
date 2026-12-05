@@ -41,7 +41,9 @@ test('persistent caches are selected only for self-hosted Linux jobs; hosted and
   for (const name of ['ci.yml', 'web-integration.yml']) {
     for (const job of Object.values(readWorkflow(name).jobs)) {
       const steps = job.steps ?? [];
-      const installs = steps.filter((step) => step.run?.includes('pnpm install'));
+      const installs = steps.filter((step) =>
+        /^pnpm (?:--filter [^ ]+ )*install --frozen-lockfile$/.test(step.run ?? ''),
+      );
       if (!installs.length) continue;
       const setup = steps.findIndex((step) => step.uses === './.github/actions/setup-workspace');
       const checkout = steps.findIndex((step) => step.uses?.startsWith('actions/checkout@'));

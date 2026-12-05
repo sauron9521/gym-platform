@@ -365,3 +365,41 @@ tags. Both exact-source and target labels, image contents, Node 24
 and non-root execution passed. Temporary image tags were removed.
 This is not a controlled comparison to hosted timing; the full
 rehearsal was not run locally.
+
+## Focused frozen dependency installs (CIO16)
+
+API and browser jobs now install the root workspace (`ovranto`) and
+their explicit application/package scopes using pnpm's transitive
+`...` selector, with the original frozen lockfile. Root tooling and
+workspace development dependencies remain available; the shared setup
+action and runner-specific pnpm stores are unchanged. API E2E includes
+the API client generator for the OpenAPI contract gate. Real API Web
+integration includes Trainer because selected browser tests start its
+Next.js server. Full graph tooling, workspace quality, infrastructure
+contracts and Windows jobs retain full installs. No node_modules cache,
+shared database, omitted lockfile verification or release change.
+
+Fresh local Linux checkouts at `470518bd06d84c65f6265a0e535e508e01b6fe9a`,
+Node 24.22.3 and pnpm 12.18.0, warm content-addressable store, offline
+frozen installs:
+
+| Profile                 | Workspaces | Added packages | node_modules (du -sh) |
+| ----------------------- | ---------: | -------------: | --------------------: |
+| Full                    |         13 |           1541 |                  1.8G |
+| API                     |          4 |            847 |                  767M |
+| API + API client        |          5 |            869 |                  781M |
+| Athlete                 |          8 |            609 |                  782M |
+| Website                 |          5 |            572 |                  689M |
+| API + Admin             |          9 |            926 |                  1.2G |
+| API + Athlete + Trainer |         10 |            931 |                  1.2G |
+
+Local checks: API generation/build, API E2E typecheck, API client
+generator executable and Docker/migration contracts; Athlete lint/typecheck
+and browser inventory; Website browser inventory; Admin API build and
+both browser inventories; real Web API build, shard inventory, browser
+inventory and Trainer typecheck. The real browser inventory used matching
+disposable database URLs for configuration validation only (no database
+access). Complete E2E/coverage execution remains required in hosted CI.
+The local warm-store measurements prove reduced installation footprint,
+not a hosted runtime or billed-minute saving. Compare the install steps
+on equivalent successful main jobs before extending scope.
