@@ -1231,3 +1231,12 @@ are rejected. No classification grants permission to install, recover,
 retry, alter approvals or deploy. In all cases the administrator must
 independently review the original evidence. Durable trusted state and
 the operational recovery procedure are not implemented by this model.
+
+### Package-review acceptance boundary
+
+The [2026-12-05 installer package acceptance audit](../../docs/audits/notebook-installer-package-acceptance-2026-12-05.md)
+records the real signed-package review and fixture-level audit results.
+The package-review development slice does not close trusted host state,
+administrative change acceptance or the failed first-install incident.
+These remain independent NO-GO gates; no new execution procedure is
+provided by the audit.
