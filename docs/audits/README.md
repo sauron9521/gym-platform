@@ -57,3 +57,5 @@ Preserve original measurements, SHAs, run IDs, dates and caveats when relocating
 [Architecture Governance acceptance reconciliation — 2026-12-02 (AAR15.1)](architecture-governance-acceptance-reconciliation-2026-12-02.md) — 100 work-group dispositions, 15 acceptance gates and existing issue ownership; final owner acceptance remains pending.
 
 [AAR15.2a — Public contract and boundary reconciliation](architecture-public-contracts-reconciliation-2026-12-02.md) — scoped Analytics capability-reader migration, graph enforcement and actual shared-package consumers.
+
+[CI optimization acceptance — 2026-12-05 (CIO13)](ci-optimization-acceptance-2026-12-05.md) — 64 actual GitHub Actions runs, storage inventory and partial acceptance; steady-state performance and self-hosted evidence remain pending.
