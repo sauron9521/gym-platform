@@ -1097,3 +1097,23 @@ Preserve the consumed approval and incident logs. A new installation
 requires owner-reviewed empty-target inventory, an approved trusted
 code update, and fresh explicit authorization. Phase logging alone
 does not fix the original failure or relax any trust gate.
+
+### Failed-install review boundary
+
+The read-only entrypoint `scripts/staging-home-failed-install.mjs review-local`
+is restricted to the trusted root-owned installation. It checks for an
+inactive local edge, no pending approval or operation lock, absent local
+acceptance, empty staging resources, no staging firewall and a valid
+release-bound recovery review. Its only output on success is a projected
+review candidate with the consumed approval SHA-256, target source SHA,
+unknown original failure cause and explicit false authorization flags.
+An expired consumed approval remains historical evidence.
+
+This is a point-in-time inventory, not a reservation, retry, archive
+operation, or remote Cloudflare audit. It does not clear the consumed
+approval, create a new approval, delete resources or invoke installation.
+A partial installation, stale lock or accepted runtime requires separate
+owner assessment. Keep original incident logs and the spent approval;
+any archive operation and subsequent installation require independent
+review and fresh authorization. Existing installation gates remain
+unchanged.
