@@ -1,3 +1,5 @@
+import { readCompatibleFetchRoute } from '@ovranto/api-client';
+
 import { getAdminApiOrigin, readConfiguredApiOrigin } from './upstream.mjs';
 
 const PAGE_LIMIT = 20;
@@ -151,12 +153,17 @@ export async function readAdminDirectory(
     const query = new URLSearchParams({ page: String(filters.page), limit: String(PAGE_LIMIT) });
     if (filters.search) query.set('search', filters.search);
     if (filters.role) query.set('role', filters.role);
-    const response = await send(origin + '/admin/users?' + query.toString(), {
-      headers: { cookie: cookieHeader, accept: 'application/json' },
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-    });
+    const legacyPath = '/admin/users';
+    const versionedPath = '/v1' + legacyPath;
+    const signal = AbortSignal.timeout(5000);
+    const response = await readCompatibleFetchRoute(versionedPath, signal, (versioned) =>
+      send(origin + (versioned ? versionedPath : legacyPath) + '?' + query.toString(), {
+        headers: { cookie: cookieHeader, accept: 'application/json' },
+        cache: 'no-store',
+        redirect: 'error',
+        signal,
+      }),
+    );
     if (response.status === 401) return { kind: 'unauthenticated' };
     if (response.status === 403) return { kind: 'forbidden' };
     if (response.status !== 200) return { kind: 'unavailable' };

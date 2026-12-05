@@ -29,7 +29,7 @@ http.createServer((req,res)=>{
     return;
   }
   const session=(req.headers.cookie||'').match(/(?:^|;\s*)__Host-admin-sid=([^;]+)/)?.[1];
-  if(path==='/auth/admin-session'){
+  if(path==='/auth/admin-session'||path==='/v1/auth/admin-session'){
     if(!session||['pending','expired'].includes(session))return send(401,{denied:true});
     if(session==='athlete')return send(200,{id:'ordinary',role:'ATHLETE'});
     if(session==='outage')return send(503,{denied:true});
@@ -38,7 +38,7 @@ http.createServer((req,res)=>{
     return send(200,{id:'fixture-admin',role:'ADMIN'});
   }
   if(path==='/health/ready'){counts.health++;return send(200,{status:'ok'});}
-  if(path==='/admin/users'){
+  if(path==='/admin/users'||path==='/v1/admin/users'){
     counts.directory++;
     if(session!=='approved')return send(403,{denied:true});
     return send(200,{data:[{id:'00000000-0000-4000-8000-000000000001',email:'private-operator@example.test',role:'ATHLETE',status:'ACTIVE',createdAt:'2026-11-01T00:00:00.000Z'}],meta:{total:1,skip:0,take:20,totalPages:1}});

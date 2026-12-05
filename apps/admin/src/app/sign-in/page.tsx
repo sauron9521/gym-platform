@@ -1,6 +1,6 @@
 'use client';
 
-import { createBrowserSessionClient } from '@ovranto/api-client';
+import { createBrowserSessionClient, readCompatibleApiRoute } from '@ovranto/api-client';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
@@ -41,7 +41,11 @@ export default function AdminSignInPage() {
         return;
       }
 
-      const verified = await api.GET('/auth/admin-session');
+      const verified = await readCompatibleApiRoute(
+        '/v1/auth/admin-session',
+        undefined,
+        (versioned) => api.GET(versioned ? '/v1/auth/admin-session' : '/auth/admin-session'),
+      );
       if (verified.response.status !== 200 || verified.data?.role !== 'ADMIN') {
         await api.POST('/auth/admin-sign-out').catch(() => undefined);
         setError(admin('forbidden'));

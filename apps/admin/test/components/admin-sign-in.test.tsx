@@ -7,7 +7,8 @@ const { post, get, router } = vi.hoisted(() => ({
   router: { replace: vi.fn(), refresh: vi.fn() },
 }));
 
-vi.mock('@ovranto/api-client', () => ({
+vi.mock('@ovranto/api-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@ovranto/api-client')>()),
   createBrowserSessionClient: () => ({ POST: post, GET: get }),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
@@ -35,7 +36,7 @@ describe('Admin sign-in with same-origin cookie session', () => {
     vi.resetAllMocks();
   });
 
-  it('verifies admin-purpose cookie via GET /auth/admin-session before opening the Admin page', async () => {
+  it('verifies admin-purpose cookie via GET /v1/auth/admin-session before opening the Admin page', async () => {
     post.mockResolvedValue({ response: { status: 200 }, data: { mfaRequired: false } });
     get.mockResolvedValue({ response: { status: 200 }, data: { role: 'ADMIN' } });
     render(<AdminSignInPage />);
@@ -46,7 +47,35 @@ describe('Admin sign-in with same-origin cookie session', () => {
     expect(post).toHaveBeenCalledWith('/auth/admin-login', {
       body: { email: 'admin@example.test', password: 'password-example' },
     });
-    expect(get).toHaveBeenCalledWith('/auth/admin-session');
+    expect(get).toHaveBeenCalledExactlyOnceWith('/v1/auth/admin-session');
+  });
+
+  it('verifies the legacy session once when the v1 route is missing', async () => {
+    post.mockResolvedValue({ response: { status: 200 }, data: { mfaRequired: false } });
+    get
+      .mockResolvedValueOnce({
+        response: { status: 404 },
+        error: { message: 'Cannot GET /v1/auth/admin-session' },
+      })
+      .mockResolvedValueOnce({ response: { status: 200 }, data: { role: 'ADMIN' } });
+    render(<AdminSignInPage />);
+
+    submit();
+    await waitFor(() => expect(router.replace).toHaveBeenCalledExactlyOnceWith('/'));
+    expect(get.mock.calls).toEqual([['/v1/auth/admin-session'], ['/auth/admin-session']]);
+    expect(post).toHaveBeenCalledOnce();
+  });
+
+  it('denies an unauthorized v1 session without trying the old route', async () => {
+    post.mockResolvedValue({ response: { status: 200 }, data: { mfaRequired: false } });
+    get.mockResolvedValueOnce({ response: { status: 401 } });
+    render(<AdminSignInPage />);
+
+    submit();
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('admin.forbidden'));
+    expect(get).toHaveBeenCalledExactlyOnceWith('/v1/auth/admin-session');
+    expect(post).toHaveBeenLastCalledWith('/auth/admin-sign-out');
+    expect(router.replace).not.toHaveBeenCalled();
   });
 
   it('denies non-ADMIN role and tries to discard the new session', async () => {

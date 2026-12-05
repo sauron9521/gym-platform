@@ -76,7 +76,10 @@ const server = createServer(async (request, response) => {
 
   const token = cookie(request, adminCookie);
   const session = sessions.get(token);
-  if (request.method === 'GET' && path === '/auth/admin-session') {
+  if (
+    request.method === 'GET' &&
+    (path === '/auth/admin-session' || path === '/v1/auth/admin-session')
+  ) {
     if (!session || session.pending) return send(response, 401, { message: 'Unauthorized' });
     return send(response, 200, { id: '00000000-0000-4000-8000-000000000009', role: 'ADMIN' });
   }

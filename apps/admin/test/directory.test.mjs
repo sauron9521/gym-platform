@@ -64,7 +64,7 @@ test('operator directory sends credentials to fixed trusted internal API only, n
   });
 
   assert.deepEqual(result, { kind: 'ready', ...payload });
-  assert.equal(seenUrl, endpoint + '/admin/users?page=2&limit=20&search=exa&role=TRAINER');
+  assert.equal(seenUrl, endpoint + '/v1/admin/users?page=2&limit=20&search=exa&role=TRAINER');
   assert.equal(options.headers.cookie, 'sid=secret');
   assert.equal(options.headers.accept, 'application/json');
   assert.equal(options.cache, 'no-store');
@@ -147,4 +147,35 @@ test('unexpected account fields or meta cause fail closed with no PII exposed', 
     ),
     { kind: 'unavailable' },
   );
+});
+
+test('falling back on an older API preserves filters and the trusted cookie request', async () => {
+  const calls = [];
+  const result = await readAdminDirectory(
+    'sid=opaque',
+    filters,
+    endpoint,
+    async (input, options) => {
+      const url = new URL(input);
+      calls.push({ url, options });
+      if (url.pathname.startsWith('/v1/')) {
+        return Response.json(
+          { message: 'Cannot GET ' + url.pathname + url.search },
+          { status: 404 },
+        );
+      }
+      return Response.json(payload);
+    },
+  );
+  assert.equal(result.kind, 'ready');
+  assert.deepEqual(
+    calls.map(({ url }) => url.pathname),
+    ['/v1/admin/users', '/admin/users'],
+  );
+  assert.equal(calls[0].url.search, calls[1].url.search);
+  assert.equal(calls[0].url.origin, calls[1].url.origin);
+  assert.deepEqual(calls[0].options, calls[1].options);
+  assert.equal(calls[1].options.headers.cookie, 'sid=opaque');
+  assert.equal(calls[1].options.cache, 'no-store');
+  assert.equal(calls[1].options.redirect, 'error');
 });

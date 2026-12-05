@@ -11,7 +11,7 @@ Admin uses a dedicated admin-purpose cookie and session verification, independen
 2. Set `ADMIN_APP_URL=http://localhost:3003` in the **API** environment,
    then restart the Admin and API processes. Production requires HTTPS.
 3. Open `http://localhost:3003/sign-in` and sign in with an existing
-   administrator account. The client posts to `POST /auth/admin-login` and verifies `GET /auth/admin-session`; the Admin home page verifies the dedicated session **again on the server**. Pending MFA is denied rather than treated as authorized.
+   administrator account. The client posts to `POST /auth/admin-login` and verifies `GET /v1/auth/admin-session`; the Admin home page verifies the dedicated session **again on the server**. Pending MFA is denied rather than treated as authorized.
 
 ## Current routes
 
@@ -44,7 +44,7 @@ make this Admin console ready for production.
 ## Admin Users directory UI (#387, follow-up to #592)
 
 The `/users` route verifies the Admin session on the Next.js server **before**
-requesting `GET /admin/users` from a fixed, server-only NestJS origin. The API
+requesting `GET /v1/admin/users` from a fixed, server-only NestJS origin. The API
 independently requires `admin.accounts.read` (persisted ADMIN role **and** explicit
 `SUPERADMIN_USER_IDS` allowlist); ordinary ADMIN sessions receive 403. No session
 cookie, raw API response or upstream address is sent to browser JavaScript.

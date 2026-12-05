@@ -310,6 +310,26 @@ describe('OpenAPI / HTTP contract regression (PostgreSQL)', () => {
         document,
       );
       expect(sessions.body[0].current).toBe(true);
+      const versionedSessions = await http
+        .get('/v1/auth/sessions')
+        .set('Cookie', cookie!)
+        .expect('Cache-Control', 'no-store')
+        .expect(200);
+      assertValidResponse(
+        versionedSessions.body,
+        responseSchema(document, '/v1/auth/sessions', 'get', 200),
+        document,
+      );
+      expect(versionedSessions.body).toEqual([
+        expect.objectContaining({
+          id: sessions.body[0].id,
+          createdAt: sessions.body[0].createdAt,
+          current: true,
+        }),
+      ]);
+      await http.get('/v1/auth/sessions').expect('Cache-Control', 'no-store').expect(401);
+      await http.get('/v2/auth/sessions').set('Cookie', cookie!).expect(404);
+
       const created = await http
         .post('/body-measurements')
         .set('Cookie', cookie!)
@@ -553,6 +573,8 @@ describe('OpenAPI / HTTP contract regression (PostgreSQL)', () => {
     ['/users/me', 'UsersController_me'],
     ['/users/me/capabilities', 'UsersController_myCapabilities'],
     ['/users/me/preferences/workouts', 'UsersController_myWorkoutPreferences'],
+    ['/auth/admin-session', 'SessionsController_adminSession'],
+    ['/auth/sessions', 'SessionsController_list'],
     ['/users/me/notification-settings', 'NotificationSettingsController_get'],
     ['/admin/users', 'AdminUsersController_list'],
     ['/admin/users/{userId}', 'AdminUsersController_detail'],
