@@ -16,6 +16,7 @@ import { useTestDatabase } from '../../utility/test-db-helper.js';
 
 describe('Notification inbox HTTP + PostgreSQL', () => {
   const path = '/notifications';
+  const v1Path = '/v1' + path;
   const owner = randomUUID();
   const other = randomUUID();
   const password = 'Test-only inbox password!';
@@ -29,9 +30,9 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
     return request(app.getHttpServer());
   }
   const get = (url = path) => http().get(url).set('Cookie', cookie);
-  const mark = (id: string) =>
+  const mark = (id: string, base = path) =>
     http()
-      .patch(path + '/' + id + '/read')
+      .patch(base + '/' + id + '/read')
       .set('Cookie', cookie);
 
   async function seed(
@@ -114,12 +115,16 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
     await http()
       .get(path + '/unread-count')
       .expect(401);
-    await http()
-      .patch(path + '/' + randomUUID() + '/read')
-      .expect(401);
-    await http()
-      .post(path + '/read-all')
-      .expect(401);
+    for (const uri of [path, v1Path]) {
+      await http()
+        .patch(uri + '/' + randomUUID() + '/read')
+        .expect('Cache-Control', 'no-store')
+        .expect(401);
+      await http()
+        .post(uri + '/read-all')
+        .expect('Cache-Control', 'no-store')
+        .expect(401);
+    }
   });
 
   it('returns only safe owner projections to cookie and bearer clients', async () => {
@@ -149,10 +154,12 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
       await get(path + '/' + id)
         .expect('Cache-Control', 'no-store')
         .expect(404);
-      await http()
-        .patch(path + '/' + id + '/read')
-        .set('Authorization', bearer)
-        .expect(404);
+      for (const uri of [path, v1Path]) {
+        await http()
+          .patch(uri + '/' + id + '/read')
+          .set('Authorization', bearer)
+          .expect(404);
+      }
     }
     expect((await get(path + '/unread-count').expect(200)).body).toEqual({ count: 1 });
     for (const [route, payload] of [
@@ -168,10 +175,6 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
       await get(v1).set('x-inbox-audience', 'trainer').expect(403);
     }
     await get('/v1' + path + '/' + foreign.id).expect(404);
-    await http()
-      .post('/v1' + path + '/read-all')
-      .set('Cookie', cookie)
-      .expect(404);
 
     expect(
       await prisma.notification.count({
@@ -210,9 +213,13 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
     const expired = await seed(owner, { expiresAt: new Date(0) });
     const unknown = await seed(owner, { type: 'unknown.private.event' });
     await mark(first.id).set('Origin', 'https://untrusted.example.test').expect(401);
-    const [a, b] = await Promise.all([mark(first.id).expect(200), mark(first.id).expect(200)]);
+    await mark(first.id, v1Path).set('Origin', 'https://untrusted.example.test').expect(401);
+    const [a, b] = await Promise.all([
+      mark(first.id).expect(200),
+      mark(first.id, v1Path).expect('Cache-Control', 'no-store').expect(200),
+    ]);
     expect(a.body.readAt).toBeTruthy();
-    expect(b.body.readAt).toBe(a.body.readAt);
+    expect(b.body).toEqual(a.body);
     expect(
       (await get(path + '?unread=true').expect(200)).body.data.map((r: { id: string }) => r.id),
     ).toEqual([second.id]);
@@ -223,8 +230,9 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
     ).toEqual([first.id]);
     expect((await get(path + '?category=PROGRAM').expect(200)).body.data).toEqual([]);
     await http()
-      .post(path + '/read-all')
+      .post(v1Path + '/read-all')
       .set('Authorization', bearer)
+      .expect('Cache-Control', 'no-store')
       .expect(204);
     const saved = await prisma.notification.findUniqueOrThrow({ where: { id: second.id } });
     expect(saved.readAt).not.toBeNull();
@@ -259,6 +267,19 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
         .expect(400);
     }
     await get(path + '/bad-id').expect(400);
+    for (const uri of [path, v1Path]) {
+      await mark('bad-id', uri).expect(400);
+      await http()
+        .post(uri + '/read-all')
+        .query({ recipientId: other })
+        .set('Cookie', cookie)
+        .expect(400);
+    }
+    await mark(randomUUID(), '/v2' + path).expect(404);
+    await http()
+      .post('/v2' + path + '/read-all')
+      .set('Cookie', cookie)
+      .expect(404);
     const row = await seed();
     await expect(seed(owner, { eventId: row.eventId })).rejects.toMatchObject({ code: 'P2002' });
     await seed(owner, { eventId: row.eventId, scope: 'ADMIN' });
@@ -427,12 +448,14 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
     await get(path + '/' + item.id)
       .set(header, other)
       .expect(409);
-    await mark(item.id).set(header, other).expect(409);
-    await http()
-      .post(path + '/read-all')
-      .set('Cookie', cookie)
-      .set(header, other)
-      .expect(409);
+    for (const uri of [path, v1Path]) {
+      await mark(item.id, uri).set(header, other).expect(409);
+      await http()
+        .post(uri + '/read-all')
+        .set('Cookie', cookie)
+        .set(header, other)
+        .expect(409);
+    }
     expect(
       (await prisma.notification.findUniqueOrThrow({ where: { id: item.id } })).readAt,
     ).toBeNull();
@@ -453,6 +476,11 @@ describe('Notification inbox HTTP + PostgreSQL', () => {
       mark(notice.id).set(h, 'trainer'),
       http()
         .post(path + '/read-all')
+        .set('Cookie', cookie)
+        .set(h, 'trainer'),
+      mark(notice.id, v1Path).set(h, 'trainer'),
+      http()
+        .post(v1Path + '/read-all')
         .set('Cookie', cookie)
         .set(h, 'trainer'),
     ];
