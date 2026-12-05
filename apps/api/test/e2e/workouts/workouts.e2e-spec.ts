@@ -2945,7 +2945,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       try {
         const completionRequest = request(app!.getHttpServer())
-          .post(`/workouts/${workoutId}/complete`)
+          .post(`/v1/workouts/${workoutId}/complete`)
           .set('Cookie', ownerCookie);
 
         const completionPromise = completionRequest.then((response) => response);
@@ -3056,7 +3056,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
       try {
         const updatePromise = request(app!.getHttpServer())
-          .patch(`/workouts/${workout.id}/sets/${setId}`)
+          .patch(`/v1/workouts/${workout.id}/sets/${setId}`)
           .set('Cookie', ownerCookie)
           .send({
             status: 'COMPLETED',
@@ -3713,18 +3713,13 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
         .get('/v2' + path)
         .set('Cookie', ownerCookie)
         .expect(404);
-      await http
-        .patch('/v1/workouts/' + id)
-        .set('Cookie', ownerCookie)
-        .send({ title })
-        .expect(404);
     });
   });
 
   describe('PATCH /workouts/:id', () => {
     it('should allow the owner to update a planned workout', async () => {
       const response = await request(app!.getHttpServer())
-        .patch(`/workouts/${createdWorkoutId}`)
+        .patch(`/v1/workouts/${createdWorkoutId}`)
         .set('Cookie', ownerCookie)
         .send({
           title: 'Updated E2E Upper Body',
@@ -3747,9 +3742,35 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
   });
 
   describe('Workout lifecycle', () => {
+    it('protects all workout mutations equally across versions', async () => {
+      const http = request(app!.getHttpServer());
+      const path = `/workouts/${createdWorkoutId}`;
+      for (const [method, route, body] of [
+        ['patch', path, { title: 'Unauthorized update' }],
+        ['post', path + '/start', {}],
+        ['patch', path + '/sets/' + firstSetId, { status: 'COMPLETED', actualReps: 8 }],
+        ['post', path + '/complete', {}],
+        ['post', path + '/cancel', {}],
+      ] as const) {
+        for (const uri of [route, '/v1' + route]) {
+          await http[method](uri).send(body).expect('Cache-Control', 'no-store').expect(401);
+          await http[method](uri)
+            .set('Cookie', ownerCookie)
+            .set('Origin', 'https://untrusted.example.test')
+            .send(body)
+            .expect(401);
+          await http[method](uri).set('Cookie', otherAthleteCookie).send(body).expect(404);
+        }
+        await http[method]('/v2' + route)
+          .set('Cookie', ownerCookie)
+          .send(body)
+          .expect(404);
+      }
+    });
+
     it('should start a planned workout', async () => {
       const response = await request(app!.getHttpServer())
-        .post(`/workouts/${createdWorkoutId}/start`)
+        .post(`/v1/workouts/${createdWorkoutId}/start`)
         .set('Cookie', ownerCookie);
 
       expect(response.status).toBe(200);
@@ -3759,7 +3780,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
     it('should reject completion while pending sets remain', async () => {
       const response = await request(app!.getHttpServer())
-        .post(`/workouts/${createdWorkoutId}/complete`)
+        .post(`/v1/workouts/${createdWorkoutId}/complete`)
         .set('Cookie', ownerCookie);
 
       expect(response.status).toBe(400);
@@ -3767,7 +3788,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
 
     it('should record actual performance for a completed set', async () => {
       const response = await request(app!.getHttpServer())
-        .patch(`/workouts/${createdWorkoutId}/sets/${firstSetId}`)
+        .patch(`/v1/workouts/${createdWorkoutId}/sets/${firstSetId}`)
         .set('Cookie', ownerCookie)
         .send({
           status: 'COMPLETED',
@@ -3807,13 +3828,18 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
     });
 
     it('should complete the workout when all sets are processed', async () => {
-      const response = await request(app!.getHttpServer())
-        .post(`/workouts/${createdWorkoutId}/complete`)
-        .set('Cookie', ownerCookie);
+      const http = request(app!.getHttpServer());
+      const path = `/workouts/${createdWorkoutId}`;
+      const response = await http.post(`/v1${path}/complete`).set('Cookie', ownerCookie);
 
       expect(response.status).toBe(200);
       expect(response.body.status).toBe('COMPLETED');
       expect(response.body.completedAt).toBeTruthy();
+      await http.get(path).set('Cookie', ownerCookie).expect(200, response.body);
+      await http
+        .get('/v1' + path)
+        .set('Cookie', ownerCookie)
+        .expect(200, response.body);
     });
 
     it('should reject editing a completed workout', async () => {
@@ -3833,7 +3859,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       const workout = await createWorkout('E2E Workout To Cancel');
 
       const response = await request(app!.getHttpServer())
-        .post(`/workouts/${workout.id}/cancel`)
+        .post(`/v1/workouts/${workout.id}/cancel`)
         .set('Cookie', ownerCookie);
 
       expect(response.status).toBe(200);

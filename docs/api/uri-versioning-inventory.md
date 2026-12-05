@@ -92,6 +92,20 @@ Clients continue to use their existing creation URLs and retry behavior.
 The PostgreSQL tests send concurrent requests to separate API instances and
 verify that both forms return the same workout and persist one row for the key.
 
+## Workout lifecycle writes
+
+Editing a planned workout, starting it, updating a set, completing it and
+cancelling it support both URI forms. Together with creation and the GET
+routes, this gives every workout operation a `/v1` URI. The two forms share
+their existing handlers and per-handler rate limits, including the higher
+budget for set updates.
+
+HTTP tests cover owner isolation and state transitions. PostgreSQL tests cover
+completion racing with a set change and a set update racing with cancellation
+across URI forms. Clients continue to use their existing URLs and read-back
+reconciliation. Set-level conditional writes remain tracked in
+[#344](https://github.com/sauron9521/ovranto/issues/344).
+
 ## First implementation slice
 
 For VC02, review one read-only pilot routed through the same Nest handler
