@@ -67,6 +67,19 @@ workout preferences across concurrent devices and that repeating a notification
 consent grant through the other URI preserves the original consent timestamp.
 This does not introduce a retry policy for preference updates.
 
+## Inbox read-state writes
+
+The user and Admin inboxes accept both URI forms for marking one notification
+or all visible notifications read. Each pair shares its existing handler,
+authorization and visibility rules. OpenAPI identifies the new operations
+with the `_v1` suffix. Clients continue to use their existing write URLs.
+
+PostgreSQL tests exercise concurrent single-item writes across URI forms and
+verify that a repeat bulk write preserves existing read timestamps. Each
+bulk write can also mark newly visible notifications. User audience checks,
+Admin session and permission checks, and the expected-owner header apply
+to both forms.
+
 ## First implementation slice
 
 For VC02, review one read-only pilot routed through the same Nest handler

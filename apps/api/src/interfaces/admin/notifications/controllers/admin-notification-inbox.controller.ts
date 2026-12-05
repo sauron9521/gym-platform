@@ -121,6 +121,8 @@ export class AdminNotificationInboxController {
   }
 
   @Patch(':id/read')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'AdminNotificationInboxController_markRead', summary: undefined })
   @ApiInboxOwner()
   @ApiOkResponse({ schema: notification })
   markRead(
@@ -134,6 +136,8 @@ export class AdminNotificationInboxController {
   }
 
   @Post('read-all')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'AdminNotificationInboxController_markAllRead', summary: undefined })
   @ApiInboxOwner()
   @HttpCode(204)
   @ApiNoContentResponse()

@@ -173,6 +173,8 @@ export class NotificationInboxController {
   }
 
   @Patch(':id/read')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'NotificationInboxController_markRead', summary: undefined })
   @ApiInboxOwner()
   @ApiInboxAudience()
   @ApiOkResponse({ schema: notification })
@@ -188,6 +190,8 @@ export class NotificationInboxController {
   }
 
   @Post('read-all')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'NotificationInboxController_markAllRead', summary: undefined })
   @ApiInboxOwner()
   @ApiInboxAudience()
   @HttpCode(204)

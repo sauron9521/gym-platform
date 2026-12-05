@@ -64,8 +64,17 @@ describe('Admin notification inbox (HTTP + PostgreSQL)', () => {
 
   const asUser = (key: string) => cookies[key] ?? '';
   const path = '/admin/notifications';
+  const v1Path = '/v1' + path;
   const get = (key = 'operator', url = path) =>
     request(app.getHttpServer()).get(url).set('Cookie', asUser(key));
+  const mark = (id: string, key = 'operator', base = path) =>
+    request(app.getHttpServer())
+      .patch(base + '/' + id + '/read')
+      .set('Cookie', asUser(key));
+  const markAll = (key = 'operator', base = path) =>
+    request(app.getHttpServer())
+      .post(base + '/read-all')
+      .set('Cookie', asUser(key));
 
   beforeAll(async () => {
     useTestDatabase();
@@ -179,16 +188,11 @@ describe('Admin notification inbox (HTTP + PostgreSQL)', () => {
     // A stale browser owner must never read or mutate the new authenticated owner.
     for (const url of [path, path + '/unread-count', path + '/' + other.id])
       await get('second', url).set('x-inbox-owner', operatorId).expect(409);
-    await request(app.getHttpServer())
-      .patch(path + '/' + other.id + '/read')
-      .set('Cookie', asUser('second'))
-      .set('x-inbox-owner', operatorId)
-      .expect(409);
-    await request(app.getHttpServer())
-      .post(path + '/read-all')
-      .set('Cookie', asUser('second'))
-      .set('x-inbox-owner', operatorId)
-      .expect(409);
+    for (const uri of [path, v1Path]) {
+      await mark(other.id, 'operator', uri).expect(404);
+      await mark(other.id, 'second', uri).set('x-inbox-owner', operatorId).expect(409);
+      await markAll('second', uri).set('x-inbox-owner', operatorId).expect(409);
+    }
     expect(
       (
         await get('second', path + '/unread-count')
@@ -197,14 +201,13 @@ describe('Admin notification inbox (HTTP + PostgreSQL)', () => {
       ).body,
     ).toEqual({ count: 1 });
     await get('athlete', path).set('x-inbox-owner', operatorId).expect(401);
-    const mark = () =>
-      request(app.getHttpServer())
-        .patch(path + '/' + own.id + '/read')
-        .set('Cookie', asUser('operator'))
-        .expect(200);
-    const read = (await mark()).body;
+    const [legacy, versioned] = await Promise.all([
+      mark(own.id).expect(200),
+      mark(own.id, 'operator', v1Path).expect('Cache-Control', 'no-store').expect(200),
+    ]);
+    const read = legacy.body;
     expect(read).toEqual({ ...projection, readAt: expect.any(String) });
-    expect((await mark()).body).toEqual(read);
+    expect(versioned.body).toEqual(read);
     await prisma.outboxEvent.update({
       where: { id: event.id },
       data: { status: 'PENDING', processedAt: null },
@@ -213,10 +216,11 @@ describe('Admin notification inbox (HTTP + PostgreSQL)', () => {
     expect(await prisma.notification.count({ where: { eventId: event.id } })).toBe(2);
     expect((await get('operator', path + '/' + own.id).expect(200)).body).toEqual(read);
     expect((await get('second', path + '/unread-count').expect(200)).body).toEqual({ count: 1 });
-    await request(app.getHttpServer())
-      .post(path + '/read-all')
-      .set('Cookie', asUser('second'))
-      .expect(204);
+    await markAll('second', v1Path).expect('Cache-Control', 'no-store').expect(204);
+    const readBySecond = (await get('second', v1Path + '/' + other.id).expect(200)).body;
+    expect(readBySecond.readAt).toEqual(expect.any(String));
+    await markAll('second').expect(204);
+    await get('second', path + '/' + other.id).expect(200, readBySecond);
     expect((await get('second', path + '/unread-count').expect(200)).body).toEqual({ count: 0 });
     expect((await get('athlete', '/notifications').expect(200)).body.data).toEqual([]);
   });
@@ -227,16 +231,26 @@ describe('Admin notification inbox (HTTP + PostgreSQL)', () => {
       ['plain-admin', 403],
     ] as const) {
       await get(principal).expect(status);
-      await request(app.getHttpServer())
-        .post(path + '/read-all')
-        .set('Cookie', asUser(principal))
-        .expect(status);
+      for (const uri of [path, v1Path]) {
+        await mark(randomUUID(), principal, uri).expect(status);
+        await markAll(principal, uri).expect(status);
+      }
     }
     const anonymous = await request(app.getHttpServer()).get(path).expect(401);
     expect(anonymous.headers['cache-control']).toContain('no-store');
     await get('operator', path + '?scope=USER').expect(400);
     await get('operator', path + '?category=ACCOUNT').expect(400);
     await get('operator').set('Origin', 'https://foreign.example.test').expect(403);
+    for (const uri of [path, v1Path]) {
+      await mark('bad-id', 'operator', uri).expect(400);
+      await markAll('operator', uri).query({ scope: 'USER' }).expect(400);
+      await mark(randomUUID(), 'operator', uri)
+        .set('Origin', 'https://foreign.example.test')
+        .expect(401);
+      await markAll('operator', uri).set('Origin', 'https://foreign.example.test').expect(401);
+    }
+    await mark(randomUUID(), 'operator', '/v2' + path).expect(404);
+    await markAll('operator', '/v2' + path).expect(404);
     const operator = await prisma.user.findUniqueOrThrow({
       where: { id: operatorId },
       select: { email: true },
@@ -266,14 +280,10 @@ describe('Admin notification inbox (HTTP + PostgreSQL)', () => {
       await get().expect(403);
       await get('operator', path + '/unread-count').expect(403);
       await get('operator', path + '/' + row.id).expect(403);
-      await request(app.getHttpServer())
-        .patch(path + '/' + row.id + '/read')
-        .set('Cookie', asUser('operator'))
-        .expect(403);
-      await request(app.getHttpServer())
-        .post(path + '/read-all')
-        .set('Cookie', asUser('operator'))
-        .expect(403);
+      for (const uri of [path, v1Path]) {
+        await mark(row.id, 'operator', uri).expect(403);
+        await markAll('operator', uri).expect(403);
+      }
     } finally {
       config.set('SUPERADMIN_USER_IDS', allowlist);
     }
