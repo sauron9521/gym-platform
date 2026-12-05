@@ -432,3 +432,70 @@ deployment procedures is needed. The contract test checks all fixture
 commands and imports selected host helpers from a temporary source-only
 snapshot without installed packages. Future external dependencies in
 these helpers require an explicit review of this policy.
+
+## Hosted versus self-hosted runner benchmark (CIO18)
+
+The manual `CI / Runner benchmark` workflow is independent of release
+and required CI evidence. Dispatch trusted main only, default to hosted
+only. To measure both runners on the same commit, first verify that
+the dedicated `ovranto-ci-01` runner is online, idle, isolated from
+production/staging and has at least 8 GiB free disk, then enable
+`include_self_hosted` and enter `BENCHMARK_DEDICATED_CI`:
+
+```bash
+gh workflow run ci-runner-benchmark.yml --ref main \
+  -f include_self_hosted=true -f confirmation=BENCHMARK_DEDICATED_CI
+```
+
+Each job uses the same exact checkout, Node 24.22.3 and pnpm 12.18.0
+(review the benchmark version pins together with toolchain upgrades).
+It creates a disposable home and package store, and two fresh source
+snapshots from the exact Git commit. Both rounds perform the same
+frozen scoped install (root, API, Athlete and Trainer dependency
+closure), Prisma generation, API build, API E2E typecheck, Athlete
+and Trainer typechecks. The first round starts with an empty store;
+the second reuses only the temporary store/home. No existing local
+or Actions caches, database, Docker daemon, release artifacts or live
+credentials are needed. Each phase has a bounded timeout; the job
+is limited to 15 minutes. Temporary data is removed on normal exit
+or handled failure; after forced termination inspect scratch space
+before rerunning.
+
+Read the JSON in each job summary. Compare like-for-like source SHA,
+toolchain, workload and cold/warm phases; record CPU, logical cores,
+available parallelism, memory and disk context. The cold round
+includes network downloads; the warm round may still perform network
+validation. OS page cache, network conditions, CPU contention and
+runner queue time are not controlled. Repeat at least three paired
+dispatches for medians; a single pair is diagnostic, not acceptance.
+This benchmark does not measure Docker, Windows, browser, database
+or full workflow parallelism. Do not extrapolate its timings into a
+whole-CI savings claim or change the default runner automatically.
+
+For a desktop-only diagnostic on a fresh checkout, run
+`node scripts/ci-runner-benchmark.mjs --local`. Local mode is labeled
+`local-desktop`, not a GitHub self-hosted result. On 2026-12-05,
+the dedicated runner and notebook were offline, and the repository
+routing variable remained `github-hosted`. Paired acceptance remains
+blocked on the dedicated runner being available.
+
+Desktop diagnostic, exact source
+`e74499e6e771cba38486c45460ee4ba7705c1ae0`: Ryzen 7 5700X,
+16 logical CPUs, 11.6 GiB memory, 7.5 GiB free memory and 20.6 GiB
+free disk at start. One successful cold/warm pair:
+
+| Phase             | Cold store (ms) | Warm store (ms) |
+| ----------------- | --------------: | --------------: |
+| Install           |           12093 |             808 |
+| Prisma generation |            1900 |            1298 |
+| API build         |            7407 |            7060 |
+| API E2E typecheck |            9993 |            8743 |
+| Athlete typecheck |            5826 |            4638 |
+| Trainer typecheck |            2958 |            2409 |
+| Total             |           40177 |           24956 |
+
+The first attempt stopped at Athlete type generation because the
+isolated environment lacked the explicit loopback API origin required
+by Next.js. The corrected workload sets both origin aliases to the
+same fixture URL used by CI; the successful retry is recorded above.
+No application server or database was started.

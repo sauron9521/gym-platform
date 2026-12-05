@@ -14,6 +14,7 @@ const targetWorkflows = [
   ['staging-full-stack.yml', 0],
   ['staging-integrated.yml', 0],
   ['reusable-staging-rehearsal.yml', 1],
+  ['ci-runner-benchmark.yml', 1],
 ];
 
 function checkoutSteps(workflow) {
