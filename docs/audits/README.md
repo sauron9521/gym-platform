@@ -59,3 +59,5 @@ Preserve original measurements, SHAs, run IDs, dates and caveats when relocating
 [AAR15.2a — Public contract and boundary reconciliation](architecture-public-contracts-reconciliation-2026-12-02.md) — scoped Analytics capability-reader migration, graph enforcement and actual shared-package consumers.
 
 [CI optimization acceptance — 2026-12-05 (CIO13)](ci-optimization-acceptance-2026-12-05.md) — 64 actual GitHub Actions runs, storage inventory and partial acceptance; steady-state performance and self-hosted evidence remain pending.
+
+[CI optimization acceptance v2 — 2026-12-05 (CIO19)](ci-optimization-acceptance-v2-2026-12-05.md) — eight additional paired main runs, observed second-cycle improvements, remaining bottlenecks and partial acceptance.
