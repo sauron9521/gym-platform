@@ -226,6 +226,24 @@ test('avatar upload and delete refresh the canonical profile once per mutation',
   expect(methods).toEqual(['POST', 'DELETE']);
 });
 
+test('profile renders a versioned managed avatar through the same-origin proxy', async ({
+  page,
+}) => {
+  await signIn(page, 'avatar-v1@example.test');
+  const path = '/v1/avatars/123e4567-e89b-42d3-a456-426614174000.png';
+
+  await page.goto('/profile');
+  const avatar = page.getByRole('img', { name: 'Фото профілю' });
+  await expect(avatar).toHaveAttribute('src', '/backend' + path);
+  await expect
+    .poll(() =>
+      avatar.evaluate((element) =>
+        element instanceof HTMLImageElement ? element.naturalWidth : 0,
+      ),
+    )
+    .toBeGreaterThan(0);
+});
+
 test('avatar file validation and 429 preserve selected file for explicit retry', async ({
   page,
 }) => {

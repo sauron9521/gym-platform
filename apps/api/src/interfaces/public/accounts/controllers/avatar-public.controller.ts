@@ -1,5 +1,13 @@
-import { Controller, Get, Param, Res, StreamableFile } from '@nestjs/common';
-import { ApiOkResponse } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Param,
+  Res,
+  StreamableFile,
+  Version,
+  VERSION_NEUTRAL,
+} from '@nestjs/common';
+import { ApiOkResponse, ApiOperation } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { Public } from '@nestjs/authentication';
 
@@ -12,6 +20,8 @@ export class AvatarPublicController {
 
   /** Public by unguessable key, but only while assigned to an active user. */
   @Get(':key')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'AvatarPublicController_get', summary: undefined })
   @ApiOkResponse({
     description: 'Current public avatar image.',
     content: {

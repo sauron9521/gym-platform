@@ -8,7 +8,7 @@ const keyIdParts = [
   '[89ab][0-9a-f]{3}',
   '[0-9a-f]{12}',
 ];
-const avatarPath = new RegExp(`^/avatars/${keyIdParts.join('-')}[.](png|jpg|webp)$`);
+const avatarPath = new RegExp(`^/(?:v1/)?avatars/${keyIdParts.join('-')}[.](png|jpg|webp)$`);
 
 export type AvatarValidationKey = 'empty' | 'tooLarge' | 'unsupported';
 

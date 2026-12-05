@@ -7,9 +7,9 @@ The [ABI08 baseline](../architecture/adr-010-abi08-final-acceptance.md)
 is in main. The inventory below defines the compatibility checks for the
 first URI-versioned route proposal.
 
-## Route inventory
+## VC01 baseline inventory
 
-Counts come from the checked-in canonical OpenAPI artifact. Paths are
+Counts describe the canonical OpenAPI artifact at the VC01 baseline. Paths are
 counted once and operations are counted by HTTP method.
 
 | OpenAPI path families                                                                                   |  Paths | Operations | API03 classification                                          |
@@ -22,9 +22,8 @@ counted once and operations are counted by HTTP method.
 
 The Swagger UI at `/api/docs` and JSON at `/api/openapi.json` are
 conditional tooling routes outside these counts. OpenAPI
-`info.version: 1.0.0` describes the document. Current product
-paths are unversioned. Route families describe URL structure and can
-contain several HTTP audiences.
+`info.version: 1.0.0` describes the document. Product paths at the VC01 baseline were unversioned.
+Route families describe URL structure and can contain several HTTP audiences.
 
 ## Consumers and compatibility checks
 
@@ -32,9 +31,28 @@ contain several HTTP audiences.
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Athlete, Trainer and Admin Web | Next.js forwards `/backend/:path*` upstream. Browser callers include typed clients and direct request paths.                                  | Exercise both URI forms through Web. Verify session cookies, CSRF enforcement, sign-in/sign-out, and Admin isolation. Include server-side callers that contact the upstream API directly.                         |
 | Mobile                         | The client uses `EXPO_PUBLIC_API_URL` and the shared bearer client. Installed builds can keep calling existing paths after an API deployment. | Verify token issuance, refresh and revocation with an unchanged client and with the migrated client. Include an in-flight workout and resumed reconciliation.                                                     |
-| OpenAPI and shared API client  | Nest Swagger emits the canonical contract and its operation IDs. Generated types expose the unversioned path keys.                            | Prove deterministic generation and stable IDs for existing entries. If both URI forms are represented, require a distinct operation ID for each documented operation and verify generated consumer compatibility. |
+| OpenAPI and shared API client  | Nest Swagger emits the canonical contract and its operation IDs. Generated types expose both URI forms for product GETs.                      | Prove deterministic generation and stable IDs for existing entries. If both URI forms are represented, require a distinct operation ID for each documented operation and verify generated consumer compatibility. |
 | Health, metrics and tooling    | Deployment probes use version-neutral health endpoints. The staging edge restricts metrics. Swagger tooling has its own configured routes.    | Keep existing probe URLs and responses, metrics restrictions and tooling access. Test both direct and proxied routing.                                                                                            |
 | Mutations and public links     | Clients carry existing idempotency keys. Email, avatar and other URL producers can embed API-dependent paths.                                 | Inventory URL producers before switching consumers. Where a mutation is served through both forms, confirm consistent authorization and a single logical write for one idempotency key.                           |
+
+## Product GET coverage
+
+The canonical OpenAPI contract contains 44 product GET pairs. The
+[contract test](../../scripts/persisted-api-contracts.test.mjs) checks the
+response schemas, parameters and authentication metadata of each pair,
+with distinct operation IDs. It also checks that both health probes stay
+version-neutral. Swagger and metrics do not participate in product GET coverage.
+
+Public avatar delivery supports both `/avatars/:key` and `/v1/avatars/:key`.
+Upload and profile responses continue to emit the existing managed URL,
+and persisted URLs and storage keys keep their existing values. Athlete Web
+accepts both managed URL forms through its same-origin proxy and validates
+the key and extension before rendering. External profile URLs still use
+the existing profile compatibility policy without being rendered as managed images.
+
+This coverage counts server operations. Some clients still use the existing
+URLs. Released-client adoption, mutation versioning, staging acceptance,
+and legacy retirement remain separate API03 decisions.
 
 ## First implementation slice
 

@@ -24,11 +24,15 @@ test('avatar validation accepts supported formats up to 2 MiB', () => {
 test('avatar source accepts only backend-issued key paths', () => {
   const key = '123e4567-e89b-42d3-a456-426614174000.png';
   assert.equal(getAvatarSource(`/avatars/${key}`), `/backend/avatars/${key}`);
+  assert.equal(getAvatarSource(`/v1/avatars/${key}`), `/backend/v1/avatars/${key}`);
   for (const value of [
     'https://example.com/image.png',
     '//example.com/evil.png',
     '/avatars/../../admin',
     '/avatars/a.png',
+    '/v1/avatars/%2e%2e/admin',
+    `/v1/avatars/${key}?url=//example.com`,
+    `/v2/avatars/${key}`,
     '/backend/avatars/evil.png',
   ]) {
     assert.equal(getAvatarSource(value), null);
