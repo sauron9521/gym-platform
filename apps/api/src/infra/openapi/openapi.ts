@@ -77,6 +77,8 @@ export function createOpenApiDocument(app: INestApplication) {
       'TrainingProgramAssignmentsController_findOneAssignment',
     ],
     ['/workouts', 'WorkoutsController_findMany'],
+    ['/workouts', 'WorkoutsController_create', 'post'],
+    ['/workouts/from-program', 'WorkoutsController_createFromProgram', 'post'],
     ['/users/me', 'UsersController_me'],
     ['/users/me/capabilities', 'UsersController_myCapabilities'],
     ['/users/me/preferences', 'UsersController_updatePreferences', 'patch'],

@@ -61,6 +61,7 @@ export class WorkoutsController {
   constructor(private readonly workoutsService: WorkoutsService) {}
 
   @StableHttpOperation('WorkoutsController', 'create', 'Workouts')
+  @Version([VERSION_NEUTRAL, '1'])
   @Post()
   @ApiCreatedResponse({ schema: workoutResponseSchema })
   @ApiHeader({
@@ -188,6 +189,7 @@ export class WorkoutsController {
   }
 
   @StableHttpOperation('WorkoutsController', 'createFromProgram', 'Workouts')
+  @Version([VERSION_NEUTRAL, '1'])
   @Post('from-program')
   @ApiCreatedResponse({ schema: workoutResponseSchema })
   @ApiHeader({

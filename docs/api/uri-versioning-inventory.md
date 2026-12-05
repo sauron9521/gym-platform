@@ -80,6 +80,18 @@ bulk write can also mark newly visible notifications. User audience checks,
 Admin session and permission checks, and the expected-owner header apply
 to both forms.
 
+## Workout creation
+
+Manual and program-derived workout creation accept both URI forms through the
+existing handlers. Both forms share the athlete-scoped `Idempotency-Key`
+and the existing request fingerprint. Repeating a keyed request through
+the other URI returns the same workout, while a different payload or creation
+mode with the same key returns `409`. OpenAPI keeps the header optional.
+Clients continue to use their existing creation URLs and retry behavior.
+
+The PostgreSQL tests send concurrent requests to separate API instances and
+verify that both forms return the same workout and persist one row for the key.
+
 ## First implementation slice
 
 For VC02, review one read-only pilot routed through the same Nest handler
