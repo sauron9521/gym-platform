@@ -2,7 +2,8 @@
 
 **Status:** proposed for owner review, 2026-12-01. This is a bounded
 preparation slice, not a deployment runbook, an acceptance result or
-permission to publish services. Refs #351 and #393. Preserve
+permission to publish services. Refs #351 and #393. The HST-A2.1 section
+below supersedes the earlier network and restart candidates. Preserve
 [INF01](../../docs/operations/infrastructure-hosting-decision.md), the
 [staging edge](../proxy/staging-edge.md) and
 [deployment recovery](staging-deployment-recovery.md) gates.
@@ -819,3 +820,100 @@ are established. Avoid imposing a new dependency on the shared Dev
 Docker service. This slice intentionally does not implement or claim
 automatic reboot recovery. Actual systemd activation, firewall
 enforcement and the final lifecycle executor remain pending.
+
+## HST-A2.1 — private direct-address edge and manual runtime policy
+
+This candidate supersedes the historical HST02 loopback publication,
+HST06 host-port mapping, HST07b.4 firewall layout and automatic restart
+descriptions above. The earlier evidence remains historical. Other
+signed release, recovery, input, health and ingress gates are unchanged.
+
+Observed on the notebook on 2026-12-05 after retiring the CI VM:
+73.34 GiB free on /srv, Dev PostgreSQL/Redis/Mailpit healthy and no
+persistent Staging resources in the privileged inventory. Docker
+29.10.1 internal bridge port publication returned no port and
+connection refused (HTTP 000). Direct host-to-container HTTP on
+172.19.0.2:8025 returned 200. In a separate disposable network,
+nftables output filtering allowed root and Caddy UID 997 to the
+synthetic Mailpit service, returned HTTP 200 for Caddy, and rejected
+the ordinary local user. The reported counters were five accepted
+and two rejected packets. Both disposable containers and networks
+were removed. These tests do not prove the full new ruleset or
+actual Caddy proxy, cross-bridge enforcement or reboot persistence.
+
+Use a fixed candidate subnet, gateway and disjoint dynamic pool,
+shared by the Compose, proxy, firewall and runtime validators:
+
+| Component                           | Address                              |
+| ----------------------------------- | ------------------------------------ |
+| Subnet                              | 172.30.240.0/24                      |
+| Gateway                             | 172.30.240.1                         |
+| API                                 | 172.30.240.10:3000                   |
+| Website                             | 172.30.240.11:3000                   |
+| Athlete                             | 172.30.240.12:3000                   |
+| Trainer                             | 172.30.240.13:3000                   |
+| Admin                               | 172.30.240.14:3000                   |
+| Dependencies and one-shot migration | Dynamic 172.30.240.128/25 allocation |
+
+The observed notebook interface and route prefixes (172.17/16,
+172.18/16, 192.168.31/24, loopback) do not overlap the proposed range.
+This is not a reservation. The trusted first-install host inventory
+checks all current Docker network allocations, IPv4 routes across
+routing tables and interface prefixes immediately before creation;
+malformed or overlapping non-default ranges abort. Docker must
+also accept the requested IPAM allocation. No automatic alternate
+range or host routing change is permitted. Keep the existing
+conservative reserved-port checks until the operator reviews them.
+
+All services remain on the sole internal bridge with no host
+port publication. The fixed five application endpoints are outside
+the dynamic pool. Verify exact IPAM configuration, no bridge options,
+container network membership, requested and running addresses, no
+published port bindings and restart policy. Caddy's private Unix
+TLS socket, five hostnames, strict SNI, header sanitization and
+internal-path denial remain unchanged. Caddy proxies to the exact
+five IPs on TCP 3000. No change to the application proxy-trust
+environment, signed images, secrets or dependency configuration.
+
+The candidate firewall exclusively creates its own inet table.
+The output guard permits root on the accepted bridge, limits
+Caddy UID to the five application IPs and TCP 3000, rejects all
+other host-originated bridge traffic, and rejects Caddy traffic
+to the dedicated subnet over any different interface. The input
+guard drops new traffic from the staging bridge to host services;
+the forward guard drops traffic crossing the bridge boundary in
+either direction. Container-to-container traffic in the same
+bridge remains necessary for API/dependencies. Root and Docker
+administrators remain trusted. These are scoped rules, not a
+global host firewall or automatic response to live rule deletion.
+
+All eight long-lived services now use restart: no, as does the
+explicit migration. A Docker or host restart cannot automatically
+start these containers through Docker restart policy. The
+restricted lifecycle contract requires a trusted isolation check
+before each resume start and before the final runtime probe.
+Maintenance can still stop the existing runtime even if the
+firewall has failed. The local acceptance schema is version 2;
+old version 1 evidence is refused, not silently upgraded. No
+automatic boot service or firewall restore is installed. A later
+review must implement and test the real trusted resume adapter,
+firewall restoration/verification, ingress closure, runtime
+reboot acceptance and behavior if a rule disappears while running.
+A privileged administrator can always bypass this policy.
+
+Actual disposable desktop Docker 29.10.1 test: the proposed IPAM
+allocation and static .10 endpoint were accepted; no published
+ports; restart policy no; initial HTTP 200 and HTTP 200 after
+stop/start on the same static IP. Existing Dev was left untouched.
+This test used an existing Mailpit image on its native TCP 8025,
+not the signed API/application images or full nftables rules.
+
+Before local activation, repeat the new full firewall rules in
+a disposable environment on the notebook (Caddy app access,
+Caddy dependency-port denial, ordinary-user denial, other bridge
+denial, container-to-host denial and controlled cleanup). Validate
+actual Caddy TLS/socket behavior, trusted installer path, current
+signed rollback evidence and independently reviewed off-host
+recovery. No persistent Staging, DNS, firewall or deployment
+configuration was changed by this PR; production and public
+ingress remain NO-GO.

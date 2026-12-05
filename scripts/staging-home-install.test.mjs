@@ -78,6 +78,7 @@ function fixture() {
     stagingMount: mount,
     freeBytes: 80 * 1024 ** 3,
     ports: [],
+    existingCidrs: [],
     containers: [],
     volumes: [],
     networks: [],

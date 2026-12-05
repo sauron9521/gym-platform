@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 export const project = 'ovranto-staging-home';
-const appPorts = { api: 3001, landing: 3002, web: 3000, trainer: 3004, admin: 3003 };
+import { homeAppAddresses, homeIpam } from './staging-home-addresses.mjs';
 const dependencies = ['postgres', 'redis', 'mailpit'];
 export const appFiles = [
   'compose.prod.yaml',
@@ -15,22 +15,26 @@ export const integrationFiles = [
 ];
 const logging = { driver: 'local', options: { 'max-size': '10m', 'max-file': '3' } };
 
-export function validateHome(model, baseline, appModel) {
+export function validateHome(model, baseline) {
   // Only these explicitly enumerated lifecycle/edge changes are allowed.
   const expected = structuredClone(baseline);
-  expected['x-home'] = { profiles: ['home-candidate'], restart: 'unless-stopped', logging };
+  expected['x-home'] = { profiles: ['home-candidate'], restart: 'no', logging };
   for (const [name, service] of Object.entries(expected.services)) {
     if (name === 'migrate') continue;
     service.profiles = ['home-candidate'];
-    service.restart = 'unless-stopped';
+    service.restart = 'no';
     service.logging = logging;
-    if (Object.hasOwn(appPorts, name)) service.ports = appModel.services[name].ports;
+    if (Object.hasOwn(homeAppAddresses, name)) {
+      delete service.ports;
+      service.networks.default = { ipv4_address: homeAppAddresses[name] };
+    }
   }
+  expected.networks.default.ipam = { config: [homeIpam] };
   assert.deepEqual(model, expected);
   assert.equal(model.name, project);
   assert.deepEqual(
     Object.keys(model.services).sort(),
-    [...Object.keys(appPorts), ...dependencies, 'migrate'].sort(),
+    [...Object.keys(homeAppAddresses), ...dependencies, 'migrate'].sort(),
   );
   assert.deepEqual(Object.keys(model.networks), ['default']);
   assert.equal(model.networks.default.name, project + '_default');
@@ -41,7 +45,6 @@ export function validateHome(model, baseline, appModel) {
     assert.equal(volume.name, project + '_' + key);
     assert.ok(!volume.external && !volume.driver_opts);
   }
-  const published = new Set();
   for (const [name, service] of Object.entries(model.services)) {
     assert.match(service.image, /@sha256:[a-f0-9]{64}$/);
     assert.equal(service.pull_policy, 'never');
@@ -53,29 +56,19 @@ export function validateHome(model, baseline, appModel) {
       assert.ok(mount.type === 'volume' || (mount.type === 'bind' && mount.read_only));
       assert.ok(!String(mount.source).includes('docker.sock'));
     }
-    if (Object.hasOwn(appPorts, name)) {
-      assert.equal(service.ports.length, 1);
-      const port = service.ports[0];
-      assert.equal(port.host_ip, '127.0.0.1');
-      assert.equal(Number(port.published), appPorts[name]);
-      assert.equal(port.target, 3000);
-      assert.equal(port.protocol, 'tcp');
-      assert.ok(!published.has(port.published));
-      published.add(port.published);
-    } else {
-      assert.ok(!service.ports?.length);
-    }
+    assert.ok(!service.ports?.length);
+    if (Object.hasOwn(homeAppAddresses, name))
+      assert.deepEqual(service.networks.default, { ipv4_address: homeAppAddresses[name] });
     assert.ok(!Object.hasOwn(service.depends_on ?? {}, 'migrate'));
     if (name === 'migrate') {
       assert.deepEqual(service.profiles, ['ops']);
       assert.equal(service.restart, 'no');
     } else {
       assert.deepEqual(service.profiles, ['home-candidate']);
-      assert.equal(service.restart, 'unless-stopped');
+      assert.equal(service.restart, 'no');
       assert.deepEqual(service.logging, logging);
     }
   }
-  assert.equal(published.size, 5);
 }
 
 // Fixed persistent model from validated inputs; no mutation or temporary secrets.
@@ -164,7 +157,7 @@ export async function loadHomeModel(directory, images, execute = renderOnly) {
   ]);
   checkIntegration(baseline, app, state, mail, project, values, join(directory, 'smtp.crt'));
   const model = render(files, profiles);
-  validateHome(model, baseline, app);
+  validateHome(model, baseline);
   for (const [service, component] of Object.entries(fullStackServices))
     assert.equal(model.services[service].image, images[component]);
   // Secret-bearing in-memory result for trusted callers only. Never serialize

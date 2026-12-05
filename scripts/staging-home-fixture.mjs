@@ -80,16 +80,16 @@ async function verify() {
     ]);
     const files = [...integrationFiles, 'compose.staging.home.yaml'];
     const model = render(files, ['home-candidate', 'ops']);
-    validateHome(model, baseline, app);
+    validateHome(model, baseline);
     const mutations = [
       (m) => {
         m.services.api.image = 'latest';
       },
       (m) => {
-        m.services.api.ports[0].host_ip = '0.0.0.0';
+        m.services.api.ports = [{ host_ip: '0.0.0.0', published: '3001', target: 3000 }];
       },
       (m) => {
-        m.services.web.ports[0].published = m.services.api.ports[0].published;
+        m.services.web.networks.default.ipv4_address = m.services.api.networks.default.ipv4_address;
       },
       (m) => {
         m.services.postgres.ports = [{ host_ip: '127.0.0.1', published: '5432', target: 5432 }];
@@ -116,19 +116,25 @@ async function verify() {
         m.services.web.build = { context: '.' };
       },
       (m) => {
-        m.services.redis.restart = 'no';
+        m.services.redis.restart = 'unless-stopped';
+      },
+      (m) => {
+        m.networks.default.ipam.config[0].subnet = '172.30.0.0/16';
+      },
+      (m) => {
+        m.services.api.networks.default.ipv4_address = '172.30.240.128';
       },
     ];
     for (const mutate of mutations) {
       const invalid = structuredClone(model);
       mutate(invalid);
-      assert.throws(() => validateHome(invalid, baseline, app));
+      assert.throws(() => validateHome(invalid, baseline));
     }
     const missing = { ...env };
     delete missing.STAGING_RUNTIME_IMAGE;
     assert.throws(() => render(files, ['home-candidate', 'ops'], missing));
     console.log(
-      'Home staging Compose render PASS: five loopback ports, private dependencies, persistent project state, explicit migration, 13 negative cases.',
+      'Home staging Compose render PASS: fixed private application IPs, no published ports, persistent project state, explicit migration, 15 negative cases.',
     );
   } finally {
     await rm(directory, { recursive: true, force: true });

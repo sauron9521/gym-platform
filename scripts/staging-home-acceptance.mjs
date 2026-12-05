@@ -79,7 +79,7 @@ export function firewallDigest(output) {
       .length,
     1,
   );
-  assert.equal(rows.length, 9);
+  assert.equal(rows.length, 11);
   return createHash('sha256').update(JSON.stringify(rows)).digest('hex');
 }
 
@@ -101,7 +101,7 @@ export function buildLocalAcceptance(summary, request, observed, rulesDigest, no
     ),
   };
   const record = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     acceptedAt: now.toISOString(),
     request,
     accepted,
@@ -128,7 +128,7 @@ export function validateLocalAcceptance(record, request, observed, rulesDigest) 
     'ingressEnabled',
     'bootAuthorized',
   ]);
-  assert.equal(record.schemaVersion, 1);
+  assert.equal(record.schemaVersion, 2);
   assert.equal(new Date(record.acceptedAt).toISOString(), record.acceptedAt);
   assert.deepEqual(record.request, request);
   assert.equal(record.scope, 'LOCAL_INSTALL_ONLY');

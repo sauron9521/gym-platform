@@ -5,6 +5,12 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, lstatSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import {
+  homeAppAddresses,
+  homeSubnet,
+  homeGateway,
+  homeDynamicRange,
+} from './staging-home-addresses.mjs';
 import { homeFilterCandidate } from './staging-home-filter.mjs';
 
 const project = 'ovranto-staging-home';
@@ -31,10 +37,12 @@ export function validateIsolationNetwork(network, links, allowedIds) {
   assert.equal(network.Internal, true);
   assert.equal(network.Ingress, false);
   assert.equal(network.EnableIPv6, false);
+  assert.deepEqual(network.IPAM.Config, [
+    { Subnet: homeSubnet, Gateway: homeGateway, IPRange: homeDynamicRange },
+  ]);
   assert.equal(network.Labels?.['com.docker.compose.project'], project);
   assert.equal(network.Labels?.['com.docker.compose.network'], 'default');
-  assert.ok(!network.Options?.['com.docker.network.bridge.name']);
-  assert.ok(!network.Options?.['com.docker.network.bridge.trusted_host_interfaces']);
+  assert.deepEqual(network.Options ?? {}, {});
   const bridge = 'br-' + network.Id.slice(0, 12);
   assert.ok(Array.isArray(links) && links.length === 1);
   assert.equal(links[0].ifname, bridge);
@@ -80,11 +88,18 @@ export function validateIsolationContainers(
           (!container.State.Running && attached[networkName].NetworkID === ''),
       );
     }
-    const bindings = container.HostConfig.PortBindings ?? {};
-    if (dependencies.includes(service)) assert.deepEqual(bindings, {});
-    else {
-      const port = { api: 3001, landing: 3002, web: 3000, trainer: 3004, admin: 3003 }[service];
-      assert.deepEqual(bindings, { '3000/tcp': [{ HostIp: '127.0.0.1', HostPort: String(port) }] });
+    assert.deepEqual(container.HostConfig.PortBindings ?? {}, {});
+    assert.notEqual(container.HostConfig.PublishAllPorts, true);
+    assert.ok(
+      Object.values(container.NetworkSettings.Ports ?? {}).every(
+        (binding) => binding === null || (Array.isArray(binding) && binding.length === 0),
+      ),
+    );
+    assert.equal(container.HostConfig.RestartPolicy.Name, 'no');
+    if (Object.hasOwn(homeAppAddresses, service)) {
+      const endpoint = attached[networkName];
+      assert.equal(endpoint?.IPAMConfig?.IPv4Address, homeAppAddresses[service]);
+      if (container.State.Running) assert.equal(endpoint.IPAddress, homeAppAddresses[service]);
     }
     if (initial) {
       assert.equal(container.State.Status, 'created');
@@ -105,20 +120,16 @@ function snapshot(output) {
     1,
   );
   const chains = rows.filter((entry) => entry.chain).map((entry) => entry.chain.name);
-  assert.deepEqual(
-    sorted(chains),
-    sorted(['before_dnat', 'after_dnat', 'input_guard', 'forwarded']),
-  );
-  assert.equal(rows.length, 9);
-  assert.equal(rows.filter((entry) => entry.rule).length, 4);
+  assert.deepEqual(sorted(chains), sorted(['output_guard', 'input_guard', 'forwarded']));
+  assert.equal(rows.length, 11);
+  assert.equal(rows.filter((entry) => entry.rule).length, 7);
   for (const entry of rows.filter((row) => row.chain || row.rule)) {
     const value = entry.chain ?? entry.rule;
     assert.equal(value.family, 'inet');
     assert.equal(value.table, table);
   }
   const expected = {
-    before_dnat: ['output', -150],
-    after_dnat: ['output', 0],
+    output_guard: ['output', 0],
     input_guard: ['input', -10],
     forwarded: ['forward', -10],
   };
@@ -129,7 +140,15 @@ function snapshot(output) {
   }
   assert.deepEqual(
     sorted(rows.filter((entry) => entry.rule).map((entry) => entry.rule.chain)),
-    sorted(Object.keys(expected)),
+    sorted([
+      'output_guard',
+      'output_guard',
+      'output_guard',
+      'output_guard',
+      'input_guard',
+      'forwarded',
+      'forwarded',
+    ]),
   );
   return rows;
 }

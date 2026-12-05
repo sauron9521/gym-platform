@@ -1,5 +1,6 @@
 // HST05a: read-only first-install host inventory. Never starts or changes services.
 import assert from 'node:assert/strict';
+import { assertHomeSubnetAvailable, collectExistingCidrs } from './staging-home-addresses.mjs';
 import { execFileSync } from 'node:child_process';
 import { realpathSync, statfsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -16,6 +17,7 @@ function execute(command, args) {
     docker: '/usr/bin/docker',
     findmnt: '/usr/bin/findmnt',
     ss: '/usr/bin/ss',
+    ip: '/usr/bin/ip',
     systemctl: '/usr/bin/systemctl',
   };
   assert.ok(Object.hasOwn(binaries, command));
@@ -90,6 +92,7 @@ export function validateHomeHostInventory(inventory) {
     );
     assert.deepEqual(inventory.labeled[resource], []);
   }
+  assertHomeSubnetAvailable(inventory.existingCidrs);
   return { project, firstInstallInventory: 'PASS', deploymentAuthorized: false };
 }
 
@@ -120,7 +123,20 @@ export function collectHomeHostInventory(
       docker(...args, '--filter', 'label=com.docker.compose.project=' + project),
     );
   }
+  const networkIds = lines(docker('network', 'ls', '--no-trunc', '--format', '{{.ID}}'));
+  assert.ok(networkIds.every((id) => /^[a-f0-9]{64}$/.test(id)));
+  const networkDetails = networkIds.length
+    ? JSON.parse(docker('network', 'inspect', ...networkIds))
+    : [];
+  assert.equal(networkDetails.length, networkIds.length);
+  assert.deepEqual(networkDetails.map((n) => n.Id).sort(), [...networkIds].sort());
+  const existingCidrs = collectExistingCidrs(
+    networkDetails,
+    JSON.parse(run('ip', ['-j', '-4', 'route', 'show', 'table', 'all'])),
+    JSON.parse(run('ip', ['-j', '-4', 'addr', 'show'])),
+  );
   return {
+    existingCidrs,
     dockerActive: run('systemctl', ['is-active', 'docker.service']),
     dockerEnabled: run('systemctl', ['is-enabled', 'docker.service']),
     dockerRoot: root,

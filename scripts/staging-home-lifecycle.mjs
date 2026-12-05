@@ -76,7 +76,7 @@ export function validateExistingHome(accepted, observed) {
     assert.equal(item.imageRef, pinned[service] ?? accepted.images[fullStackServices[service]]);
     assert.equal(item.networkMode, network);
     assert.equal(item.privileged, false);
-    assert.equal(item.restartPolicy, 'unless-stopped');
+    assert.equal(item.restartPolicy, 'no');
     assert.ok(['created', 'running', 'exited'].includes(item.status));
     assert.ok(['starting', 'healthy', 'unhealthy', 'none'].includes(item.health));
     assert.equal(item.running, item.status === 'running');
@@ -110,6 +110,7 @@ export async function runHomeLifecycle(request, accepted, adapters) {
     'verifyAcceptance',
     'inspect',
     'closeIngress',
+    'assertIsolation',
     'executeDocker',
     'waitHealthy',
     'probeRuntime',
@@ -130,6 +131,7 @@ export async function runHomeLifecycle(request, accepted, adapters) {
     await adapters.closeIngress();
     const change = async (service, action) => {
       const before = (await inspect()).containers[service];
+      if (action === 'start') await adapters.assertIsolation(accepted);
       if (before.running !== (action === 'start')) {
         await adapters.executeDocker(existingContainerCommand(action, before.id));
       }
@@ -150,6 +152,7 @@ export async function runHomeLifecycle(request, accepted, adapters) {
       for (const service of dependencies) await change(service, 'start');
       await change('api', 'start');
       for (const service of web) await change(service, 'start');
+      await adapters.assertIsolation(accepted);
       await adapters.probeRuntime(accepted);
     }
     const final = await inspect();

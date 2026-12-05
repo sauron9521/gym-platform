@@ -4,6 +4,12 @@ import { mkdtempSync, readFileSync, lstatSync, rmSync, readdirSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import {
+  homeAppAddresses,
+  homeSubnet,
+  homeGateway,
+  homeDynamicRange,
+} from './staging-home-addresses.mjs';
 import { components } from './full-stack-release.mjs';
 import { canonicalRepository, legacyRepository, artifactIdentity } from './repository-identity.mjs';
 import {
@@ -65,6 +71,7 @@ function fixture() {
     Scope: 'local',
     Ingress: false,
     EnableIPv6: false,
+    IPAM: { Config: [{ Subnet: homeSubnet, Gateway: homeGateway, IPRange: homeDynamicRange }] },
     Options: {},
     Containers: {},
   };
@@ -85,22 +92,23 @@ function fixture() {
     HostConfig: {
       NetworkMode: network.Name,
       Privileged: false,
-      RestartPolicy: { Name: 'unless-stopped' },
-      PortBindings: dependencies[service]
-        ? {}
-        : {
-            '3000/tcp': [
-              {
-                HostIp: '127.0.0.1',
-                HostPort: String(
-                  { api: 3001, landing: 3002, web: 3000, trainer: 3004, admin: 3003 }[service],
-                ),
-              },
-            ],
-          },
+      RestartPolicy: { Name: 'no' },
+      PortBindings: {},
     },
     State: { Status: 'running', Running: true, Health: { Status: 'healthy' } },
-    NetworkSettings: { Networks: { [network.Name]: { NetworkID: network.Id } } },
+    NetworkSettings: {
+      Networks: {
+        [network.Name]: {
+          NetworkID: network.Id,
+          ...(Object.hasOwn(homeAppAddresses, service)
+            ? {
+                IPAMConfig: { IPv4Address: homeAppAddresses[service] },
+                IPAddress: homeAppAddresses[service],
+              }
+            : {}),
+        },
+      },
+    },
   }));
   network.Containers = Object.fromEntries(containers.map((c) => [c.Id, {}]));
   const links = [
@@ -128,6 +136,10 @@ test('local acceptance binds release, healthy runtime and rule digest without ra
   assert.deepEqual(
     validateLocalAcceptance(record, f.request, f.observed, f.digest),
     record.accepted,
+  );
+  assert.equal(record.schemaVersion, 2);
+  assert.throws(() =>
+    validateLocalAcceptance({ ...record, schemaVersion: 1 }, f.request, f.observed, f.digest),
   );
   assert.equal(record.bootAuthorized, false);
   assert.equal(record.ingressEnabled, false);
@@ -202,7 +214,9 @@ test('running check rejects network and port drift not represented by Compose la
       delete v.network.Containers[v.containers[0].Id];
     },
     (v) => {
-      v.containers[3].HostConfig.PortBindings['3000/tcp'][0].HostIp = '0.0.0.0';
+      v.containers[3].HostConfig.PortBindings = {
+        '3000/tcp': [{ HostIp: '127.0.0.1', HostPort: '3001' }],
+      };
     },
     (v) => {
       v.network.EnableIPv6 = true;
@@ -233,7 +247,7 @@ test('exclusive durable publication preserves first record and does not leave te
 test('stateless firewall digest ignores metainfo and detects rule drift', () => {
   const rows = [
     { table: { name: 'ovranto_staging_home', family: 'inet' } },
-    ...Array.from({ length: 8 }, (_, i) => ({ fixture: i })),
+    ...Array.from({ length: 10 }, (_, i) => ({ fixture: i })),
   ];
   const first = firewallDigest(
     JSON.stringify({ nftables: [{ metainfo: { version: 'a' } }, ...rows] }),
