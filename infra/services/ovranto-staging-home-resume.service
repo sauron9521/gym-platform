@@ -1,0 +1,31 @@
+# Inactive manual candidate; separate owner approval required for every resume.
+[Unit]
+Description=OVRANTO home staging approved local runtime resume
+Requisite=docker.service
+After=docker.service
+AssertPathExists=/etc/ovranto/staging-home/local-acceptance.json
+AssertPathExists=/etc/ovranto/staging-home/resume-approved.json
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+WorkingDirectory=/opt/ovranto/staging-home
+ExecStart=/usr/local/bin/node /opt/ovranto/staging-home/scripts/staging-home-resume.mjs resume-local
+Environment=PATH=/usr/bin:/bin
+Environment=LANG=C
+Environment=LC_ALL=C
+UnsetEnvironment=NODE_OPTIONS NODE_PATH DOCKER_HOST DOCKER_CONTEXT
+TimeoutStartSec=1200s
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/etc/ovranto/staging-home
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+IPAddressDeny=any

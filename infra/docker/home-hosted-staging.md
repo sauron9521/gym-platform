@@ -917,3 +917,76 @@ signed rollback evidence and independently reviewed off-host
 recovery. No persistent Staging, DNS, firewall or deployment
 configuration was changed by this PR; production and public
 ingress remain NO-GO.
+
+## HST-A2.4 — explicit guarded local resume candidate
+
+This section supersedes the version 2 acceptance record and deferred
+resume adapter in HST-A2.1. The new
+[resume executor](../../scripts/staging-home-resume.mjs) and
+[manual unit](../services/ovranto-staging-home-resume.service)
+are inactive candidates for a reviewed root-owned installation.
+They are not an automatic boot service. The unit has no Install
+section or restart policy. Docker container restart policies remain
+no. Do not enable an automatic unit or publish any edge.
+
+The first-install acceptance record now uses schema version 3 and
+binds the accepted Caddy UID, exact container identities, signed
+image references, network ID and the stateless firewall digest.
+The digest excludes only kernel allocation handles and metainfo,
+canonicalizes object keys, and retains rule order and expressions.
+Versions 1 and 2 are rejected. A new trusted acceptance record is
+required; no automatic upgrade of evidence is allowed.
+
+The root operator must independently close the reviewed edge
+and remove its runtime directory before invoking resume.
+The executor refuses an existing /run/ovranto-staging-home-edge
+path, including a symlink. It does not stop shared Caddy or
+Cloudflared, audit current external Access routes, or prove the
+absence of an unrelated proxy. That is a separate operator gate.
+
+The operator provides a root-owned 0600 resume-approved.json in
+the existing private 0700 directory. The record contains exactly:
+
+- schemaVersion: 1; project: ovranto-staging-home;
+  confirmation: RESUME_ACCEPTED_LOCAL_STAGING.
+- receiptSha256: SHA-256 of the JSON.stringify representation of
+  the parsed trusted local-acceptance.json.
+- bootId: current /proc/sys/kernel/random/boot_id; approvalId:
+  independently generated unique UUID.
+- issuedAt and expiresAt: canonical UTC ISO timestamps, valid now
+  and spanning no more than one hour.
+
+The approval is claimed once under the same exclusive operation
+lock as first install. An exclusive consumed record is linked,
+the source removed and the private directory fsynced. Duplicate
+approval IDs, stale boot IDs, mismatched receipts, expired approval
+or missing fresh release-bound recovery review refuse operation.
+A crash or failure can require new owner review; never clear a
+stale lock or fabricate approval automatically.
+
+Inspect the exact accepted runtime, current UID, bridge and static
+IPAM, volume inventory, published ports and restart policies.
+If the staging table is absent, restore only that table, once,
+while every accepted container is stopped. Dry-run syntax, recheck
+the exact state, apply and compare the resulting semantic digest
+to the accepted record before any container starts. An existing
+changed table, subsequent disappearance, changed bridge or UID
+fails closed. No global flush or replacement of a drifted table.
+If the bridge does not exist after boot, stop and require review;
+never silently create another network.
+
+Only exact accepted container IDs may be started, in dependency,
+API and frontend order. Recheck isolation before start and
+through bounded health polling; use the existing allowlisted
+in-container API, mail and frontend probes. No Compose up, pull,
+build, migration, rollback, restore or ingress mutation. The
+explicit manual unit additionally requires the installed
+root-controlled Node executable and exact trusted code and inputs.
+Failed resume preserves partial runtime for operator inspection.
+The candidate does not continuously monitor firewall after return
+or automatically stop previously started containers on later drift.
+Real reboot, actual systemd sandbox, rule re-creation digest
+stability and recovery acceptance remain required before any
+automatic boot authorization.
+
+See [notebook network and edge observations](../../docs/audits/notebook-staging-network-edge-2026-12-05.md).

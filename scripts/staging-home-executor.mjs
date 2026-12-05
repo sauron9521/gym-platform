@@ -408,6 +408,7 @@ export function createTrustedHomeCommands() {
             isolationCommands.volumes(),
           ),
         readRules: isolationCommands.readRules,
+        caddyUid: isolationCommands.caddyUid,
         expectedImages: acceptedImages,
       });
     },
