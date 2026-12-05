@@ -1,10 +1,10 @@
-# Inactive HST02 candidate. Merge after the six integrated staging files.
+# Inactive HST-A2.1 candidate (supersedes HST02 loopback publication). Merge after the six integrated staging files.
 # Render-only until the signed loader, private inputs and host gates exist.
 name: ovranto-staging-home
 
 x-home: &home
   profiles: !override [home-candidate]
-  restart: unless-stopped
+  restart: 'no'
   logging:
     driver: local
     options:
@@ -20,19 +20,41 @@ services:
     <<: *home
   api:
     <<: *home
-    ports: !override ['127.0.0.1:3001:3000']
+    ports: !reset []
+    networks:
+      default:
+        ipv4_address: 172.30.240.10
   landing:
     <<: *home
-    ports: !override ['127.0.0.1:3002:3000']
+    ports: !reset []
+    networks:
+      default:
+        ipv4_address: 172.30.240.11
   web:
     <<: *home
-    ports: !override ['127.0.0.1:3000:3000']
+    ports: !reset []
+    networks:
+      default:
+        ipv4_address: 172.30.240.12
   trainer:
     <<: *home
-    ports: !override ['127.0.0.1:3004:3000']
+    ports: !reset []
+    networks:
+      default:
+        ipv4_address: 172.30.240.13
   admin:
     <<: *home
-    ports: !override ['127.0.0.1:3003:3000']
+    ports: !reset []
+    networks:
+      default:
+        ipv4_address: 172.30.240.14
   migrate:
     profiles: [ops]
     restart: 'no'
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.240.0/24
+          gateway: 172.30.240.1
+          ip_range: 172.30.240.128/25

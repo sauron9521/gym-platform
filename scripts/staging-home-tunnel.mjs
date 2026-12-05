@@ -1,12 +1,13 @@
 // HST06a: proposed remote-managed tunnel configuration. No API writes or secrets.
 import assert from 'node:assert/strict';
+import { homeAppAddresses } from './staging-home-addresses.mjs';
 
 export const homeRoutes = Object.freeze({
-  'staging.ovranto.com': 3002,
-  'app-staging.ovranto.com': 3000,
-  'coach-staging.ovranto.com': 3004,
-  'admin-staging.ovranto.com': 3003,
-  'api-staging.ovranto.com': 3001,
+  'staging.ovranto.com': homeAppAddresses.landing,
+  'app-staging.ovranto.com': homeAppAddresses.web,
+  'coach-staging.ovranto.com': homeAppAddresses.trainer,
+  'admin-staging.ovranto.com': homeAppAddresses.admin,
+  'api-staging.ovranto.com': homeAppAddresses.api,
 });
 const socket = 'unix+tls:/run/ovranto-staging-home-edge/origin.sock';
 const ca = '/etc/ovranto/staging-home-edge/origin-ca.crt';

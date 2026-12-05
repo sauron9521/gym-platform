@@ -6,6 +6,12 @@ import {
   validateIsolationNetwork,
   validateIsolationContainers,
 } from './staging-home-isolation.mjs';
+import {
+  homeAppAddresses,
+  homeSubnet,
+  homeGateway,
+  homeDynamicRange,
+} from './staging-home-addresses.mjs';
 import { homeFilterCandidate } from './staging-home-filter.mjs';
 import { validateHomeCommand, hostPaths } from './staging-home-executor.mjs';
 import { homeComposePrefix } from './staging-home-model.mjs';
@@ -16,7 +22,7 @@ const project = 'ovranto-staging-home',
 const networkId = 'a'.repeat(64),
   bridge = 'br-aaaaaaaaaaaa';
 const deps = ['postgres', 'redis', 'mailpit'];
-const ports = { api: 3001, landing: 3002, web: 3000, trainer: 3004, admin: 3003 };
+const ports = homeAppAddresses;
 const model = {
   services: Object.fromEntries(
     [...deps, ...Object.keys(ports)].map((s, i) => [
@@ -39,12 +45,23 @@ const makeContainer = (service, i, running = false) => ({
   HostConfig: {
     NetworkMode: networkName,
     Privileged: false,
-    PortBindings: deps.includes(service)
-      ? {}
-      : { '3000/tcp': [{ HostIp: '127.0.0.1', HostPort: String(ports[service]) }] },
+    PortBindings: {},
+    RestartPolicy: { Name: 'no' },
   },
   State: { Running: running, Status: running ? 'running' : 'created' },
-  NetworkSettings: { Networks: { [networkName]: { NetworkID: running ? networkId : '' } } },
+  NetworkSettings: {
+    Networks: {
+      [networkName]: {
+        NetworkID: running ? networkId : '',
+        ...(Object.hasOwn(homeAppAddresses, service)
+          ? {
+              IPAMConfig: { IPv4Address: homeAppAddresses[service] },
+              IPAddress: running ? homeAppAddresses[service] : '',
+            }
+          : {}),
+      },
+    },
+  },
 });
 function fixture() {
   const network = {
@@ -55,6 +72,7 @@ function fixture() {
     Internal: true,
     Ingress: false,
     EnableIPv6: false,
+    IPAM: { Config: [{ Subnet: homeSubnet, Gateway: homeGateway, IPRange: homeDynamicRange }] },
     Labels: { 'com.docker.compose.project': project, 'com.docker.compose.network': 'default' },
     Options: {},
     Containers: {},
@@ -63,8 +81,7 @@ function fixture() {
   const containers = deps.map((s, i) => makeContainer(s, i));
   const tables = [];
   const chainSpec = [
-    ['before_dnat', 'output', -150],
-    ['after_dnat', 'output', 0],
+    ['output_guard', 'output', 0],
     ['input_guard', 'input', -10],
     ['forwarded', 'forward', -10],
   ];
@@ -74,7 +91,10 @@ function fixture() {
       { table: { family: 'inet', name: table } },
       ...chainSpec.flatMap(([name, hook, prio], i) => [
         { chain: { family: 'inet', table, name, type: 'filter', hook, prio, policy: 'accept' } },
-        { rule: { family: 'inet', table, chain: name, expr: [{ fixture: i }] } },
+        ...Array.from(
+          { length: name === 'output_guard' ? 4 : name === 'forwarded' ? 2 : 1 },
+          (_, k) => ({ rule: { family: 'inet', table, chain: name, expr: [{ fixture: i, k }] } }),
+        ),
       ]),
     ],
   };
@@ -164,6 +184,12 @@ test('rejects untrusted bridge, foreign network member, incorrect image, non-loo
       f.network.Internal = false;
     },
     (f) => {
+      f.network.IPAM.Config[0].Subnet = '172.30.0.0/16';
+    },
+    (f) => {
+      f.containers[0].HostConfig.RestartPolicy.Name = 'always';
+    },
+    (f) => {
       f.network.EnableIPv6 = true;
     },
     (f) => {
@@ -171,6 +197,12 @@ test('rejects untrusted bridge, foreign network member, incorrect image, non-loo
     },
     (f) => {
       f.network.Labels['com.docker.compose.project'] = 'dev';
+    },
+    (f) => {
+      f.network.Options['com.docker.network.bridge.gateway_mode_ipv4'] = 'isolated';
+    },
+    (f) => {
+      f.containers[0].HostConfig.PublishAllPorts = true;
     },
     (f) => {
       f.network.Options['com.docker.network.bridge.name'] = 'docker0';
@@ -206,7 +238,9 @@ test('rejects untrusted bridge, foreign network member, incorrect image, non-loo
   }
   const f = fixture();
   f.containers.push(makeContainer('api', 3, true));
-  f.containers.at(-1).HostConfig.PortBindings['3000/tcp'][0].HostIp = '0.0.0.0';
+  f.containers.at(-1).HostConfig.PortBindings = {
+    '3000/tcp': [{ HostIp: '127.0.0.1', HostPort: '3001' }],
+  };
   assert.throws(() => validateIsolationContainers(f.containers, model, { networkId }));
 });
 
@@ -276,6 +310,14 @@ test('exact dependency-only create command permitted, application create and arb
   );
   const rules = homeFilterCandidate({ caddyUid: 997, networkId });
   assert.match(rules, /hook input priority -10; policy accept;/);
-  assert.match(rules, /iifname != "lo" fib daddr type local tcp dport/);
+  assert.match(rules, /ct state != \{ established, related \} counter drop/);
   assert.doesNotMatch(rules, /flush|5432|6379|:22/);
+});
+
+test('rejects wrong static application address even with unchanged Compose identity', () => {
+  const f = fixture();
+  const api = makeContainer('api', 3, true);
+  f.containers.push(api);
+  api.NetworkSettings.Networks[networkName].IPAddress = '172.30.240.15';
+  assert.throws(() => validateIsolationContainers(f.containers, model, { networkId }));
 });

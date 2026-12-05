@@ -17,7 +17,7 @@
 	respond @private 404
 	@metrics path /metrics /backend/metrics
 	respond @metrics 404
-	reverse_proxy 127.0.0.1:{args[0]} {
+	reverse_proxy {args[0]}:3000 {
 		header_up -Forwarded
 		header_up -CF-*
 		header_up -True-Client-IP
@@ -34,30 +34,30 @@
 
 staging.ovranto.com {
 	route {
-		import home_upstream 3002
+		import home_upstream 172.30.240.11
 	}
 }
 
 app-staging.ovranto.com {
 	route {
-		import home_upstream 3000
+		import home_upstream 172.30.240.12
 	}
 }
 
 coach-staging.ovranto.com {
 	route {
-		import home_upstream 3004
+		import home_upstream 172.30.240.13
 	}
 }
 
 admin-staging.ovranto.com {
 	route {
-		import home_upstream 3003
+		import home_upstream 172.30.240.14
 	}
 }
 
 api-staging.ovranto.com {
 	route {
-		import home_upstream 3001
+		import home_upstream 172.30.240.10
 	}
 }

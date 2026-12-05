@@ -112,17 +112,20 @@ test('refuses bypass, broad host/path rules, wrong origin, CA, SNI, Access or ca
   }
 });
 
-test('Caddy candidate has exactly the same staging host/port mapping and a private socket', () => {
+test('Caddy candidate has exactly the same staging host/private-address mapping and a private socket', () => {
   const caddy = readFileSync(
     new URL('../infra/proxy/Caddyfile.staging-home', import.meta.url),
     'utf8',
   );
   const routes = Object.fromEntries(
-    [...caddy.matchAll(/^([a-z0-9.-]+) \{\n\troute \{\n\t\timport home_upstream (\d+)\n/gm)].map(
-      (m) => [m[1], Number(m[2])],
-    ),
+    [
+      ...caddy.matchAll(
+        /^([a-z0-9.-]+) \{\n\troute \{\n\t\timport home_upstream (\d+\.\d+\.\d+\.\d+)\n/gm,
+      ),
+    ].map((m) => [m[1], m[2]]),
   );
   assert.deepEqual(routes, homeRoutes);
+  assert.match(caddy, /reverse_proxy \{args\[0\]\}:3000/);
   assert.match(
     caddy,
     /^\tdefault_bind unix\/\/run\/ovranto-staging-home-edge\/origin\.sock\|0200$/m,

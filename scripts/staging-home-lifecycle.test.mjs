@@ -59,7 +59,7 @@ function fixture(action = 'resume') {
           imageRef: dependencies[s]?.image ?? images[s === 'api' ? 'runtime' : s],
           networkMode: project + '_default',
           privileged: false,
-          restartPolicy: 'unless-stopped',
+          restartPolicy: 'no',
           running: action === 'maintenance',
           status: action === 'maintenance' ? 'running' : 'exited',
           health: action === 'maintenance' ? 'healthy' : 'none',
@@ -99,6 +99,7 @@ function fixture(action = 'resume') {
     async closeIngress() {
       events.push('close-ingress');
     },
+    async assertIsolation() {},
     async executeDocker(args) {
       const item = find(args.at(-1));
       assert.ok(item);
@@ -290,4 +291,23 @@ test('command allowlist rejects arbitrary operations and non-immutable identifie
     assert.throws(() => existingContainerCommand(action, 'a'.repeat(64)));
   for (const identifier of ['--all', 'api', 'ovranto-staging-home-api-1', 'a'.repeat(12)])
     assert.throws(() => existingContainerCommand('stop', identifier));
+});
+
+test('resume fails closed before first start and rechecks isolation for every subsequent service', async () => {
+  const first = fixture();
+  first.adapters.assertIsolation = async () => {
+    throw new Error('firewall missing');
+  };
+  await assert.rejects(first.run());
+  assert.ok(!first.events.some((e) => e.startsWith('start:')));
+  const drift = fixture();
+  let checks = 0;
+  drift.adapters.assertIsolation = async () => {
+    if (++checks === 2) throw new Error('firewall drift');
+  };
+  await assert.rejects(drift.run());
+  assert.deepEqual(
+    drift.events.filter((e) => e.startsWith('start:')),
+    ['start:postgres'],
+  );
 });

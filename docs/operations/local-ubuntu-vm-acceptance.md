@@ -116,16 +116,17 @@ Guest sizing and storage destination require owner review before changes.
   publications, disables restart and cleans up all fixture state.
   Never run its disposable cleanup against the persistent guest project.
   Validate explicit project identity, private volumes, isolated inputs,
-  no local builds or mutable image tags, and edge-required loopback
-  bindings only. Never publish database, Redis or SMTP ports.
+  no local builds or mutable image tags, and no published ports under
+  the HST-A2.1 direct-address candidate. Never publish database, Redis
+  or SMTP ports.
 - Reuse the reviewed [home-hosted staging contracts](../../infra/docker/home-hosted-staging.md)
   through HST07b.6 instead of building another executor. They provide
   signed release and rollback evidence checks, private input and
   recovery-review gates, isolation, health probes and exclusive local
   acceptance recording. Review applicability inside the VM; the
   code is not evidence of an installed or accepted guest.
-- Before first install, resolve the internal-bridge loopback reachability
-  issue identified in the rootless trial, review actual firewall
+- Before first install, verify the HST-A2.1 private direct-address
+  candidate resolves the internal-bridge reachability issue, review actual firewall
   enforcement and establish a project-specific boot guard. Require
   an independently reviewed restore drill with off-host evidence and
   current release-bound rollback evidence. Do not reuse the trial
@@ -144,7 +145,7 @@ Guest sizing and storage destination require owner review before changes.
   Reuse the HST07b.6 root-owned local acceptance receipt and inactive
   read-only systemd check; verify the trusted executable and installed
   path prerequisites inside the guest. The check detects runtime
-  identity, health, network membership, loopback binding and firewall
+  identity, health, network membership, private addresses, no published ports and firewall
   drift; it does not restore firewall rules or start containers.
 - Only after the separate boot guard and firewall restoration gates
   are accepted, reboot the guest under the reviewed systemd/runtime policy, observe

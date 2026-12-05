@@ -21,8 +21,19 @@ function fixture() {
       }
       if (sub[0] === 'ps') return 'dev-postgres-1\ndev-redis-1';
       if (sub[0] === 'volume') return 'dev_postgres';
+      if (sub[0] === 'network' && sub[1] === 'inspect')
+        return JSON.stringify([
+          { Id: 'a'.repeat(64), IPAM: { Config: [{ Subnet: '172.18.0.0/16' }] } },
+        ]);
+      if (sub[0] === 'network' && sub.includes('--no-trunc')) return 'a'.repeat(64);
       if (sub[0] === 'network') return 'dev_default';
     }
+    if (command === 'ip')
+      return JSON.stringify(
+        args.includes('route')
+          ? [{ dst: 'default' }, { dst: '192.168.1.0/24' }]
+          : [{ addr_info: [{ family: 'inet', local: '192.168.1.5', prefixlen: 24 }] }],
+      );
     if (command === 'findmnt') return JSON.stringify({ filesystems: [mount] });
     if (command === 'ss')
       return 'LISTEN 0 128 127.0.0.1:5432 0.0.0.0:*\nLISTEN 0 128 [::]:22 [::]:*';
@@ -43,7 +54,7 @@ test('read-only inventory addresses local Docker explicitly, allows existing Dev
     firstInstallInventory: 'PASS',
     deploymentAuthorized: false,
   });
-  assert.equal(f.commands.filter(([c]) => c === 'docker').length, 7);
+  assert.equal(f.commands.filter(([c]) => c === 'docker').length, 9);
   for (const [command, args] of f.commands) {
     if (command === 'docker') assert.ok(['info', 'ps', 'volume', 'network'].includes(args[2]));
     if (command === 'systemctl') assert.ok(['is-active', 'is-enabled'].includes(args[0]));
@@ -82,6 +93,9 @@ test('refuses unsafe data-root, missing mount, low headroom, occupied port and e
     ...[80, 443, 3000, 3001, 3002, 3003, 3004].map((port) => (i) => {
       i.ports.push(port);
     }),
+    (i) => {
+      i.existingCidrs.push('172.30.0.0/16');
+    },
     (i) => {
       i.containers.push('ovranto-staging-home-api-1');
     },
