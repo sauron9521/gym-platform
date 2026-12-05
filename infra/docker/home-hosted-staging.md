@@ -1117,3 +1117,39 @@ owner assessment. Keep original incident logs and the spent approval;
 any archive operation and subsequent installation require independent
 review and fresh authorization. Existing installation gates remain
 unchanged.
+
+### Signed installer code bundle — package and review
+
+The manual main-only workflow
+`.github/workflows/staging-home-code-bundle.yml` packages the exact
+reviewed commit's tracked `scripts/` and `infra/` trees. Both exact-commit
+main CI workflows must succeed before packaging. The workflow signs
+the manifest using GitHub artifact attestation. The manifest binds
+the repository ID, source commit, workflow run and attempt, archive
+size and SHA-256. It contains no runtime credentials, private inputs
+or approval records. This is a code package, not an application release.
+
+After a successful manually dispatched workflow, independently review
+the exact source, run and attempt; obtain the two artifact files
+`installer-code.tar` and `manifest.json`. Use an independently reviewed
+copy of the verifier, **not a verifier extracted from the candidate
+archive**. With ordinary user permissions and GitHub CLI authentication:
+
+```sh
+node scripts/staging-home-code-bundle.mjs verify <source-sha> <run-id> <attempt> <artifact-directory>
+```
+
+The verifier checks the cryptographic GitHub certificate using the
+existing exact signer/repository/commit/run/attempt contract and
+compares the signed manifest with the archive bytes. It never extracts,
+imports or runs the archive. It does not inspect archive member safety,
+establish version monotonicity, change the installed tree or authorize
+deployment. Its successful result deliberately reports both installation
+and deployment authorization as false.
+
+A verified package is input for independent administrator review.
+The code installation/upgrade policy, including archive member validation,
+anti-rollback, durable recovery and ownership checks, requires a separate
+approved administrative procedure. Existing operational controls,
+consumed approvals and incident state remain unchanged. No automatic
+updater or privileged installation capability is introduced here.
