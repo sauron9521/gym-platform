@@ -66,7 +66,6 @@ function allScopes() {
     infraContracts: true,
     stagingContracts: true,
     recoveryContracts: true,
-    windowsPrepush: true,
     monitoringShadow: true,
     redis: false,
   };
@@ -92,7 +91,6 @@ export function classifyChangedPaths(paths, { forceFull = false } = {}) {
     infraContracts: false,
     stagingContracts: false,
     recoveryContracts: false,
-    windowsPrepush: false,
     monitoringShadow: paths.some(
       (raw) => typeof raw === 'string' && monitoringShadowTriggers.has(raw.replaceAll('\\', '/')),
     ),

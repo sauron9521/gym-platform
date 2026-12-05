@@ -66,7 +66,6 @@ test('required Quality gate fails closed for API errors and checks expected skip
     CHANGE_DETECTION_RESULT: 'success',
     QUALITY_WORKSPACES_RESULT: 'success',
     TOOLING_CONTRACTS_RESULT: 'success',
-    WINDOWS_REQUIRED: 'false',
     INFRA_CONTRACTS_REQUIRED: 'false',
     INFRA_CONTRACTS_RESULT: 'skipped',
     STAGING_CONTRACTS_REQUIRED: 'false',
@@ -75,7 +74,6 @@ test('required Quality gate fails closed for API errors and checks expected skip
     RECOVERY_CONTRACTS_RESULT: 'skipped',
     MONITORING_SHADOW_REQUIRED: 'false',
     MONITORING_SHADOW_RESULT: 'skipped',
-    WINDOWS_RESULT: 'skipped',
     FULL_REQUIRED: 'false',
     FRONTEND_REUSE: 'false',
     WEB_REQUIRED: 'false',
@@ -110,11 +108,11 @@ test('required Quality gate fails closed for API errors and checks expected skip
     ['infra-contracts', 'INFRA_CONTRACTS'],
     ['staging-contracts', 'STAGING_CONTRACTS'],
     ['recovery-contracts', 'RECOVERY_CONTRACTS'],
-    ['prepush-windows', 'WINDOWS'],
+    ['mobile-ios-dev-linux', 'MOBILE_IOS_DEV'],
   ]) {
     assert.ok(quality.includes('      - ' + job + '\n'));
     assert.ok(quality.includes(prefix + '_RESULT: ' + '$' + '{{ needs.' + job + '.result }}'));
-    const required = prefix + '_REQUIRED';
+    const required = prefix === 'MOBILE_IOS_DEV' ? 'MOBILE_REQUIRED' : prefix + '_REQUIRED';
     const result = prefix + '_RESULT';
     assert.equal(exitStatus({ [required]: 'true', [result]: 'success' }), 0);
     assert.notEqual(exitStatus({ [required]: '', [result]: 'skipped' }), 0);

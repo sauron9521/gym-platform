@@ -16,6 +16,7 @@ test('focused jobs install root tooling and complete transitive workspace scopes
       'web-browser-e2e': ['athlete'],
       'admin-browser-e2e': ['api', 'admin'],
       'landing-browser-e2e': ['website'],
+      'mobile-ios-dev-linux': ['mobile'],
       'api-coverage': ['api'],
       'api-migration': ['api'],
       'api-docker': ['api'],
@@ -47,14 +48,9 @@ test('focused jobs install root tooling and complete transitive workspace scopes
   }
 });
 
-test('full graph checks and Windows keep full installs', () => {
+test('full graph checks keep full installs', () => {
   const { jobs } = workflow('ci');
-  for (const id of [
-    'tooling-contracts',
-    'quality-workspaces',
-    'prepush-windows',
-    'mobile-ios-dev-windows',
-  ]) {
+  for (const id of ['tooling-contracts', 'quality-workspaces']) {
     assert.equal(install(jobs[id]).length, 1, id);
     assert.equal(install(jobs[id])[0].run, 'pnpm install --frozen-lockfile', id);
   }

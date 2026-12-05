@@ -290,10 +290,12 @@ pnpm install --frozen-lockfile
 pnpm --filter @ovranto/mobile exec expo start --clear
 ```
 
-The required `Mobile iOS Dev / Windows Metro` CI job now requests an actual
-`dev=true` iOS JavaScript bundle on a Windows runner. A successful Linux
-production `expo export --platform ios` alone does **not** test Fast Refresh
-HMR or SHA-1 file-map resolution on Windows.
+The required `Mobile iOS Dev / Linux Metro` CI job requests an actual
+`dev=true` iOS JavaScript bundle on a hosted Ubuntu runner. Regular CI
+no longer tests Metro on Windows (CIO23). The workaround above remains
+available for Windows developers; Windows-specific HMR and SHA-1 file-map
+resolution require separate validation. Linux development and production
+bundles are not native iOS builds or device acceptance.
 
 ## OVRANTO design tokens
 

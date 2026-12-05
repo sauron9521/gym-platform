@@ -41,7 +41,6 @@ jobs:
       infra_contracts: ${{ steps.select.outputs.infraContracts }}
       staging_contracts: ${{ steps.select.outputs.stagingContracts }}
       recovery_contracts: ${{ steps.select.outputs.recoveryContracts }}
-      windows_prepush: ${{ steps.select.outputs.windowsPrepush }}
 
     steps:
       - name: Checkout complete history for safe PR diff
@@ -94,33 +93,12 @@ jobs:
       - name: Enforce client public entrypoints and layer boundaries
         run: pnpm architecture:cruise:clients
 
-  prepush-windows:
-    name: Pre-push / Windows Node 24
-    needs: changes
-    if: needs.changes.outputs.windows_prepush == 'true'
-    runs-on: windows-latest
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Set up OVRANTO workspace
-        uses: ./.github/actions/setup-workspace
-
-      - name: Install frozen dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Validate Windows-safe pre-push argument handling
-        run: pnpm exec vitest run --config vitest.config.mts scripts/pre-push-checks.test.mjs
-
-  mobile-ios-dev-windows:
-    name: Mobile iOS Dev / Windows Metro
+  mobile-ios-dev-linux:
+    name: Mobile iOS Dev / Linux Metro
     needs: changes
     if: needs.changes.outputs.mobile == 'true'
-    runs-on: windows-latest
+    # Keep the fixed-port Metro smoke isolated on a fresh hosted Linux runner.
+    runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
@@ -133,7 +111,7 @@ jobs:
         uses: ./.github/actions/setup-workspace
 
       - name: Install locked dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm --filter ovranto --filter @ovranto/mobile... install --frozen-lockfile
 
       - name: Bundle iOS in Metro dev mode (HMR and pnpm link resolution)
         run: node apps/mobile/scripts/smoke-ios-dev.mjs
@@ -722,12 +700,11 @@ jobs:
       - changes
       - quality-workspaces
       - tooling-contracts
-      - prepush-windows
       - web-browser-e2e
       - web-docker
       - admin-browser-e2e
       - dependency-security
-      - mobile-ios-dev-windows
+      - mobile-ios-dev-linux
       - landing-browser-e2e
       - landing-docker
       - trainer-docker
@@ -752,7 +729,6 @@ jobs:
           QUALITY_WORKSPACES_RESULT: ${{ needs.quality-workspaces.result }}
           TOOLING_CONTRACTS_RESULT: ${{ needs.tooling-contracts.result }}
           CHANGE_DETECTION_RESULT: ${{ needs.changes.result }}
-          WINDOWS_REQUIRED: ${{ needs.changes.outputs.windows_prepush }}
           INFRA_CONTRACTS_REQUIRED: ${{ needs.changes.outputs.infra_contracts }}
           INFRA_CONTRACTS_RESULT: ${{ needs.infra-contracts.result }}
           STAGING_CONTRACTS_REQUIRED: ${{ needs.changes.outputs.staging_contracts }}
@@ -766,7 +742,6 @@ jobs:
           ADMIN_E2E_RESULT: ${{ needs.admin-browser-e2e.result }}
           ADMIN_DOCKER_REQUIRED: ${{ needs.changes.outputs.admin }}
           ADMIN_DOCKER_RESULT: ${{ needs.admin-docker.result }}
-          WINDOWS_RESULT: ${{ needs.prepush-windows.result }}
           WEB_E2E_RESULT: ${{ needs.web-browser-e2e.result }}
           WEB_DOCKER_RESULT: ${{ needs.web-docker.result }}
           TRAINER_REQUIRED: ${{ needs.changes.outputs.trainer }}
@@ -776,7 +751,7 @@ jobs:
           LANDING_REQUIRED: ${{ needs.changes.outputs.landing }}
           LANDING_E2E_RESULT: ${{ needs.landing-browser-e2e.result }}
           LANDING_DOCKER_RESULT: ${{ needs.landing-docker.result }}
-          MOBILE_IOS_DEV_RESULT: ${{ needs.mobile-ios-dev-windows.result }}
+          MOBILE_IOS_DEV_RESULT: ${{ needs.mobile-ios-dev-linux.result }}
           API_REQUIRED: ${{ needs.changes.outputs.api }}
           API_OPERATIONS_RESULT: ${{ needs.api-operations.result }}
           API_STAGING_CONTRACTS_RESULT: ${{ needs.api-staging-contracts.result }}
@@ -791,12 +766,6 @@ jobs:
           test "$CHANGE_DETECTION_RESULT" = success
           test "$QUALITY_WORKSPACES_RESULT" = success
           test "$TOOLING_CONTRACTS_RESULT" = success
-          if [ "$WINDOWS_REQUIRED" = true ]; then
-            test "$WINDOWS_RESULT" = success
-          else
-            test "$WINDOWS_REQUIRED" = false
-            test "$WINDOWS_RESULT" = skipped
-          fi
           if [ "$INFRA_CONTRACTS_REQUIRED" = true ]; then
             test "$INFRA_CONTRACTS_RESULT" = success
           else

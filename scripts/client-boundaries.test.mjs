@@ -190,7 +190,7 @@ test('ratchet has reviewed exact records, rejects duplicates and non-peer allowa
 
 test('required tooling job runs the client gate without an affected-scope condition', () => {
   const workflow = read('.github/workflows/ci.yml');
-  const tooling = workflow.split('  tooling-contracts:\n')[1].split('\n  prepush-windows:')[0];
+  const tooling = workflow.split('  tooling-contracts:\n')[1].split('\n  mobile-ios-dev-linux:')[0];
   assert.match(
     tooling,
     /\n      - name: Enforce client public entrypoints and layer boundaries\n        run: pnpm architecture:cruise:clients\n/,

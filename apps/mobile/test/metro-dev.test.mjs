@@ -12,9 +12,11 @@ test('pnpm uses Expo-recommended linker for Windows native Metro compatibility',
 });
 
 test('CI guards the native iOS development bundle, not just production export', () => {
-  assert.match(ci, /name: Mobile iOS Dev \/ Windows Metro/);
+  assert.match(ci, /name: Mobile iOS Dev \/ Linux Metro/);
   assert.match(ci, /node apps\/mobile\/scripts\/smoke-ios-dev\.mjs/);
   assert.match(ci, /MOBILE_IOS_DEV_RESULT/);
+  assert.match(ci, /mobile-ios-dev-linux:/);
+  assert.doesNotMatch(ci, /runs-on: windows-/);
   assert.ok(smoke.includes('/apps/mobile/index.bundle?platform=ios&dev=true&hot=true'));
   assert.match(smoke, /expo\/bin\/cli/);
 });
