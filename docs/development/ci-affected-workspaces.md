@@ -610,3 +610,57 @@ fixture: three cold cacheable misses and one uncached test allowed save;
 the subsequent warm run reported three hits and one uncached test and
 did not request a save. Full monorepo hosted acceptance remains pending;
 no measured post-change CI speedup is claimed.
+
+## Refresh API E2E shard weights (CIO22)
+
+Six recent successful full main CI pushes (47504540892, 47502450695,
+47501604315, 47500618499, 47499815679, 47498844586; attempt 1)
+provide 12 complete successful API E2E shard logs. Each of the
+102 current spec files occurs exactly once per paired run, for
+612 file timings. The observed assignment matches the previous
+deterministic CIO07 model (50 / 52 files).
+
+| Metric                 | Shard 1 P50 | Shard 2 P50 |
+| ---------------------- | ----------: | ----------: |
+| Job duration           |     184.5 s |       208 s |
+| E2E test step duration |     112.5 s |       163 s |
+
+Weights are refreshed using each file's six-observation median
+rounded to 100 ms, with a 100 ms minimum. The pooled effective
+per-file overhead (test-step elapsed less reported file durations,
+divided by file count) is approximately 604 ms, rounded to 600 ms.
+The median of the four shard-1-only typecheck, schema diff, OpenAPI
+and restore steps is 23 s; median residual common setup is 47 s
+versus 45 s on shard 2. The combined modeled shard-1 overhead is
+25 s. The default for an unmeasured spec remains 2 s before file
+overhead. Both independent PostgreSQL/Redis environments, the greedy
+deterministic assignment, preflight and restore checks, the two
+shards and required gates are retained.
+
+Using the updated median weights and identical overhead assumptions
+for both assignments, the previous distribution models 140.2 /
+158.2 s, versus 148.9 / 149.5 s for the new distribution (50 /
+52 files, 54 files change assignment). The modeled longest shard
+falls 5.5%; modeled imbalance falls from 18.0 to 0.6 s. Common job
+setup is excluded from these loads.
+
+Replay the same assignments separately against each paired run's
+observed file times, the 600 ms per-file estimate and that run's
+actual shard-1-only overhead:
+
+| Main run    | Previous longest (s) | New longest (s) |
+| ----------- | -------------------: | --------------: |
+| 47498844586 |              139.481 |         137.239 |
+| 47499815679 |              163.966 |         165.225 |
+| 47500618499 |              171.682 |         152.704 |
+| 47501604315 |              173.600 |         154.597 |
+| 47502450695 |              151.282 |         148.092 |
+| 47504540892 |              159.447 |         154.926 |
+| P50         |             161.7065 |        153.6505 |
+
+Five of six replays improve; the other regresses 0.8%.
+These are in-sample modeled loads, not independent runtime
+validation. Actual timings depend on runner contention, ordering,
+database state and test-specific overhead; only subsequent hosted
+runs can establish a real improvement. No third shard or shared
+mutable database is introduced.
