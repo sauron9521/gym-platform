@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir code-bundle
-          git archive --format=tar --output=code-bundle/installer-code.tar "$GITHUB_SHA" scripts infra
+          git -c tar.umask=0002 archive --format=tar --output=code-bundle/installer-code.tar "$GITHUB_SHA" scripts infra
           node scripts/staging-home-code-bundle.mjs create "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" code-bundle
       - name: Attest the manifest binding the archive digest
         uses: actions/attest@v4

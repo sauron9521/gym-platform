@@ -105,7 +105,7 @@ test('workflow is manual, main-only, CI-gated, signed and does not deploy', () =
   assert.match(source, /^on:\n  workflow_dispatch:/m);
   assert.match(source, /github.ref == 'refs\/heads\/main'/);
   assert.match(source, /require-release-ci\.sh/);
-  assert.match(source, /git archive --format=tar/);
+  assert.match(source, /git -c tar\.umask=0002 archive --format=tar/);
   assert.match(source, /actions\/attest@v4/);
   assert.match(source, /subject-path: code-bundle\/manifest.json/);
   assert.match(source, /persist-credentials: false/);
