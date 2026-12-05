@@ -304,3 +304,29 @@ measurement are approved. Do not introduce network cache dependencies
 into required CI or use a production server as a shared CI cache.
 The self-hosted pilot must be rerun on an available dedicated runner
 before enabling the repository-wide self-hosted switch.
+
+## Actions cache lifecycle (CIO14)
+
+The existing daily maintenance workflow now also reviews Actions build
+caches. Manual dispatch defaults to dry-run; the cache-only script can
+also be previewed with
+`GITHUB_REPOSITORY=sauron9521/ovranto node scripts/actions-cache-maintenance.mjs`.
+Apply requires `--apply`; default batch size is 10 (maximum 20).
+
+Only exact retired aggregate build keys on main or closed same-repository
+PR merge refs, and redundant main v2 snapshots, are eligible. Closed
+PRs and their caches must be inactive for at least one hour. Legacy
+main caches must be idle for at least 24 hours and a matching Turbo/Next
+v2 pair must have been accessed within two days. V2 keeps the newest two
+snapshots per exact graph, Node version and kind; older entries require
+seven days of inactivity. Unknown keys, pnpm stores, other branches,
+open PRs and the most recent v2 snapshots are preserved.
+
+The script checks repository identity, complete cache inventory and
+current PR state. Before deleting an immutable cache ID it rechecks
+eligibility and verifies that no active CI run is reported for its
+branch. API failures stop cleanup rather than bypassing safeguards.
+Cache retirement is separate from artifact/run retention; neither
+changes release evidence or required checks. The GitHub cache API
+does not provide atomic compare-and-delete; a new access between the
+final check and deletion remains possible and would cause a cold cache.
