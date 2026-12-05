@@ -6,30 +6,75 @@ import { fileURLToPath } from 'node:url';
 export const milestones = [
   ['M01', 'Identity & Admin Security', 'E1–E2: RBAC, sessions, admin API and audit.'],
   ['M02', 'OVRANTO Brand & Cross-product UX', 'E19–E20: design, branding and a11y.'],
-  ['M03', 'Platform Core & Shared Packages', 'E7/E9/E16: API performance, i18n and CI.'],
+  [
+    'M03',
+    'Platform Core & Shared Packages',
+    'E7/E9/E14/E16: API performance, shared packages, architecture boundaries, i18n and CI. Conditional multi-instance work is M13.',
+  ],
   ['M04', 'Athlete Product Features', 'E3–E5/E11: records, templates and calendars.'],
-  ['M05', 'Trainer Product & Program Builder', 'E6/E10/E14/E15: trainer app and builder.'],
+  [
+    'M05',
+    'Trainer Product & Program Builder',
+    'E6/E10/E15: Trainer onboarding, standalone Trainer Web and Program Builder migration. Cross-cutting E14 architecture is M03.',
+  ],
   ['M06', 'Mobile Reliability & Offline Sync', 'E8/E12: native UX and safe offline sync.'],
-  ['M07', 'Beta Quality & Release Evidence', 'E13: real staging, E2E and recovery evidence.'],
-  ['M08', 'AI-ready Data & Contracts (Later)', 'E17 only: privacy and contracts, no AI calls.'],
+  [
+    'M07',
+    'Beta Quality & Release Evidence',
+    'E13: real staging, native E2E, restore and independent Beta GO/NO-GO. Release tooling #1000/#1001 has independent applicability; horizontal scale is M13.',
+  ],
+  [
+    'M08',
+    'AI-ready Data & Contracts (Later)',
+    'E17/A0 only; no model calls; optional after core readiness, not a Beta blocker.',
+  ],
+  [
+    'M09',
+    'Notifications & Engagement',
+    'Unified Notifications, Outbox, Inbox, preferences and delivery; applicable Beta evidence separate; SSE optional.',
+  ],
+  [
+    'M10',
+    'Monetization & Billing',
+    'E21 commercial foundations, Web and Mobile payments, trials, grants, pricing and analytics. Post-free-Beta; independent commercial GO.',
+  ],
+  [
+    'M11',
+    'Business Governance & Operations',
+    'E22 policy, staff, support, moderation, approvals and operational readiness. Minimum Beta safety/support separate from commercial and team handover.',
+  ],
+  [
+    'M12',
+    'Internationalization & Marketplace',
+    'E21 international sales, Clubs and Marketplace. Deferred until demand, legal/provider and owner gates; not Beta.',
+  ],
+  [
+    'M13',
+    'Scale & Advanced Infrastructure',
+    'Horizontal readiness and shared object storage, connection budgets and multi-instance evidence. Conditional on measured need; not a single-instance Beta gate.',
+  ],
 ];
+
+const managedCodes = new Set(milestones.map(([code]) => code));
 
 /** Recognize a managed milestone by its stable code, not its display name. */
 export function milestoneCode(title) {
-  return /^(M0[1-8])(?=\s|$)/.exec(title ?? '')?.[1] ?? null;
+  const code = /^(M[0-9]{2})(?=\s|$)/.exec(title ?? '')?.[1];
+  return managedCodes.has(code) ? code : null;
 }
 
 export function issuePhase(issue, includeAi = false) {
   if (issue.pull_request) return null;
   const labels = (issue.labels ?? []).map((item) => (typeof item === 'string' ? item : item.name));
   if (labels.includes('type:roadmap') || labels.includes('status:deferred')) return null;
-  const phases = labels.filter((name) => /^phase:M0[1-8]$/.test(name));
+  const phases = labels.filter((name) => /^phase:M[0-9]+$/.test(name));
   if (phases.length > 1) throw new Error('Conflicting phase labels on #' + issue.number);
   if (phases.length === 0) return null;
   if (!labels.includes('type:task') && !labels.includes('type:epic')) {
     throw new Error('Invalid managed issue type on #' + issue.number);
   }
   const code = phases[0].slice('phase:'.length);
+  if (!managedCodes.has(code)) throw new Error('Unknown phase label on #' + issue.number);
   return code === 'M08' && !includeAi ? null : code;
 }
 
