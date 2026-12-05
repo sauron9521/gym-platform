@@ -3130,15 +3130,20 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
   }, 30_000);
 
   describe('POST /workouts', () => {
-    it('should reject unauthenticated requests', async () => {
-      const response = await request(app!.getHttpServer()).post('/workouts').send(workoutPayload());
-
-      expect(response.status).toBe(401);
+    it.each(['/workouts', '/v1/workouts'])('requires authentication for %s', async (path) => {
+      const http = request(app!.getHttpServer());
+      await http.post(path).send(workoutPayload()).expect(401);
+      await http
+        .post(path)
+        .set('Cookie', ownerCookie)
+        .set('Origin', 'https://untrusted.example.test')
+        .send(workoutPayload())
+        .expect(401);
     });
 
     it('should reject attempts to override protected fields', async () => {
       const response = await request(app!.getHttpServer())
-        .post('/workouts')
+        .post('/v1/workouts')
         .set('Cookie', ownerCookie)
         .send({
           ...workoutPayload(),
@@ -3210,7 +3215,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
         await peer?.close();
       });
 
-      it('replays manual creation with the same key and returns only one workout', async () => {
+      it('replays manual creation across URI forms and persists one workout', async () => {
         const key = randomUUID();
         const payload = workoutPayload();
 
@@ -3221,20 +3226,22 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
             .set('Idempotency-Key', key)
             .send(payload),
           request(peer.getHttpServer())
-            .post('/workouts')
+            .post('/v1/workouts')
             .set('Cookie', ownerCookie)
             .set('Idempotency-Key', key)
-            .send(payload),
+            .send(payload)
+            .expect('Cache-Control', 'no-store'),
         ]);
 
         expect([first.status, second.status]).toEqual([201, 201]);
-        expect(second.body.id).toBe(first.body.id);
+        expect(second.body).toEqual(first.body);
 
         const persisted = await prisma.workout.findMany({
           where: { athleteId: ownerId, idempotencyKey: key },
           select: { id: true, exercises: { select: { id: true } } },
         });
         expect(persisted).toHaveLength(1);
+        expect(persisted[0]!.id).toBe(first.body.id);
         expect(persisted[0]!.exercises).toHaveLength(1);
         expect(first.body).not.toHaveProperty('idempotencyKey');
         expect(first.body).not.toHaveProperty('idempotencyFingerprint');
@@ -3247,7 +3254,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
         const [first, second] = await Promise.all(
           [app!, peer].map((instance, index) =>
             request(instance.getHttpServer())
-              .post('/workouts')
+              .post(index === 0 ? '/workouts' : '/v1/workouts')
               .set('Cookie', ownerCookie)
               .set('Idempotency-Key', key)
               .send(workoutPayload(titles[index]!)),
@@ -3288,7 +3295,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       // The fingerprint belongs to the ORIGINAL creation request, but
       // replay returns the current persisted representation.
       const replay = await request(app!.getHttpServer())
-        .post('/workouts')
+        .post('/v1/workouts')
         .set('Cookie', ownerCookie)
         .set('Idempotency-Key', key)
         .send(payload);
@@ -3314,7 +3321,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
           .set('Idempotency-Key', key)
           .send(payload),
         request(app!.getHttpServer())
-          .post('/workouts')
+          .post('/v1/workouts')
           .set('Cookie', otherAthleteCookie)
           .set('Idempotency-Key', key)
           .send(payload),
@@ -3356,14 +3363,24 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       ).toBe(1);
     });
 
-    it('rejects a malformed idempotency header', async () => {
-      const response = await request(app!.getHttpServer())
-        .post('/workouts')
-        .set('Cookie', ownerCookie)
-        .set('Idempotency-Key', 'bad')
-        .send(workoutPayload());
+    it.each(['/workouts', '/v1/workouts'])(
+      'rejects a malformed idempotency header at %s',
+      async (path) => {
+        await request(app!.getHttpServer())
+          .post(path)
+          .set('Cookie', ownerCookie)
+          .set('Idempotency-Key', 'bad')
+          .send(workoutPayload())
+          .expect(400);
+      },
+    );
 
-      expect(response.status).toBe(400);
+    it('rejects unsupported versions for creation', async () => {
+      await request(app!.getHttpServer())
+        .post('/v2/workouts')
+        .set('Cookie', ownerCookie)
+        .send(workoutPayload())
+        .expect(404);
     });
 
     it('scopes creation keys to the authenticated athlete', async () => {
@@ -3697,9 +3714,9 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
         .set('Cookie', ownerCookie)
         .expect(404);
       await http
-        .post('/v1/workouts')
+        .patch('/v1/workouts/' + id)
         .set('Cookie', ownerCookie)
-        .send(workoutPayload(title))
+        .send({ title })
         .expect(404);
     });
   });
@@ -3833,17 +3850,23 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       scheduledAt,
     });
 
-    it('should reject unauthenticated requests', async () => {
-      const response = await request(app!.getHttpServer())
-        .post('/workouts/from-program')
-        .send(payload());
-
-      expect(response.status).toBe(401);
-    });
+    it.each(['/workouts/from-program', '/v1/workouts/from-program'])(
+      'requires authentication and a trusted cookie origin for %s',
+      async (path) => {
+        const http = request(app!.getHttpServer());
+        await http.post(path).send(payload()).expect(401);
+        await http
+          .post(path)
+          .set('Cookie', ownerCookie)
+          .set('Origin', 'https://untrusted.example.test')
+          .send(payload())
+          .expect(401);
+      },
+    );
 
     it('should reject invalid UUIDs', async () => {
       const response = await request(app!.getHttpServer())
-        .post('/workouts/from-program')
+        .post('/v1/workouts/from-program')
         .set('Cookie', ownerCookie)
         .send({
           ...payload(),
@@ -3854,10 +3877,16 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
     });
 
     it('should create a workout from an active program assignment', async () => {
-      const response = await request(app!.getHttpServer())
-        .post('/workouts/from-program')
-        .set('Cookie', ownerCookie)
-        .send(payload());
+      const http = request(app!.getHttpServer());
+      const issued = await http
+        .post('/auth/token')
+        .send({ email: ownerEmail, password })
+        .expect(200);
+      const response = await http
+        .post('/v1/workouts/from-program')
+        .set('Authorization', 'Bearer ' + String(issued.body.accessToken))
+        .send(payload())
+        .expect('Cache-Control', 'no-store');
 
       expect(response.status).toBe(201);
 
@@ -3896,29 +3925,41 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       });
     });
 
-    it('replays concurrent program creation with one key', async () => {
-      const key = randomUUID();
-      const [first, second] = await Promise.all([
-        request(app!.getHttpServer())
-          .post('/workouts/from-program')
-          .set('Cookie', ownerCookie)
-          .set('Idempotency-Key', key)
-          .send(payload()),
-        request(app!.getHttpServer())
-          .post('/workouts/from-program')
-          .set('Cookie', ownerCookie)
-          .set('Idempotency-Key', key)
-          .send(payload()),
-      ]);
+    it('replays concurrent program creation across instances and URI forms', async () => {
+      const peer = await createWorkoutApplication();
+      try {
+        const key = randomUUID();
+        const [first, second] = await Promise.all([
+          request(app!.getHttpServer())
+            .post('/workouts/from-program')
+            .set('Cookie', ownerCookie)
+            .set('Idempotency-Key', key)
+            .send(payload()),
+          request(peer.getHttpServer())
+            .post('/v1/workouts/from-program')
+            .set('Cookie', ownerCookie)
+            .set('Idempotency-Key', key)
+            .send(payload()),
+        ]);
 
-      expect([first.status, second.status]).toEqual([201, 201]);
-      expect(second.body.id).toBe(first.body.id);
-      expect(
-        await prisma.workout.count({
-          where: { athleteId: ownerId, idempotencyKey: key },
-        }),
-      ).toBe(1);
-    });
+        expect([first.status, second.status]).toEqual([201, 201]);
+        expect(second.body).toEqual(first.body);
+        await request(peer.getHttpServer())
+          .post('/v1/workouts/from-program')
+          .set('Cookie', ownerCookie)
+          .set('Idempotency-Key', key)
+          .send({ ...payload(), scheduledAt: '2030-01-16T10:00:00.000Z' })
+          .expect(409);
+        expect(
+          await prisma.workout.findMany({
+            where: { athleteId: ownerId, idempotencyKey: key },
+            select: { id: true },
+          }),
+        ).toEqual([{ id: first.body.id }]);
+      } finally {
+        await peer.close();
+      }
+    }, 30_000);
 
     it('rejects reuse of a key across workout creation routes', async () => {
       const key = randomUUID();
@@ -3929,7 +3970,7 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
         .send(payload());
 
       const manual = await request(app!.getHttpServer())
-        .post('/workouts')
+        .post('/v1/workouts')
         .set('Cookie', ownerCookie)
         .set('Idempotency-Key', key)
         .send(workoutPayload());
@@ -3938,13 +3979,23 @@ describe('Workouts (HTTP + PostgreSQL)', () => {
       expect(manual.status).toBe(409);
     });
 
-    it('should hide assignments belonging to another athlete', async () => {
-      const response = await request(app!.getHttpServer())
-        .post('/workouts/from-program')
-        .set('Cookie', otherAthleteCookie)
-        .send(payload());
+    it.each(['/workouts/from-program', '/v1/workouts/from-program'])(
+      'hides assignments belonging to another athlete at %s',
+      async (path) => {
+        await request(app!.getHttpServer())
+          .post(path)
+          .set('Cookie', otherAthleteCookie)
+          .send(payload())
+          .expect(404);
+      },
+    );
 
-      expect(response.status).toBe(404);
+    it('rejects unsupported versions for program creation', async () => {
+      await request(app!.getHttpServer())
+        .post('/v2/workouts/from-program')
+        .set('Cookie', ownerCookie)
+        .send(payload())
+        .expect(404);
     });
 
     it('should reject a workout belonging to another program version', async () => {

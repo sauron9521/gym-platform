@@ -194,7 +194,7 @@ test('API03 versioned read routes preserve their legacy contracts', () => {
   }
 });
 
-test('API03 versioned preference and inbox writes preserve their legacy contracts', () => {
+test('API03 versioned writes preserve their legacy contracts', () => {
   for (const [path, method, id] of [
     ['/users/me/preferences', 'patch', 'UsersController_updatePreferences'],
     ['/users/me/preferences/workouts', 'patch', 'UsersController_updateWorkoutPreferences'],
@@ -208,6 +208,8 @@ test('API03 versioned preference and inbox writes preserve their legacy contract
     ['/notifications/read-all', 'post', 'NotificationInboxController_markAllRead'],
     ['/admin/notifications/{id}/read', 'patch', 'AdminNotificationInboxController_markRead'],
     ['/admin/notifications/read-all', 'post', 'AdminNotificationInboxController_markAllRead'],
+    ['/workouts', 'post', 'WorkoutsController_create'],
+    ['/workouts/from-program', 'post', 'WorkoutsController_createFromProgram'],
   ]) {
     const legacy = openapi.paths[path]?.[method];
     assert.ok(legacy);
