@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Version,
+  VERSION_NEUTRAL,
+} from '@nestjs/common';
 import { StableHttpOperation } from '#common/http/stable-http-operation.decorator';
 import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import { ApiBearerAuth, ApiCookieAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
@@ -26,6 +37,7 @@ export class ExerciseTrainerAccessController {
 
   @StableHttpOperation('ExerciseTrainerAccessController', 'list', 'Exercises')
   @Get()
+  @Version([VERSION_NEUTRAL, '1'])
   @ApiOkResponse({ schema: exerciseTrainerAccessListResponseSchema })
   list(@Param('id', { schema: exerciseIdSchema }) id: string, @CurrentUser() user: ExerciseActor) {
     return this.accessService.list(id, user);

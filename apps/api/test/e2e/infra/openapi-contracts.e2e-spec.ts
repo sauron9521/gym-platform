@@ -570,6 +570,7 @@ describe('OpenAPI / HTTP contract regression (PostgreSQL)', () => {
     ['/exercises/{id}', 'ExercisesController_findOne'],
     ['/exercises/muscle-groups', 'ExercisesController_listMuscleGroups'],
     ['/exercises/equipment', 'ExercisesController_listEquipment'],
+    ['/exercises/{id}/trainer-access', 'ExerciseTrainerAccessController_list'],
     ['/users/me', 'UsersController_me'],
     ['/users/me/capabilities', 'UsersController_myCapabilities'],
     ['/users/me/preferences/workouts', 'UsersController_myWorkoutPreferences'],
