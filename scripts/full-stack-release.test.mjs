@@ -181,7 +181,7 @@ test('manual workflows enforce exact source, all scans before push, signatures a
     assert.match(s, /^on:\n  workflow_dispatch:/m);
     assert.doesNotMatch(s, /^\s+(push|pull_request|schedule):/m);
     assert.match(s, /github\.ref == 'refs\/heads\/main'/);
-    assert.match(s, /release-ci-gate\.mjs/);
+    assert.match(s, /bash scripts\/require-release-ci\.sh/);
     assert.match(s, /persist-credentials: false/);
     assert.doesNotMatch(s, /docker compose|gh release create/);
   }

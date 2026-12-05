@@ -131,7 +131,12 @@ test('more recent failure blocks release even when older CI passed', () => {
   );
 });
 
-test('both manual workflows verify exact main CI without exposing registry write to PRs', async () => {
+test('all four manual workflows verify exact main CI without exposing registry write to PRs', async () => {
+  const gate = await readFile(new URL('./require-release-ci.sh', import.meta.url), 'utf8');
+  assert.match(gate, /actions\/workflows\/ci\.yml\/runs\?head_sha=/);
+  assert.match(gate, /actions\/workflows\/web-integration\.yml\/runs\?head_sha=/);
+  assert.match(gate, /node scripts\/release-ci-gate\.mjs .* --manual-release/);
+  assert.match(gate, /--manual-release "\$RUNNER_TEMP\/main-web-ci\.json"/);
   for (const path of [
     'release-artifacts.yml',
     'publish-ghcr.yml',
@@ -141,10 +146,8 @@ test('both manual workflows verify exact main CI without exposing registry write
     const source = await readFile(new URL('../.github/workflows/' + path, import.meta.url), 'utf8');
     assert.match(source, /^on:\n  workflow_dispatch:/m);
     assert.match(source, /github\.ref == 'refs\/heads\/main'/);
-    assert.match(source, /actions\/workflows\/ci\.yml\/runs\?head_sha=/);
-    assert.match(source, /actions\/workflows\/web-integration\.yml\/runs\?head_sha=/);
-    assert.match(source, /--manual-release "\$RUNNER_TEMP\/main-web-ci\.json"/);
-    assert.match(source, /node scripts\/release-ci-gate\.mjs .* --manual-release/);
+    const shaVariable = path.startsWith('publish-') ? 'SOURCE_SHA' : 'GITHUB_SHA';
+    assert.ok(source.includes('bash scripts/require-release-ci.sh "$' + shaVariable + '"'));
     assert.doesNotMatch(source, /^\s+(push|pull_request|schedule):/m);
   }
 

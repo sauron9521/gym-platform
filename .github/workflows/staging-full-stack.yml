@@ -31,37 +31,16 @@ permissions:
 jobs:
   staging:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
     permissions:
       contents: read
       actions: read
       packages: read
       attestations: read
-    env:
-      SOURCE_SHA: ${{ inputs.source_sha }}
-      RELEASE_RUN_ID: ${{ inputs.release_run_id }}
-      PUBLISH_SHA: ${{ inputs.publish_sha }}
-      PUBLISH_RUN_ID: ${{ inputs.publish_run_id }}
-      CONFIRM_STAGING: ${{ inputs.confirm_staging }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - name: Verify identities and authenticate read-only registry access
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          node --input-type=module -e "import {validateRequest} from './scripts/full-stack-signed-staging.mjs';validateRequest(process.env)"
-          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-      - name: Verify signed receipt, pull exact digests and rehearse locally
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/full-stack-signed-staging.mjs
-      - name: Remove registry credentials
-        if: always()
-        run: docker logout ghcr.io
+    uses: ./.github/workflows/reusable-staging-rehearsal.yml
+    with:
+      mode: full-stack
+      source_sha: ${{ inputs.source_sha }}
+      release_run_id: ${{ inputs.release_run_id }}
+      publish_sha: ${{ inputs.publish_sha }}
+      publish_run_id: ${{ inputs.publish_run_id }}
+      confirmation: ${{ inputs.confirm_staging }}

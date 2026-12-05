@@ -222,3 +222,23 @@ store. The nested external actions use the reviewed immutable pins already
 used by the repository. The independent dependency-security audit and
 release workflows are outside this increment. Job names, conditions,
 permissions and required gates are unchanged.
+
+## Reusable release and staging orchestration (CIO09, first increment)
+
+The four manual release and publication workflows share
+`scripts/require-release-ci.sh`, which fetches exact-source main CI and Web
+Integration evidence and calls the existing fail-closed validator. It runs
+in the original job, after the existing source and confirmation checks and
+before any build or registry push. Signing workflow paths, artifact names,
+permissions and verification remain unchanged.
+
+The two read-only single-release staging entrypoints delegate to
+`reusable-staging-rehearsal.yml` through same-commit local workflow calls.
+The reusable job validates caller identity, exact checkout SHA, hosted
+runner, mode and confirmation before registry authentication; the existing
+signed-image validators still run, including the legacy repository NO-GO.
+No secrets are inherited and only read permissions are granted. The original
+dispatch options and workflows remain distinct. Two-release rollback,
+canonical rollback evidence, publication signing and production boundaries
+are deliberately not moved. Runtime acceptance of this reusable staging
+workflow requires a separately authorized eligible manual rehearsal.

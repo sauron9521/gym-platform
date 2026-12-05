@@ -108,5 +108,10 @@ test('manual staging workflow is read only and not a deployment trigger', () => 
   assert.match(wf, /packages: read/);
   assert.match(wf, /attestations: read/);
   assert.doesNotMatch(wf, /packages: write|id-token: write|docker push|environment: production/);
-  assert.match(wf, /node scripts\/full-stack-signed-staging.mjs/);
+  assert.match(wf, /uses: \.\/\.github\/workflows\/reusable-staging-rehearsal.yml/);
+  assert.match(wf, /mode: full-stack/);
+  assert.match(
+    read('.github/workflows/reusable-staging-rehearsal.yml'),
+    /node scripts\/full-stack-signed-staging.mjs/,
+  );
 });

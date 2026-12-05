@@ -190,12 +190,18 @@ test('new workflow is manual, read-only and hosted; previous workflow is retaine
   );
   assert.match(wf, /^on:\n  workflow_dispatch:/m);
   assert.match(wf, /default: NO_INTEGRATED_RUN/);
-  assert.match(wf, /runs-on: ubuntu-latest/);
+  const reusable = readFileSync(
+    new URL('../.github/workflows/reusable-staging-rehearsal.yml', import.meta.url),
+    'utf8',
+  );
+  assert.match(reusable, /runs-on: ubuntu-latest/);
+  assert.match(wf, /mode: integrated/);
+  assert.match(wf, /uses: \.\/\.github\/workflows\/reusable-staging-rehearsal.yml/);
   assert.match(wf, /attestations: read/);
   assert.match(wf, /packages: read/);
   assert.doesNotMatch(
     wf,
     /packages: write|id-token: write|environment: production|docker push|self-hosted/,
   );
-  assert.match(wf, /node scripts\/staging-integrated-runner.mjs/);
+  assert.match(reusable, /node scripts\/staging-integrated-runner.mjs/);
 });
