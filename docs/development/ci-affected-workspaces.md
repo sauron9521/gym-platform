@@ -102,7 +102,7 @@ lockfile and queries the registry.
 The expensive workspace formatting, lint, typecheck, tests, and build run in the
 `Quality workspaces / Node 24` job as soon as change classification succeeds.
 The existing branch-protected `Quality / Node 24` name remains the result gate:
-it fails closed unless workspace quality, security audit, Windows checks,
+it fails closed unless workspace quality, security audit,
 Mobile Metro, Web fixture-browser, Admin/Landing browser and API operations jobs all have their expected results.
 The required API and real-API browser gates remain independent and unchanged.
 This split does **not** skip tests or change release-source CI requirements.
@@ -149,9 +149,8 @@ On other PRs, only the reviewed exact paths in `isolatedFixtureScopes` in
 `scripts/ci-select.mjs` select a dedicated rehearsal group. Scope selection
 is additive for mixed changes. New/unrecognized paths, actual infrastructure
 configuration, shared fixture helpers, CI and lockfiles still select full
-regression. The Windows pre-push check has an explicit output: full scope
-requires it, while a narrowly scoped disposable fixture does not. Mobile
-Windows Metro routing remains unchanged.
+regression. The original Windows pre-push output and Windows Metro routing
+were subsequently retired or migrated in CIO23 below.
 
 The Quality gate requires successful results from all selected groups and
 explicit skips for non-selected groups. The three protected check names,
@@ -217,7 +216,7 @@ centralizes Node 24, pnpm and dependency store setup for 15 install jobs
 across CI and Web integration. Checkouts remain explicit with credentials
 disabled; frozen dependency installs remain explicit in each caller, after
 setup. In particular, the workspace quality job still restores build caches
-before installing dependencies. Hosted Linux and Windows use the pnpm store
+before installing dependencies. At this increment, hosted Linux and Windows used the pnpm store
 cache, while the trusted Linux self-hosted runner uses its existing local
 store. The nested external actions use the reviewed immutable pins already
 used by the repository. The independent dependency-security audit and
@@ -379,7 +378,7 @@ action and runner-specific pnpm stores are unchanged. API E2E includes
 the API client generator for the OpenAPI contract gate. Real API Web
 integration includes Trainer because selected browser tests start its
 Next.js server. Full graph tooling, workspace quality, infrastructure
-contracts and Windows jobs retain full installs. No node_modules cache,
+contracts and the then-existing Windows jobs retained full installs. No node_modules cache,
 shared database, omitted lockfile verification or release change.
 
 Fresh local Linux checkouts at `470518bd06d84c65f6265a0e535e508e01b6fe9a`,
@@ -664,3 +663,32 @@ validation. Actual timings depend on runner contention, ordering,
 database state and test-specific overhead; only subsequent hosted
 runs can establish a real improvement. No third shard or shared
 mutable database is introduced.
+
+## Linux-first regular CI (CIO23)
+
+OVRANTO development and server CI are Linux-first. Remove the redundant
+Windows pre-push job and its selector output. The required Linux
+tooling-contracts job already runs the full pre-push contract suite,
+including simulated Windows argument handling and injection guards.
+Keep the Windows-safe implementation and tests; only execution on a
+real Windows runner is retired.
+
+The required Mobile iOS Dev / Linux Metro job replaces Windows Metro.
+Its mobile scope, dev=true iOS JavaScript bundle smoke, timeout and
+fail-closed Quality gate semantics remain unchanged. Run it on a fresh
+GitHub-hosted Ubuntu runner rather than sharing a fixed Metro port on
+a self-hosted machine. Install the root and mobile transitive dependency
+closure with a frozen lockfile. The hoisted linker remains unchanged.
+Linux Metro smoke does not certify actual Windows HMR, iOS native builds,
+simulators, signing or installed-device upgrades. Native iOS builds
+still require macOS/Xcode (or a suitable managed build service).
+
+On the local Linux PC, the clean scoped frozen offline install passed
+and the original Metro smoke successfully bundled 1453 modules in
+5705 ms (6528293 characters). This confirms Linux dev bundling, not
+hosted elapsed-time savings. Keep all three protected check names,
+full/affected selection rules (except retired Windows output), security,
+release and database gates. No Windows OS, source compatibility or
+historical evidence is deleted. If Windows becomes a supported
+development target again, restore dedicated compatibility checks
+with explicit acceptance criteria.

@@ -58,7 +58,7 @@ test('persistent caches are selected only for self-hosted Linux jobs; hosted and
       consumers++;
     }
   }
-  assert.equal(consumers, 12);
+  assert.equal(consumers, 11);
   const steps = readWorkflow('ci.yml').jobs['quality-workspaces'].steps;
   assert.match(
     steps.find((s) => s.uses === 'actions/cache/restore@v6').if,

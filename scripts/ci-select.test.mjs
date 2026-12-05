@@ -35,7 +35,7 @@ test('Web-only change skips API E2E, Docker and Mobile', () => {
     infraContracts: false,
     stagingContracts: false,
     recoveryContracts: false,
-    windowsPrepush: false,
+
     monitoringShadow: false,
     redis: false,
   });
@@ -57,7 +57,7 @@ test('Landing-only changes check landing without requiring API or Web browser su
     infraContracts: false,
     stagingContracts: false,
     recoveryContracts: false,
-    windowsPrepush: false,
+
     monitoringShadow: false,
     redis: false,
   });
@@ -159,7 +159,7 @@ test('OpenAPI changes check every typed API consumer without full scope', () => 
     infraContracts: false,
     stagingContracts: false,
     recoveryContracts: false,
-    windowsPrepush: false,
+
     monitoringShadow: false,
     redis: false,
   });
@@ -208,7 +208,7 @@ test('known shared packages select consumers and avoid unrelated API E2E', () =>
       infraContracts: false,
       stagingContracts: false,
       recoveryContracts: false,
-      windowsPrepush: false,
+
       monitoringShadow: false,
       redis: false,
     });
@@ -233,7 +233,7 @@ test('shared locale changes select API mail and all UI consumers', () => {
       infraContracts: false,
       stagingContracts: false,
       recoveryContracts: false,
-      windowsPrepush: false,
+
       monitoringShadow: false,
       redis: false,
     });
@@ -365,7 +365,7 @@ test('application handbooks and nested infrastructure Markdown skip expensive PR
     infraContracts: false,
     stagingContracts: false,
     recoveryContracts: false,
-    windowsPrepush: false,
+
     monitoringShadow: false,
     redis: false,
   });
@@ -734,7 +734,7 @@ test('dependency-security job is an enforced prerequisite of the protected Quali
   assert.ok(audit, 'Dependency security job must exist');
   assert.match(
     quality,
-    /needs:\n\s+- changes\n\s+- quality-workspaces\n\s+- tooling-contracts\n\s+- prepush-windows\n\s+- web-browser-e2e\n\s+- web-docker\n\s+- admin-browser-e2e\n\s+- dependency-security\n\s+- mobile-ios-dev-windows/,
+    /needs:\n\s+- changes\n\s+- quality-workspaces\n\s+- tooling-contracts\n\s+- web-browser-e2e\n\s+- web-docker\n\s+- admin-browser-e2e\n\s+- dependency-security\n\s+- mobile-ios-dev-linux/,
   );
   const admin = yaml.split('  admin-browser-e2e:\n')[1]?.split('\n  landing-browser-e2e:\n')[0];
   assert.ok(admin, 'Admin Chromium job must exist');
@@ -745,7 +745,7 @@ test('dependency-security job is an enforced prerequisite of the protected Quali
   assert.match(quality, /test "\$ADMIN_E2E_RESULT" = success/);
   assert.match(quality, /test "\$ADMIN_E2E_RESULT" = skipped/);
   assert.match(quality, /if: always\(\)/);
-  const tooling = yaml.split('  tooling-contracts:\n')[1]?.split('\n  prepush-windows:\n')[0];
+  const tooling = yaml.split('  tooling-contracts:\n')[1]?.split('\n  mobile-ios-dev-linux:\n')[0];
   assert.ok(tooling, 'Root Vitest contract job must exist');
   assert.match(tooling, /^    timeout-minutes: 30$/m);
   assert.doesNotMatch(tooling, /continue-on-error:/);
@@ -876,14 +876,9 @@ test('isolated fixture scopes select only their dedicated required jobs', () => 
     const mixed = classifyChangedPaths([path, 'apps/api/src/main.ts']);
     assert.equal(mixed[scope], true);
     assert.equal(mixed.api, true);
-    assert.equal(mixed.windowsPrepush, false);
+
     assert.deepEqual(classifyChangedPaths(['apps/api/src/main.ts', path]), mixed);
-    for (const key of [
-      'infraContracts',
-      'stagingContracts',
-      'recoveryContracts',
-      'windowsPrepush',
-    ]) {
+    for (const key of ['infraContracts', 'stagingContracts', 'recoveryContracts']) {
       assert.equal(classifyChangedPaths([path, 'pnpm-lock.yaml'])[key], true);
     }
   }
@@ -897,9 +892,8 @@ test('isolated fixture scopes select only their dedicated required jobs', () => 
   ]) {
     const result = classifyChangedPaths([path]);
     assert.equal(result.full, true, path);
-    assert.equal(result.windowsPrepush, true, path);
   }
-  for (const key of ['infraContracts', 'stagingContracts', 'recoveryContracts', 'windowsPrepush']) {
+  for (const key of ['infraContracts', 'stagingContracts', 'recoveryContracts']) {
     assert.equal(selectFromGitHubEnvironment({ CI_FORCE_ALL: 'true' })[key], true);
   }
 });
