@@ -61,3 +61,5 @@ Preserve original measurements, SHAs, run IDs, dates and caveats when relocating
 [CI optimization acceptance — 2026-12-05 (CIO13)](ci-optimization-acceptance-2026-12-05.md) — 64 actual GitHub Actions runs, storage inventory and partial acceptance; steady-state performance and self-hosted evidence remain pending.
 
 [CI optimization acceptance v2 — 2026-12-05 (CIO19)](ci-optimization-acceptance-v2-2026-12-05.md) — eight additional paired main runs, observed second-cycle improvements, remaining bottlenecks and partial acceptance.
+
+[CI runner runtime acceptance — 2026-12-05 (CIO24)](ci-runner-runtime-acceptance-2026-12-05.md) — three successful timing observations per environment, interruption caveat and hosted-first recommendation.
