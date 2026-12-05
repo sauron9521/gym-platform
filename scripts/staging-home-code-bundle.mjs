@@ -17,6 +17,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonicalRepository, repositoryId } from './repository-identity.mjs';
 import { verifyAttestation } from './artifact-attestation.mjs';
+import { localCodeReview } from './staging-home-code-review.mjs';
 
 export const workflow = '.github/workflows/staging-home-code-bundle.yml';
 const filename = 'installer-code.tar';
@@ -136,9 +137,13 @@ function verifyGitHubManifest(bytes, identity) {
 }
 
 export function main(args) {
-  assert.equal(args.length, 5);
-  const [command, commit, run, attempt, directory] = args;
-  assert.ok(['create', 'verify'].includes(command));
+  const [command, commit, run, attempt, directory, current, repository] = args;
+  assert.ok(['create', 'verify', 'review'].includes(command));
+  assert.equal(args.length, command === 'review' ? 7 : 5);
+  if (command === 'review') {
+    assert.match(current, sha);
+    assert.notEqual(current, commit);
+  }
   assert.match(attempt, /^[1-9][0-9]{0,8}$/);
   const identity = { commit, runId: run, runAttempt: Number(attempt) };
   validateIdentity(identity);
@@ -152,12 +157,16 @@ export function main(args) {
     );
     return { manifestCreated: true, installationAuthorized: false };
   }
-  return verifySignedCodeBundle(
+  const verified = verifySignedCodeBundle(
     identity,
     readBounded(manifestPath, maxManifest),
     archive,
     verifyGitHubManifest,
   );
+  if (command === 'review') {
+    return { ...verified, ...localCodeReview(repository, { current, target: commit, archive }) };
+  }
+  return verified;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

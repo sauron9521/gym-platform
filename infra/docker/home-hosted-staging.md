@@ -1153,3 +1153,30 @@ anti-rollback, durable recovery and ownership checks, requires a separate
 approved administrative procedure. Existing operational controls,
 consumed approvals and incident state remain unchanged. No automatic
 updater or privileged installation capability is introduced here.
+
+### Forward-only installer package review
+
+The signed package verifier also supports an independent source review:
+
+```sh
+node scripts/staging-home-code-bundle.mjs review <target-sha> <run-id> <attempt> <artifact-directory> <current-sha> <reviewed-local-repository>
+```
+
+Use an independently verified current installer revision and a trusted
+local Git repository containing both exact commits and sufficient
+history. The target must be a strict descendant of the current commit;
+an equal, older, unrelated or unavailable revision is rejected. The
+review checks the tracked scripts and infrastructure tree for regular
+files with supported paths and modes, and regenerates the tar archive
+from the trusted Git objects using the same explicit tar umask as the
+packaging workflow. The signed archive must match these bytes exactly.
+No candidate archive is extracted or executed.
+
+Git version, attributes or configuration differences may prevent
+byte-for-byte reproduction; such differences require independent
+review rather than weakening the check. A shallow checkout may not
+contain sufficient ancestry. These checks do not prove that the
+operator supplied the actual installed revision and do not constitute
+a persistent anti-rollback state or installation authorization.
+Actual signature verification against a hosted package remains a
+separate acceptance step. No host code or approval is changed.
