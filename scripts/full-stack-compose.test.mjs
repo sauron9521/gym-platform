@@ -47,7 +47,7 @@ test('rehearsal isolates database, credentials, networking and one-shot migratio
   assert.doesNotMatch(runner, /db:seed|db:reset|docker system prune/);
   assert.match(
     workflow,
-    /if: needs\.changes\.outputs\.full == 'true'\n\s+run: node scripts\/full-stack-rehearsal\.mjs/,
+    /if: needs\.changes\.outputs\.full == 'true'\n\s+env:\n\s+CI_REUSE_FRONTEND_SMOKES: [^\n]+\n\s+CI_RUNNER_ENVIRONMENT: [^\n]+\n\s+run: node scripts\/full-stack-rehearsal\.mjs/,
   );
 });
 
@@ -154,6 +154,10 @@ test('CI reuse cannot bypass signed-release or load-rehearsal boundaries', async
   await assert.rejects(
     runFullStackRehearsal({ reuseCiApi: true, loadProfile: true }),
     /cannot be combined/,
+  );
+  await assert.rejects(
+    runFullStackRehearsal({ smokeCiFrontends: true }),
+    /requires full hosted CI API reuse/,
   );
 });
 

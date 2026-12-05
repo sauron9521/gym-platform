@@ -76,6 +76,8 @@ test('required Quality gate fails closed for API errors and checks expected skip
     MONITORING_SHADOW_REQUIRED: 'false',
     MONITORING_SHADOW_RESULT: 'skipped',
     WINDOWS_RESULT: 'skipped',
+    FULL_REQUIRED: 'false',
+    FRONTEND_REUSE: 'false',
     WEB_REQUIRED: 'false',
     WEB_E2E_RESULT: 'skipped',
     WEB_DOCKER_RESULT: 'skipped',
@@ -190,6 +192,60 @@ test('required Quality gate fails closed for API errors and checks expected skip
     assert.notEqual(exitStatus({ ...landingScope, LANDING_DOCKER_RESULT: invalid }), 0);
   }
   assert.notEqual(exitStatus({ LANDING_DOCKER_RESULT: 'success' }), 0);
+
+  const fullReuse = {
+    FULL_REQUIRED: 'true',
+    FRONTEND_REUSE: 'true',
+    WEB_REQUIRED: 'true',
+    WEB_E2E_RESULT: 'success',
+    TRAINER_REQUIRED: 'true',
+    ADMIN_REQUIRED: 'true',
+    ADMIN_E2E_RESULT: 'success',
+    ADMIN_DOCKER_REQUIRED: 'true',
+    LANDING_REQUIRED: 'true',
+    LANDING_E2E_RESULT: 'success',
+  };
+  assert.equal(exitStatus(fullReuse), 0);
+  for (const flag of [
+    'FULL_REQUIRED',
+    'API_REQUIRED',
+    'WEB_REQUIRED',
+    'TRAINER_REQUIRED',
+    'ADMIN_DOCKER_REQUIRED',
+    'LANDING_REQUIRED',
+  ]) {
+    for (const invalid of ['', 'false']) {
+      assert.notEqual(exitStatus({ ...fullReuse, [flag]: invalid }), 0, flag);
+    }
+  }
+  for (const result of [
+    'WEB_DOCKER_RESULT',
+    'TRAINER_DOCKER_RESULT',
+    'ADMIN_DOCKER_RESULT',
+    'LANDING_DOCKER_RESULT',
+  ]) {
+    for (const invalid of ['success', 'failure', 'cancelled', '']) {
+      assert.notEqual(exitStatus({ ...fullReuse, [result]: invalid }), 0, result);
+    }
+  }
+  for (const invalid of ['failure', 'cancelled', 'skipped', '']) {
+    assert.notEqual(exitStatus({ ...fullReuse, API_DOCKER_RESULT: invalid }), 0);
+  }
+  assert.notEqual(exitStatus({ FRONTEND_REUSE: '' }), 0);
+  assert.notEqual(exitStatus({ FULL_REQUIRED: '' }), 0);
+  assert.notEqual(exitStatus({ ...fullReuse, FRONTEND_REUSE: 'false' }), 0);
+  assert.equal(
+    exitStatus({
+      ...fullReuse,
+      FRONTEND_REUSE: 'false',
+      WEB_DOCKER_RESULT: 'success',
+      TRAINER_DOCKER_RESULT: 'success',
+      ADMIN_DOCKER_RESULT: 'success',
+      LANDING_DOCKER_RESULT: 'success',
+    }),
+    0,
+    'full self-hosted CI retains separate frontend jobs',
+  );
 
   const skipped = Object.fromEntries(apiJobs.map(([, status]) => [status, 'skipped']));
   assert.equal(exitStatus({ API_REQUIRED: 'false', ...skipped }), 0);

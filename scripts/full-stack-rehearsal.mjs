@@ -5,6 +5,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { smokeCiFrontendImages } from './ci-frontend-image-smokes.mjs';
 import { createMailOverlay, mailSettings, probeStagingMail } from './full-stack-staging-mail.mjs';
 import { probeConnectionBudget } from './full-stack-connection-budget.mjs';
 import { probeFullStackReplicas } from './full-stack-replicas.mjs';
@@ -64,10 +65,18 @@ export async function runFullStackRehearsal({
   signedImages,
   loadProfile = false,
   reuseCiApi = false,
+  smokeCiFrontends = false,
 } = {}) {
   assert.ok(
     !reuseCiApi || (!signedImages && !loadProfile),
     'CI image reuse cannot be combined with signed or load mode',
+  );
+  assert.ok(
+    !smokeCiFrontends ||
+      (reuseCiApi &&
+        process.env.GITHUB_ACTIONS === 'true' &&
+        process.env.CI_RUNNER_ENVIRONMENT === 'github-hosted'),
+    'Frontend image reuse requires full hosted CI API reuse',
   );
   const root = fileURLToPath(new URL('../', import.meta.url));
   const ciImages = reuseCiApi
@@ -271,6 +280,18 @@ export async function runFullStackRehearsal({
       console.log('Reused two exact-SHA API CI images; built four frontend images.');
     } else if (!signedImages) compose('--profile', 'ops', 'build', ...imageServices);
     phase('build-images');
+    if (smokeCiFrontends) {
+      smokeCiFrontendImages({
+        root,
+        config,
+        expectedImages,
+        inspect: (tag) =>
+          execFileSync('docker', ['image', 'inspect', tag, '--format', '{{.Id}}'], options).trim(),
+        smoke: (script, id) =>
+          execFileSync(process.execPath, [script, id], { ...options, stdio: 'inherit' }),
+      });
+      phase('frontend-smokes');
+    }
     try {
       compose('up', '-d', '--wait', '--wait-timeout', '120', 'postgres', 'redis', 'mailpit');
     } catch (error) {
@@ -361,8 +382,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     !(process.argv.length === 3 && ['--load', '--reuse-ci-api'].includes(process.argv[2]))
   )
     throw new Error('No direct digest overrides allowed');
+  const reuseCiApi = process.argv[2] === '--reuse-ci-api';
+  const frontendMode = process.env.CI_REUSE_FRONTEND_SMOKES;
+  if (reuseCiApi)
+    assert.ok(['true', 'false'].includes(frontendMode), 'Missing CI frontend reuse decision');
   await runFullStackRehearsal({
+    smokeCiFrontends: reuseCiApi && frontendMode === 'true',
     loadProfile: process.argv[2] === '--load',
-    reuseCiApi: process.argv[2] === '--reuse-ci-api',
+    reuseCiApi,
   });
 }
