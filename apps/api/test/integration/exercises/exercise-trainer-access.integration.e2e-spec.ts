@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 
 import { PasswordHasher } from '@nestjs/authentication';
@@ -69,6 +70,7 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
+    enableUriVersioning(app);
     app.useGlobalPipes(new StandardSchemaValidationPipe());
     await app.init();
     prisma = app.get(PrismaService);
@@ -272,6 +274,27 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
     expect(list.status).toBe(200);
     expect(list.body).toHaveLength(1);
     expect(list.body[0].trainerId).toBe(trainerId);
+    const versionedPath = `/v1${path}`;
+    const versioned = await request(server)
+      .get(versionedPath)
+      .set('Cookie', ownerCookie)
+      .expect('Cache-Control', 'no-store')
+      .expect(200);
+    expect(versioned.body).toEqual(list.body);
+    await request(server).get(versionedPath).expect(401);
+    // A grant to view the exercise doesn't confer access to the owner's grant list.
+    await request(server).get(versionedPath).set('Cookie', trainerCookie).expect(404);
+    await request(server).get(versionedPath).set('Cookie', outsiderCookie).expect(404);
+    await request(server).get(`/v2${path}`).set('Cookie', ownerCookie).expect(404);
+    await request(server)
+      .post(versionedPath)
+      .set('Cookie', ownerCookie)
+      .send({ trainerId })
+      .expect(404);
+    await request(server)
+      .delete(`${versionedPath}/${trainerId}`)
+      .set('Cookie', ownerCookie)
+      .expect(404);
 
     expect(
       (await request(server).post(path).set('Cookie', ownerCookie).send({ trainerId })).status,
@@ -291,6 +314,8 @@ describe('Exercise trainer access (HTTP + PostgreSQL)', () => {
       (await request(server).get(`/exercises/${sharedId}`).set('Cookie', trainerCookie)).status,
     ).toBe(404);
     expect((await request(server).get(path).set('Cookie', ownerCookie)).body).toEqual([]);
+    const empty = await request(server).get(versionedPath).set('Cookie', ownerCookie).expect(200);
+    expect(empty.body).toEqual([]);
 
     expect(
       (await request(server).post(path).set('Cookie', ownerCookie).send({ trainerId })).status,

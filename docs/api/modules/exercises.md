@@ -15,6 +15,9 @@ Maintains the exercise library, user-owned exercises and trainer access. Lists/d
 | POST   | `/exercises/:id/trainer-access`            | Grant trainer access                 |
 | DELETE | `/exercises/:id/trainer-access/:trainerId` | Revoke trainer access                |
 
+The owner can also list trainer access through `GET /v1/exercises/:id/trainer-access`.
+Both URLs enforce the same ownership rules. Grant and revoke use the original URLs above.
+
 ## Transactional workout read contract (E14 / #650)
 
 `apps/api/src/core/exercises/public-api.ts` explicitly exports
