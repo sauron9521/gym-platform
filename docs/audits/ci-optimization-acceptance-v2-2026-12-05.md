@@ -57,15 +57,15 @@ only one includes CIO17. Do not call this steady-state acceptance.
 
 ## Direct second-cycle evidence
 
-| Change                                | Before                | After                | Interpretation                                    |
-| ------------------------------------- | --------------------- | -------------------- | ------------------------------------------------- |
-| CIO14 cache inventory                 | 20 / 10,505,162,652 B | 13 / 5,860,020,358 B | 44.2% smaller; seven closed-PR caches removed     |
-| CIO15 API target build steps          | 99 s P50 (n=5)        | 85 s P50 (n=3)       | 14.1% lower observed step time                    |
-| CIO16 sum of 13 install steps per SHA | 126.5 s P50 (n=6)     | 95 s P50 (n=2)       | 24.9% lower; limited post sample                  |
-| CIO17 infrastructure job              | 148 s P50 (n=6)       | 120 s (n=1)          | Initial successful main observation               |
-| CIO17 staging job                     | 77.5 s P50 (n=6)      | 43 s (n=1)           | Initial successful main observation               |
-| CIO17 recovery job                    | 110 s P50 (n=6)       | 77 s (n=1)           | Initial successful main observation               |
-| CIO18 desktop benchmark               | 40.177 s cold         | 24.956 s warm        | Local diagnostic only; no paired Actions evidence |
+| Change                                | Before                | After                | Interpretation                                                 |
+| ------------------------------------- | --------------------- | -------------------- | -------------------------------------------------------------- |
+| CIO14 cache inventory                 | 20 / 10,505,162,652 B | 13 / 5,860,020,358 B | 44.2% smaller; six explicit deletions; net count fell by seven |
+| CIO15 API target build steps          | 99 s P50 (n=5)        | 85 s P50 (n=3)       | 14.1% lower observed step time                                 |
+| CIO16 sum of 13 install steps per SHA | 126.5 s P50 (n=6)     | 95 s P50 (n=2)       | 24.9% lower; limited post sample                               |
+| CIO17 infrastructure job              | 148 s P50 (n=6)       | 120 s (n=1)          | Initial successful main observation                            |
+| CIO17 staging job                     | 77.5 s P50 (n=6)      | 43 s (n=1)           | Initial successful main observation                            |
+| CIO17 recovery job                    | 110 s P50 (n=6)       | 77 s (n=1)           | Initial successful main observation                            |
+| CIO18 desktop benchmark               | 40.177 s cold         | 24.956 s warm        | Local diagnostic only; no paired Actions evidence              |
 
 Bake comparison uses the five pre-Bake pushes in the new cohort
 (99, 74, 99, 117, 126 seconds) and the three subsequent pushes
@@ -154,14 +154,14 @@ No live release or staging deployment was performed.
 
 ## Acceptance register
 
-| Stage         | Implementation    | Runtime acceptance                                |
-| ------------- | ----------------- | ------------------------------------------------- |
-| CIO14 / #1374 | Merged            | Seven deletions verified; daily execution pending |
-| CIO15 / #1375 | Merged            | Three hosted Bake/rehearsal runs successful       |
-| CIO16 / #1376 | Merged            | Two successful scoped-install main pairs          |
-| CIO17 / #1377 | Merged            | First successful main with all fixtures           |
-| CIO18 / #1378 | Merged            | Desktop pair passed; dedicated runner offline     |
-| CIO19         | Evidence recorded | Eight fully optimized pairs and targets pending   |
+| Stage         | Implementation    | Runtime acceptance                                       |
+| ------------- | ----------------- | -------------------------------------------------------- |
+| CIO14 / #1374 | Merged            | Six explicit deletions verified; daily execution pending |
+| CIO15 / #1375 | Merged            | Three hosted Bake/rehearsal runs successful              |
+| CIO16 / #1376 | Merged            | Two successful scoped-install main pairs                 |
+| CIO17 / #1377 | Merged            | First successful main with all fixtures                  |
+| CIO18 / #1378 | Merged            | Desktop pair passed; dedicated runner offline            |
+| CIO19         | Evidence recorded | Eight fully optimized pairs and targets pending          |
 
 ## Next actions (proposed; not implementation authorization)
 
