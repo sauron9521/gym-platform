@@ -19,7 +19,7 @@ const expected = {
   ],
 };
 
-test('hosted build snapshots are graph-scoped, separate and daily rather than per commit', () => {
+test('hosted build snapshots are graph-scoped, separate, source-scoped Turbo and daily Next rather than per commit', () => {
   for (const [kind, paths] of Object.entries(expected)) {
     const restore = find('Restore ' + kind + ' build cache');
     const save = find('Save ' + kind + ' build cache snapshot');
@@ -30,17 +30,31 @@ test('hosted build snapshots are graph-scoped, separate and daily rather than pe
     assert.match(restore.with.key, /runner\.os/);
     assert.match(restore.with.key, /runner\.arch/);
     assert.match(restore.with.key, /build-cache-identity\.outputs\.node/);
-    assert.match(restore.with.key, /build-cache-identity\.outputs\.day/);
+    assert.match(
+      restore.with.key,
+      kind === 'turbo'
+        ? /build-cache-identity\.outputs\.source/
+        : /build-cache-identity\.outputs\.day/,
+    );
     for (const file of ['pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json', 'package.json']) {
       assert.ok(restore.with.key.includes(file));
     }
-    assert.ok(restore.with.key.includes('-build-v2-' + kind + '-'));
+    assert.ok(
+      restore.with.key.includes((kind === 'turbo' ? '-build-v3-' : '-build-v2-') + kind + '-'),
+    );
     assert.doesNotMatch(restore.with.key, /github\.sha/);
-    const prefix = restore.with['restore-keys'].trim();
+    const [prefix, legacy] = restore.with['restore-keys'].trim().split('\n');
     assert.equal(
       prefix,
-      restore.with.key.replace(/\$\{\{ steps\.build-cache-identity\.outputs\.day \}\}$/, ''),
+      restore.with.key.replace(
+        /\$\{\{ steps\.build-cache-identity\.outputs\.(day|source) \}\}$/,
+        '',
+      ),
     );
+    if (kind === 'turbo') {
+      assert.equal(legacy, prefix.replace('build-v3-turbo', 'build-v2-turbo'));
+      assert.match(save.if, /steps\.turbo-diagnostics\.outputs\.save == 'true'/);
+    } else assert.equal(legacy, undefined);
     assert.equal(
       save.with.key,
       '$' + '{{ steps.' + kind + '-build-cache.outputs.cache-primary-key }}',
