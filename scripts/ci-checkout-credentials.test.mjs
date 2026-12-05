@@ -10,6 +10,7 @@ const targetWorkflows = [
   ['ovranto-visual-review.yml', 1],
   ['staging-live-smoke.yml', 1],
   ['release-full-stack.yml', 2],
+  ['staging-home-code-bundle.yml', 1],
   ['publish-full-stack-ghcr.yml', 1],
   ['staging-full-stack.yml', 0],
   ['staging-integrated.yml', 0],

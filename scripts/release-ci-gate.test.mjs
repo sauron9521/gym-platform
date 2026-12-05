@@ -131,7 +131,7 @@ test('more recent failure blocks release even when older CI passed', () => {
   );
 });
 
-test('all four manual workflows verify exact main CI without exposing registry write to PRs', async () => {
+test('manual release and code bundle workflows verify exact main CI without exposing registry write to PRs', async () => {
   const gate = await readFile(new URL('./require-release-ci.sh', import.meta.url), 'utf8');
   assert.match(gate, /actions\/workflows\/ci\.yml\/runs\?head_sha=/);
   assert.match(gate, /actions\/workflows\/web-integration\.yml\/runs\?head_sha=/);
@@ -142,6 +142,7 @@ test('all four manual workflows verify exact main CI without exposing registry w
     'publish-ghcr.yml',
     'release-full-stack.yml',
     'publish-full-stack-ghcr.yml',
+    'staging-home-code-bundle.yml',
   ]) {
     const source = await readFile(new URL('../.github/workflows/' + path, import.meta.url), 'utf8');
     assert.match(source, /^on:\n  workflow_dispatch:/m);

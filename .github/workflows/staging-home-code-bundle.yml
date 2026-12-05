@@ -1,0 +1,60 @@
+name: Signed home staging installer code bundle
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact reviewed main commit SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: staging-home-code-bundle-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Require exact reviewed source and successful main CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = sauron9521/ovranto
+          test "$GITHUB_REPOSITORY_ID" = 1455816474
+          test "$GITHUB_REF" = refs/heads/main
+          test "$EXPECTED_SOURCE_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          bash scripts/require-release-ci.sh "$GITHUB_SHA"
+      - name: Package exact tracked code without executing the archive
+        run: |
+          set -euo pipefail
+          mkdir code-bundle
+          git archive --format=tar --output=code-bundle/installer-code.tar "$GITHUB_SHA" scripts infra
+          node scripts/staging-home-code-bundle.mjs create "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" code-bundle
+      - name: Attest the manifest binding the archive digest
+        uses: actions/attest@v4
+        with:
+          subject-path: code-bundle/manifest.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: staging-home-code-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: code-bundle/
+          if-no-files-found: error
+          retention-days: 30
