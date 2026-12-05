@@ -38,7 +38,10 @@ test('browser E2E jobs use identical pinned Playwright images', () => {
       ),
     );
     assert.doesNotMatch(suite, /playwright install|ms-playwright/);
-    assert.match(suite, /pnpm install --frozen-lockfile/);
+    assert.match(
+      suite,
+      /pnpm --filter ovranto --filter @ovranto\/(athlete|website)\.\.\. install --frozen-lockfile/,
+    );
   }
 });
 

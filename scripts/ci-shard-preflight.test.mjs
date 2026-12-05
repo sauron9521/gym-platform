@@ -37,7 +37,7 @@ test('real API inventory runs once while all four shards keep independent databa
   assert.equal(preflight['continue-on-error'], undefined);
   assert.match(preflight.run, /real-api-e2e-shards\.test\.mjs/);
   for (const step of [
-    'pnpm install --frozen-lockfile',
+    'pnpm --filter ovranto --filter @ovranto/api... --filter @ovranto/athlete... --filter @ovranto/trainer... install --frozen-lockfile',
     'pnpm --filter @ovranto/api db:generate',
     'pnpm --filter @ovranto/api db:migrate:deploy',
     'pnpm --filter @ovranto/api db:seed',

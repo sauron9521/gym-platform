@@ -77,7 +77,18 @@ test('API install jobs reuse hosted pnpm store and keep frozen installs', () => 
     const jobs = workflow.jobs[name].steps;
     const setup = jobs.findIndex((step) => step.uses === './.github/actions/setup-workspace');
     assert.ok(setup >= 0);
-    assert.ok(setup < jobs.findIndex((step) => step.run === 'pnpm install --frozen-lockfile'));
-    assert.ok(jobs.some((step) => step.run === 'pnpm install --frozen-lockfile'));
+    assert.ok(
+      setup <
+        jobs.findIndex(
+          (step) =>
+            step.run === 'pnpm --filter ovranto --filter @ovranto/api... install --frozen-lockfile',
+        ),
+    );
+    assert.ok(
+      jobs.some(
+        (step) =>
+          step.run === 'pnpm --filter ovranto --filter @ovranto/api... install --frozen-lockfile',
+      ),
+    );
   }
 });

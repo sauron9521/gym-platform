@@ -281,7 +281,7 @@ jobs:
         uses: ./.github/actions/setup-workspace
 
       - name: Install locked dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm --filter ovranto --filter @ovranto/athlete... install --frozen-lockfile
 
       # These checks are shard-independent; the required matrix gate still fails closed.
       - name: Fast Web lint and typecheck gate
@@ -344,7 +344,7 @@ jobs:
           persist-credentials: false
       - name: Set up OVRANTO workspace
         uses: ./.github/actions/setup-workspace
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter ovranto --filter @ovranto/api... --filter @ovranto/admin... install --frozen-lockfile
       - name: Admin browser cookie and Next proxy smoke
         run: pnpm --filter @ovranto/admin test:e2e
         env:
@@ -389,7 +389,7 @@ jobs:
           persist-credentials: false
       - name: Set up OVRANTO workspace
         uses: ./.github/actions/setup-workspace
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter ovranto --filter @ovranto/website... install --frozen-lockfile
       # Browser and OS dependencies are supplied by the pinned container.
       - name: Browser checks against the real public Next.js app
         run: pnpm --filter @ovranto/website test:e2e
@@ -892,7 +892,7 @@ jobs:
         uses: ./.github/actions/setup-workspace
 
       - name: Install locked dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm --filter ovranto --filter @ovranto/api... install --frozen-lockfile
 
       - name: Generate Prisma Client
         run: pnpm --filter @ovranto/api db:generate
@@ -1093,7 +1093,7 @@ jobs:
         uses: ./.github/actions/setup-workspace
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm --filter ovranto --filter @ovranto/api... install --frozen-lockfile
 
       - name: Verify imported source and immutable Prisma history
         run: |
@@ -1166,7 +1166,7 @@ jobs:
         uses: ./.github/actions/setup-workspace
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm --filter ovranto --filter @ovranto/api... install --frozen-lockfile
 
       - name: Verify production Docker policy
         run: pnpm --filter @ovranto/api exec vitest run --config vitest.config.tools.ts test/production-docker.test.mjs
@@ -1294,7 +1294,7 @@ jobs:
         uses: ./.github/actions/setup-workspace
 
       - name: Install locked dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm --filter ovranto --filter @ovranto/api... --filter @ovranto/api-client... install --frozen-lockfile
 
       - name: Guard disposable test database
         working-directory: apps/api
