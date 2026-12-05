@@ -1027,3 +1027,22 @@ The repository API reported public visibility at audit time.
 Review the intended repository/package visibility before publication;
 this change does not modify visibility, dispatch workflows, publish
 images or activate Staging.
+
+### Canonical rollback model boundary
+
+The first canonical rollback attempt (run 47538310129) failed
+before any success marker. Its generic failure message did not
+identify the precise failing operation. Independently reproduced
+a deterministic defect using the signed December 1 receipt:
+the shared executable Compose renderer still required the legacy
+previous image namespace even in canonical rollback mode.
+The rollback orchestrator now passes both independently validated
+artifact-era identities explicitly. The renderer rejects mismatched
+or reverse-era input before rendering, including in render-only
+fixtures. Existing legacy-only callers retain their default.
+Progress messages distinguish signed-pair verification, isolated
+model rendering, runtime rehearsal and evidence publication;
+they do not print exception bodies or private configuration.
+The corrected rehearsal still requires the actual hosted run
+and signed evidence; no new application build is required for
+this orchestration-only change.

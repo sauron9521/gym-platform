@@ -130,3 +130,37 @@ test('existing executable rehearsal boundaries reject canonical and mixed famili
   }
   assert.equal(called, false);
 });
+
+test('explicit canonical pair reaches the real Compose renderer without starting containers', async () => {
+  const previous = refs(canonicalRepository);
+  const target = refs(canonicalRepository, 7);
+  let rendered = false;
+  await withStagingIntegration(
+    previous,
+    (context) => {
+      assert.equal(context.model.services.api.image, previous.runtime);
+      const alternate = context.renderAlternate(target);
+      assert.equal(alternate.model.services.api.image, target.runtime);
+      assert.equal(alternate.model.name, context.model.name);
+      assert.throws(() => context.renderAlternate(refs(legacyRepository, 7)));
+      assert.throws(() => context.renderAlternate(previous));
+      rendered = true;
+    },
+    canonicalRepository,
+    canonicalRepository,
+  );
+  assert.equal(rendered, true);
+});
+
+test('explicit era mismatch and reverse transition are rejected before Compose', async () => {
+  for (const [images, target, previous] of [
+    [refs(canonicalRepository), canonicalRepository, legacyRepository],
+    [refs(legacyRepository), canonicalRepository, canonicalRepository],
+    [refs(canonicalRepository), legacyRepository, canonicalRepository],
+    [refs(canonicalRepository), canonicalRepository, 'other/repo'],
+  ]) {
+    await assert.rejects(
+      withStagingIntegration(images, () => assert.fail('Unexpected callback'), target, previous),
+    );
+  }
+});

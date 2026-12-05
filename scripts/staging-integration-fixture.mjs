@@ -133,9 +133,12 @@ export async function withStagingIntegration(
   images,
   useModel,
   targetRepository = legacyRepository,
+  previousRepository = legacyRepository,
 ) {
   assert.ok([legacyRepository, canonicalRepository].includes(targetRepository));
-  validateFullStackDigests(images, legacyRepository);
+  assert.ok([legacyRepository, canonicalRepository].includes(previousRepository));
+  assert.ok(previousRepository !== canonicalRepository || targetRepository === canonicalRepository);
+  validateFullStackDigests(images, previousRepository);
   return withIntegrationModel(images, useModel, false, targetRepository);
 }
 
@@ -232,7 +235,7 @@ async function withIntegrationModel(images, useModel, renderOnly, targetReposito
     return await useModel({
       ...initial,
       renderAlternate: (refs) => {
-        if (!renderOnly) validateFullStackDigests(refs, targetRepository);
+        validateFullStackDigests(refs, targetRepository);
         const alternate = variant(refs);
         validateImageOnlyChange(initial.model, alternate.model, refs);
         return alternate;
@@ -348,6 +351,7 @@ async function verifyFixture(repository, targetRepository) {
       );
     },
     true,
+    targetRepository,
   );
 }
 
