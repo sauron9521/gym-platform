@@ -1180,3 +1180,31 @@ operator supplied the actual installed revision and do not constitute
 a persistent anti-rollback state or installation authorization.
 Actual signature verification against a hosted package remains a
 separate acceptance step. No host code or approval is changed.
+
+### Installer version audit model
+
+The pure `staging-home-code-history.mjs` model defines version history
+schema 1. An independently reviewed manual baseline is followed by
+signed-package records with the exact source SHA, archive SHA-256 and
+size, UTC recording timestamp, workflow run/attempt and review
+fingerprint. Current and previous records are derived from the ordered
+history. Duplicate revisions, reused workflow attempts, invalid
+timestamps and unexpected fields are rejected.
+
+History inspection requires an independently authenticated expected
+history fingerprint. A checksum supplied alongside an untrusted
+history is not a trust anchor. Candidate assessment binds the
+current/target source identity, archive identity, workflow attempt
+and review fingerprint to the independent package review. It refuses
+inconsistent or repeated candidates. Review flags and fingerprints are
+not themselves cryptographic proof; the operator must independently
+authenticate the history, establish the actual installed revision and
+reverify the package and Git ancestry.
+
+This model performs no writes and does not append a successful update
+record before actual independently confirmed installation. Persistent
+trusted state, crash consistency and the administrator's recovery
+procedure remain separate requirements. A recovery must not silently
+reset the history anchor, bypass forward-only checks, or change
+application release or database migration state. No automatic
+downgrade, deployment or privileged updater is introduced.

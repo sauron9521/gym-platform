@@ -101,7 +101,12 @@ export function verifySignedCodeBundle(identity, manifestBytes, archive, attest)
   // unsigned predicate. No candidate code is imported or evaluated.
   attest(manifestBytes, identity);
   const result = verifyCodeManifest(JSON.parse(manifestBytes.toString('utf8')), identity, archive);
-  return { ...result, signatureVerified: true };
+  return {
+    ...result,
+    signatureVerified: true,
+    runId: identity.runId,
+    runAttempt: identity.runAttempt,
+  };
 }
 
 function verifyGitHubManifest(bytes, identity) {
