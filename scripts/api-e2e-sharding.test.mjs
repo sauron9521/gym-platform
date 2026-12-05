@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'vitest';
 
-import { ApiE2eSequencer } from '../apps/api/test/support/e2e-sequencer.ts';
+import {
+  ApiE2eSequencer,
+  estimateApiE2eFileMs,
+  firstShardOverheadMs,
+} from '../apps/api/test/support/e2e-sequencer.ts';
 
 const root = fileURLToPath(new URL('../apps/api/', import.meta.url));
 const specs = readdirSync(join(root, 'test'), { recursive: true, withFileTypes: true })
@@ -37,4 +41,24 @@ test('two new or filtered specs each get a shard despite the fixed CI overhead',
   assert.equal(first.length, 1);
   assert.equal(second.length, 1);
   assert.deepEqual(new Set([...first, ...second]), new Set(unknowns));
+});
+
+test('the refreshed duration model accounts for shard-1 preflight and balances the full inventory', async () => {
+  const estimate = (files) =>
+    files.reduce(
+      (total, file) =>
+        total + estimateApiE2eFileMs(relative(root, file.moduleId).split(sep).join('/')),
+      0,
+    );
+  const first = await selectShard(specs, 1);
+  const second = await selectShard(specs, 2);
+  const firstLoad = firstShardOverheadMs + estimate(first);
+  const secondLoad = estimate(second);
+  assert.ok(firstLoad > 0 && secondLoad > 0);
+  assert.equal(estimateApiE2eFileMs('test/unknown.e2e-spec.ts'), 2600);
+  // Greedy assignment leaves the full suite within one default-cost file.
+  assert.ok(
+    Math.abs(firstLoad - secondLoad) <= 2600,
+    'Unbalanced modeled loads: ' + firstLoad + ' / ' + secondLoad,
+  );
 });
