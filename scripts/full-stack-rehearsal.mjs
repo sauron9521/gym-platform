@@ -194,6 +194,20 @@ export async function runFullStackRehearsal({
   const output = (...command) => execFileSync('docker', [...args, ...command], options).trim();
   const services = ['api', 'landing', 'web', 'trainer', 'admin'];
   let validated = false;
+  let phaseStarted = performance.now();
+  const phase = (name) => {
+    const now = performance.now();
+    if (ciImages) {
+      console.log(
+        'CI_REHEARSAL_PHASE ' +
+          JSON.stringify({
+            phase: name,
+            elapsedMs: Math.round(now - phaseStarted),
+          }),
+      );
+    }
+    phaseStarted = now;
+  };
   try {
     const config = JSON.parse(output('--profile', 'ops', 'config', '--format', 'json'));
     assert.equal(config.name, project);
@@ -233,6 +247,7 @@ export async function runFullStackRehearsal({
       }
     }
     validated = true;
+    phase('validate-compose');
     if (ciImages) {
       // Use immutable image IDs from this checkout; retag only into the random
       // disposable project. Never remove the original CI image tags.
@@ -255,6 +270,7 @@ export async function runFullStackRehearsal({
       }
       console.log('Reused two exact-SHA API CI images; built four frontend images.');
     } else if (!signedImages) compose('--profile', 'ops', 'build', ...imageServices);
+    phase('build-images');
     try {
       compose('up', '-d', '--wait', '--wait-timeout', '120', 'postgres', 'redis', 'mailpit');
     } catch (error) {
@@ -271,8 +287,10 @@ export async function runFullStackRehearsal({
       });
       throw error;
     }
+    phase('dependency-readiness');
     // Explicit one-shot migration into the new disposable database, never auto-seed.
     compose('--profile', 'ops', 'run', '--rm', '--no-deps', '--pull', 'never', 'migrate');
+    phase('migrate');
     compose(
       'up',
       '-d',
@@ -283,6 +301,7 @@ export async function runFullStackRehearsal({
       '180',
       ...services,
     );
+    phase('application-readiness');
     const probe = (service, code) => compose('exec', '-T', service, 'node', '-e', code);
     probe(
       'api',
@@ -308,9 +327,13 @@ export async function runFullStackRehearsal({
     }
     probeConnectionBudget({ project, output, config });
     probeStagingMail(compose);
+    phase('application-and-mail-probes');
     await probeStagingEdge({ project, directory, compose, output, options, loadProfile });
+    phase('edge-probes');
     await probeFullStackReplicas({ project, directory, compose, output, options });
+    phase('replica-probes');
     await probeFullStackRecovery({ project, directory, compose, output, options });
+    phase('recovery-probes');
     console.log(
       'Full-stack rehearsal PASS: five apps, disposable migrations, PostgreSQL/Redis readiness, three real API rewrites.',
     );
@@ -328,6 +351,7 @@ export async function runFullStackRehearsal({
       }
     } finally {
       rmSync(directory, { recursive: true, force: true });
+      phase('cleanup');
     }
   }
 }

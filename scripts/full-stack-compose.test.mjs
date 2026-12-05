@@ -156,3 +156,57 @@ test('CI reuse cannot bypass signed-release or load-rehearsal boundaries', async
     /cannot be combined/,
   );
 });
+
+test('hosted API builds share a local Bake graph; self-hosted builds remain sequential', () => {
+  const bake = read('infra/docker/ci-api-bake.hcl');
+  assert.match(bake, /targets = \["runtime", "migrate"\]/);
+  assert.match(bake, /dockerfile\s*= "apps\/api\/Dockerfile"/);
+  assert.match(bake, /"org.opencontainers.image.revision" = GITHUB_SHA/);
+  for (const target of ['runtime', 'migrate']) {
+    const block = bake.split('target "' + target + '" {')[1];
+    assert.ok(block);
+    assert.match(block, /inherits = \["_api"\]/);
+    assert.ok(block.includes('target   = "' + target + '"'));
+    assert.ok(block.includes('tags     = ["ovranto-api:' + target + '-ci"]'));
+    assert.ok(block.includes('"org.ovranto.ci.target" = "' + target + '"'));
+  }
+  assert.doesNotMatch(bake, /type=registry|cache-to|cache-from|secrets|ssh/);
+  const hosted = workflow
+    .split('      - name: Build runtime and migration images together (no deployment)\n')[1]
+    .split('\n      - name:')[0];
+  assert.match(hosted, /runner.environment == 'github-hosted'/);
+  assert.ok(hosted.includes('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"'));
+  assert.ok(
+    hosted.includes(
+      'docker buildx bake --builder default --file infra/docker/ci-api-bake.hcl --load --progress plain runtime migrate',
+    ),
+  );
+  assert.doesNotMatch(hosted, /--push|continue-on-error/);
+  for (const title of [
+    'Build production runtime image (no deployment)',
+    'Build one-shot migration image (no migration execution)',
+  ]) {
+    const step = workflow.split('      - name: ' + title + '\n')[1].split('\n      - name:')[0];
+    assert.match(step, /runner.environment == 'self-hosted'/);
+    assert.match(step, /docker build -f apps\/api\/Dockerfile/);
+  }
+});
+
+test('CI rehearsal reports phase duration without recording credentials or changing signed mode', () => {
+  assert.match(runner, /if \(ciImages\) \{\s*console.log\(\s*'CI_REHEARSAL_PHASE '/);
+  assert.match(runner, /elapsedMs: Math.round\(now - phaseStarted\)/);
+  for (const phase of [
+    'validate-compose',
+    'build-images',
+    'dependency-readiness',
+    'migrate',
+    'application-readiness',
+    'application-and-mail-probes',
+    'edge-probes',
+    'replica-probes',
+    'recovery-probes',
+    'cleanup',
+  ]) {
+    assert.ok(runner.includes("phase('" + phase + "')"));
+  }
+});

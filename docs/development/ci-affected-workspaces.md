@@ -330,3 +330,38 @@ Cache retirement is separate from artifact/run retention; neither
 changes release evidence or required checks. The GitHub cache API
 does not provide atomic compare-and-delete; a new access between the
 final check and deletion remains possible and would cause a cold cache.
+
+## CI API Docker build graph (CIO15)
+
+The API Docker job builds the runtime and migration targets together
+on GitHub-hosted runners via the CI-only Buildx Bake definition
+`infra/docker/ci-api-bake.hcl`. Both targets retain the existing
+Dockerfile, exact checkout SHA labels, distinct target labels, and
+local image tags. No registry push or external cache is introduced.
+Self-hosted runners retain the sequential builds until benchmarked.
+Release and publish workflows are unchanged.
+
+Six successful main API Docker jobs (run IDs 47496998937, 47496526669,
+47495848471, 47495185143, 47494397416, 47493705061) had median job time
+309 seconds, runtime build 56 seconds, migration build 47 seconds,
+and full-stack rehearsal 165.5 seconds. Logs for job 145602261426
+confirm that the sequential migration build already reused common
+build stages but still spent time deploying and exporting its distinct
+dependency tree. Bake exposes both targets to a single BuildKit solve
+so independent target work can overlap; actual savings remain unmeasured.
+
+CI-only rehearsal logs now include `CI_REHEARSAL_PHASE` JSON records
+with phase name and elapsed milliseconds, from Compose validation
+through builds, readiness, migration, application/mail, edge, replica,
+recovery probes and cleanup. These measurements are diagnostic only;
+all existing probes, isolation guards, health gates and image identity
+checks remain required. Compare the combined Bake step against the
+previous two build steps on comparable main runs, and record the
+rehearsal phase distribution before further optimization.
+
+Local validation on the desktop using Buildx 0.39.1 and the default
+Docker builder produced both images in 106 seconds with disposable
+tags. Both exact-source and target labels, image contents, Node 24
+and non-root execution passed. Temporary image tags were removed.
+This is not a controlled comparison to hosted timing; the full
+rehearsal was not run locally.

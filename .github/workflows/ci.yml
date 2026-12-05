@@ -1182,10 +1182,21 @@ jobs:
           MAIL_FROM: Gym Test <noreply@example.test>
         run: docker compose -f infra/docker/compose.prod.yaml config --quiet
 
+      # Build both targets in one BuildKit graph on the disposable hosted runner.
+      # Keep the sequential path on self-hosted machines until measured there.
+      - name: Build runtime and migration images together (no deployment)
+        if: runner.environment == 'github-hosted'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          docker buildx bake --builder default --file infra/docker/ci-api-bake.hcl --load --progress plain runtime migrate
+
       - name: Build production runtime image (no deployment)
+        if: runner.environment == 'self-hosted'
         run: docker build -f apps/api/Dockerfile --target runtime --label "org.opencontainers.image.revision=$GITHUB_SHA" --label org.ovranto.ci.target=runtime -t ovranto-api:runtime-ci .
 
       - name: Build one-shot migration image (no migration execution)
+        if: runner.environment == 'self-hosted'
         run: docker build -f apps/api/Dockerfile --target migrate --label "org.opencontainers.image.revision=$GITHUB_SHA" --label org.ovranto.ci.target=migrate -t ovranto-api:migrate-ci .
 
       - name: Rehearse full stack with disposable database (no deployment)
