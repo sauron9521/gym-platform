@@ -18,7 +18,7 @@ import { PersistedAdminSessionAuthorityService } from '../../../src/core/authent
 import { PrismaMfaStore } from '../../../src/core/authentication/stores/prisma-mfa.store.js';
 import { PrismaService } from '../../../src/infra/database/index.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
-import { codeAt } from '../../utility/totp-code.js';
+import { codeAt, confirmPreviousTotpStep } from '../../utility/totp-code.js';
 
 const domain = `membership-mfa-${randomUUID()}.test`;
 const password = 'Test-only membership MFA password';
@@ -66,8 +66,9 @@ describe('Persisted Admin MFA challenge (internal PostgreSQL)', () => {
     const enrollment = app.get(AdminMfaEnrollmentService);
     const principal = { userId, sessionId };
     const result = await enrollment.begin(principal, password);
-    const step = Math.floor(Date.now() / 30_000) - 1;
-    const confirmed = await enrollment.confirm(principal, codeAt(result.secret, step));
+    const confirmed = await confirmPreviousTotpStep(result.secret, (code) =>
+      enrollment.confirm(principal, code),
+    );
     if (!confirmed) throw new Error('Test enrollment failed');
     return { userId, secret: result.secret, membership };
   }
