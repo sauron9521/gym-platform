@@ -80,10 +80,38 @@ export function firewallDigest(output) {
     1,
   );
   assert.equal(rows.length, 11);
-  return createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+  // Kernel handles are allocation identities, not policy. Preserve rule
+  // order and every other field, including expressions and verdicts.
+  const stable = rows.map((row) => {
+    const [key] = Object.keys(row);
+    assert.ok(['table', 'chain', 'rule'].includes(key) && Object.keys(row).length === 1);
+    const value = { ...row[key] };
+    delete value.handle;
+    return { [key]: value };
+  });
+  const canonical = (value) =>
+    Array.isArray(value)
+      ? value.map(canonical)
+      : value !== null && typeof value === 'object'
+        ? Object.fromEntries(
+            Object.keys(value)
+              .sort()
+              .map((key) => [key, canonical(value[key])]),
+          )
+        : value;
+  return createHash('sha256')
+    .update(JSON.stringify(canonical(stable)))
+    .digest('hex');
 }
 
-export function buildLocalAcceptance(summary, request, observed, rulesDigest, now = new Date()) {
+export function buildLocalAcceptance(
+  summary,
+  request,
+  observed,
+  rulesDigest,
+  caddyUid,
+  now = new Date(),
+) {
   validateHomeReleaseRequest(request);
   exact(summary, ['project', 'sourceSha', 'images', 'rollback']);
   assert.equal(summary.project, project);
@@ -101,21 +129,22 @@ export function buildLocalAcceptance(summary, request, observed, rulesDigest, no
     ),
   };
   const record = {
-    schemaVersion: 2,
+    schemaVersion: 3,
     acceptedAt: now.toISOString(),
     request,
     accepted,
     rollback: summary.rollback,
     firewallSha256: rulesDigest,
+    caddyUid,
     scope: 'LOCAL_INSTALL_ONLY',
     ingressEnabled: false,
     bootAuthorized: false,
   };
-  validateLocalAcceptance(record, request, observed, rulesDigest);
+  validateLocalAcceptance(record, request, observed, rulesDigest, caddyUid);
   return record;
 }
 
-export function validateLocalAcceptance(record, request, observed, rulesDigest) {
+export function validateAcceptanceIdentity(record, request, observed, caddyUid) {
   validateHomeReleaseRequest(request);
   exact(record, [
     'schemaVersion',
@@ -124,11 +153,12 @@ export function validateLocalAcceptance(record, request, observed, rulesDigest) 
     'accepted',
     'rollback',
     'firewallSha256',
+    'caddyUid',
     'scope',
     'ingressEnabled',
     'bootAuthorized',
   ]);
-  assert.equal(record.schemaVersion, 2);
+  assert.equal(record.schemaVersion, 3);
   assert.equal(new Date(record.acceptedAt).toISOString(), record.acceptedAt);
   assert.deepEqual(record.request, request);
   assert.equal(record.scope, 'LOCAL_INSTALL_ONLY');
@@ -140,9 +170,16 @@ export function validateLocalAcceptance(record, request, observed, rulesDigest) 
   assert.equal(record.rollback.workflowSha, request.rollbackWorkflowSha);
   assert.ok(Number.isSafeInteger(record.rollback.runAttempt) && record.rollback.runAttempt > 0);
   assert.match(record.firewallSha256, id);
-  assert.equal(record.firewallSha256, rulesDigest);
+  assert.ok(Number.isSafeInteger(caddyUid) && caddyUid > 0 && caddyUid < 4294967295);
+  assert.equal(record.caddyUid, caddyUid);
   validateAcceptedHome(record.accepted);
   validateExistingHome(record.accepted, observed);
+  return record.accepted;
+}
+
+export function validateLocalAcceptance(record, request, observed, rulesDigest, caddyUid) {
+  validateAcceptanceIdentity(record, request, observed, caddyUid);
+  assert.equal(record.firewallSha256, rulesDigest);
   for (const c of Object.values(observed.containers)) {
     assert.equal(c.running, true);
     assert.equal(c.health, 'healthy');
@@ -160,9 +197,10 @@ export function validateRunningAcceptance(
   volumes,
   links,
   rulesDigest,
+  caddyUid,
 ) {
   const observed = projectRuntime(network, containers, volumes);
-  validateLocalAcceptance(record, record.request, observed, rulesDigest);
+  validateLocalAcceptance(record, record.request, observed, rulesDigest, caddyUid);
   const model = {
     services: Object.fromEntries(
       services.map((service) => [service, { image: observed.containers[service].imageRef }]),
@@ -229,7 +267,7 @@ export function readLocalAcceptance(destination, verifyPath) {
 export async function recordLocalAcceptance(
   summary,
   request,
-  { guard, verifyPath, health, isolation, inspect, readRules, expectedImages },
+  { guard, verifyPath, health, isolation, inspect, readRules, caddyUid, expectedImages },
 ) {
   try {
     guard();
@@ -240,7 +278,7 @@ export async function recordLocalAcceptance(
     assert.equal(lstatSync(dirname(path)).mode & 0o7777, 0o700);
     const observed = await inspect();
     const digest = firewallDigest(await readRules());
-    const record = buildLocalAcceptance(summary, request, observed, digest);
+    const record = buildLocalAcceptance(summary, request, observed, digest, await caddyUid());
     await isolation.check();
     guard();
     writeLocalAcceptance(path, record);
@@ -271,6 +309,7 @@ async function main() {
     commands.volumes(),
     commands.links('br-' + network.Id.slice(0, 12)),
     firewallDigest(commands.readRules()),
+    commands.caddyUid(),
   );
   process.stdout.write('Accepted local runtime check PASS; no boot or ingress authorization.\n');
 }

@@ -11,6 +11,7 @@ import {
   homeDynamicRange,
 } from './staging-home-addresses.mjs';
 import { components } from './full-stack-release.mjs';
+import { inspectResumeRuntime } from './staging-home-resume.mjs';
 import { canonicalRepository, legacyRepository, artifactIdentity } from './repository-identity.mjs';
 import {
   projectRuntime,
@@ -131,15 +132,16 @@ test('local acceptance binds release, healthy runtime and rule digest without ra
     f.request,
     f.observed,
     f.digest,
+    997,
     new Date('2026-12-02T00:00:00Z'),
   );
   assert.deepEqual(
-    validateLocalAcceptance(record, f.request, f.observed, f.digest),
+    validateLocalAcceptance(record, f.request, f.observed, f.digest, 997),
     record.accepted,
   );
-  assert.equal(record.schemaVersion, 2);
+  assert.equal(record.schemaVersion, 3);
   assert.throws(() =>
-    validateLocalAcceptance({ ...record, schemaVersion: 1 }, f.request, f.observed, f.digest),
+    validateLocalAcceptance({ ...record, schemaVersion: 1 }, f.request, f.observed, f.digest, 997),
   );
   assert.equal(record.bootAuthorized, false);
   assert.equal(record.ingressEnabled, false);
@@ -181,27 +183,40 @@ test('rejects missing, foreign, unhealthy or changed runtime and mismatched rele
         f.request,
         projectRuntime(f.network, f.containers, f.volumes),
         f.digest,
+        997,
       ),
     );
   }
   const f = fixture(),
-    record = buildLocalAcceptance(f.summary, f.request, f.observed, f.digest);
-  assert.throws(() => validateLocalAcceptance(record, f.request, f.observed, '2'.repeat(64)));
+    record = buildLocalAcceptance(f.summary, f.request, f.observed, f.digest, 997);
+  assert.throws(() => validateLocalAcceptance(record, f.request, f.observed, '2'.repeat(64), 997));
   const other = structuredClone(f.observed);
   other.containers.api.id = 'e'.repeat(64);
-  assert.throws(() => validateLocalAcceptance(record, f.request, other, f.digest));
+  assert.throws(() => validateLocalAcceptance(record, f.request, other, f.digest, 997));
   assert.throws(() =>
-    validateLocalAcceptance({ ...record, bootAuthorized: true }, f.request, f.observed, f.digest),
+    validateLocalAcceptance(
+      { ...record, bootAuthorized: true },
+      f.request,
+      f.observed,
+      f.digest,
+      997,
+    ),
   );
   assert.throws(() =>
-    validateLocalAcceptance({ ...record, ingressEnabled: true }, f.request, f.observed, f.digest),
+    validateLocalAcceptance(
+      { ...record, ingressEnabled: true },
+      f.request,
+      f.observed,
+      f.digest,
+      997,
+    ),
   );
 });
 test('running check rejects network and port drift not represented by Compose labels', () => {
   const f = fixture();
-  const record = buildLocalAcceptance(f.summary, f.request, f.observed, f.digest);
+  const record = buildLocalAcceptance(f.summary, f.request, f.observed, f.digest, 997);
   const check = (v) =>
-    validateRunningAcceptance(record, v.network, v.containers, v.volumes, v.links, v.digest);
+    validateRunningAcceptance(record, v.network, v.containers, v.volumes, v.links, v.digest, 997);
   assert.deepEqual(check(f), record.accepted);
   for (const mutate of [
     (v) => {
@@ -246,17 +261,19 @@ test('exclusive durable publication preserves first record and does not leave te
 });
 test('stateless firewall digest ignores metainfo and detects rule drift', () => {
   const rows = [
-    { table: { name: 'ovranto_staging_home', family: 'inet' } },
-    ...Array.from({ length: 10 }, (_, i) => ({ fixture: i })),
+    { table: { name: 'ovranto_staging_home', family: 'inet', handle: 1 } },
+    ...Array.from({ length: 10 }, (_, i) => ({ rule: { handle: i + 2, expr: [{ fixture: i }] } })),
   ];
   const first = firewallDigest(
     JSON.stringify({ nftables: [{ metainfo: { version: 'a' } }, ...rows] }),
   );
+  const other = structuredClone(rows);
+  for (const row of other) Object.values(row)[0].handle += 100;
   assert.equal(
     first,
-    firewallDigest(JSON.stringify({ nftables: [{ metainfo: { version: 'b' } }, ...rows] })),
+    firewallDigest(JSON.stringify({ nftables: [{ metainfo: { version: 'b' } }, ...other] })),
   );
-  rows[1].fixture = 99;
+  rows[1].rule.expr[0].fixture = 99;
   assert.notEqual(first, firewallDigest(JSON.stringify({ nftables: rows })));
   assert.throws(() => firewallDigest(JSON.stringify({ nftables: rows.slice(1) })));
 });
@@ -269,4 +286,38 @@ test('read-only candidate unit has no enablement, boot mutation, or migration co
   assert.match(unit, /^ExecStart=.*staging-home-acceptance.mjs check-running$/m);
   assert.match(unit, /^AssertPathExists=\/etc\/ovranto\/staging-home\/local-acceptance.json$/m);
   assert.doesNotMatch(unit, /^\[Install\]|^ExecStartPre=|^ExecStop=|^ExecReload=|^Restart=/m);
+});
+
+test('resume inventory accepts the exact stopped runtime but rejects actual IP, port, UID or membership drift', () => {
+  const f = fixture();
+  const record = buildLocalAcceptance(f.summary, f.request, f.observed, f.digest, 997);
+  for (const c of f.containers) {
+    c.State = { Status: 'exited', Running: false };
+    c.NetworkSettings.Networks[f.network.Name].IPAddress = '';
+  }
+  f.network.Containers = {};
+  const commands = {
+    network: () => f.network,
+    containers: () => f.containers,
+    volumes: () => f.volumes,
+    links: () => f.links,
+    caddyUid: () => 997,
+  };
+  assert.ok(
+    Object.values(inspectResumeRuntime(record, commands).observed.containers).every(
+      (c) => !c.running,
+    ),
+  );
+  assert.throws(() => inspectResumeRuntime(record, { ...commands, caddyUid: () => 998 }));
+  assert.throws(() => inspectResumeRuntime({ ...record, schemaVersion: 2 }, commands));
+  const api = f.containers[3];
+  const endpoint = api.NetworkSettings.Networks[f.network.Name];
+  endpoint.IPAMConfig.IPv4Address = '172.30.240.99';
+  assert.throws(() => inspectResumeRuntime(record, commands));
+  endpoint.IPAMConfig.IPv4Address = homeAppAddresses.api;
+  api.HostConfig.PortBindings = { '3000/tcp': [{ HostIp: '127.0.0.1', HostPort: '3001' }] };
+  assert.throws(() => inspectResumeRuntime(record, commands));
+  api.HostConfig.PortBindings = {};
+  f.network.Containers['d'.repeat(64)] = {};
+  assert.throws(() => inspectResumeRuntime(record, commands));
 });

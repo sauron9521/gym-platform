@@ -1,0 +1,321 @@
+// Explicit operator-authorized local resume; no automatic boot or ingress.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import {
+  constants,
+  openSync,
+  closeSync,
+  fstatSync,
+  fsyncSync,
+  readFileSync,
+  lstatSync,
+  linkSync,
+  unlinkSync,
+  readdirSync,
+} from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { setTimeout as delay } from 'node:timers/promises';
+import { isDeepStrictEqual } from 'node:util';
+import {
+  firewallDigest,
+  projectRuntime,
+  readLocalAcceptance,
+  validateAcceptanceIdentity,
+} from './staging-home-acceptance.mjs';
+import {
+  createTrustedIsolationCommands,
+  validateIsolationContainers,
+  validateIsolationNetwork,
+} from './staging-home-isolation.mjs';
+import { homeFilterCandidate } from './staging-home-filter.mjs';
+import { runHomeLifecycle, existingContainerCommand } from './staging-home-lifecycle.mjs';
+import {
+  verifyTrustedHomePaths,
+  verifyOwnedPath,
+  hostPaths,
+  withExclusiveHomeLock,
+  homeCommandEnvironment,
+  validateHomeCommand,
+} from './staging-home-executor.mjs';
+import { verifyHomeRecoveryReview } from './staging-home-recovery-gate.mjs';
+import { loadHomeModel, project } from './staging-home-model.mjs';
+import { createHomeHealth } from './staging-home-health.mjs';
+
+const table = 'ovranto_staging_home';
+const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+const exact = (o, keys) => assert.deepEqual(Object.keys(o).sort(), [...keys].sort());
+export const receiptDigest = (record) =>
+  createHash('sha256').update(JSON.stringify(record)).digest('hex');
+
+export function validateResumeApproval(approval, record, bootId, now = Date.now()) {
+  exact(approval, [
+    'schemaVersion',
+    'project',
+    'confirmation',
+    'receiptSha256',
+    'bootId',
+    'approvalId',
+    'issuedAt',
+    'expiresAt',
+  ]);
+  assert.equal(approval.schemaVersion, 1);
+  assert.equal(approval.project, project);
+  assert.equal(approval.confirmation, 'RESUME_ACCEPTED_LOCAL_STAGING');
+  assert.equal(approval.receiptSha256, receiptDigest(record));
+  assert.match(bootId, uuid);
+  assert.equal(approval.bootId, bootId);
+  assert.match(approval.approvalId, uuid);
+  const issued = Date.parse(approval.issuedAt),
+    expires = Date.parse(approval.expiresAt);
+  assert.equal(new Date(issued).toISOString(), approval.issuedAt);
+  assert.equal(new Date(expires).toISOString(), approval.expiresAt);
+  assert.ok(issued <= now && now < expires && expires - issued <= 3_600_000);
+}
+
+export function inspectResumeRuntime(record, commands) {
+  const network = commands.network(),
+    containers = commands.containers(),
+    volumes = commands.volumes();
+  const observed = projectRuntime(network, containers, volumes);
+  validateAcceptanceIdentity(record, record.request, observed, commands.caddyUid());
+  const model = {
+    services: Object.fromEntries(
+      Object.entries(observed.containers).map(([name, c]) => [name, { image: c.imageRef }]),
+    ),
+  };
+  const ids = validateIsolationContainers(containers, model, { networkId: network.Id });
+  const identity = validateIsolationNetwork(
+    network,
+    commands.links('br-' + network.Id.slice(0, 12)),
+    ids,
+  );
+  for (const c of containers.filter((c) => c.State.Running))
+    assert.ok(Object.hasOwn(network.Containers ?? {}, c.Id));
+  return { observed, identity };
+}
+
+// A missing table is restored at most once, only before any container
+// starts. Existing drift is never overwritten or flushed. Compare the
+// restored policy against durable acceptance before allowing start.
+export function createResumeIsolation(record, commands, inspect, assertClosed) {
+  let prepared;
+  let attempted = false;
+  return {
+    async check() {
+      assertClosed();
+      const current = inspect();
+      if (prepared) assert.deepEqual(current.identity, prepared);
+      const present = commands.listTables().some((t) => t.family === 'inet' && t.name === table);
+      if (!present) {
+        assert.equal(attempted, false, 'Firewall disappeared during resume');
+        assert.ok(
+          Object.values(current.observed.containers).every((c) => !c.running),
+          'Refusing firewall restore with running containers',
+        );
+        attempted = true;
+        const rules =
+          'create table inet ' +
+          table +
+          '\n' +
+          homeFilterCandidate({ caddyUid: record.caddyUid, networkId: record.accepted.networkId });
+        commands.checkRules(rules);
+        assertClosed();
+        assert.deepEqual(inspect(), current);
+        assert.ok(!commands.listTables().some((t) => t.family === 'inet' && t.name === table));
+        commands.applyRules(rules);
+      }
+      assert.equal(
+        firewallDigest(commands.readRules()),
+        record.firewallSha256,
+        'Firewall policy differs from accepted receipt',
+      );
+      assert.deepEqual(inspect().identity, current.identity);
+      assertClosed();
+      prepared = current.identity;
+      attempted = true;
+    },
+  };
+}
+
+function readApproval(path) {
+  verifyOwnedPath(path, 'file');
+  const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  try {
+    const st = fstatSync(fd);
+    assert.ok(
+      st.isFile() &&
+        st.uid === 0 &&
+        st.nlink === 1 &&
+        (st.mode & 0o7777) === 0o600 &&
+        st.size > 0 &&
+        st.size <= 8192,
+    );
+    return JSON.parse(readFileSync(fd, 'utf8'));
+  } finally {
+    closeSync(fd);
+  }
+}
+
+function assertMissing(path) {
+  try {
+    lstatSync(path);
+    throw new Error('Ingress path exists');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+}
+
+// Only the candidate socket is supported. Operator must close the reviewed
+// edge before resume; this program never stops shared cloudflared or Caddy.
+function assertClosed() {
+  verifyTrustedHomePaths();
+  // Refuse even an existing edge directory, including a symlink.
+  assertMissing('/run/ovranto-staging-home-edge');
+}
+
+export async function resumeTrustedHome() {
+  verifyTrustedHomePaths();
+  return withExclusiveHomeLock(hostPaths.lock, async () => {
+    let authorized = false;
+    const guard = () => {
+      assert.ok(authorized);
+      verifyTrustedHomePaths();
+      assertClosed();
+    };
+    const record = readLocalAcceptance(
+      join(hostPaths.private, 'local-acceptance.json'),
+      verifyOwnedPath,
+    );
+    assertClosed();
+    const bootId = readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim();
+    const approvalPath = join(hostPaths.private, 'resume-approved.json');
+    const approval = readApproval(approvalPath);
+    validateResumeApproval(approval, record, bootId);
+    // A fresh independently reviewed release-bound recovery drill is still required.
+    verifyHomeRecoveryReview(record.request, {
+      guard: verifyTrustedHomePaths,
+      verifyPath: verifyOwnedPath,
+      privateDirectory: hostPaths.private,
+    });
+    const consumed = join(hostPaths.private, 'resume-consumed-' + approval.approvalId + '.json');
+    // Exclusive link: previously consumed IDs cannot be reused. Crash after
+    // link but before unlink fails closed because the source has two links.
+    linkSync(approvalPath, consumed);
+    unlinkSync(approvalPath);
+    const approvalDirectory = openSync(
+      hostPaths.private,
+      constants.O_RDONLY | constants.O_DIRECTORY,
+    );
+    try {
+      fsyncSync(approvalDirectory);
+    } finally {
+      closeSync(approvalDirectory);
+    }
+    authorized = true;
+    const commands = createTrustedIsolationCommands({
+      guard,
+      verifyPath: verifyOwnedPath,
+      paths: hostPaths,
+    });
+    const inspect = () => inspectResumeRuntime(record, commands);
+    const isolation = createResumeIsolation(record, commands, inspect, assertClosed);
+    const docker = (args, env, mode) => {
+      guard();
+      const config = join(hostPaths.dockerConfig, 'config.json');
+      verifyOwnedPath(config, 'file');
+      assert.equal(readFileSync(config, 'utf8'), '{}\n');
+      assert.deepEqual(readdirSync(hostPaths.dockerConfig), ['config.json']);
+      if (mode === 'existing') {
+        assert.ok(
+          Object.values(record.accepted.containers).some((c) =>
+            isDeepStrictEqual(args, existingContainerCommand('start', c.id)),
+          ),
+        );
+      } else validateHomeCommand(args, mode);
+      try {
+        return execFileSync('/usr/bin/docker', args, {
+          cwd: hostPaths.code,
+          env,
+          encoding: 'utf8',
+          timeout: mode === 'probe' ? 30_000 : 60_000,
+          maxBuffer: 16 * 1024 * 1024,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        });
+      } catch {
+        throw new Error('Trusted resume Docker command rejected or failed');
+      }
+    };
+    const env = {
+      PATH: '/usr/bin:/bin',
+      LANG: 'C',
+      LC_ALL: 'C',
+      HOME: hostPaths.private,
+      DOCKER_CONFIG: hostPaths.dockerConfig,
+    };
+    // No Compose mutation. Reuse exact signed-model render and health probes.
+    const context = await loadHomeModel(hostPaths.inputs, record.accepted.images, (args, values) =>
+      docker(args, homeCommandEnvironment(values), 'render'),
+    );
+    const health = createHomeHealth({
+      guard: async () => {
+        guard();
+        await isolation.check();
+      },
+      execute: (args, values) => docker(args, homeCommandEnvironment(values), 'probe'),
+      prefix: context.prefix,
+      environment: context.environment,
+    });
+    return runHomeLifecycle(
+      { project, action: 'resume', confirmation: 'OPERATE_ACCEPTED_HOME_RUNTIME' },
+      record.accepted,
+      {
+        withLock: (callback) => callback(), // already inside the sole trusted lock
+        verifyAcceptance: async (accepted) => {
+          guard();
+          assert.deepEqual(accepted, record.accepted);
+          inspect();
+        },
+        inspect: () => inspect().observed,
+        closeIngress: assertClosed,
+        assertIsolation: () => isolation.check(),
+        executeDocker: async (args) => {
+          await isolation.check();
+          return docker(args, env, 'existing');
+        },
+        waitHealthy: async (id) => {
+          assert.match(id, /^[a-f0-9]{64}$/);
+          const end = Date.now() + 90_000;
+          while (Date.now() < end) {
+            await isolation.check();
+            const item = Object.values(inspect().observed.containers).find((c) => c.id === id);
+            assert.ok(item?.running && item.health !== 'unhealthy');
+            if (item.health === 'healthy') return;
+            await delay(1000);
+          }
+          throw new Error('Accepted container readiness timeout');
+        },
+        probeRuntime: async () => {
+          await health.probeApi();
+          await health.probeWeb();
+          health.assertComplete();
+          await isolation.check();
+        },
+      },
+    );
+  });
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    assert.deepEqual(process.argv.slice(2), ['resume-local']);
+    await resumeTrustedHome();
+    process.stdout.write('Accepted local resume PASS; ingress remains closed.\n');
+  } catch {
+    process.stderr.write(
+      'Accepted local resume rejected; inspect state manually; no ingress authorization.\n',
+    );
+    process.exitCode = 1;
+  }
+}

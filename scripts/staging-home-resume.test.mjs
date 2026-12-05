@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'vitest';
+import {
+  createResumeIsolation,
+  validateResumeApproval,
+  receiptDigest,
+} from './staging-home-resume.mjs';
+import { firewallDigest } from './staging-home-acceptance.mjs';
+
+const project = 'ovranto-staging-home';
+const table = 'ovranto_staging_home';
+const networkId = 'a'.repeat(64);
+const bootId = '12345678-1234-1234-1234-123456789abc';
+const now = Date.parse('2026-12-05T15:00:00Z');
+function fixture() {
+  const rows = [
+    { table: { family: 'inet', name: table, handle: 1 } },
+    ...Array.from({ length: 10 }, (_, i) => ({ rule: { handle: i + 2, expr: [{ value: i }] } })),
+  ];
+  const json = () => JSON.stringify({ nftables: rows });
+  const record = { accepted: { networkId }, caddyUid: 997, firewallSha256: firewallDigest(json()) };
+  const state = {
+    identity: { networkId, bridge: 'br-aaaaaaaaaaaa', ifindex: 5 },
+    observed: { containers: { api: { running: false }, postgres: { running: false } } },
+  };
+  let present = false,
+    closed = true;
+  const events = [];
+  const commands = {
+    listTables: () => (present ? [{ family: 'inet', name: table }] : []),
+    checkRules: (rules) => {
+      events.push('check');
+      assert.match(rules, /^create table inet ovranto_staging_home\n/);
+      assert.match(rules, /meta skuid 997/);
+      assert.doesNotMatch(rules, /flush|delete/);
+    },
+    applyRules: () => {
+      events.push('apply');
+      present = true;
+    },
+    readRules: () => {
+      assert.ok(present);
+      return json();
+    },
+  };
+  const inspect = () => structuredClone(state);
+  const isolation = createResumeIsolation(record, commands, inspect, () => assert.ok(closed));
+  return {
+    record,
+    rows,
+    state,
+    events,
+    commands,
+    isolation,
+    present: (v) => (present = v),
+    close: (v) => (closed = v),
+    inspect,
+  };
+}
+test('missing firewall is restored once while stopped and exact semantic digest remains valid across new kernel handles', async () => {
+  const f = fixture();
+  await f.isolation.check();
+  assert.deepEqual(f.events, ['check', 'apply']);
+  for (const row of f.rows) Object.values(row)[0].handle += 900;
+  f.state.observed.containers.api.running = true;
+  await f.isolation.check();
+  assert.deepEqual(f.events, ['check', 'apply']);
+  f.present(false);
+  await assert.rejects(f.isolation.check(), /disappeared/);
+  assert.deepEqual(f.events, ['check', 'apply']);
+});
+test('existing valid table is reused, drift is rejected without mutation', async () => {
+  const f = fixture();
+  f.present(true);
+  await f.isolation.check();
+  assert.deepEqual(f.events, []);
+  f.rows[1].rule.expr[0].value = 99;
+  await assert.rejects(f.isolation.check(), /differs/);
+  assert.deepEqual(f.events, []);
+});
+test('missing firewall with running container or open ingress blocks before mutation', async () => {
+  const f = fixture();
+  f.state.observed.containers.api.running = true;
+  await assert.rejects(f.isolation.check(), /running containers/);
+  assert.deepEqual(f.events, []);
+  const g = fixture();
+  g.close(false);
+  await assert.rejects(g.isolation.check());
+  assert.deepEqual(g.events, []);
+});
+test('bridge drift, concurrent state changes and wrong restored rules fail closed', async () => {
+  const f = fixture();
+  await f.isolation.check();
+  f.state.identity.ifindex++;
+  await assert.rejects(f.isolation.check());
+  const g = fixture();
+  g.commands.checkRules = () => {
+    g.state.observed.containers.api.running = true;
+  };
+  await assert.rejects(g.isolation.check());
+  assert.deepEqual(g.events, []);
+  const h = fixture();
+  h.rows[2].rule.expr[0].value = -1;
+  await assert.rejects(h.isolation.check(), /differs/);
+  assert.deepEqual(h.events, ['check', 'apply']);
+});
+test('approval binds exact receipt, boot, identity and bounded one-hour expiry', () => {
+  const { record } = fixture();
+  const approval = {
+    schemaVersion: 1,
+    project,
+    confirmation: 'RESUME_ACCEPTED_LOCAL_STAGING',
+    receiptSha256: receiptDigest(record),
+    bootId,
+    approvalId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+    issuedAt: new Date(now - 1000).toISOString(),
+    expiresAt: new Date(now + 1000).toISOString(),
+  };
+  validateResumeApproval(approval, record, bootId, now);
+  for (const bad of [
+    { ...approval, receiptSha256: '0'.repeat(64) },
+    { ...approval, bootId: approval.approvalId },
+    { ...approval, approvalId: '../../bad' },
+    { ...approval, expiresAt: new Date(now).toISOString() },
+    { ...approval, expiresAt: new Date(now + 3_600_000).toISOString() },
+    { ...approval, autoBoot: true },
+  ])
+    assert.throws(() => validateResumeApproval(bad, record, bootId, now));
+  assert.throws(() => validateResumeApproval(approval, { ...record, caddyUid: 998 }, bootId, now));
+});
+test('manual resume unit has no boot enablement or automatic retry', () => {
+  const unit = readFileSync(
+    new URL('../infra/services/ovranto-staging-home-resume.service', import.meta.url),
+    'utf8',
+  );
+  assert.match(unit, /^Requisite=docker.service$/m);
+  assert.match(unit, /^ExecStart=.*staging-home-resume.mjs resume-local$/m);
+  assert.match(unit, /^AssertPathExists=\/etc\/ovranto\/staging-home\/resume-approved.json$/m);
+  assert.match(unit, /^ReadWritePaths=\/etc\/ovranto\/staging-home$/m);
+  assert.doesNotMatch(unit, /^\[Install\]|^ExecStartPre=|^ExecStop=|^Restart=/m);
+});
