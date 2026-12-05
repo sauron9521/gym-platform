@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync, readdirSync, lstatSync, rmSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { canonicalRepository, repositoryId } from './repository-identity.mjs';
-import { crossEraPairRequests } from './staging-release-pair.mjs';
+import { canonicalHostedPairRequests } from './staging-release-pair.mjs';
 import {
   validateHomeReleaseRequest,
   validateHomeRollbackBinding,
@@ -30,7 +30,7 @@ export function buildRollbackEvidence(env, pair) {
     canonicalRepository + '/' + rollbackWorkflow + '@refs/heads/main',
   );
   assert.equal(env.GITHUB_WORKFLOW_SHA, env.GITHUB_SHA);
-  const requests = crossEraPairRequests(env);
+  const requests = canonicalHostedPairRequests(env);
   const request = {
     project: 'ovranto-staging-home',
     confirmation: 'PREPARE_SIGNED_HOME_STAGING',

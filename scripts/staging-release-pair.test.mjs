@@ -7,6 +7,8 @@ import {
   pairRequests,
   verifyReleasePair,
   validateVerifiedArtifactPair,
+  canonicalHostedPairRequests,
+  crossEraPairRequests,
 } from './staging-release-pair.mjs';
 
 const env = {
@@ -336,4 +338,29 @@ test('comparison rejects invalid repository or SHA before executing gh', () => {
       name: 'AssertionError',
     });
   assert.equal(called, false);
+});
+
+test('explicit hosted mode selects exact previous era without inference or fallback', () => {
+  const input = {
+    ...env,
+    GITHUB_REPOSITORY: canonical,
+    GITHUB_REPOSITORY_ID: '1455816474',
+    CONFIRM_ROLLBACK_REHEARSAL: 'REHEARSE_CANONICAL_FULL_STACK_ROLLBACK',
+  };
+  assert.deepEqual(canonicalHostedPairRequests(input), candidate(canonical, canonical).requests);
+  assert.throws(() => crossEraPairRequests(input));
+  const legacyMode = {
+    ...input,
+    CONFIRM_ROLLBACK_REHEARSAL: 'REHEARSE_CROSS_ERA_FULL_STACK_ROLLBACK',
+  };
+  assert.deepEqual(canonicalHostedPairRequests(legacyMode), candidate(legacy, canonical).requests);
+  for (const invalid of [
+    'NO_ROLLBACK_REHEARSAL',
+    'REHEARSE_SIGNED_FULL_STACK_ROLLBACK',
+    'constructor',
+    '__proto__',
+  ])
+    assert.throws(() =>
+      canonicalHostedPairRequests({ ...input, CONFIRM_ROLLBACK_REHEARSAL: invalid }),
+    );
 });

@@ -334,3 +334,27 @@ test('workflow signs only same-attempt output after successful read-only rehears
   assert.ok(signer.indexOf('actions/attest@v4') < signer.indexOf('actions/upload-artifact@v7'));
   assert.doesNotMatch(signer, /always\(\)|continue-on-error|packages: write/);
 });
+
+test('canonical signed evidence binds both canonical releases and rejects cross-era substitution', () => {
+  const f = fixture();
+  f.env.CONFIRM_ROLLBACK_REHEARSAL = 'REHEARSE_CANONICAL_FULL_STACK_ROLLBACK';
+  f.request.previous.artifactRepository = canonicalRepository;
+  f.pair.previous.images = Object.fromEntries(
+    Object.entries(f.pair.previous.images).map(([key, ref]) => [
+      key,
+      ref.replace(legacyRepository, canonicalRepository),
+    ]),
+  );
+  const evidence = buildRollbackEvidence(f.env, f.pair);
+  assert.equal(evidence.binding.previous.artifactRepository, canonicalRepository);
+  assert.deepEqual(validateRollbackEvidence(evidence, f.run, f.request), evidence);
+  assert.throws(() =>
+    buildRollbackEvidence(
+      { ...f.env, CONFIRM_ROLLBACK_REHEARSAL: 'REHEARSE_CROSS_ERA_FULL_STACK_ROLLBACK' },
+      f.pair,
+    ),
+  );
+  const wrong = structuredClone(f.request);
+  wrong.previous.artifactRepository = legacyRepository;
+  assert.throws(() => validateRollbackEvidence(evidence, f.run, wrong));
+});

@@ -371,3 +371,57 @@ test('workflow manual, hosted, read-only rehearsal and separate evidence signer'
   assert.match(signer, /attestations: write/);
   assert.doesNotMatch(signer, /packages: write|self-hosted|docker push/);
 });
+
+test('canonical rollback is separately authorized and renders two canonical image sets', async () => {
+  const canonical = {
+    ...env,
+    GITHUB_REPOSITORY: 'sauron9521/ovranto',
+    GITHUB_REPOSITORY_ID: '1455816474',
+    GITHUB_WORKFLOW_REF: env.GITHUB_WORKFLOW_REF.replace('gym-platform', 'ovranto'),
+    CONFIRM_ROLLBACK_REHEARSAL: 'REHEARSE_CANONICAL_FULL_STACK_ROLLBACK',
+  };
+  const request = validateRollbackRequest(canonical);
+  assert.equal(request.previous.artifactRepository, canonical.GITHUB_REPOSITORY);
+  assert.equal(request.target.artifactRepository, canonical.GITHUB_REPOSITORY);
+  assert.throws(() => validateRollbackRequest({ ...canonical, GITHUB_REPOSITORY_ID: '1' }));
+  assert.throws(() =>
+    validateRollbackRequest({
+      ...env,
+      CONFIRM_ROLLBACK_REHEARSAL: canonical.CONFIRM_ROLLBACK_REHEARSAL,
+    }),
+  );
+  assert.throws(() =>
+    validateRollbackRequest({
+      ...canonical,
+      TARGET_RELEASE_RUN_ID: canonical.PREVIOUS_RELEASE_RUN_ID,
+    }),
+  );
+  const canonicalRefs = (offset) =>
+    Object.fromEntries(
+      Object.entries(refs(offset)).map(([key, ref]) => [
+        key,
+        ref.replace('gym-platform', 'ovranto'),
+      ]),
+    );
+  const previous = canonicalRefs(1),
+    target = canonicalRefs(7);
+  let rehearsed = false;
+  await runRollbackRehearsal(
+    canonical,
+    async () => ({ previous: { images: previous }, target: { images: target } }),
+    async (images, use, repository) => {
+      assert.deepEqual(images, previous);
+      assert.equal(repository, canonical.GITHUB_REPOSITORY);
+      await use({
+        renderAlternate: (images) => {
+          assert.deepEqual(images, target);
+          return {};
+        },
+      });
+    },
+    async () => {
+      rehearsed = true;
+    },
+  );
+  assert.ok(rehearsed);
+});

@@ -990,3 +990,40 @@ stability and recovery acceptance remain required before any
 automatic boot authorization.
 
 See [notebook network and edge observations](../../docs/audits/notebook-staging-network-edge-2026-12-05.md).
+
+## HST-A3.1 — canonical signed release pair
+
+The hosted rollback rehearsal accepts a distinct explicit
+REHEARSE_CANONICAL_FULL_STACK_ROLLBACK confirmation when both
+artifact identities are canonical. The cross-era confirmation
+continues to require a legacy previous artifact. Neither mode
+infers artifact identity, falls back on verification failure, or
+relaxes the stable repository ID, exact signer, distinct image
+digest, lineage and signed run-attempt evidence checks.
+
+Observed on 2026-12-05: the December 1 builder run 46718979943
+and publisher run 46721020090 (source and publication commit
+8a1d9e6b15ba77746b4c44b7d4416dff93063a07) both succeeded.
+The original manifest and receipt were downloaded and verified
+against their exact canonical signer certificates, repository ID,
+source commit and run identities. The six-component receipt
+binding passed. A legacy identity verification was correctly
+rejected. OCI signatures, registry pulls and actual rollback
+compatibility were not independently re-tested in this audit.
+The old rollback run 46729835171 has no retained evidence
+artifact and cannot authorize home installation.
+
+The observed main at audit was
+6534da26f1c7d3775e94a9b728ee885049815851, 198 commits ahead
+of the December 1 source. This is a candidate comparison,
+not proof of migration compatibility or a deployment approval.
+A fresh reviewed exact main commit with both successful push CI
+workflows must be built and explicitly authorized for publication.
+Use the new canonical rollback confirmation and independently
+verify signed rollback evidence for the exact release pair.
+The release and recovery gates remain mandatory.
+
+The repository API reported public visibility at audit time.
+Review the intended repository/package visibility before publication;
+this change does not modify visibility, dispatch workflows, publish
+images or activate Staging.

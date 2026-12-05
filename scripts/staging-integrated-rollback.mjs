@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  crossEraPairRequests,
+  canonicalHostedPairRequests,
   pairRequests,
-  verifyCrossEraReleasePair,
+  verifyCanonicalHostedReleasePair,
   verifyReleasePair,
 } from './staging-release-pair.mjs';
 import { canonicalRepository, legacyRepository } from './repository-identity.mjs';
@@ -34,7 +34,7 @@ export function validateRollbackRequest(env) {
     env.GITHUB_REPOSITORY + '/.github/workflows/staging-integrated-rollback.yml@refs/heads/main',
   );
   return env.GITHUB_REPOSITORY === canonicalRepository
-    ? crossEraPairRequests(env)
+    ? canonicalHostedPairRequests(env)
     : pairRequests(env);
 }
 
@@ -216,7 +216,7 @@ export async function rehearseRollback(
 export async function runRollbackRehearsal(
   env,
   verify = env.GITHUB_REPOSITORY === canonicalRepository
-    ? verifyCrossEraReleasePair
+    ? verifyCanonicalHostedReleasePair
     : verifyReleasePair,
   withModel = withStagingIntegration,
   rehearse = rehearseRollback,
