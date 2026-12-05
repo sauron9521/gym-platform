@@ -242,3 +242,33 @@ dispatch options and workflows remain distinct. Two-release rollback,
 canonical rollback evidence, publication signing and production boundaries
 are deliberately not moved. Runtime acceptance of this reusable staging
 workflow requires a separately authorized eligible manual rehearsal.
+
+## CI execution policy (CIO11)
+
+| Lane              | Trigger                                                                      | Scope                                                                                           | Release evidence           |
+| ----------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------- |
+| PR                | Pull request to main                                                         | Affected scope, root contracts and fresh vulnerability audit                                    | No                         |
+| Main              | Each main push                                                               | Full existing CI and real-API Web integration                                                   | Yes, exact SHA, both green |
+| Manual CI         | Explicit dispatch                                                            | Full existing CI and Web integration                                                            | No                         |
+| Scheduled         | Daily dependency audit; weekly Redis compatibility and CI performance report | Bounded read-only diagnostics, no full regression                                               | No                         |
+| Release / Publish | Explicit reviewed main dispatch                                              | Exact successful main push CI and Web evidence plus existing signed artifact/confirmation gates | Consumes evidence          |
+
+PR concurrency groups use the PR number and cancel superseded revisions.
+Main push groups use the exact source SHA, not the branch name. GitHub's
+concurrency queue can replace a pending run even with cancellation disabled;
+different main commits therefore must not share a group. Manual runs use
+their run ID and cannot replace main-push evidence. This may consume more
+runner minutes during rapid merges, especially on a single self-hosted runner.
+No required checks or full main regressions are moved to scheduled lanes.
+
+The daily lockfile audit remains at 04:17 UTC. A weekly disposable hosted
+Redis 7-to-8 upgrade/restore rehearsal runs Sunday at 03:47 UTC, refreshing
+the same moving upstream image tags used by the existing targeted PR test.
+The performance report runs Monday at 05:37 UTC; neither scheduled run
+replaces exact-source main CI. These schedules are UTC, not guaranteed
+start times. No live staging, production, native-device credentials or
+registry writes are scheduled. The additional weekly check has a bounded
+10-minute timeout; measure actual cost before increasing cadence.
+
+Do not narrow main or accept nightly evidence for release until a separately
+reviewed release-evidence migration proves equivalent exact-commit coverage.
