@@ -1,5 +1,14 @@
 import { StableHttpOperation } from '#common/http/stable-http-operation.decorator';
-import { Body, Controller, Delete, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Param,
+  Patch,
+  Post,
+  Version,
+  VERSION_NEUTRAL,
+} from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import {
   ApiBearerAuth,
@@ -28,6 +37,7 @@ export class ExercisesController {
   constructor(private readonly exercisesService: ExercisesService) {}
 
   @StableHttpOperation('ExercisesController', 'create', 'Exercises')
+  @Version([VERSION_NEUTRAL, '1'])
   @Post()
   @ApiCreatedResponse({ schema: exerciseResponseSchema })
   @ApiCookieAuth('sessionCookie')
@@ -41,6 +51,7 @@ export class ExercisesController {
   }
 
   @StableHttpOperation('ExercisesController', 'update', 'Exercises')
+  @Version([VERSION_NEUTRAL, '1'])
   @Patch(':id')
   @ApiOkResponse({ schema: exerciseResponseSchema })
   @ApiCookieAuth('sessionCookie')
@@ -55,6 +66,7 @@ export class ExercisesController {
   }
 
   @StableHttpOperation('ExercisesController', 'archive', 'Exercises')
+  @Version([VERSION_NEUTRAL, '1'])
   @Delete(':id')
   @ApiOkResponse({ schema: archivedExerciseResponseSchema })
   @ApiCookieAuth('sessionCookie')

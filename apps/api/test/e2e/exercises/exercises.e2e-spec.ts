@@ -323,7 +323,7 @@ describe('Exercises (HTTP + PostgreSQL)', () => {
     });
   });
 
-  describe('PATCH/DELETE /exercises/:id anti-enumeration', () => {
+  describe.each(['', '/v1'])('PATCH/DELETE %s/exercises/:id anti-enumeration', (prefix) => {
     it.each(['patch', 'delete'] as const)(
       'returns indistinguishable 404 error details for foreign private and unknown ids on %s',
       async (method) => {
@@ -331,10 +331,12 @@ describe('Exercises (HTTP + PostgreSQL)', () => {
         const perform = (id: string) =>
           method === 'patch'
             ? request(app!.getHttpServer())
-                .patch(`/exercises/${id}`)
+                .patch(`${prefix}/exercises/${id}`)
                 .set('Cookie', ownerCookie)
                 .send({ name: 'Unauthorized change' })
-            : request(app!.getHttpServer()).delete(`/exercises/${id}`).set('Cookie', ownerCookie);
+            : request(app!.getHttpServer())
+                .delete(`${prefix}/exercises/${id}`)
+                .set('Cookie', ownerCookie);
 
         const [foreign, missing] = await Promise.all([
           perform(privateExerciseId),
@@ -368,11 +370,11 @@ describe('Exercises (HTTP + PostgreSQL)', () => {
         const response =
           method === 'patch'
             ? await request(app!.getHttpServer())
-                .patch(`/exercises/${globalExerciseId}`)
+                .patch(`${prefix}/exercises/${globalExerciseId}`)
                 .set('Cookie', ownerCookie)
                 .send({ name: 'Unauthorized global update' })
             : await request(app!.getHttpServer())
-                .delete(`/exercises/${globalExerciseId}`)
+                .delete(`${prefix}/exercises/${globalExerciseId}`)
                 .set('Cookie', ownerCookie);
         expect(response.status).toBe(403);
         expect(response.body.code).toBe('FORBIDDEN');
@@ -381,22 +383,40 @@ describe('Exercises (HTTP + PostgreSQL)', () => {
     );
   });
 
-  describe('POST /exercises', () => {
-    it('should reject unauthenticated requests', async () => {
-      const response = await request(app!.getHttpServer())
-        .post('/exercises')
-        .send({
+  it('requires authentication and a trusted cookie origin for both catalog write URI forms', async () => {
+    const http = request(app!.getHttpServer());
+    for (const [method, path, body] of [
+      [
+        'post',
+        '/exercises',
+        {
           name: 'Unauthorized Exercise',
           muscleGroups: [{ slug: 'chest', role: 'PRIMARY' }],
           equipment: [],
-        });
+        },
+      ],
+      ['patch', `/exercises/${globalExerciseId}`, { name: 'Unauthorized change' }],
+      ['delete', `/exercises/${globalExerciseId}`, {}],
+    ] as const) {
+      for (const uri of [path, '/v1' + path]) {
+        await http[method](uri).send(body).expect(401);
+        await http[method](uri)
+          .set('Cookie', ownerCookie)
+          .set('Origin', 'https://untrusted.example.test')
+          .send(body)
+          .expect(401);
+      }
+      await http[method]('/v2' + path)
+        .set('Cookie', ownerCookie)
+        .send(body)
+        .expect(404);
+    }
+  });
 
-      expect(response.status).toBe(401);
-    });
-
+  describe('POST /exercises', () => {
     it('should reject attempts to override protected fields', async () => {
       const response = await request(app!.getHttpServer())
-        .post('/exercises')
+        .post('/v1/exercises')
         .set('Cookie', ownerCookie)
         .send({
           name: 'Malicious Exercise',
@@ -563,9 +583,14 @@ describe('Exercises (HTTP + PostgreSQL)', () => {
     });
 
     it('should create a private athlete exercise', async () => {
-      const response = await request(app!.getHttpServer())
-        .post('/exercises')
-        .set('Cookie', ownerCookie)
+      const http = request(app!.getHttpServer());
+      const issued = await http
+        .post('/auth/token')
+        .send({ email: ownerEmail, password })
+        .expect(200);
+      const response = await http
+        .post('/v1/exercises')
+        .set('Authorization', 'Bearer ' + String(issued.body.accessToken))
         .send({
           name: 'My Custom Bench Press',
           description: 'My personal variation',
@@ -596,7 +621,7 @@ describe('Exercises (HTTP + PostgreSQL)', () => {
   describe('PATCH /exercises/:id', () => {
     it('should allow the owner to update their exercise', async () => {
       const response = await request(app!.getHttpServer())
-        .patch(`/exercises/${createdExerciseId}`)
+        .patch(`/v1/exercises/${createdExerciseId}`)
         .set('Cookie', ownerCookie)
         .send({
           name: 'Updated Custom Bench Press',
@@ -626,7 +651,7 @@ describe('Exercises (HTTP + PostgreSQL)', () => {
   describe('DELETE /exercises/:id', () => {
     it('should archive an exercise owned by the athlete', async () => {
       const response = await request(app!.getHttpServer())
-        .delete(`/exercises/${createdExerciseId}`)
+        .delete(`/v1/exercises/${createdExerciseId}`)
         .set('Cookie', ownerCookie);
 
       expect(response.status).toBe(200);
@@ -635,14 +660,20 @@ describe('Exercises (HTTP + PostgreSQL)', () => {
         id: createdExerciseId,
         isArchived: true,
       });
+      const archived = await prisma.exercise.findUniqueOrThrow({
+        where: { id: createdExerciseId },
+      });
+      expect(archived.isArchived).toBe(true);
     });
 
     it('should not return archived exercises', async () => {
-      const response = await request(app!.getHttpServer())
-        .get(`/exercises/${createdExerciseId}`)
-        .set('Cookie', ownerCookie);
-
-      expect(response.status).toBe(404);
+      const http = request(app!.getHttpServer());
+      for (const prefix of ['', '/v1']) {
+        await http
+          .get(`${prefix}/exercises/${createdExerciseId}`)
+          .set('Cookie', ownerCookie)
+          .expect(404);
+      }
     });
   });
 
