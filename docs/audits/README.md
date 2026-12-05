@@ -63,3 +63,5 @@ Preserve original measurements, SHAs, run IDs, dates and caveats when relocating
 [CI optimization acceptance v2 — 2026-12-05 (CIO19)](ci-optimization-acceptance-v2-2026-12-05.md) — eight additional paired main runs, observed second-cycle improvements, remaining bottlenecks and partial acceptance.
 
 [CI runner runtime acceptance — 2026-12-05 (CIO24)](ci-runner-runtime-acceptance-2026-12-05.md) — three successful timing observations per environment, interruption caveat and hosted-first recommendation.
+
+[CI optimization acceptance v3 — 2026-12-05 (CIO25)](ci-optimization-acceptance-v3-2026-12-05.md) — 20 additional runs, actual hosted-only results, maintenance evidence and remaining performance gaps.
