@@ -1,11 +1,18 @@
 name: CI performance report
 
 on:
+  schedule:
+    # Weekly evidence, not another full regression run.
+    - cron: '37 5 * * 1'
   workflow_dispatch:
 
 permissions:
   actions: read
   contents: read
+
+concurrency:
+  group: ci-performance-report
+  cancel-in-progress: false
 
 jobs:
   report:

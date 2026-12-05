@@ -11,8 +11,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: web-integration-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  # Supersede old PR revisions only. Distinct main commits need independent
+  # exact-source release evidence; manual runs must not replace push runs.
+  group: web-integration-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.event_name == 'push' && github.sha || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:

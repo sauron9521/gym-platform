@@ -13,9 +13,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  # Keep successful main-branch verification available after every merge.
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  # Supersede old PR revisions only. Distinct main commits need independent
+  # exact-source release evidence; manual runs must not replace push runs.
+  group: ci-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.event_name == 'push' && github.sha || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:

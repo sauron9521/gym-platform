@@ -1,0 +1,38 @@
+name: Scheduled / Redis compatibility rehearsal
+on:
+  schedule:
+    # Weekly, outside the daily dependency audit and maintenance windows.
+    - cron: '47 3 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scheduled-redis-compatibility
+  cancel-in-progress: false
+jobs:
+  redis-upgrade:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout reviewed main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Require disposable hosted runner
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "${DOCKER_HOST:-}"
+          test -z "${DOCKER_CONTEXT:-}"
+          test "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" = unix:///var/run/docker.sock
+      - name: Refresh upstream compatibility inputs
+        run: |
+          set -euo pipefail
+          docker pull redis:7-alpine
+          docker pull redis:8-alpine
+          docker pull alpine:3.21
+      - name: Rehearse isolated Redis 7 to 8 upgrade and backup recovery
+        run: bash scripts/test-redis-upgrade.sh
