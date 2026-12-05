@@ -150,12 +150,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up OVRANTO workspace
-        uses: ./.github/actions/setup-workspace
-
-      - name: Install frozen dependencies
-        run: pnpm install --frozen-lockfile
-
       - name: Validate inactive OpenTofu infrastructure with mocked providers
         run: bash infra/tofu/verify.sh
 
@@ -184,11 +178,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up OVRANTO workspace
-        uses: ./.github/actions/setup-workspace
-
-      - name: Install frozen dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Set up Node.js (no package installation)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
 
       - name: Verify synthetic staging secret scope and environment isolation
         env:
@@ -230,11 +224,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up OVRANTO workspace
-        uses: ./.github/actions/setup-workspace
-
-      - name: Install frozen dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Set up Node.js (no package installation)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
 
       - name: Rehearse isolated PostgreSQL physical backup and WAL recovery
         run: bash infra/recovery/verify-pitr.sh

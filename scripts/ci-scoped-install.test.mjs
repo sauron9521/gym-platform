@@ -47,14 +47,11 @@ test('focused jobs install root tooling and complete transitive workspace scopes
   }
 });
 
-test('full graph checks, infrastructure and Windows keep full installs', () => {
+test('full graph checks and Windows keep full installs', () => {
   const { jobs } = workflow('ci');
   for (const id of [
     'tooling-contracts',
     'quality-workspaces',
-    'infra-contracts',
-    'staging-contracts',
-    'recovery-contracts',
     'prepush-windows',
     'mobile-ios-dev-windows',
   ]) {
