@@ -6,6 +6,11 @@ const port = Number(process.env.E2E_API_PORT ?? 3101);
 const cookieName = 'gym_e2e_session';
 const password = 'TestPassword123!';
 const sessions = new Map();
+const avatarUrl = '/v1/avatars/123e4567-e89b-42d3-a456-426614174000.png';
+const avatarImage = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9ZkKoD4AAAAASUVORK5CYII=',
+  'base64',
+);
 
 const accounts = {
   'athlete@example.test': {
@@ -13,6 +18,13 @@ const accounts = {
     email: 'athlete@example.test',
     role: 'ATHLETE',
     displayName: 'Тестовий атлет',
+  },
+  'avatar-v1@example.test': {
+    id: '00000000-0000-4000-8000-000000000099',
+    email: 'avatar-v1@example.test',
+    role: 'ATHLETE',
+    displayName: 'Avatar fixture',
+    avatarUrl,
   },
   'locale@example.test': {
     id: '00000000-0000-4000-8000-000000000003',
@@ -173,6 +185,11 @@ const server = createServer(async (request, response) => {
       return send(response, 200, { status: 'ready' });
     }
 
+    if (request.method === 'GET' && (route === avatarUrl || route === avatarUrl.slice(3))) {
+      response.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store' });
+      return response.end(avatarImage);
+    }
+
     if (request.method === 'POST' && route === '/auth/login') {
       const body = await readBody(request);
       const account = accounts[body.email];
@@ -191,7 +208,7 @@ const server = createServer(async (request, response) => {
           height: 193,
           weight: 81.5,
           timezone: 'Europe/Kyiv',
-          avatarUrl: null,
+          avatarUrl: account.avatarUrl ?? null,
         },
       });
       return send(

@@ -720,6 +720,22 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
     expect(publicResponse.headers['x-content-type-options']).toBe('nosniff');
     expect(publicResponse.headers['cache-control']).toBe('no-store');
 
+    const http = request(app.getHttpServer());
+    const versioned = await http.get('/v1' + firstUrl).expect(200);
+    expect(Buffer.isBuffer(versioned.body)).toBe(true);
+    expect(versioned.body).toEqual(publicResponse.body);
+    for (const name of [
+      'content-type',
+      'content-disposition',
+      'x-content-type-options',
+      'cache-control',
+      'cross-origin-resource-policy',
+    ]) {
+      expect(versioned.headers[name]).toBeDefined();
+      expect(versioned.headers[name]).toBe(publicResponse.headers[name]);
+    }
+    await http.get('/v2' + firstUrl).expect(404);
+
     const second = await request(app.getHttpServer())
       .post('/users/me/avatar')
       .set('Cookie', athleteCookie)
@@ -727,7 +743,8 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
 
     expect(second.status).toBe(200);
     expect(second.body.avatarUrl).not.toBe(firstUrl);
-    expect((await request(app.getHttpServer()).get(firstUrl)).status).toBe(404);
+    await http.get(firstUrl).expect(404);
+    await http.get('/v1' + firstUrl).expect(404);
     expect((await request(app.getHttpServer()).get(second.body.avatarUrl)).status).toBe(200);
 
     const removed = await request(app.getHttpServer())
@@ -736,7 +753,8 @@ describe('Users /me (HTTP + PostgreSQL)', () => {
 
     expect(removed.status).toBe(200);
     expect(removed.body).toEqual({ avatarUrl: null });
-    expect((await request(app.getHttpServer()).get(second.body.avatarUrl)).status).toBe(404);
+    await http.get(second.body.avatarUrl).expect(404);
+    await http.get('/v1' + second.body.avatarUrl).expect(404);
 
     const after = await prisma.profile.findUniqueOrThrow({
       where: { userId: athleteId },

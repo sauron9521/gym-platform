@@ -1092,6 +1092,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/avatars/{key}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AvatarPublicController_get_v1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/auth/password-reset/forgot': {
     parameters: {
       query?: never;
@@ -6955,6 +6971,30 @@ export interface operations {
     };
   };
   AvatarPublicController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Current public avatar image. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'image/png': string;
+          'image/jpeg': string;
+          'image/webp': string;
+        };
+      };
+    };
+  };
+  AvatarPublicController_get_v1: {
     parameters: {
       query?: never;
       header?: never;

@@ -11325,6 +11325,47 @@
         "tags": ["AvatarPublic"]
       }
     },
+    "/v1/avatars/{key}": {
+      "get": {
+        "operationId": "AvatarPublicController_get_v1",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current public avatar image.",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["AvatarPublic"]
+      }
+    },
     "/auth/password-reset/forgot": {
       "post": {
         "operationId": "PasswordResetController_forgot",

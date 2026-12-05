@@ -72,6 +72,23 @@ test('existing notification enum values remain readable', () => {
   }
 });
 
+test('canonical product GETs retain matching v1 routes and version-neutral health probes', () => {
+  const operational = new Set(['/health/live', '/health/ready']);
+  for (const path of operational) {
+    assert.ok(openapi.paths[path]?.get, path);
+    assert.equal(openapi.paths['/v1' + path], undefined, path);
+  }
+
+  for (const [path, operations] of Object.entries(openapi.paths)) {
+    if (!operations.get || path.startsWith('/v1/') || operational.has(path)) continue;
+    assert.deepEqual(
+      openapi.paths['/v1' + path]?.get,
+      { ...operations.get, operationId: operations.get.operationId + '_v1' },
+      path,
+    );
+  }
+});
+
 test('external routes, operation IDs, authentication realms and retry headers stay compatible', () => {
   const schemes = openapi.components.securitySchemes;
   assert.deepEqual(schemes.accessToken, { scheme: 'bearer', bearerFormat: 'JWT', type: 'http' });
