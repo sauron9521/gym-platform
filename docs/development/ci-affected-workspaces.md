@@ -272,3 +272,35 @@ registry writes are scheduled. The additional weekly check has a bounded
 
 Do not narrow main or accept nightly evidence for release until a separately
 reviewed release-evidence migration proves equivalent exact-commit coverage.
+
+## Self-hosted cache and remote-cache readiness (CIO12)
+
+The existing opt-in `OVRANTO_CI_RUNNER` switch is unchanged. GitHub-hosted
+runners remain the default operating mode. A dedicated trusted Linux
+runner is required for the self-hosted option; repository privacy alone
+does not isolate untrusted jobs. Do not share a production or staging
+host, credentials, Docker daemon, or runner account with CI.
+
+The local v2 build cache uses the hosted dependency-graph fingerprint
+and exact Node 24 patch version. It retains one slot per approved path
+and architecture/UID rather than a growing directory per commit.
+API/mobile-only scopes do not transfer Next.js caches. Only successful
+main-push workspace jobs save local build snapshots; PRs restore
+compatible snapshots. A bounded file lock serializes readers/writers
+sharing a tool-cache directory. Interrupted writes invalidate their
+identity marker. Cache failures remain advisory and never replace tests.
+
+Each of the five slots is limited to 1 GiB apparent size, and transfers
+require a conservative 5 GiB free-space reserve plus source size.
+The script reports transferred source size and elapsed copy time. These
+limits cover the new build snapshots only, not pnpm stores, Docker layers
+or the legacy cache namespace, which are deliberately not deleted.
+A cold v2 cache is expected after migration.
+
+The external Turborepo Remote Cache remains deferred until a dedicated
+authenticated service, isolated credentials, artifact signing and
+read/write authorization, eviction policy, and a hosted-vs-local A/B
+measurement are approved. Do not introduce network cache dependencies
+into required CI or use a production server as a shared CI cache.
+The self-hosted pilot must be rerun on an available dedicated runner
+before enabling the repository-wide self-hosted switch.
