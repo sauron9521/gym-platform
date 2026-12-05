@@ -1075,3 +1075,25 @@ invoke the entrypoint. A failure leaves existing resources and the
 consumption record intact for inspection; never blindly retry.
 Do not install or launch directly from a user-writable checkout.
 No automatic boot, external ingress, rollback or restore is enabled.
+
+### First-install failure diagnostics
+
+The manual entrypoint reports fixed phase identifiers before each
+operation, including each signed release verification, model rendering,
+dependency pull, isolation preparation, migration and health probe.
+The last phase in a failed run is the operation being attempted,
+not proof that it completed. Exception bodies, commands, environment
+values and raw Compose output remain suppressed.
+
+The first notebook attempt on December 5 consumed its approval and
+failed without a local acceptance record. Subsequent read-only host
+inventory found no staging containers, volumes, network or firewall
+table. The 12 cached release images matched the published manifest
+identities; all five Compose renders and the dependency command
+allowlist passed. The three pinned dependencies were cached and Dev
+remained healthy. The original failure location was not established.
+
+Preserve the consumed approval and incident logs. A new installation
+requires owner-reviewed empty-target inventory, an approved trusted
+code update, and fresh explicit authorization. Phase logging alone
+does not fix the original failure or relax any trust gate.

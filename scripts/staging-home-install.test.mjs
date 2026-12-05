@@ -289,3 +289,20 @@ test('effective model drift stops before mutations beyond verified image caching
   assert.equal(f.commands.length, 3);
   assert.deepEqual(f.receipt, []);
 });
+
+test('stage diagnostics identify failed dependency without exposing adapter exceptions', async () => {
+  const f = fixture();
+  const stages = [];
+  const original = f.adapters.docker;
+  f.adapters.docker = async (args) => {
+    await original(args);
+    if (args.at(-1).startsWith('redis@')) throw new Error('synthetic-private-value');
+  };
+  await assert.rejects(installHomeCandidate(f.request, f.adapters, (stage) => stages.push(stage)));
+  assert.equal(stages.at(-1), 'pull-redis');
+  assert.ok(stages.includes('verify-release-pair'));
+  assert.ok(stages.includes('render-home-model'));
+  assert.ok(!stages.join(' ').includes('synthetic-private-value'));
+  assert.ok(!stages.includes('prepare-isolation'));
+  assert.deepEqual(f.receipt, []);
+});
