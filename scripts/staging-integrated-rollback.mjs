@@ -221,15 +221,22 @@ export async function runRollbackRehearsal(
   withModel = withStagingIntegration,
   rehearse = rehearseRollback,
 ) {
-  validateRollbackRequest(env);
+  const request = validateRollbackRequest(env);
+  const canonical = env.GITHUB_REPOSITORY === canonicalRepository;
+  const previousRepository = canonical ? request.previous.artifactRepository : legacyRepository;
+  const targetRepository = canonical ? request.target.artifactRepository : legacyRepository;
+  console.log('Rollback stage: verifying signed release pair');
   const pair = await verify(env);
+  console.log('Rollback stage: signed release pair verified; rendering isolated models');
   await withModel(
     pair.previous.images,
     (previous) => {
       const target = previous.renderAlternate(pair.target.images);
+      console.log('Rollback stage: both isolated Compose models validated; beginning rehearsal');
       return rehearse(previous, target);
     },
-    env.GITHUB_REPOSITORY === canonicalRepository ? canonicalRepository : legacyRepository,
+    targetRepository,
+    previousRepository,
   );
   return pair;
 }
@@ -238,8 +245,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     assert.equal(process.argv.length, 2);
     const pair = await runRollbackRehearsal(process.env);
-    if (process.env.GITHUB_REPOSITORY === canonicalRepository)
+    if (process.env.GITHUB_REPOSITORY === canonicalRepository) {
+      console.log('Rollback stage: writing exact run-attempt evidence');
       writeRollbackEvidence(process.env, pair);
+    }
   } catch {
     console.error('Signed disposable two-release rehearsal failed; no live rollback authorized.');
     process.exitCode = 1;

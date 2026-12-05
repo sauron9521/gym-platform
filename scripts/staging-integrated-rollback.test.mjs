@@ -264,7 +264,8 @@ test('cross-era rollback binds the renamed workflow, stable ID and explicit conf
   await runRollbackRehearsal(
     canonical,
     async () => ({ previous: { images: refs(1) }, target: { images: target } }),
-    async (images, use, targetRepository) => {
+    async (images, use, targetRepository, previousRepository) => {
+      assert.equal(previousRepository, env.GITHUB_REPOSITORY);
       assert.deepEqual(images, refs(1));
       assert.equal(targetRepository, canonical.GITHUB_REPOSITORY);
       await use({
@@ -409,7 +410,8 @@ test('canonical rollback is separately authorized and renders two canonical imag
   await runRollbackRehearsal(
     canonical,
     async () => ({ previous: { images: previous }, target: { images: target } }),
-    async (images, use, repository) => {
+    async (images, use, repository, previousRepository) => {
+      assert.equal(previousRepository, canonical.GITHUB_REPOSITORY);
       assert.deepEqual(images, previous);
       assert.equal(repository, canonical.GITHUB_REPOSITORY);
       await use({
