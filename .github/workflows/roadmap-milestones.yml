@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Preview first; apply creates and assigns milestones'
+        description: 'Preview M01–M13 first; apply creates missing milestones and assigns labeled open issues'
         type: choice
         required: true
         default: preview
@@ -16,7 +16,7 @@ on:
         type: string
         required: false
       include_ai_readiness:
-        description: 'Opt in to future M08 AI-readiness milestone (disabled by default)'
+        description: 'Include optional M08 in sync (off by default; does not activate AI)'
         type: boolean
         default: false
         required: true
