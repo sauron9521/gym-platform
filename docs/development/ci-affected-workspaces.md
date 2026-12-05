@@ -403,3 +403,32 @@ access). Complete E2E/coverage execution remains required in hosted CI.
 The local warm-store measurements prove reduced installation footprint,
 not a hosted runtime or billed-minute saving. Compare the install steps
 on equivalent successful main jobs before extending scope.
+
+## Dependency-free infrastructure contracts (CIO17)
+
+The isolated Infrastructure, Staging and Recovery contract jobs do not
+install JavaScript workspace dependencies. Infrastructure uses Bash and
+Docker only; Staging and Recovery use a pinned Node 24 setup action with
+package-manager caching disabled. Container images still provide their
+own pinned tools and dependencies. All 18 original fixture commands,
+job routing, fail-closed required gates and isolation checks are retained.
+Full graph and application jobs retain their frozen installs.
+
+Six successful main runs (47498844586, 47497887366, 47496998937,
+47496526669, 47495848471, 47495185143) provide the following baseline:
+
+| Job            | Median job (s) | Median workspace setup (s) | Median install (s) |
+| -------------- | -------------: | -------------------------: | -----------------: |
+| Infrastructure |            148 |                         16 |                9.5 |
+| Staging        |           77.5 |                       16.5 |                 10 |
+| Recovery       |            110 |                         19 |                  9 |
+
+The sum of the six individual setup/install medians is 80 seconds,
+not a measured post-change saving. Staging and Recovery still need
+Node setup, so only part of that overhead is eliminated. These jobs run
+in parallel; reduced runner time need not shorten the critical path.
+No change to fixture commands, package lockfiles, Docker images or
+deployment procedures is needed. The contract test checks all fixture
+commands and imports selected host helpers from a temporary source-only
+snapshot without installed packages. Future external dependencies in
+these helpers require an explicit review of this policy.
