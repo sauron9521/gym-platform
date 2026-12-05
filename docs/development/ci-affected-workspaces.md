@@ -67,12 +67,19 @@ publishing. Deployment and release approval remain separate workflows.
 
 ## Build caching and removal of duplicate tests
 
-The `Quality workspaces / Node 24` job restores the Turborepo task cache
-(`.turbo/cache`) and Next.js incremental caches for Web, Landing, Admin and Trainer
-using `actions/cache@v6` when the selector enables workspace checks. Documentation-only runs skip this build cache and still run tooling contracts, formatting and i18n catalog tests. Cache keys are scoped to the operating system,
-Node.js version, lockfile, workspace manifests, Turborepo configuration
-and commit SHA. Restore prefixes allow reuse within the same dependency configuration and then across older dependency configurations; Turbo and Next.js validate their own cache inputs. The existing
-`actions/setup-node@v7` pnpm-store cache remains in place.
+The `Quality workspaces / Node 24` job restores two independent hosted build
+caches: Turborepo task results and the four Next.js incremental caches. API-only
+and mobile-only PRs do not download Next.js caches. Documentation-only runs skip
+both. The new v2 keys include OS, architecture, exact Node version, dependency
+graph and UTC day; restore prefixes never cross the dependency graph. Only
+successful main pushes publish missing daily snapshots. PRs read compatible
+snapshots without creating a new build cache on every commit. A daily snapshot
+is immutable, so same-day runs do not replace it. The first run after migration
+or a graph change can be cold. Self-hosted build cache behavior is unchanged.
+
+API Docker and API migration jobs now explicitly restore the hosted pnpm store
+after setting up pnpm. All installs remain frozen. Compare restore, save and
+build time using the performance report before expanding this policy.
 
 Only build caches are stored. Dependencies (`node_modules`), Prisma
 generated files, credentials, test databases and coverage reports are
@@ -153,3 +160,147 @@ No checks have been removed. Parallel rehearsal jobs add runner setup
 overhead; compare actual elapsed and runner-seconds with the performance
 report before widening the allowlist. This increment does not establish a
 measured performance improvement.
+
+## Docker build reuse (CIO06, first increment)
+
+The API Docker job builds runtime and migration images with exact checkout
+revision and target labels. Full-scope CI invokes the disposable full-stack
+rehearsal with `--reuse-ci-api`: both local images must exist, match the
+checkout SHA and have distinct immutable image IDs. They are retagged by ID
+into the random rehearsal project; only the four frontend images are built
+by Compose. Missing or mismatched images fail closed. Cleanup removes only
+the rehearsal tags and disposable resources, not the source CI tags.
+
+Local default/load rehearsals and signed release verification remain
+unchanged. The four separate frontend Docker smoke jobs remain independent
+and required. This avoids two repeated API build invocations without
+transferring images across runners or weakening release evidence. Layer-cache
+hits may already make repeated builds inexpensive; compare job and step
+timings before consolidating additional builds.
+
+## E2E shard rebalance (CIO07)
+
+Five successful main runs per workflow on 2026-12-04 UTC were sampled.
+API runs: 47436252505, 47434916666, 47433498223, 47431654913, 47430500247.
+Web runs: 47436252506, 47434916670, 47433501549, 47431654885, 47430500256.
+Median total job times were API 243/205 seconds and Web 158/133/170/138
+seconds (in shard order). The shard-1-only API preflight and restore steps
+had a combined median of approximately 29 seconds.
+
+API weights now cover all 102 discovered files from five successful shard
+logs (two to three measurements per file; one log download timed out).
+The median inter-file overhead estimate is rounded to 650 ms, the fixed
+shard-1 overhead to 30 seconds, and new specs use a 2-second test estimate.
+Web weights cover all 21 specs from three complete successful runs, using
+elapsed time from each spec start to Playwright completion; the runner now
+also emits explicit numeric timing records.
+
+Replaying the old and new assignments against the same rounded measurements:
+
+| Suite                                 | Old modeled shard load (seconds) | New modeled shard load (seconds) |
+| ------------------------------------- | -------------------------------- | -------------------------------- |
+| API, including fixed shard-1 overhead | 194.2 / 145.1                    | 169.3 / 170.0                    |
+| Web, excluding common job setup       | 73 / 58 / 95 / 58                | 70 / 70 / 76 / 68                |
+
+These are modeled loads, not measured post-change speedups. Retain two API
+and four Web shards, isolated databases, migrations, seed, full test
+coverage and required gates. API build in each Web shard took only about
+7–8 seconds; cross-runner build artifacts or a shared mutable database
+are not justified by this evidence. Re-measure after merge before changing
+shard counts or setup architecture.
+
+## Shared workspace setup (CIO08)
+
+The local composite action `.github/actions/setup-workspace/action.yml`
+centralizes Node 24, pnpm and dependency store setup for 15 install jobs
+across CI and Web integration. Checkouts remain explicit with credentials
+disabled; frozen dependency installs remain explicit in each caller, after
+setup. In particular, the workspace quality job still restores build caches
+before installing dependencies. Hosted Linux and Windows use the pnpm store
+cache, while the trusted Linux self-hosted runner uses its existing local
+store. The nested external actions use the reviewed immutable pins already
+used by the repository. The independent dependency-security audit and
+release workflows are outside this increment. Job names, conditions,
+permissions and required gates are unchanged.
+
+## Reusable release and staging orchestration (CIO09, first increment)
+
+The four manual release and publication workflows share
+`scripts/require-release-ci.sh`, which fetches exact-source main CI and Web
+Integration evidence and calls the existing fail-closed validator. It runs
+in the original job, after the existing source and confirmation checks and
+before any build or registry push. Signing workflow paths, artifact names,
+permissions and verification remain unchanged.
+
+The two read-only single-release staging entrypoints delegate to
+`reusable-staging-rehearsal.yml` through same-commit local workflow calls.
+The reusable job validates caller identity, exact checkout SHA, hosted
+runner, mode and confirmation before registry authentication; the existing
+signed-image validators still run, including the legacy repository NO-GO.
+No secrets are inherited and only read permissions are granted. The original
+dispatch options and workflows remain distinct. Two-release rollback,
+canonical rollback evidence, publication signing and production boundaries
+are deliberately not moved. Runtime acceptance of this reusable staging
+workflow requires a separately authorized eligible manual rehearsal.
+
+## CI execution policy (CIO11)
+
+| Lane              | Trigger                                                                      | Scope                                                                                           | Release evidence           |
+| ----------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------- |
+| PR                | Pull request to main                                                         | Affected scope, root contracts and fresh vulnerability audit                                    | No                         |
+| Main              | Each main push                                                               | Full existing CI and real-API Web integration                                                   | Yes, exact SHA, both green |
+| Manual CI         | Explicit dispatch                                                            | Full existing CI and Web integration                                                            | No                         |
+| Scheduled         | Daily dependency audit; weekly Redis compatibility and CI performance report | Bounded read-only diagnostics, no full regression                                               | No                         |
+| Release / Publish | Explicit reviewed main dispatch                                              | Exact successful main push CI and Web evidence plus existing signed artifact/confirmation gates | Consumes evidence          |
+
+PR concurrency groups use the PR number and cancel superseded revisions.
+Main push groups use the exact source SHA, not the branch name. GitHub's
+concurrency queue can replace a pending run even with cancellation disabled;
+different main commits therefore must not share a group. Manual runs use
+their run ID and cannot replace main-push evidence. This may consume more
+runner minutes during rapid merges, especially on a single self-hosted runner.
+No required checks or full main regressions are moved to scheduled lanes.
+
+The daily lockfile audit remains at 04:17 UTC. A weekly disposable hosted
+Redis 7-to-8 upgrade/restore rehearsal runs Sunday at 03:47 UTC, refreshing
+the same moving upstream image tags used by the existing targeted PR test.
+The performance report runs Monday at 05:37 UTC; neither scheduled run
+replaces exact-source main CI. These schedules are UTC, not guaranteed
+start times. No live staging, production, native-device credentials or
+registry writes are scheduled. The additional weekly check has a bounded
+10-minute timeout; measure actual cost before increasing cadence.
+
+Do not narrow main or accept nightly evidence for release until a separately
+reviewed release-evidence migration proves equivalent exact-commit coverage.
+
+## Self-hosted cache and remote-cache readiness (CIO12)
+
+The existing opt-in `OVRANTO_CI_RUNNER` switch is unchanged. GitHub-hosted
+runners remain the default operating mode. A dedicated trusted Linux
+runner is required for the self-hosted option; repository privacy alone
+does not isolate untrusted jobs. Do not share a production or staging
+host, credentials, Docker daemon, or runner account with CI.
+
+The local v2 build cache uses the hosted dependency-graph fingerprint
+and exact Node 24 patch version. It retains one slot per approved path
+and architecture/UID rather than a growing directory per commit.
+API/mobile-only scopes do not transfer Next.js caches. Only successful
+main-push workspace jobs save local build snapshots; PRs restore
+compatible snapshots. A bounded file lock serializes readers/writers
+sharing a tool-cache directory. Interrupted writes invalidate their
+identity marker. Cache failures remain advisory and never replace tests.
+
+Each of the five slots is limited to 1 GiB apparent size, and transfers
+require a conservative 5 GiB free-space reserve plus source size.
+The script reports transferred source size and elapsed copy time. These
+limits cover the new build snapshots only, not pnpm stores, Docker layers
+or the legacy cache namespace, which are deliberately not deleted.
+A cold v2 cache is expected after migration.
+
+The external Turborepo Remote Cache remains deferred until a dedicated
+authenticated service, isolated credentials, artifact signing and
+read/write authorization, eviction policy, and a hosted-vs-local A/B
+measurement are approved. Do not introduce network cache dependencies
+into required CI or use a production server as a shared CI cache.
+The self-hosted pilot must be rerun on an available dedicated runner
+before enabling the repository-wide self-hosted switch.

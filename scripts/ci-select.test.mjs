@@ -648,25 +648,20 @@ test('API coverage replaces duplicate API unit tests without weakening required 
 
 test('CI caches only reusable build artifacts and not test or secret outputs', () => {
   const yaml = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
-  const cacheBlock = yaml
-    .split('      - name: Restore Turborepo and Next.js incremental build caches')[1]
-    ?.split('      - name: Install dependencies')[0];
-  assert.ok(cacheBlock);
-  assert.match(
-    cacheBlock,
-    /^\n        if: needs\.changes\.outputs\.workspaces == 'true' && runner\.environment == 'github-hosted'\n/,
-  );
-  assert.match(
-    cacheBlock,
-    /name: Report incremental build cache restore\n        if: needs\.changes\.outputs\.workspaces == 'true'/,
-  );
-  assert.match(cacheBlock, /uses: actions\/cache@v6/);
-  assert.match(cacheBlock, /\.turbo\/cache/);
-  assert.match(cacheBlock, /apps\/athlete\/\.next\/cache/);
-  assert.match(cacheBlock, /hashFiles\('pnpm-lock\.yaml', 'turbo\.json'/);
-  const paths = cacheBlock.split('path: |')[1]?.split('key:')[0];
-  assert.ok(paths);
-  assert.doesNotMatch(paths, /node_modules|coverage\/|\.env|\.pem|secrets/);
+  const quality = yaml.split('  quality-workspaces:\n')[1]?.split('\n  monitoring-shadow:')[0];
+  assert.ok(quality);
+  const blocks = [
+    ...quality.matchAll(
+      /uses: actions\/cache\/(?:restore|save)@v6\n\s+with:\n\s+path: \|\n([\s\S]*?)\n\s+key:/g,
+    ),
+  ];
+  assert.equal(blocks.length, 4);
+  for (const [, paths] of blocks) {
+    assert.doesNotMatch(paths, /node_modules|coverage\/|\.env|\.pem|secrets/);
+  }
+  assert.match(quality, /\.turbo\/cache/);
+  assert.match(quality, /apps\/athlete\/\.next\/cache/);
+  assert.match(quality, /pnpm format:check/);
 });
 
 test('real API browser suite runs only for API, Web, shared client, or cross-cutting changes', () => {

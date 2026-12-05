@@ -1,31 +1,31 @@
 // Assign whole spec files to independent CI runners. A Playwright invocation
 // still runs exactly one spec so its disposable API servers are restarted.
 const ciShardCount = 4;
-const defaultSpecSeconds = 12;
+const defaultSpecSeconds = 15;
 
-// Rounded median wall times from eight successful Web integration runs on main
-// on 2026-11-25. Each estimate includes the spec's disposable server startup.
+// Rounded median per-spec wall times (including server startup) from three
+// successful main Web integration runs on 2026-12-04 UTC.
 const specSeconds = new Map([
-  ['athlete-program-assignments.spec.ts', 12],
-  ['exercise-privacy.spec.ts', 16],
-  ['live-capability-route-guards.spec.ts', 11],
-  ['mobile-token-capabilities.spec.ts', 8],
-  ['real-api.spec.ts', 10],
-  ['notification-settings.spec.ts', 12],
+  ['athlete-program-assignments.spec.ts', 10],
+  ['exercise-privacy.spec.ts', 23],
+  ['live-capability-route-guards.spec.ts', 13],
+  ['mobile-token-capabilities.spec.ts', 10],
+  ['notification-settings.spec.ts', 13],
+  ['real-api.spec.ts', 14],
   ['trainer-athlete-decline.spec.ts', 11],
   ['trainer-athlete-lifecycle.spec.ts', 11],
-  ['trainer-program-create.spec.ts', 12],
-  ['trainer-program-draft-edit.spec.ts', 15],
+  ['trainer-program-create.spec.ts', 14],
+  ['trainer-program-draft-edit.spec.ts', 13],
   ['trainer-program-exercise-create.spec.ts', 13],
-  ['trainer-program-list.spec.ts', 10],
+  ['trainer-program-list.spec.ts', 11],
   ['trainer-program-published-readonly.spec.ts', 9],
-  ['trainer-program-set-create.spec.ts', 12],
-  ['trainer-program-set-edit-delete.spec.ts', 12],
-  ['trainer-program-set-reorder.spec.ts', 12],
-  ['trainer-program-workout-create.spec.ts', 13],
+  ['trainer-program-set-create.spec.ts', 11],
+  ['trainer-program-set-edit-delete.spec.ts', 11],
+  ['trainer-program-set-reorder.spec.ts', 17],
+  ['trainer-program-workout-create.spec.ts', 18],
   ['trainer-program-workout-edit-delete.spec.ts', 13],
-  ['trainer-web-auth.spec.ts', 23],
-  ['trainer-web-inbox.spec.ts', 23],
+  ['trainer-web-auth.spec.ts', 22],
+  ['trainer-web-inbox.spec.ts', 14],
   ['workout-writes.spec.ts', 13],
 ]);
 

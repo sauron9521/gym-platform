@@ -58,9 +58,7 @@ jobs:
           [[ "$RELEASE_RUN_ID" =~ ^[1-9][0-9]{0,15}$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RELEASE_RUN_ID" > "$RUNNER_TEMP/release-run.json"
           node scripts/full-stack-release.mjs validate-run "$GITHUB_REPOSITORY" "$SOURCE_SHA" "$RELEASE_RUN_ID" release "$RUNNER_TEMP/release-run.json"
-          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SOURCE_SHA&branch=main&event=push&per_page=100" > "$RUNNER_TEMP/main-ci.json"
-          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/web-integration.yml/runs?head_sha=$SOURCE_SHA&branch=main&event=push&per_page=100" > "$RUNNER_TEMP/main-web-ci.json"
-          node scripts/release-ci-gate.mjs "$RUNNER_TEMP/main-ci.json" "$GITHUB_REPOSITORY" "$SOURCE_SHA" --manual-release "$RUNNER_TEMP/main-web-ci.json"
+          bash scripts/require-release-ci.sh "$SOURCE_SHA"
           mkdir -p release
           gh run download "$RELEASE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "gym-full-stack-$SOURCE_SHA-$RELEASE_RUN_ID" --dir release
           node scripts/full-stack-release.mjs verify "$GITHUB_REPOSITORY" "$SOURCE_SHA" "$RELEASE_RUN_ID" release

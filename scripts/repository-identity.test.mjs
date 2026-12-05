@@ -234,9 +234,9 @@ test('release and publish workflows run the scoped execution gate before builds 
       new URL('../.github/workflows/' + name + '.yml', import.meta.url),
       'utf8',
     );
-    assert.ok(source.includes('node scripts/release-ci-gate.mjs'));
-    assert.match(source, /node scripts\/release-ci-gate\.mjs .* --manual-release/);
-    const gate = source.indexOf('node scripts/release-ci-gate.mjs');
+    const shaVariable = name.startsWith('publish-') ? 'SOURCE_SHA' : 'GITHUB_SHA';
+    const gate = source.indexOf('bash scripts/require-release-ci.sh "$' + shaVariable + '"');
+    assert.ok(gate >= 0);
     for (const action of ['docker build ', 'docker push ']) {
       const at = source.indexOf(action);
       if (at >= 0) assert.ok(gate < at);

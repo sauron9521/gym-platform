@@ -1,0 +1,70 @@
+name: Reusable signed staging rehearsal (read only)
+on:
+  workflow_call:
+    inputs:
+      mode:
+        required: true
+        type: string
+      source_sha:
+        required: true
+        type: string
+      release_run_id:
+        required: true
+        type: string
+      publish_sha:
+        required: true
+        type: string
+      publish_run_id:
+        required: true
+        type: string
+      confirmation:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+      attestations: read
+    env:
+      SOURCE_SHA: ${{ inputs.source_sha }}
+      RELEASE_RUN_ID: ${{ inputs.release_run_id }}
+      PUBLISH_SHA: ${{ inputs.publish_sha }}
+      PUBLISH_RUN_ID: ${{ inputs.publish_run_id }}
+      REHEARSAL_MODE: ${{ inputs.mode }}
+      CONFIRM_STAGING: ${{ inputs.mode == 'full-stack' && inputs.confirmation || '' }}
+      CONFIRM_INTEGRATED: ${{ inputs.mode == 'integrated' && inputs.confirmation || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Validate caller, mode and explicit confirmation before registry login
+        run: node scripts/reusable-staging-guard.mjs
+      - name: Authenticate read-only registry access
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Verify signed receipt and rehearse full stack
+        if: inputs.mode == 'full-stack'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/full-stack-signed-staging.mjs
+      - name: Verify signed receipt and rehearse integrated stack
+        if: inputs.mode == 'integrated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/staging-integrated-runner.mjs
+      - name: Remove registry credentials
+        if: always()
+        run: docker logout ghcr.io

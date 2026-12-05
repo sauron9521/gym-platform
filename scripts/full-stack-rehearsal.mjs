@@ -34,7 +34,59 @@ export function reportRehearsalStartupFailure({ read, report, redact = [] }) {
   }
 }
 
-export async function runFullStackRehearsal({ signedImages, loadProfile = false } = {}) {
+// The CI-only fast path accepts no external tags, registry references or arbitrary
+// IDs. Resolve both images before changing any local tag or starting Compose.
+export function resolveCiApiImages({ env, sourceSha, inspect }) {
+  assert.equal(env.GITHUB_ACTIONS, 'true', 'API image reuse is GitHub CI only');
+  assert.match(sourceSha, /^[a-f0-9]{40}$/, 'Invalid source SHA');
+  assert.equal(env.GITHUB_SHA, sourceSha, 'CI checkout SHA mismatch');
+  const images = {};
+  for (const [service, target] of [
+    ['api', 'runtime'],
+    ['migrate', 'migrate'],
+  ]) {
+    const tag = 'ovranto-api:' + target + '-ci';
+    const image = inspect(tag);
+    assert.match(image?.Id ?? '', /^sha256:[a-f0-9]{64}$/, 'Invalid local image identity');
+    assert.equal(
+      image.Config?.Labels?.['org.opencontainers.image.revision'],
+      sourceSha,
+      'Wrong image source revision',
+    );
+    assert.equal(image.Config?.Labels?.['org.ovranto.ci.target'], target, 'Wrong CI image target');
+    images[service] = image.Id;
+  }
+  assert.notEqual(images.api, images.migrate, 'API and migration images must differ');
+  return images;
+}
+
+export async function runFullStackRehearsal({
+  signedImages,
+  loadProfile = false,
+  reuseCiApi = false,
+} = {}) {
+  assert.ok(
+    !reuseCiApi || (!signedImages && !loadProfile),
+    'CI image reuse cannot be combined with signed or load mode',
+  );
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const ciImages = reuseCiApi
+    ? resolveCiApiImages({
+        env: process.env,
+        sourceSha: execFileSync('git', ['rev-parse', 'HEAD'], {
+          cwd: root,
+          encoding: 'utf8',
+        }).trim(),
+        inspect: (tag) =>
+          JSON.parse(
+            execFileSync('docker', ['image', 'inspect', tag, '--format', '{{json .}}'], {
+              cwd: root,
+              encoding: 'utf8',
+            }),
+          ),
+      })
+    : null;
+
   if (signedImages) {
     validateFullStackDigests(
       Object.fromEntries(
@@ -43,7 +95,6 @@ export async function runFullStackRehearsal({ signedImages, loadProfile = false 
       legacyRepository,
     );
   }
-  const root = fileURLToPath(new URL('../', import.meta.url));
   const project = 'ovranto-rehearsal-' + randomBytes(8).toString('hex');
   const directory = mkdtempSync(join(tmpdir(), 'ovranto-rehearsal-'));
   const envFile = join(directory, 'rehearsal.env');
@@ -182,7 +233,28 @@ export async function runFullStackRehearsal({ signedImages, loadProfile = false 
       }
     }
     validated = true;
-    if (!signedImages) compose('--profile', 'ops', 'build', ...imageServices);
+    if (ciImages) {
+      // Use immutable image IDs from this checkout; retag only into the random
+      // disposable project. Never remove the original CI image tags.
+      for (const [service, id] of Object.entries(ciImages)) {
+        execFileSync('docker', ['image', 'tag', id, expectedImages[service]], options);
+      }
+      compose(
+        '--profile',
+        'ops',
+        'build',
+        ...imageServices.filter((service) => !Object.hasOwn(ciImages, service)),
+      );
+      for (const [service, id] of Object.entries(ciImages)) {
+        const actual = execFileSync(
+          'docker',
+          ['image', 'inspect', expectedImages[service], '--format', '{{.Id}}'],
+          options,
+        ).trim();
+        assert.equal(actual, id, 'Rehearsal image identity changed');
+      }
+      console.log('Reused two exact-SHA API CI images; built four frontend images.');
+    } else if (!signedImages) compose('--profile', 'ops', 'build', ...imageServices);
     try {
       compose('up', '-d', '--wait', '--wait-timeout', '120', 'postgres', 'redis', 'mailpit');
     } catch (error) {
@@ -201,7 +273,16 @@ export async function runFullStackRehearsal({ signedImages, loadProfile = false 
     }
     // Explicit one-shot migration into the new disposable database, never auto-seed.
     compose('--profile', 'ops', 'run', '--rm', '--no-deps', '--pull', 'never', 'migrate');
-    compose('up', '-d', '--no-build', '--wait', '--wait-timeout', '180', ...services);
+    compose(
+      'up',
+      '-d',
+      '--no-build',
+      ...(ciImages ? ['--pull', 'never'] : []),
+      '--wait',
+      '--wait-timeout',
+      '180',
+      ...services,
+    );
     const probe = (service, code) => compose('exec', '-T', service, 'node', '-e', code);
     probe(
       'api',
@@ -251,7 +332,13 @@ export async function runFullStackRehearsal({ signedImages, loadProfile = false 
   }
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv.length !== 2 && !(process.argv.length === 3 && process.argv[2] === '--load'))
+  if (
+    process.argv.length !== 2 &&
+    !(process.argv.length === 3 && ['--load', '--reuse-ci-api'].includes(process.argv[2]))
+  )
     throw new Error('No direct digest overrides allowed');
-  await runFullStackRehearsal({ loadProfile: process.argv[2] === '--load' });
+  await runFullStackRehearsal({
+    loadProfile: process.argv[2] === '--load',
+    reuseCiApi: process.argv[2] === '--reuse-ci-api',
+  });
 }
