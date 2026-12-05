@@ -65,3 +65,5 @@ Preserve original measurements, SHAs, run IDs, dates and caveats when relocating
 [CI runner runtime acceptance — 2026-12-05 (CIO24)](ci-runner-runtime-acceptance-2026-12-05.md) — three successful timing observations per environment, interruption caveat and hosted-first recommendation.
 
 [CI optimization acceptance v3 — 2026-12-05 (CIO25)](ci-optimization-acceptance-v3-2026-12-05.md) — 20 additional runs, actual hosted-only results, maintenance evidence and remaining performance gaps.
+
+[Notebook Staging activation preflight — 2026-12-05](notebook-staging-preflight-2026-12-05.md) — actual host capacity, retired CI disk, privileged inventory blocker and guarded activation sequence.
