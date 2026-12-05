@@ -18,7 +18,7 @@ import { UsersAuthFacade } from '../../../src/core/accounts/services/users-auth.
 import { AuthAccountThrottleService } from '../../../src/core/authentication/services/auth-account-throttle.service.js';
 import { recordMfaSecurityEvent } from '../../../src/core/authentication/services/record-mfa-security-event.js';
 import { useTestDatabase } from '../../utility/test-db-helper.js';
-import { codeAt } from '../../utility/totp-code.js';
+import { codeAt, confirmPreviousTotpStep } from '../../utility/totp-code.js';
 
 const domain = `enrollment-${randomUUID()}.test`;
 const password = 'Test-only enrollment password';
@@ -450,9 +450,8 @@ describe('Internal Admin MFA challenge (PostgreSQL)', () => {
   async function enrolled() {
     const principal = await seed();
     const enrollment = await service.begin(principal, password);
-    const confirmed = await service.confirm(
-      principal,
-      codeAt(enrollment.secret, Math.floor(Date.now() / 30_000) - 1),
+    const confirmed = await confirmPreviousTotpStep(enrollment.secret, (code) =>
+      service.confirm(principal, code),
     );
     if (!confirmed) throw new Error('Test enrollment failed');
     return { ...principal, secret: enrollment.secret, recoveryCodes: confirmed.recoveryCodes };
