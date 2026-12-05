@@ -75,15 +75,9 @@ test('Next caches are not restored for API-only or mobile-only changes', () => {
 test('API install jobs reuse hosted pnpm store and keep frozen installs', () => {
   for (const name of ['api-migration', 'api-docker']) {
     const jobs = workflow.jobs[name].steps;
-    const pnpm = jobs.findIndex((step) => step.uses === 'pnpm/action-setup@v6');
-    const node = jobs.findIndex((step) => step.uses === 'actions/setup-node@v7');
-    assert.ok(pnpm >= 0 && node > pnpm);
-    assert.equal(
-      jobs[node].with.cache,
-      '$' + "{{ runner.environment == 'github-hosted' && 'pnpm' || '' }}",
-    );
-    assert.equal(jobs[node].with['package-manager-cache'], false);
-    assert.equal(jobs[node].with['cache-dependency-path'], 'pnpm-lock.yaml');
+    const setup = jobs.findIndex((step) => step.uses === './.github/actions/setup-workspace');
+    assert.ok(setup >= 0);
+    assert.ok(setup < jobs.findIndex((step) => step.run === 'pnpm install --frozen-lockfile'));
     assert.ok(jobs.some((step) => step.run === 'pnpm install --frozen-lockfile'));
   }
 });

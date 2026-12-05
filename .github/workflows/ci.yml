@@ -74,20 +74,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Configure persistent self-hosted package caches
-        if: runner.environment == 'self-hosted'
-        run: bash scripts/ci-local-cache.sh pnpm
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-          package-manager-cache: false
-          cache-dependency-path: pnpm-lock.yaml
+      - name: Set up OVRANTO workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Install frozen dependencies
         run: pnpm install --frozen-lockfile
@@ -117,15 +105,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
+      - name: Set up OVRANTO workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Install frozen dependencies
         run: pnpm install --frozen-lockfile
@@ -146,15 +127,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
+      - name: Set up OVRANTO workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
@@ -175,20 +149,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Configure persistent self-hosted package caches
-        if: runner.environment == 'self-hosted'
-        run: bash scripts/ci-local-cache.sh pnpm
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-          package-manager-cache: false
-          cache-dependency-path: pnpm-lock.yaml
+      - name: Set up OVRANTO workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Install frozen dependencies
         run: pnpm install --frozen-lockfile
@@ -221,20 +183,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Configure persistent self-hosted package caches
-        if: runner.environment == 'self-hosted'
-        run: bash scripts/ci-local-cache.sh pnpm
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-          package-manager-cache: false
-          cache-dependency-path: pnpm-lock.yaml
+      - name: Set up OVRANTO workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Install frozen dependencies
         run: pnpm install --frozen-lockfile
@@ -279,20 +229,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Configure persistent self-hosted package caches
-        if: runner.environment == 'self-hosted'
-        run: bash scripts/ci-local-cache.sh pnpm
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-          package-manager-cache: false
-          cache-dependency-path: pnpm-lock.yaml
+      - name: Set up OVRANTO workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Install frozen dependencies
         run: pnpm install --frozen-lockfile
@@ -338,20 +276,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Configure persistent self-hosted package caches
-        if: runner.environment == 'self-hosted'
-        run: bash scripts/ci-local-cache.sh pnpm
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-          package-manager-cache: false
-          cache-dependency-path: pnpm-lock.yaml
+      - name: Set up OVRANTO workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
@@ -415,16 +341,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Configure persistent self-hosted package caches
-        if: runner.environment == 'self-hosted'
-        run: bash scripts/ci-local-cache.sh pnpm
-
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-          package-manager-cache: false
+      - name: Set up OVRANTO workspace
+        uses: ./.github/actions/setup-workspace
       - run: pnpm install --frozen-lockfile
       - name: Admin browser cookie and Next proxy smoke
         run: pnpm --filter @ovranto/admin test:e2e
@@ -468,16 +386,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Configure persistent self-hosted package caches
-        if: runner.environment == 'self-hosted'
-        run: bash scripts/ci-local-cache.sh pnpm
-
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-          package-manager-cache: false
+      - name: Set up OVRANTO workspace
+        uses: ./.github/actions/setup-workspace
       - run: pnpm install --frozen-lockfile
       # Browser and OS dependencies are supplied by the pinned container.
       - name: Browser checks against the real public Next.js app
@@ -581,20 +491,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Configure persistent self-hosted package caches
-        if: runner.environment == 'self-hosted'
-        run: bash scripts/ci-local-cache.sh pnpm
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-          package-manager-cache: false
-          cache-dependency-path: pnpm-lock.yaml
+      - name: Set up OVRANTO workspace
+        uses: ./.github/actions/setup-workspace
 
       # Immutable daily snapshots are seeded only by successful main pushes.
       # Pull requests restore matching dependency-graph caches without uploading
@@ -978,20 +876,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Configure persistent self-hosted package caches
-        if: runner.environment == 'self-hosted'
-        run: bash scripts/ci-local-cache.sh pnpm
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-          package-manager-cache: false
-          cache-dependency-path: pnpm-lock.yaml
+      - name: Set up OVRANTO workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
@@ -1191,20 +1077,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Configure persistent self-hosted package caches
-        if: runner.environment == 'self-hosted'
-        run: bash scripts/ci-local-cache.sh pnpm
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-          package-manager-cache: false
-          cache-dependency-path: pnpm-lock.yaml
+      - name: Set up OVRANTO workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -1276,20 +1150,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Configure persistent self-hosted package caches
-        if: runner.environment == 'self-hosted'
-        run: bash scripts/ci-local-cache.sh pnpm
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-          package-manager-cache: false
-          cache-dependency-path: pnpm-lock.yaml
+      - name: Set up OVRANTO workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -1405,20 +1267,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Configure persistent self-hosted package caches
-        if: runner.environment == 'self-hosted'
-        run: bash scripts/ci-local-cache.sh pnpm
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-          package-manager-cache: false
-          cache-dependency-path: pnpm-lock.yaml
+      - name: Set up OVRANTO workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
