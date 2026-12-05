@@ -131,6 +131,7 @@ export class WorkoutsController {
   }
 
   @StableHttpOperation('WorkoutsController', 'update', 'Workouts')
+  @Version([VERSION_NEUTRAL, '1'])
   @Patch(':id')
   @ApiOkResponse({ schema: workoutResponseSchema })
   update(
@@ -143,6 +144,7 @@ export class WorkoutsController {
   }
 
   @StableHttpOperation('WorkoutsController', 'start', 'Workouts')
+  @Version([VERSION_NEUTRAL, '1'])
   @Post(':id/start')
   @ApiOkResponse({ schema: workoutResponseSchema })
   @HttpCode(HttpStatus.OK)
@@ -157,6 +159,7 @@ export class WorkoutsController {
     'Workouts',
     RATE_LIMIT_POLICIES.workoutSet,
   )
+  @Version([VERSION_NEUTRAL, '1'])
   @Patch(':id/sets/:setId')
   @ApiOkResponse({ schema: workoutSetResponseSchema })
   updateSet(
@@ -170,6 +173,7 @@ export class WorkoutsController {
   }
 
   @StableHttpOperation('WorkoutsController', 'complete', 'Workouts')
+  @Version([VERSION_NEUTRAL, '1'])
   @Post(':id/complete')
   @ApiOkResponse({ schema: workoutResponseSchema })
   @HttpCode(HttpStatus.OK)
@@ -181,6 +185,7 @@ export class WorkoutsController {
   }
 
   @StableHttpOperation('WorkoutsController', 'cancel', 'Workouts')
+  @Version([VERSION_NEUTRAL, '1'])
   @Post(':id/cancel')
   @ApiOkResponse({ schema: workoutResponseSchema })
   @HttpCode(HttpStatus.OK)

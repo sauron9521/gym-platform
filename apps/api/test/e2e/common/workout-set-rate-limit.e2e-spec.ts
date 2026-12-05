@@ -1,3 +1,4 @@
+import { enableUriVersioning } from '#common/http/uri-versioning';
 import { randomUUID } from 'node:crypto';
 
 import { type INestApplication } from '@nestjs/common';
@@ -28,6 +29,7 @@ describe('workout set updates (HTTP rate limit)', () => {
     }).compile();
 
     app = moduleRef.createNestApplication();
+    enableUriVersioning(app);
     await app.init();
   });
 
@@ -35,33 +37,42 @@ describe('workout set updates (HTTP rate limit)', () => {
     await app?.close();
   });
 
-  it('accepts 120 workout set updates per minute and rejects request 121', async () => {
+  it('shares the 120-per-minute set update limit across URI forms', async () => {
     const workoutId = randomUUID();
     const setId = randomUUID();
     const endpoint = `/workouts/${workoutId}/sets/${setId}`;
     const server = app.getHttpServer();
+    const paths = [endpoint, '/v1' + endpoint];
 
     for (let i = 0; i < 120; i++) {
       await request(server)
-        .patch(endpoint)
+        .patch(paths[i % 2]!)
         .send({ status: 'COMPLETED', actualReps: 8 })
         .expect(200);
     }
 
-    await request(server).patch(endpoint).send({ status: 'COMPLETED', actualReps: 8 }).expect(429);
+    for (const path of paths) {
+      await request(server).patch(path).send({ status: 'COMPLETED', actualReps: 8 }).expect(429);
+    }
 
     expect(updateSet).toHaveBeenCalledTimes(120);
   }, 20_000);
 
-  it('keeps the global 10-per-minute limit for other workout mutations', async () => {
+  it('shares the default workout edit limit independently of the set update budget', async () => {
     const server = app.getHttpServer();
     const endpoint = `/workouts/${randomUUID()}`;
+    const paths = [endpoint, '/v1' + endpoint];
 
     for (let i = 0; i < 10; i++) {
-      await request(server).patch(endpoint).send({ title: 'Updated workout' }).expect(200);
+      await request(server)
+        .patch(paths[i % 2]!)
+        .send({ title: 'Updated workout' })
+        .expect(200);
     }
 
-    await request(server).patch(endpoint).send({ title: 'Updated workout' }).expect(429);
+    for (const path of paths) {
+      await request(server).patch(path).send({ title: 'Updated workout' }).expect(429);
+    }
     expect(update).toHaveBeenCalledTimes(10);
   }, 10_000);
 });
