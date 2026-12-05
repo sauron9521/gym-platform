@@ -55,6 +55,8 @@ export class BodyMeasurementsController {
   ) {}
 
   @Post()
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'BodyMeasurementsController_create', summary: undefined })
   @ApiCreatedResponse({
     description: 'Created body measurement; metrics are numbers or null.',
     schema: bodyMeasurementResponseSchema,
@@ -163,6 +165,8 @@ export class BodyMeasurementsController {
   }
 
   @Patch(':id')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'BodyMeasurementsController_update', summary: undefined })
   @ApiOkResponse({
     description: 'Updated body measurement.',
     schema: bodyMeasurementResponseSchema,
@@ -176,6 +180,8 @@ export class BodyMeasurementsController {
   }
 
   @Delete(':id')
+  @Version([VERSION_NEUTRAL, '1'])
+  @ApiOperation({ operationId: 'BodyMeasurementsController_remove', summary: undefined })
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(
     @CurrentUser() actor: UserActor,

@@ -215,6 +215,9 @@ test('API03 versioned writes preserve their legacy contracts', () => {
     ['/workouts/{id}/sets/{setId}', 'patch', 'WorkoutsController_updateSet'],
     ['/workouts/{id}/complete', 'post', 'WorkoutsController_complete'],
     ['/workouts/{id}/cancel', 'post', 'WorkoutsController_cancel'],
+    ['/body-measurements', 'post', 'BodyMeasurementsController_create'],
+    ['/body-measurements/{id}', 'patch', 'BodyMeasurementsController_update'],
+    ['/body-measurements/{id}', 'delete', 'BodyMeasurementsController_remove'],
   ]) {
     const legacy = openapi.paths[path]?.[method];
     assert.ok(legacy);

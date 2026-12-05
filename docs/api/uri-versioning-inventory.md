@@ -106,6 +106,19 @@ across URI forms. Clients continue to use their existing URLs and read-back
 reconciliation. Set-level conditional writes remain tracked in
 [#344](https://github.com/sauron9521/ovranto/issues/344).
 
+## Body measurement writes
+
+Creating, editing and deleting a body measurement support both URI forms.
+Together with history, detail and statistics, all six measurement operations
+have `/v1` counterparts. Both forms retain owner-scoped cookie and bearer access,
+including existing access to a trainer's own measurements. They use the same
+validation, write logic and private response policy.
+
+The PostgreSQL tests verify that concurrent edits cannot clear the last metric
+and that concurrent deletions remove an owned row once. A successful create
+still inserts a new measurement for each request. Clients keep their existing
+write URLs and retry behavior.
+
 ## First implementation slice
 
 For VC02, review one read-only pilot routed through the same Nest handler
